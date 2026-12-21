@@ -5,8 +5,10 @@ import { Account } from "./pages/Account.tsx";
 import { CauldronPage } from "./pages/Cauldron.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
+import { KingdomPage } from "./pages/KingdomPage.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
+import { ShopPage } from "./pages/ShopPage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
 import { Link, navigate, usePath } from "./router.tsx";
 
@@ -38,12 +40,15 @@ export function App() {
   };
 
   const profile = /^\/joueur\/([^/]+)$/.exec(path);
+  const shop = /^\/boutique\/(\w+)$/.exec(path);
   const page = () => {
     if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} />;
     if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
-    if (path === "/inventaire") return <InventoryPage />;
+    if (path === "/inventaire") return <InventoryPage me={me} />;
+    if (path === "/royaume") return <KingdomPage refresh={refresh} />;
+    if (shop) return <ShopPage key={shop[1]} id={shop[1]} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage refresh={refresh} />;
     if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
     return <PlayPage me={me} refresh={refresh} />;
@@ -56,6 +61,7 @@ export function App() {
         {me && (
           <nav>
             <Link href="/">Jouer</Link>
+            <Link href="/royaume">Royaume</Link>
             <Link href="/inventaire">Inventaire</Link>
             <Link href="/chaudron">Chaudron</Link>
             <Link href="/grimoire">Grimoire</Link>

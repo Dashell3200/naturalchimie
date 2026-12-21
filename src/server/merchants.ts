@@ -43,6 +43,8 @@ const MAX_POCKETS = 4;
 /** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
 /** Le journal attend son étape. */
+/** Articles affichés mais pas encore en vente : leur effet dépend de l'aurification ou du forum. */
+const NO_EFFECT_YET = new Set(["apa", "chxpin"]);
 const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
 /** Le troc change de lieu chaque jour, et la boutique des Courgesprits dépend d'une fête : ils attendent leur étape. */
 const LATER = ["troc", "halom"];
@@ -125,7 +127,7 @@ async function openShop(tx: Tx, player: Player, id: string) {
     const today = bought.rows.find((r) => r.product === p.id)?.quantity ?? 0;
     return {
       owned: (p.type === "recipe" && recipes.has(p.id)) || (p.belonging !== null && facts.belongings.has(p.belonging)),
-      locked: lockedReason(p.condition, facts),
+      locked: NO_EFFECT_YET.has(p.id) && p.type !== "recipe" ? "Bientôt en vente : son effet n'existe pas encore." : lockedReason(p.condition, facts),
       left: p.perDay === null ? null : Math.max(0, p.perDay - today),
     };
   };
@@ -232,7 +234,7 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
       if (!offer) throw new HttpError(409, "Ce marchand ne reprend pas cet objet.");
       const gold = offer.gold * quantity;
       await change(tx, player.user_id, { [item]: -offer.lot * quantity, gold }, `sell:${id}`);
-      return { received: `${gold} kubors`, shop: await showShop(tx, player, id) };
+      return { received: `${gold} kubor${gold > 1 ? "s" : ""}`, shop: await showShop(tx, player, id) };
     }),
   );
 }

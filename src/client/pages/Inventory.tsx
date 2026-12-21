@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { api, messageOf, useApi, type Bag } from "../api.ts";
+import { api, messageOf, useApi, type Bag, type Me, type Quantities } from "../api.ts";
 import { byOrder, isElementItem, ItemIcon, itemInfo } from "../items.tsx";
 import { Link } from "../router.tsx";
 
-export function InventoryPage() {
-  const { data: bag, setData: setBag, error, setError } = useApi<Bag>("/api/inventory");
+/** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
+const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir" };
+
+export function InventoryPage({ me }: { me: Me }) {
+  const { data: bag, setData: setBag, error, setError, reload } = useApi<Bag>("/api/inventory");
   const [selected, setSelected] = useState<string | null>(null);
+  const [used, setUsed] = useState<{ text: string; items: Quantities } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   if (!bag) return <section className="panel page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
 
@@ -16,6 +21,19 @@ export function InventoryPage() {
     } catch (e) {
       setError(messageOf(e));
     }
+  };
+
+  const use = async (item: string) => {
+    setBusy(true);
+    setUsed(null);
+    try {
+      setUsed(await api("POST", "/api/items/use", { item }));
+      setError("");
+      await reload();
+    } catch (e) {
+      setError(messageOf(e));
+    }
+    setBusy(false);
   };
 
   const ids = Object.keys(bag.items).sort(byOrder);
@@ -29,6 +47,7 @@ export function InventoryPage() {
       <h1>Inventaire</h1>
       <h2>Ceinture</h2>
       <p>Un objet rangé ici part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans l'inventaire.</p>
+      {!me.beltAllowed && <p className="notice">La ceinture est interdite ici ({me.place}). Vos objets y restent, mais ne partent pas en partie.</p>}
       <div className="slots">
         {bag.belt.map((id, i) => (
           <div key={i} className="slot">
@@ -53,12 +72,14 @@ export function InventoryPage() {
           </div>
         </div>
       ))}
+      <div role="status" className="outcome">{used && <div className="gain">{Object.keys(used.items).filter((id) => id !== "tokens" && id !== "gold").map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{used.text}</p></div>}</div>
       <div className="item-details" aria-live="polite">
         {item ? (
           <>
             <h2>{item.name}</h2>
             <p>{item.description}</p>
             {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
+            {item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{USES[item.action]}</button>}
             {item.playable && bag.belt.map((worn, i) => (
               <button key={i} className="primary" disabled={worn === item.id} onClick={() => fill(i, item.id)}>
                 {worn === item.id ? "Dans la ceinture" : bag.belt.length > 1 ? `Mettre dans la poche ${i + 1}` : "Mettre dans la ceinture"}

@@ -4,6 +4,7 @@ import { formatNumber, itemImage, itemInfo, ItemList, plural } from "../items.ts
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
 import { Link } from "../router.tsx";
+import { ReputationGains } from "../schools.tsx";
 
 export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   // undefined : on ne sait pas encore si une partie est en cours
@@ -72,8 +73,9 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           {result.gains && (
             <div className="gains">
               <h2>Votre récolte</h2>
-              <p>{plural(result.gains.xp, "point")} d'expérience et {formatNumber(result.gains.gold)} kubors</p>
+              <p>{result.gains.xp > 0 && `${plural(result.gains.xp, "point")} d'expérience et `}{formatNumber(result.gains.gold)} kubors</p>
               <ItemList items={result.gains.items} />
+              <ReputationGains gains={result.gains.reputation} />
             </div>
           )}
         </>
@@ -91,10 +93,16 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           {me.xpNeeded !== null && <>. <progress value={me.xp} max={me.xpNeeded} aria-label="Expérience" /> {me.xp} / {me.xpNeeded}</>}
         </p>
       )}
+      {!me.school && <p className="hint">Sans école, vous ne gagnez pas d'expérience. <Link href="/royaume">Choisissez-en une dans le royaume</Link>.</p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button className="primary" onClick={start} disabled={busy || me.tokens < 1}>
-        {result ? "Rejouer" : "Jouer"} (1 pyram)
-      </button>
+      {me.playBlocked ? (
+        <p>{me.playBlocked}</p>
+      ) : (
+        <button className="primary" onClick={start} disabled={busy || me.tokens < 1}>
+          {result ? "Rejouer" : "Jouer"} (1 pyram)
+        </button>
+      )}
+      <p><Link href="/royaume">Changer de lieu</Link></p>
       <p className="hint">
         {me.tokens > 0
           ? `Il vous reste ${plural(me.tokens, "pyram")}.`

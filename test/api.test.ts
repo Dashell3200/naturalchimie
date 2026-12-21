@@ -653,11 +653,12 @@ describe("boutiques", () => {
     await expectBalancedLedger();
   });
 
-  it("ne vend une recette, un objet de collection ou une poche qu'une fois", async () => {
+  it("ne vend une recette ou une poche qu'une fois", async () => {
     const call = await player();
     await put({ grade: 3 });
     await give({ gold: 50_000, tokens: 10 });
-    for (const product of ["cpa", "apa", "SlotA"]) {
+    expect((await buy(call, "ago", "apa")).status).toBe(409); // son effet n'existe pas encore
+    for (const product of ["cpa", "SlotA"]) {
       expect((await buy(call, "ago", product)).status).toBe(200);
       expect((await buy(call, "ago", product)).status).toBe(409);
     }

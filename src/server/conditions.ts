@@ -1,4 +1,5 @@
 import type { Tx } from "./db.ts";
+import { ofSchool } from "../schoolNames.ts";
 import { categoryName, rankOf } from "./ranks.ts";
 import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
 import type { Player } from "./wallet.ts";
@@ -104,7 +105,7 @@ export function explain(condition: Condition | null, facts: Facts): string | nul
   switch (test) {
     case "sch": return `être élève de l'école ${name}`;
     case "grade": return args[0] ? `être élève de l'école ${name} et niveau ${args[1]}` : `être niveau ${args[1]}`;
-    case "reput": return `réputation « ${rankName(Number(args[1]))} » auprès de ${name}`;
+    case "reput": return `réputation « ${rankName(Number(args[1]))} » auprès ${ofSchool(args[0] as School)}`;
     case "fsch": return `être élève de l'école ${name}, niveau ${args[1]}, avec la réputation « ${rankName(Number(args[2]))} »`;
     case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
     default: return null;

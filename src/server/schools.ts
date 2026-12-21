@@ -1,7 +1,7 @@
 import type { Tx } from "./db.ts";
+import { SCHOOLS, type School } from "../schoolNames.ts";
 
-export const SCHOOLS = { gu: "Guilde", ap: "Audepint", jz: "Jeezara", gm: "Gemini", sk: "Shang-Kah" };
-export type School = keyof typeof SCHOOLS;
+export { SCHOOLS, type School };
 export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id);
 const ALL = Object.keys(SCHOOLS) as School[];
 

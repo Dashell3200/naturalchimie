@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
+import { readFacts } from "./conditions.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { readFacts } from "./conditions.ts";
 import { allowsBelt, findPlace, gameConfig, placeName, playBlocker, RULES_VERSION } from "./places.ts";
 import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
 import { categoryName, rankList } from "./ranks.ts";
@@ -77,7 +77,10 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const player = await transaction(db, (tx) => lockPlayer(tx, userId, config.dailyTokens));
+    const { player, playBlocked } = await transaction(db, async (tx) => {
+      const player = await lockPlayer(tx, userId, config.dailyTokens);
+      return { player, playBlocked: playBlocker(findPlace(player.place_id), await readFacts(tx, player)) };
+    });
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
     const { rows } = await db.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
     const play = await activePlay(db, userId);
@@ -92,8 +95,9 @@ export function registerPlays(
       gradeName: gradeName(player.grade),
       gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category: categoryName(category), description })) ?? null,
       school: player.school === "gu" ? null : SCHOOLS[player.school],
-      energy: player.energy,
       place: placeName(player.place_id),
+      playBlocked,
+      beltAllowed: allowsBelt(player.place_id),
       activePlay: play ? publicPlay(play) : null,
     };
   });

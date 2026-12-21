@@ -100,6 +100,48 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .grade-choice span { display: block; }
 progress { accent-color: var(--ember); vertical-align: middle; }
 
+.school-gu { --school: #d9c9a3; }
+.school-ap { --school: #7fc46a; }
+.school-jz { --school: #e8b83a; }
+.school-gm { --school: #62b4e8; }
+.school-sk { --school: #e8735a; }
+.map text.whole { font-size: 32px; }
+.school-mark { margin-right: .3em; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--school); }
+.notice, .receipt { padding: 10px 14px; border-radius: 10px; background: var(--plum-light); }
+.receipt { position: sticky; top: 8px; z-index: 1; }
+a.primary { text-decoration: none; }
+.kingdom { display: grid; gap: 16px; }
+.kingdom > :first-child { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+.map { display: grid; gap: 4px; justify-items: start; align-content: start; }
+.map svg { width: 100%; background: #26352f; border-radius: 10px; }
+.map line { stroke: #6d8577; }
+.map .dot { fill: var(--school); stroke: #17211d; stroke-width: 2; }
+.map .closed .dot { fill: #26352f; stroke: var(--school); }
+.map .halo { fill: none; stroke: var(--cream); stroke-width: 3; }
+.map .touch { fill: transparent; }
+.map .near { cursor: pointer; }
+.map .near.closed { cursor: default; }
+.map .near:hover .touch { fill: #ffffff26; }
+.map text { pointer-events: none; font-size: 15px; fill: var(--cream); text-anchor: middle; font-weight: 700; paint-order: stroke; stroke: #26352f; stroke-width: .3em; }
+.ways, .here { display: grid; gap: 12px; align-content: start; }
+.ways ul, .choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ways button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; text-align: left; }
+.ways button small { white-space: nowrap; }
+.ways button, .choices button, .trade button:not(.link) { background: var(--plum-light); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+.ways button:hover:enabled, .choices button:hover:enabled, .trade button:not(.link):hover:enabled { border-color: var(--ember); }
+.choices li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.energy i { display: inline-block; width: .8em; height: .8em; margin-right: 4px; border-radius: 50%; border: 2px solid var(--ember); }
+.energy .full { background: var(--ember); }
+.here { padding: 24px; }
+.here > p { max-width: 70ch; }
+.actions, .rare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rare .item-icon { width: 36px; }
+.products { list-style: none; margin: 0; padding: 0; }
+.products li { display: grid; grid-template-columns: 48px 1fr 15rem; align-items: center; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.products small { display: block; }
+.trade { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 6px 10px; text-align: right; }
+.trade select { font: inherit; color: inherit; background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 7px; }
+
 .game { display: grid; grid-template-columns: auto 260px; gap: 16px 24px; justify-content: center; align-items: start; }
 .board-frame { position: relative; background: linear-gradient(#4a5f7d, #2d3850 70%, #28233a); border: 6px solid var(--plum-light); border-radius: 14px; overflow: hidden; }
 .board { height: min(66dvh, 620px); }
@@ -134,6 +176,11 @@ progress { accent-color: var(--ember); vertical-align: middle; }
   .plays li > span:nth-of-type(2) { display: none; }
   .cauldron { grid-template-columns: 1fr; }
   .recipes > li { grid-template-columns: 1fr; justify-items: start; }
+  .kingdom > :first-child { grid-template-columns: 1fr; }
+  .map text { font-size: 20px; }
+  .map text.whole { font-size: 52px; }
+  .products li { grid-template-columns: 48px 1fr; }
+  .trade { grid-column: 2; justify-content: start; text-align: left; }
   .game { grid-template-columns: auto minmax(84px, 110px); gap: 8px; }
   .board { height: min(58dvh, calc((100vw - 156px) * 1.6)); }
   .game-side { gap: 8px; }

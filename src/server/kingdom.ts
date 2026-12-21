@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { ofSchool } from "../schoolNames.ts";
 import { isTrue, readFacts, type Condition, type Facts } from "./conditions.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -45,7 +46,7 @@ function enrolments(player: Player, facts: Facts) {
     .map(([id]) => ({
       id,
       name: SCHOOLS[id],
-      blocked: reputationRank(facts.reputations[id]) >= 0 ? null : `Il vous faut au moins la réputation « Neutre » auprès de ${SCHOOLS[id]}.`,
+      blocked: reputationRank(facts.reputations[id]) >= 0 ? null : `Il vous faut au moins la réputation « Neutre » auprès ${ofSchool(id)}.`,
     }));
 }
 
@@ -63,7 +64,7 @@ async function describe(tx: Tx, player: Player) {
       id: place.id,
       name: place.name,
       description: place.description,
-      school: SCHOOLS[place.school],
+      ground: `terrain ${ofSchool(place.school)}`,
       region: regions[place.region].name,
       rareElements: place.game.chain.map((id) => `Elt(${id})`),
       belt: place.game.belt,

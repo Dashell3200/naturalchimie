@@ -33,7 +33,7 @@ describe("conditions", () => {
 
   it("explique la règle qui concerne le joueur", () => {
     const rule = parseCondition("fsch(ap,3,2)|reput(ap,2)");
-    expect(explain(rule, facts())).toBe("réputation « On se rappelle » auprès de Audepint");
+    expect(explain(rule, facts())).toBe("réputation « On se rappelle » auprès d'Audepint");
     expect(explain(rule, facts({ school: "ap" }))).toContain("niveau 3");
   });
 });
