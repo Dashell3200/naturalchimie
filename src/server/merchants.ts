@@ -1,0 +1,238 @@
+import type { FastifyInstance } from "fastify";
+import { explain, isTrue, parseCondition, readFacts, type Condition, type Facts } from "./conditions.ts";
+import type { Tx } from "./db.ts";
+import { HttpError } from "./errors.ts";
+import { itemInfo, itemName, readData } from "./items.ts";
+import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
+import { recipeById } from "./recipes.ts";
+import { change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
+
+type RawProduct = {
+  id: string;
+  type: "art" | "recipe" | "col" | "fx" | "special";
+  tokens: number;
+  gold: number;
+  quantity: number;
+  max: number;
+  perDay: number | null;
+  condition: string | null;
+  visible: string | null;
+};
+type RawMerchant = {
+  id: string;
+  name: string;
+  intro: string;
+  place: string | null;
+  condition: string | null;
+  sell: { ratio: number; products: string };
+  products: RawProduct[];
+};
+
+/** Articles dont le contenu n'est pas un simple objet. */
+const SPECIALS: Record<string, { name: string; description: string; category?: string; belonging?: string; pocket?: true }> = {
+  RandomRecipe: { name: "Recette au hasard", description: "Une recette que vous n'avez pas encore, toutes catégories confondues." },
+  RandomElem: { name: "Recette élémentaire au hasard", description: "Une recette pour créer des éléments.", category: "elem" },
+  RandomMorph: { name: "Recette cosmétique au hasard", description: "Une recette pour transformer son corps.", category: "morph" },
+  RandomStupid: { name: "Recette d'inutilité publique au hasard", description: "Une recette inclassable.", category: "stupid" },
+  RandomCloth: { name: "Recette vestimentaire au hasard", description: "Une recette pour changer de tenue.", category: "cloth" },
+  RandomObject: { name: "Recette de combat alchimique au hasard", description: "Une recette pour créer un objet magique.", category: "object" },
+  SlotA: { name: "Poche de ceinture", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotb", pocket: true },
+  SlotB: { name: "Poche de ceinture des transmuteurs", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotrk", pocket: true },
+};
+const MAX_POCKETS = 4;
+/** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
+const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
+/** Le journal attend son étape. */
+const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
+/** Le troc change de lieu chaque jour, et la boutique des Courgesprits dépend d'une fête : ils attendent leur étape. */
+const LATER = ["troc", "halom"];
+
+const belongingInfo = new Map(
+  [...readData<{ id: string; name: string; description: string }[]>("collections"), ...readData<{ id: string; name: string; description: string }[]>("teleporters")].map((b) => [b.id, b]),
+);
+
+/** Lots repris par les marchands : 5 potions vertes d'un coup, puis de moins en moins. */
+const COMMON_LOTS = [5, 3, 2];
+function sellableItems(source: string): { item: string; lot: number }[] {
+  const common = Array.from({ length: 12 }, (_, i) => ({ item: `Elt(${i})`, lot: COMMON_LOTS[i] ?? 1 }));
+  const rare = Array.from({ length: 16 }, (_, i) => ({ item: `Elt(${i + 12})`, lot: 1 }));
+  return source.split(";").filter(Boolean).flatMap((entry) => {
+    if (entry === "default") return common;
+    if (entry === "allElements") return [...common, ...rare];
+    return [{ item: entry, lot: 1 }];
+  });
+}
+
+const merchants = readData<RawMerchant[]>("merchants")
+  .filter((m) => !LATER.includes(m.id))
+  .map((m) => ({
+    ...m,
+    condition: m.condition ? parseCondition(m.condition) : null,
+    buys: sellableItems(m.sell.products).map(({ item, lot }) => {
+      const price = itemInfo(item)?.price;
+      if (!price) throw new Error(`objet sans prix chez ${m.id} : ${item}`);
+      return { item, lot, gold: Math.max(1, Math.trunc(price * m.sell.ratio)) };
+    }),
+    products: m.products.filter(isSoldNow).map((p) => ({
+      ...p,
+      condition: p.condition ? parseCondition(p.condition) : null,
+      visible: p.visible ? parseCondition(p.visible) : null,
+      ...describeProduct(m.id, p),
+    })),
+  }));
+type Merchant = (typeof merchants)[number];
+type Product = Merchant["products"][number];
+
+/** Nom affiché, et ce que le joueur possède définitivement après l'achat. */
+function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null } {
+  const belonging = merchant === SOCKS.merchant && p.id === SOCKS.id ? SOCKS.belonging : p.type === "col" || p.type === "fx" ? p.id : null;
+  if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging };
+  if (p.type === "special") {
+    const special = SPECIALS[p.id];
+    if (!special) throw new Error(`article inconnu chez ${merchant} : ${p.id}`);
+    return { name: special.name, description: special.description, belonging: special.belonging ?? null };
+  }
+  if (p.type === "recipe") {
+    const { name, description } = recipeById.get(p.id)!;
+    return { name: `Recette : ${name}`, description, belonging: null };
+  }
+  return { name: itemName(p.id), description: "", belonging: null };
+}
+
+const isHere = (m: Merchant, player: Player) => m.place === null || m.place === player.place_id;
+const lockedReason = (condition: Condition | null, facts: Facts) =>
+  isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
+
+/** Boutiques du lieu, plus Chouettex, qui livre partout. */
+export const listShops = (player: Player, facts: Facts) =>
+  merchants
+    .filter((m) => isHere(m, player))
+    .map((m) => ({ id: m.id, name: m.name, closed: lockedReason(m.condition, facts) }));
+
+async function openShop(tx: Tx, player: Player, id: string) {
+  const merchant = merchants.find((m) => m.id === id);
+  if (!merchant || !isHere(merchant, player)) throw new HttpError(404, "Cette boutique n'est pas ici.");
+  const facts = await readFacts(tx, player);
+  const closed = lockedReason(merchant.condition, facts);
+  if (closed) throw new HttpError(409, closed);
+  const known = await tx.query<{ recipe: string }>("SELECT recipe FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
+  const bought = await tx.query<{ product: string; quantity: number }>(
+    "SELECT product, quantity FROM purchases WHERE user_id = $1 AND merchant = $2 AND day = (now() AT TIME ZONE 'Europe/Paris')::date",
+    [player.user_id, id],
+  );
+  const recipes = new Set(known.rows.map((r) => r.recipe));
+  const state = (p: Product) => {
+    const today = bought.rows.find((r) => r.product === p.id)?.quantity ?? 0;
+    return {
+      owned: (p.type === "recipe" && recipes.has(p.id)) || (p.belonging !== null && facts.belongings.has(p.belonging)),
+      locked: lockedReason(p.condition, facts),
+      left: p.perDay === null ? null : Math.max(0, p.perDay - today),
+    };
+  };
+  const products = merchant.products.filter((p) => isTrue(p.visible, facts)).map((p) => ({ product: p, ...state(p) }));
+  return { merchant, products };
+}
+
+async function showShop(tx: Tx, player: Player, id: string) {
+  const { merchant, products } = await openShop(tx, player, id);
+  const { rows: [{ tokens, gold }] } = await tx.query<{ tokens: number; gold: number }>("SELECT tokens, gold FROM players WHERE user_id = $1", [player.user_id]);
+  const items = await readInventory(tx, player.user_id);
+  return {
+    id: merchant.id,
+    name: merchant.name,
+    intro: merchant.intro,
+    tokens,
+    gold,
+    products: products.map(({ product: p, ...state }) => ({
+      id: p.id,
+      item: p.type === "art" ? p.id : null,
+      name: p.name,
+      description: p.description,
+      tokens: p.tokens,
+      gold: p.gold,
+      quantity: p.quantity,
+      max: p.type === "art" ? p.max : 1,
+      ...state,
+    })),
+    buys: merchant.buys.filter((b) => (items[b.item] ?? 0) >= b.lot).map((b) => ({ ...b, stock: items[b.item] })),
+  };
+}
+
+/** Donne l'article et renvoie une phrase qui dit ce que le joueur a reçu. */
+async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<string> {
+  if (p.belonging) {
+    await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2)", [player.user_id, p.belonging]);
+    if (SPECIALS[p.id]?.pocket) {
+      if (player.belt_size >= MAX_POCKETS) throw new HttpError(409, "Votre ceinture a déjà toutes ses poches.");
+      await tx.query("UPDATE players SET belt_size = belt_size + 1 WHERE user_id = $1", [player.user_id]);
+    }
+    return p.name;
+  }
+  if (p.type === "recipe") {
+    await learnRecipe(tx, player.user_id, p.id);
+    return p.name;
+  }
+  if (p.type === "special") {
+    const [recipe] = await drawUnknownRecipes(tx, player, 1, { category: SPECIALS[p.id].category });
+    if (!recipe) throw new HttpError(409, "Vous possédez déjà toutes les recettes de ce genre.");
+    await learnRecipe(tx, player.user_id, recipe.id);
+    return `Recette : ${recipe.name}`;
+  }
+  await change(tx, player.user_id, { [p.id]: p.quantity * quantity }, cause);
+  return `${p.quantity * quantity} × ${p.name}`;
+}
+
+export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
+  const params = { type: "object", properties: { id: { type: "string", maxLength: 20 } } };
+  const order = (name: string) => ({
+    schema: {
+      params,
+      body: {
+        type: "object",
+        required: [name, "quantity"],
+        additionalProperties: false,
+        properties: { [name]: { type: "string", maxLength: 40 }, quantity: { type: "integer", minimum: 1, maximum: 1000 } },
+      },
+    },
+  });
+
+  app.get<{ Params: { id: string } }>("/api/shops/:id", { schema: { params } }, (request) =>
+    asPlayer(request, (tx, player) => showShop(tx, player, request.params.id)),
+  );
+
+  app.post<{ Params: { id: string }; Body: { product: string; quantity: number } }>("/api/shops/:id/buy", order("product"), (request) =>
+    asPlayer(request, async (tx, player) => {
+      const { id } = request.params;
+      const { quantity } = request.body;
+      const found = (await openShop(tx, player, id)).products.find((p) => p.product.id === request.body.product);
+      if (!found) throw new HttpError(404, "Cet article n'est pas en vente ici.");
+      const { product, owned, locked, left } = found;
+      if (owned) throw new HttpError(409, "Vous l'avez déjà.");
+      if (locked) throw new HttpError(409, locked);
+      if (quantity > (product.type === "art" ? product.max : 1)) throw new HttpError(422, `Pas plus de ${product.max} à la fois.`);
+      if (left !== null && quantity > left) throw new HttpError(409, "Il n'y en a plus pour aujourd'hui. Revenez demain !");
+      const cause = `shop:${id}:${product.id}`;
+      await change(tx, player.user_id, { tokens: -product.tokens * quantity, gold: -product.gold * quantity }, cause);
+      const received = await deliver(tx, player, product, quantity, cause);
+      await tx.query(
+        `INSERT INTO purchases (user_id, merchant, product, day, quantity) VALUES ($1, $2, $3, (now() AT TIME ZONE 'Europe/Paris')::date, $4)
+         ON CONFLICT (user_id, merchant, product, day) DO UPDATE SET quantity = purchases.quantity + excluded.quantity`,
+        [player.user_id, id, product.id, quantity],
+      );
+      return { received, shop: await showShop(tx, player, id) };
+    }),
+  );
+
+  /** `quantity` compte des lots : cinq potions vertes forment un seul lot. */
+  app.post<{ Params: { id: string }; Body: { item: string; quantity: number } }>("/api/shops/:id/sell", order("item"), (request) =>
+    asPlayer(request, async (tx, player) => {
+      const { id } = request.params;
+      const { item, quantity } = request.body;
+      const offer = (await openShop(tx, player, id)).merchant.buys.find((b) => b.item === item);
+      if (!offer) throw new HttpError(409, "Ce marchand ne reprend pas cet objet.");
+      const gold = offer.gold * quantity;
+      await change(tx, player.user_id, { [item]: -offer.lot * quantity, gold }, `sell:${id}`);
+      return { received: `${gold} kubors`, shop: await showShop(tx, player, id) };
+    }),
+  );
+}

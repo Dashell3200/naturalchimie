@@ -5,9 +5,12 @@ import { replay } from "../engine/replay.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { allowsBelt, gameConfig, placeName, RULES_VERSION } from "./places.ts";
-import { categoryName, drawGains, gradeName, prepareGrade, rankList, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { readFacts } from "./conditions.ts";
+import { allowsBelt, findPlace, gameConfig, placeName, playBlocker, RULES_VERSION } from "./places.ts";
+import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
+import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
@@ -88,6 +91,8 @@ export function registerPlays(
       grade: player.grade,
       gradeName: gradeName(player.grade),
       gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category: categoryName(category), description })) ?? null,
+      school: player.school === "gu" ? null : SCHOOLS[player.school],
+      energy: player.energy,
       place: placeName(player.place_id),
       activePlay: play ? publicPlay(play) : null,
     };
@@ -99,11 +104,14 @@ export function registerPlays(
     reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
     return {
       account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],
-      player: (await one("SELECT place_id, grade, xp, gold, tokens, belt_size, face FROM players WHERE user_id = $1"))[0],
+      player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face FROM players WHERE user_id = $1"))[0],
       inventory: await one("SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item"),
       belt: await one("SELECT position, item FROM belt_slots WHERE user_id = $1 ORDER BY position"),
       recipes: await one("SELECT recipe, known, uses FROM player_recipes WHERE user_id = $1 ORDER BY recipe"),
       ranks: await one("SELECT category, points FROM recipe_ranks WHERE user_id = $1 ORDER BY category"),
+      reputations: await one("SELECT school, points FROM reputations WHERE user_id = $1 ORDER BY school"),
+      belongings: await one("SELECT item, used_at FROM belongings WHERE user_id = $1 ORDER BY item"),
+      purchases: await one("SELECT merchant, product, day, quantity FROM purchases WHERE user_id = $1 ORDER BY day"),
       effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
       forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
       ledger: await one("SELECT item, delta, cause, created_at FROM ledger WHERE user_id = $1 ORDER BY id"),
@@ -119,6 +127,8 @@ export function registerPlays(
       // Un double clic retrouve la partie en cours et ne débite rien.
       const existing = await activePlay(tx, userId);
       if (existing) return existing;
+      const blocker = playBlocker(findPlace(player.place_id), await readFacts(tx, player));
+      if (blocker) throw new HttpError(409, blocker);
       if (player.tokens < 1) throw new HttpError(409, "Vous n'avez plus de pyram. Revenez demain !");
       const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
       await change(tx, userId, { tokens: -1 }, `play:${id}`);
@@ -140,9 +150,10 @@ export function registerPlays(
       "SELECT count(*) AS bonus FROM player_effects WHERE user_id = $1 AND effect = ANY($2) AND expires_at > now()",
       [userId, SPIRIT_EFFECTS],
     );
-    const gains = drawGains(game.state, player.grade, play.place_id, Math.min(1, spirit.bonus));
+    const gains = drawGains(game.state, player, play.place_id, Math.min(1, spirit.bonus));
     await returnBelt(tx, userId, play, game);
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
+    await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
     await prepareGrade(tx, userId);
     return tx.query<PlayRow>(
       "UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, ended_at = now() WHERE id = $1 RETURNING *",
@@ -205,8 +216,8 @@ export function registerPlays(
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number }>(
-      "SELECT id, username, created_at, grade FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
+    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School }>(
+      "SELECT id, username, created_at, grade, school FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
       [request.params.username],
     );
     const user = rows[0];
@@ -227,6 +238,8 @@ export function registerPlays(
       since: user.created_at,
       grade: user.grade,
       gradeName: gradeName(user.grade),
+      school: user.school === "gu" ? null : SCHOOLS[user.school],
+      reputations: reputationList(await readReputations(db, user.id)),
       ranks: rankList(ranks.rows),
       games: stats.rows[0].games,
       best: stats.rows[0].best,

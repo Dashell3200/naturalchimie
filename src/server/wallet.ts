@@ -1,6 +1,8 @@
-import { type Tx } from "./db.ts";
+import type { FastifyRequest } from "fastify";
+import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName } from "./items.ts";
+import type { School } from "./schools.ts";
 
 /** Monnaies et expérience, rangées dans `players` ; le reste est dans `inventory_items`. */
 const CURRENCIES = { gold: "kubors", tokens: "pyrams", xp: "points d'expérience" };
@@ -17,6 +19,10 @@ export type Player = {
   gold: number;
   tokens: number;
   belt_size: number;
+  school: School;
+  schools_left: number;
+  /** Points de déplacement. */
+  energy: number;
   grade_choice: string[] | null;
   keeper_away_until: Date | null;
   face: number[];
@@ -53,7 +59,17 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
   }
 }
 
-/** Remet la réserve quotidienne à niveau, sans jamais retirer de pyram, et verrouille le joueur. */
+/** Trois points de déplacement par jour, comme dans l'archive, et un de plus avec les chaussettes anti ampoules. */
+const DAILY_ENERGY = 3;
+export async function maxEnergy(tx: Tx, userId: number): Promise<number> {
+  const { rowCount } = await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = 'morepa'", [userId]);
+  return DAILY_ENERGY + (rowCount ? 1 : 0);
+}
+/** Rend tous ses points de déplacement au joueur, sans jamais lui en retirer. */
+export const recover = async (tx: Tx, userId: number) =>
+  tx.query("UPDATE players SET energy = greatest(energy, $2) WHERE user_id = $1", [userId, await maxEnergy(tx, userId)]);
+
+/** Remet les pyrams et les points de déplacement du jour à niveau, sans jamais en retirer, et verrouille le joueur. */
 export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): Promise<Player> {
   const read = async () => (await tx.query<Player & { stale: boolean }>(
     `SELECT *, tokens_refilled_on < (now() AT TIME ZONE 'Europe/Paris')::date AS stale
@@ -64,8 +80,17 @@ export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): P
   if (!player.stale) return player;
   await tx.query("UPDATE players SET tokens_refilled_on = (now() AT TIME ZONE 'Europe/Paris')::date WHERE user_id = $1", [userId]);
   await change(tx, userId, { tokens: Math.max(0, dailyTokens - player.tokens) }, "daily");
+  await recover(tx, userId);
   return read();
 }
+
+/** Exécute une action dans une transaction, avec le joueur connecté et verrouillé. */
+export type AsPlayer = <T>(request: FastifyRequest, run: (tx: Tx, player: Player) => Promise<T>) => Promise<T>;
+export const actingAsPlayer = (db: Db, dailyTokens: number, requireUser: (request: FastifyRequest) => Promise<number>): AsPlayer =>
+  async (request, run) => {
+    const userId = await requireUser(request);
+    return transaction(db, async (tx) => run(tx, await lockPlayer(tx, userId, dailyTokens)));
+  };
 
 export async function readInventory(tx: Tx, userId: number): Promise<Quantities> {
   const { rows } = await tx.query<{ item: string; quantity: number }>(
