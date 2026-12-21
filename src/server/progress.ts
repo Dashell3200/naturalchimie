@@ -33,6 +33,8 @@ export const rankOf = (points: number) => {
   return { level, rank: RANKS[level], points, next: RANK_POINTS[level + 1] ?? null };
 };
 const CATEGORIES = { elem: "Élémentaire", morph: "Cosmétique", stupid: "Inutilité publique", cloth: "Vestimentaire", object: "Combat alchimique" };
+export const categoryName = (id: string) => CATEGORIES[id as keyof typeof CATEGORIES];
+
 export const rankList = (rows: { category: string; points: number }[]) =>
   Object.entries(CATEGORIES).map(([id, name]) => ({ id, category: name, ...rankOf(rows.find((r) => r.category === id)?.points ?? 0) }));
 

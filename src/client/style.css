@@ -83,15 +83,17 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .cauldron { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .pot { padding: 16px; border-radius: 14px; background: #1c2b25; border: 1px solid #45705c; display: grid; gap: 12px; align-content: start; justify-items: start; }
 .outcome:not(:empty) { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--plum-light); }
+.gain { display: flex; align-items: center; gap: 12px; }
 .recipes { list-style: none; margin: 0; padding: 0; }
-.recipes li { display: grid; grid-template-columns: 13rem 1fr auto; align-items: center; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-.recipes.detailed li { grid-template-columns: 1fr; padding: 14px 0; }
+.recipes > li { display: grid; grid-template-columns: 13rem 1fr auto; align-items: center; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.recipes.detailed > li { grid-template-columns: 1fr; padding: 14px 0; }
 .recipes small { display: block; }
 .recipes button, .grade-choice button { background: var(--plum-light); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
 .buy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .ranks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 24px; margin: 0; }
 .ranks div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
-.ranks dd { margin: 0; font-weight: 700; }
+.ranks dd { margin: 0; font-weight: 700; text-align: right; }
+.ranks small { font-weight: 400; white-space: nowrap; }
 .gains, .grade-choice { display: grid; gap: 10px; justify-items: center; }
 .gains .item-list { justify-content: center; }
 .grade-choice button { width: 100%; text-align: left; }
@@ -116,7 +118,7 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .chain .item-icon { width: 100%; }
 .unknown { color: var(--muted); font-weight: 700; }
 .controls { display: none; }
-.game-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; }
+.game-foot { grid-column: 1 / -1; width: 0; min-width: 100%; /* le texte ne doit pas élargir la grille */ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; }
 
 @media (hover: none), (max-width: 720px) {
   .controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -131,9 +133,9 @@ progress { accent-color: var(--ember); vertical-align: middle; }
   .plays li { grid-template-columns: 44px 1fr auto; }
   .plays li > span:nth-of-type(2) { display: none; }
   .cauldron { grid-template-columns: 1fr; }
-  .recipes li { grid-template-columns: 1fr; justify-items: start; }
+  .recipes > li { grid-template-columns: 1fr; justify-items: start; }
   .game { grid-template-columns: auto minmax(84px, 110px); gap: 8px; }
-  .board { height: min(58dvh, calc((100vw - 140px) * 1.6)); }
+  .board { height: min(58dvh, calc((100vw - 156px) * 1.6)); }
   .game-side { gap: 8px; }
   .game-side .panel { padding: 8px; }
   .game-side h2 { font-size: .95rem; }

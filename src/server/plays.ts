@@ -6,7 +6,7 @@ import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { allowsBelt, gameConfig, placeName, RULES_VERSION } from "./places.ts";
-import { drawGains, gradeName, prepareGrade, rankList, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { categoryName, drawGains, gradeName, prepareGrade, rankList, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
 import { recipeById } from "./recipes.ts";
 import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
 
@@ -87,7 +87,7 @@ export function registerPlays(
       xpNeeded: xpNeeded(player.grade),
       grade: player.grade,
       gradeName: gradeName(player.grade),
-      gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category, description })) ?? null,
+      gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category: categoryName(category), description })) ?? null,
       place: placeName(player.place_id),
       activePlay: play ? publicPlay(play) : null,
     };

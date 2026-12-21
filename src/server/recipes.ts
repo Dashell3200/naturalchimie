@@ -88,8 +88,12 @@ export function parseResult(source: string): Result {
   throw new Error(`résultat inconnu : ${source}`);
 }
 
+// Couleurs des tenues citées dans les descriptions. Celles des écoles arriveront avec elles (étape 3).
+const GUILD_COLORS = ["blanc", "gris", "beige", "marron"];
+
 export const recipes: Recipe[] = readData<(Omit<Recipe, "result"> & { result: string })[]>("recipes").map((r) => ({
   ...r,
+  description: r.description.replace(/::c_(\d)::/g, (_, i) => GUILD_COLORS[Number(i)]),
   result: parseResult(r.result),
 }));
 export const recipeById = new Map(recipes.map((r) => [r.id, r]));

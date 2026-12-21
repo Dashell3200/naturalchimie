@@ -58,7 +58,7 @@ export function InventoryPage() {
           <>
             <h2>{item.name}</h2>
             <p>{item.description}</p>
-            {item.help && <p className="hint">{item.help}</p>}
+            {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
             {item.playable && bag.belt.map((worn, i) => (
               <button key={i} className="primary" disabled={worn === item.id} onClick={() => fill(i, item.id)}>
                 {worn === item.id ? "Dans la ceinture" : bag.belt.length > 1 ? `Mettre dans la poche ${i + 1}` : "Mettre dans la ceinture"}

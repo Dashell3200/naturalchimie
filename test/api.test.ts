@@ -335,6 +335,10 @@ describe("ceinture", () => {
 describe("chaudron", () => {
   const cauldron = (call: any, ingredients: Quantities) => call("POST", "/api/cauldron", { ingredients });
 
+  it("ne laisse aucune variable de l'archive dans les descriptions", () => {
+    expect(recipes.filter((r) => /::/.test(r.description + r.flavor + r.name)).map((r) => r.id)).toEqual([]);
+  });
+
   it("réussit la première recette avec la dotation de départ", async () => {
     const call = await player();
     const { status, body } = await cauldron(call, { "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 2 });
@@ -342,7 +346,7 @@ describe("chaudron", () => {
     expect(body).toMatchObject({ success: true, recipe: "Chlorophyzzz", confiscated: false, result: { items: { "Elt(4)": 1 } } });
     expect((await call("GET", "/api/inventory")).body.items).toEqual({ "Elt(4)": 1 });
     const { body: grimoire } = await call("GET", "/api/grimoire");
-    expect(grimoire).toMatchObject({ total: 269, recipes: [{ id: "feuila", uses: 1 }] });
+    expect(grimoire).toMatchObject({ total: 269, recipes: [{ id: "feuila", category: "Élémentaire", uses: 1 }] });
     expect(grimoire.ranks[0]).toMatchObject({ category: "Élémentaire", points: 1, level: 0 });
     await expectBalancedLedger();
   });

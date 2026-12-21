@@ -72,7 +72,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           {result.gains && (
             <div className="gains">
               <h2>Votre récolte</h2>
-              <p>{result.gains.xp} points d'expérience et {formatNumber(result.gains.gold)} kubors</p>
+              <p>{plural(result.gains.xp, "point")} d'expérience et {formatNumber(result.gains.gold)} kubors</p>
               <ItemList items={result.gains.items} />
             </div>
           )}

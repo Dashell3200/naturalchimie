@@ -5,7 +5,7 @@ import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
 import { elements, itemInfo, itemName } from "./items.ts";
-import { drawUnknownRecipes, learnRecipe, prepareGrade, rankChance, rankList, rankOf, xpNeeded } from "./progress.ts";
+import { categoryName, drawUnknownRecipes, learnRecipe, prepareGrade, rankChance, rankList, rankOf, xpNeeded } from "./progress.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
 
@@ -13,10 +13,6 @@ const HOUR_MS = 3_600_000;
 const SPIRIT_HOURS: Record<string, number> = { pkav: 120, apav: 720, gmav: 720, jzav: 720, skav: 720 };
 /** Nombre d'exemplaires d'un même objet dans la ceinture. */
 const beltLimit = (item: string) => ({ Empty: 4, PolarBomb: 2 })[item] ?? 1;
-
-// Couleurs des tenues citées dans les recettes. Celles des écoles arriveront avec elles (étape 3).
-const GUILD_COLORS = ["blanc", "gris", "beige", "marron"];
-const describe = (text: string) => text.replace(/::c_(\d)::/g, (_, i) => GUILD_COLORS[Number(i)]);
 
 for (const { result } of recipes) {
   // Une erreur dans les données doit arrêter le serveur au démarrage, pas une recette en cours.
@@ -193,7 +189,7 @@ export function registerAlchemy(app: FastifyInstance, db: Db, config: ServerConf
           .map(({ recipe: id, uses }) => {
             const recipe = recipeById.get(id)!;
             const { name, category, description, flavor, needs } = recipe;
-            return { id, name, category, description: describe(description), flavor, needs, uses, forbidden: isForbidden(recipe, null), rankChance: rankChance(uses) };
+            return { id, name, category: categoryName(category), description, flavor, needs, uses, forbidden: isForbidden(recipe, null), rankChance: rankChance(uses) };
           })
           .sort((a, b) => a.name.localeCompare(b.name, "fr")),
       };

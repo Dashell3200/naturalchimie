@@ -32,6 +32,7 @@ export class Board {
   #col = 2;
   #rotation = 0;
   #option = 0;
+  #wanted: number | null = null;
   #busy = true;
   #destroyed = false;
   #ready = false;
@@ -102,7 +103,11 @@ export class Board {
 
   use(slot: number) {
     const { choice, belt } = this.#game.state;
-    if (this.#busy || choice || !belt[slot]) return;
+    if (choice || !belt[slot]) return;
+    if (this.#busy) {
+      this.#wanted = slot; // servi dès la fin de l'animation
+      return;
+    }
     playAction(this.#game, encodeUse(slot));
     this.#onAction(encodeUse(slot));
     this.#onChange(false);
@@ -138,6 +143,9 @@ export class Board {
     }
     this.#busy = over;
     this.#onChange(true);
+    const wanted = this.#wanted;
+    this.#wanted = null;
+    if (wanted !== null) this.use(wanted);
   }
 
   readonly #onPointer = (event: PointerEvent) => {

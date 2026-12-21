@@ -155,7 +155,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         {error && <p role="alert" className="error">{error}</p>}
         <p className="hint">
           Flèches gauche et droite pour déplacer, haut pour tourner, bas pour lâcher.
-          {view.belt.length > 0 && " Touche 1 pour sortir l'objet de la ceinture."}
+          {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}
         </p>
         {!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}
       </div>

@@ -98,10 +98,9 @@ function Outcome({ outcome }: { outcome: CauldronOutcome }) {
   return (
     <>
       <h2>{recipe}</h2>
-      <p>{result.text}</p>
-      {Object.keys(items).length > 0 && <ItemList items={items} />}
+      <div className="gain">{Object.keys(items).map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{result.text}</p></div>
       {confiscated && <p className="error">Recette interdite : le gardien des chaudrons a confisqué le résultat.</p>}
-      {rankUp && <p><strong>Nouveau rang en {rankUp.category} : {rankUp.rank}</strong></p>}
+      {rankUp && <p><strong>Vous montez en rang : {rankUp.rank} ({rankUp.category})</strong></p>}
     </>
   );
 }
