@@ -4,6 +4,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
+import { randomFace } from "./face.ts";
+import { welcome } from "./progress.ts";
 
 const SESSION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -80,9 +82,10 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
         const { id } = rows[0];
         await tx.query("INSERT INTO identities (user_id, provider, subject, password_hash) VALUES ($1, 'password', $2, $3)", [id, String(id), passwordHash]);
         await tx.query(
-          "INSERT INTO players (user_id, tokens, tokens_refilled_on) VALUES ($1, $2, (now() AT TIME ZONE 'Europe/Paris')::date)",
-          [id, config.dailyTokens],
+          "INSERT INTO players (user_id, tokens, tokens_refilled_on, face) VALUES ($1, 0, (now() AT TIME ZONE 'Europe/Paris')::date, $2)",
+          [id, randomFace()],
         );
+        await welcome(tx, id, config.dailyTokens);
         return id;
       });
       await openSession(reply, userId);

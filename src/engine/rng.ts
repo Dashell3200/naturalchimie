@@ -22,7 +22,7 @@ export function createRng(seedHex: string): Rng {
 /** Tirage pondéré, équivalent de Const.randomProbs dans le jeu d'origine. */
 export function pickWeighted(rng: Rng, weights: readonly number[]): number {
   const total = weights.reduce((sum, w) => sum + w, 0);
-  if (total <= 0) throw new Error("poids invalides");
+  if (!(total > 0)) throw new Error("poids invalides");
   let n = rng.next(total);
   let i = 0;
   while (n >= weights[i]) n -= weights[i++];

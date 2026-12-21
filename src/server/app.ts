@@ -4,6 +4,7 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
+import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
@@ -41,6 +42,7 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
 
   const { requireUser } = registerAuth(app, db, config);
   registerPlays(app, db, config, requireUser);
+  registerAlchemy(app, db, config, requireUser);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

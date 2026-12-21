@@ -1,23 +1,27 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { GameConfig } from "../engine/game.ts";
+import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { gameConfig, placeName, RULES_VERSION } from "./places.ts";
+import { allowsBelt, gameConfig, placeName, RULES_VERSION } from "./places.ts";
+import { drawGains, gradeName, prepareGrade, rankList, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { recipeById } from "./recipes.ts";
+import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
 
-const MAX_DROPS = 20_000;
+const MAX_ACTIONS = 20_000;
 
 type PlayRow = {
   id: number;
   place_id: string;
   config: GameConfig;
   seed: string;
-  drops: string;
+  actions: string;
   status: "active" | "finished" | "abandoned";
   score: number | null;
   level: number | null;
+  gains: Gains | null;
 };
 
 const publicPlay = (p: PlayRow) => ({
@@ -25,28 +29,34 @@ const publicPlay = (p: PlayRow) => ({
   place: placeName(p.place_id),
   config: p.config,
   seed: p.seed,
-  drops: p.drops,
+  actions: p.actions,
   status: p.status,
   score: p.score,
   level: p.level,
+  gains: p.gains,
 });
-
-/** Remet la réserve quotidienne à niveau, sans jamais retirer de pyram, et verrouille le joueur. */
-async function lockPlayer(tx: Tx, userId: number, dailyTokens: number) {
-  await tx.query(
-    `UPDATE players SET tokens = greatest(tokens, $2), tokens_refilled_on = (now() AT TIME ZONE 'Europe/Paris')::date
-     WHERE user_id = $1 AND tokens_refilled_on < (now() AT TIME ZONE 'Europe/Paris')::date`,
-    [userId, dailyTokens],
-  );
-  const { rows } = await tx.query<{ tokens: number; place_id: string }>(
-    "SELECT tokens, place_id FROM players WHERE user_id = $1 FOR UPDATE",
-    [userId],
-  );
-  return rows[0];
-}
 
 const activePlay = async (db: Db | Tx, userId: number) =>
   (await db.query<PlayRow>("SELECT * FROM plays WHERE user_id = $1 AND status = 'active'", [userId])).rows[0];
+
+const count = (items: (string | null)[]): Quantities => {
+  const quantities: Quantities = {};
+  for (const item of items) if (item) quantities[item] = (quantities[item] ?? 0) + 1;
+  return quantities;
+};
+const negate = (quantities: Quantities): Quantities => Object.fromEntries(Object.entries(quantities).map(([item, n]) => [item, -n]));
+
+/** Sort de l'inventaire les objets de la ceinture ; ceux qui ne servent pas reviennent à la fin de la partie. */
+async function takeBelt(tx: Tx, player: Player, cause: string): Promise<string[]> {
+  if (!allowsBelt(player.place_id)) return [];
+  const stock = await readInventory(tx, player.user_id);
+  const taken = (await readBelt(tx, player)).filter((item): item is string => item !== null && (stock[item] = (stock[item] ?? 0) - 1) >= 0);
+  await change(tx, player.user_id, negate(count(taken)), cause);
+  return taken;
+}
+
+const returnBelt = (tx: Tx, userId: number, play: PlayRow, game: Game) =>
+  change(tx, userId, count(game.state.belt), `belt:${play.id}`);
 
 export function registerPlays(
   app: FastifyInstance,
@@ -65,12 +75,19 @@ export function registerPlays(
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
     const player = await transaction(db, (tx) => lockPlayer(tx, userId, config.dailyTokens));
+    const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
     const { rows } = await db.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
     const play = await activePlay(db, userId);
     return {
       username: rows[0].username,
       tokens: player.tokens,
       dailyTokens: config.dailyTokens,
+      gold: player.gold,
+      xp: player.xp,
+      xpNeeded: xpNeeded(player.grade),
+      grade: player.grade,
+      gradeName: gradeName(player.grade),
+      gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category, description })) ?? null,
       place: placeName(player.place_id),
       activePlay: play ? publicPlay(play) : null,
     };
@@ -82,9 +99,16 @@ export function registerPlays(
     reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
     return {
       account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],
-      player: (await one("SELECT place_id, grade, xp, gold, tokens FROM players WHERE user_id = $1"))[0],
+      player: (await one("SELECT place_id, grade, xp, gold, tokens, belt_size, face FROM players WHERE user_id = $1"))[0],
+      inventory: await one("SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item"),
+      belt: await one("SELECT position, item FROM belt_slots WHERE user_id = $1 ORDER BY position"),
+      recipes: await one("SELECT recipe, known, uses FROM player_recipes WHERE user_id = $1 ORDER BY recipe"),
+      ranks: await one("SELECT category, points FROM recipe_ranks WHERE user_id = $1 ORDER BY category"),
+      effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
+      forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
+      ledger: await one("SELECT item, delta, cause, created_at FROM ledger WHERE user_id = $1 ORDER BY id"),
       sessions: await one("SELECT created_at, expires_at FROM sessions WHERE user_id = $1"),
-      plays: await one("SELECT place_id, drops, status, score, level, started_at, ended_at FROM plays WHERE user_id = $1 ORDER BY id"),
+      plays: await one("SELECT place_id, actions, status, score, level, gains, started_at, ended_at FROM plays WHERE user_id = $1 ORDER BY id"),
     };
   });
 
@@ -96,43 +120,63 @@ export function registerPlays(
       const existing = await activePlay(tx, userId);
       if (existing) return existing;
       if (player.tokens < 1) throw new HttpError(409, "Vous n'avez plus de pyram. Revenez demain !");
-      await tx.query("UPDATE players SET tokens = tokens - 1 WHERE user_id = $1", [userId]);
+      const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
+      await change(tx, userId, { tokens: -1 }, `play:${id}`);
+      const belt = await takeBelt(tx, player, `belt:${id}`);
       const { rows } = await tx.query<PlayRow>(
-        "INSERT INTO plays (user_id, place_id, rules_version, config, seed) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-        [userId, player.place_id, RULES_VERSION, gameConfig(player.place_id), randomBytes(16).toString("hex")],
+        `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed)
+         OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [id, userId, player.place_id, RULES_VERSION, gameConfig(player.place_id, belt), randomBytes(16).toString("hex")],
       );
       return rows[0];
     });
     return reply.code(201).send(publicPlay(play));
   });
 
-  /** Ajoute des coups. `from` est leur position, ce qui rend un nouvel envoi sans effet. */
-  app.post<{ Params: { id: number }; Body: { from: number; drops: string } }>(
-    "/api/plays/:id/drops",
+  /** Ferme la partie et donne ses gains, une seule fois : la ligne de la partie est verrouillée. */
+  const finish = async (tx: Tx, userId: number, play: PlayRow, actions: string, game: Game) => {
+    const player = await lockPlayer(tx, userId, config.dailyTokens);
+    const { rows: [spirit] } = await tx.query<{ bonus: number }>(
+      "SELECT count(*) AS bonus FROM player_effects WHERE user_id = $1 AND effect = ANY($2) AND expires_at > now()",
+      [userId, SPIRIT_EFFECTS],
+    );
+    const gains = drawGains(game.state, player.grade, play.place_id, Math.min(1, spirit.bonus));
+    await returnBelt(tx, userId, play, game);
+    await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
+    await prepareGrade(tx, userId);
+    return tx.query<PlayRow>(
+      "UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, ended_at = now() WHERE id = $1 RETURNING *",
+      [play.id, actions, game.state.score, game.state.level, gains],
+    );
+  };
+
+  /** Ajoute des actions. `from` est leur position, ce qui rend un nouvel envoi sans effet. */
+  app.post<{ Params: { id: number }; Body: { from: number; actions: string } }>(
+    "/api/plays/:id/actions",
     {
       schema: {
         params: idParam,
         body: {
           type: "object",
-          required: ["from", "drops"],
+          required: ["from", "actions"],
           additionalProperties: false,
-          properties: { from: { type: "integer", minimum: 0 }, drops: { type: "string", pattern: "^[A-X]{1,500}$" } },
+          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: "^[A-Xa-k1-4]{1,500}$" } },
         },
       },
     },
     async (request) => {
       const userId = await requireUser(request);
-      const { from, drops } = request.body;
+      const { from, actions } = request.body;
       return transaction(db, async (tx) => {
         const play = await lockPlay(tx, userId, request.params.id);
-        const known = play.drops.slice(from, from + drops.length);
-        if (from > play.drops.length || !drops.startsWith(known)) {
+        const known = play.actions.slice(from, from + actions.length);
+        if (from > play.actions.length || !actions.startsWith(known)) {
           throw new HttpError(409, "Cette partie a continué ailleurs. Rechargez la page.");
         }
-        const all = play.drops.slice(0, from) + drops;
-        if (all.length <= play.drops.length) return publicPlay(play);
+        const all = play.actions.slice(0, from) + actions;
+        if (all.length <= play.actions.length) return publicPlay(play);
         if (play.status !== "active") throw new HttpError(409, "Cette partie est terminée.");
-        if (all.length > MAX_DROPS) throw new HttpError(422, "Partie trop longue.");
+        if (all.length > MAX_ACTIONS) throw new HttpError(422, "Partie trop longue.");
 
         let game;
         try {
@@ -140,13 +184,9 @@ export function registerPlays(
         } catch {
           throw new HttpError(422, "Coup refusé par le serveur.");
         }
-        const { over, score, level } = game.state;
-        const { rows } = await tx.query<PlayRow>(
-          over
-            ? "UPDATE plays SET drops = $2, status = 'finished', score = $3, level = $4, ended_at = now() WHERE id = $1 RETURNING *"
-            : "UPDATE plays SET drops = $2 WHERE id = $1 RETURNING *",
-          over ? [play.id, all, score, level] : [play.id, all],
-        );
+        const { rows } = game.state.over
+          ? await finish(tx, userId, play, all, game)
+          : await tx.query<PlayRow>("UPDATE plays SET actions = $2 WHERE id = $1 RETURNING *", [play.id, all]);
         return publicPlay(rows[0]);
       });
     },
@@ -157,19 +197,22 @@ export function registerPlays(
     return transaction(db, async (tx) => {
       const play = await lockPlay(tx, userId, request.params.id);
       if (play.status !== "active") return publicPlay(play);
+      await lockPlayer(tx, userId, config.dailyTokens);
+      await returnBelt(tx, userId, play, replay(play.config, play.seed, play.actions));
       const { rows } = await tx.query<PlayRow>("UPDATE plays SET status = 'abandoned', ended_at = now() WHERE id = $1 RETURNING *", [play.id]);
       return publicPlay(rows[0]);
     });
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date }>(
-      "SELECT id, username, created_at FROM users WHERE lower(username) = lower($1)",
+    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number }>(
+      "SELECT id, username, created_at, grade FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
       [request.params.username],
     );
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
-    const [stats, recent] = await Promise.all([
+    const [ranks, stats, recent] = await Promise.all([
+      db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
       db.query<{ games: number; best: number | null }>(
         "SELECT count(*) AS games, max(score) AS best FROM plays WHERE user_id = $1 AND status = 'finished'",
         [user.id],
@@ -182,6 +225,9 @@ export function registerPlays(
     return {
       username: user.username,
       since: user.created_at,
+      grade: user.grade,
+      gradeName: gradeName(user.grade),
+      ranks: rankList(ranks.rows),
       games: stats.rows[0].games,
       best: stats.rows[0].best,
       recent: recent.rows.map((p) => ({

@@ -1,18 +1,24 @@
-import { Game, maxCol, WIDTH, type Drop, type GameConfig } from "./game.ts";
+import { Game, type Drop, type GameConfig, type Step } from "./game.ts";
+import { HEIGHT, WIDTH } from "./grid.ts";
 
-/** Un coup tient en une lettre, de A à X : rotation × 6 + colonne. */
+/** Une action tient en un caractère : A à X pour un lâcher, a à k pour un choix, 1 à 4 pour un objet de la ceinture. */
 export const encodeDrop = ({ col, rotation }: Drop) => String.fromCharCode(65 + rotation * WIDTH + col);
+export const encodeChoice = (option: number) => String.fromCharCode(97 + option);
+export const encodeUse = (slot: number) => String(slot + 1);
 
-export function decodeDrop(letter: string): Drop {
-  const n = letter.charCodeAt(0) - 65;
-  const drop = { col: n % WIDTH, rotation: Math.floor(n / WIDTH) };
-  if (!(n >= 0 && n < WIDTH * 4) || drop.col > maxCol(drop.rotation)) throw new Error("coup invalide");
-  return drop;
+export function playAction(game: Game, action: string): Step[] {
+  const drop = action.charCodeAt(0) - 65;
+  if (drop >= 0 && drop < WIDTH * 4) return game.drop({ col: drop % WIDTH, rotation: Math.floor(drop / WIDTH) });
+  const option = action.charCodeAt(0) - 97;
+  if (option >= 0 && option < HEIGHT) return game.choose(option);
+  if (!/^[1-4]$/.test(action)) throw new Error("action invalide");
+  game.use(Number(action) - 1);
+  return [];
 }
 
-/** Rejoue une partie depuis le début. Lève une erreur si un coup est interdit. */
-export function replay(config: GameConfig, seed: string, drops: string): Game {
+/** Rejoue une partie depuis le début. Lève une erreur si une action est interdite. */
+export function replay(config: GameConfig, seed: string, actions: string): Game {
   const game = new Game(config, seed);
-  for (const letter of drops) game.drop(decodeDrop(letter));
+  for (const action of actions) playAction(game, action);
   return game;
 }

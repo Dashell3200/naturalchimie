@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, messageOf, type Me } from "./api.ts";
+import { formatNumber, plural } from "./items.tsx";
 import { Account } from "./pages/Account.tsx";
+import { CauldronPage } from "./pages/Cauldron.tsx";
+import { GrimoirePage } from "./pages/Grimoire.tsx";
+import { InventoryPage } from "./pages/Inventory.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
@@ -39,6 +43,9 @@ export function App() {
     if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
+    if (path === "/inventaire") return <InventoryPage />;
+    if (path === "/chaudron") return <CauldronPage refresh={refresh} />;
+    if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
     return <PlayPage me={me} refresh={refresh} />;
   };
 
@@ -48,7 +55,12 @@ export function App() {
         <Link href="/" className="logo">Naturalchimie</Link>
         {me && (
           <nav>
-            <span className="tokens">{me.tokens} pyram{me.tokens > 1 ? "s" : ""}</span>
+            <Link href="/">Jouer</Link>
+            <Link href="/inventaire">Inventaire</Link>
+            <Link href="/chaudron">Chaudron</Link>
+            <Link href="/grimoire">Grimoire</Link>
+            <span className="tokens">{plural(me.tokens, "pyram")}</span>
+            <span className="tokens">{formatNumber(me.gold)} kubors</span>
             <Link href={`/joueur/${me.username}`}>{me.username}</Link>
             <Link href="/compte">Compte</Link>
             <button className="link" onClick={logout}>Déconnexion</button>
