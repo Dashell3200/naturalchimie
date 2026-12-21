@@ -1,0 +1,54 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
+import fastifyStatic from "@fastify/static";
+import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
+import { registerAuth } from "./auth.ts";
+import type { ServerConfig } from "./config.ts";
+import type { Db } from "./db.ts";
+import { HttpError } from "./errors.ts";
+import { registerPlays } from "./plays.ts";
+
+export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
+  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, ...options });
+
+  app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
+    if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
+    const status = error.statusCode ?? 500;
+    if (status === 429) return reply.code(429).send({ error: "Trop de tentatives. Réessayez dans quelques minutes." });
+    if (status < 500) return reply.code(status).send({ error: "Requête invalide." });
+    request.log.error(error);
+    return reply.code(500).send({ error: "Une erreur est survenue. Réessayez." });
+  });
+
+  app.addHook("onRequest", async (request, reply) => {
+    reply.headers({
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin",
+      "x-frame-options": "DENY",
+    });
+    if (request.url.startsWith("/api/")) reply.header("cache-control", "no-store");
+    // Un autre site ne doit pas pouvoir agir au nom d'un joueur connecté.
+    const { origin } = request.headers;
+    if (request.method !== "GET" && request.method !== "HEAD" && origin && origin !== config.origin) {
+      throw new HttpError(403, "Origine refusée.");
+    }
+  });
+
+  await app.register(cookie);
+  await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
+
+  const { requireUser } = registerAuth(app, db, config);
+  registerPlays(app, db, config, requireUser);
+
+  const dist = join(import.meta.dirname, "../../dist");
+  const hasClient = existsSync(dist);
+  if (hasClient) await app.register(fastifyStatic, { root: dist });
+  app.setNotFoundHandler((request, reply) => {
+    const isPage = request.method === "GET" && !request.url.startsWith("/api/") && !/\.\w+$/.test(request.url);
+    if (hasClient && isPage) return reply.sendFile("index.html");
+    return reply.code(404).send({ error: "Introuvable." });
+  });
+  return app;
+}

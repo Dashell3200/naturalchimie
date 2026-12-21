@@ -1,0 +1,43 @@
+{
+  "name": "naturalchimie",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "CC-BY-NC-SA-4.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:server": "node --watch src/server/main.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "node src/server/main.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "convert": "node tools/convert-data.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/almendra": "^5.3.1",
+    "@node-rs/argon2": "^2.2.2",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "pixi.js": "^8.24.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fast-xml-parser": "^5.12.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
