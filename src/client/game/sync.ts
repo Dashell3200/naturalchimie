@@ -2,16 +2,16 @@ import { api, ApiError, messageOf, type Play } from "../api.ts";
 
 /** Envois encore en cours, y compris ceux d'une page déjà quittée. */
 const pending = new Set<Promise<void>>();
-export const pendingDrops = () => Promise.all(pending);
+export const pendingActions = () => Promise.all(pending);
 
 const RETRY_MS = [1000, 2000, 5000, 10000];
 
 export type SyncState = { status: "ok" | "retrying" } | { status: "failed"; message: string };
 
-/** Envoie les coups au serveur dans l'ordre, en réessayant après une coupure. */
-export class DropSync {
+/** Envoie les actions au serveur dans l'ordre, en réessayant après une coupure. */
+export class ActionSync {
   #sent: number;
-  #drops: string;
+  #actions: string;
   #running = false;
   readonly #play: Play;
   readonly #onState: (state: SyncState) => void;
@@ -19,14 +19,14 @@ export class DropSync {
 
   constructor(play: Play, onState: (state: SyncState) => void, onFinished: (play: Play) => void) {
     this.#play = play;
-    this.#drops = play.drops;
-    this.#sent = play.drops.length;
+    this.#actions = play.actions;
+    this.#sent = play.actions.length;
     this.#onState = onState;
     this.#onFinished = onFinished;
   }
 
   push(letter: string) {
-    this.#drops += letter;
+    this.#actions += letter;
     if (this.#running) return;
     const run = this.#run().finally(() => pending.delete(run));
     pending.add(run);
@@ -35,12 +35,12 @@ export class DropSync {
   async #run() {
     this.#running = true;
     let failures = 0;
-    while (this.#sent < this.#drops.length) {
+    while (this.#sent < this.#actions.length) {
       const from = this.#sent;
-      const drops = this.#drops.slice(from, from + 500);
+      const actions = this.#actions.slice(from, from + 500);
       try {
-        const play = await api<Play>("POST", `/api/plays/${this.#play.id}/drops`, { from, drops });
-        this.#sent = from + drops.length;
+        const play = await api<Play>("POST", `/api/plays/${this.#play.id}/actions`, { from, actions });
+        this.#sent = from + actions.length;
         if (failures) this.#onState({ status: "ok" });
         failures = 0;
         if (play.status === "finished") this.#onFinished(play);

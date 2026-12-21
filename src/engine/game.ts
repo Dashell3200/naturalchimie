@@ -1,61 +1,65 @@
 /**
- * Règles du mode normal, portées de Stage.hx, Group.hx et GameMode.hx (Motion Twin).
+ * Déroulement d'une partie en mode normal, porté de Stage.hx, Group.hx et GameMode.hx (Motion Twin).
  * Ce module ne dépend ni de l'affichage, ni de l'horloge, ni de Math.random :
  * le navigateur et le serveur obtiennent le même résultat à partir des mêmes coups.
  */
+import { dropOutcome, earlyEffect, landOutcome, nextChoice, pressedOutcome, type Choice, type Context, type Effect, type Outcome } from "./artefacts.ts";
+import {
+  applyGravity, cellPoints, CHAIN_LENGTH, copyGrid, EMPTY, emptyGrid, HEIGHT, isElement, LIMIT, occupied, WIDTH,
+  type Cell, type Fall, type Grid, type Placed, type Pos,
+} from "./grid.ts";
 import { createRng, pickWeighted, type Rng } from "./rng.ts";
+import { findCollaterals, findMerges, type Merge } from "./transmute.ts";
 
-export const WIDTH = 6;
-export const HEIGHT = 11;
-/** Une pièce posée à cette hauteur ou plus haut termine la partie. */
-export const LIMIT = 7;
-export const CHAIN_LENGTH = 12;
 const START_LEVEL = 3;
-const MIN_GROUP = 3;
 const COMBO_BONUS = 10;
 
-export const EMPTY = -1;
-/** Bloc neutre : ne se transmute pas, disparaît à côté d'une transmutation. */
-export const NEUTRAL = 100;
-/** Vide, bloc neutre ou position 0 à 11 dans la chaîne du lieu. */
-export type Cell = number;
-export type Grid = Cell[][];
-export type Pos = { x: number; y: number };
+/** Un groupe d'éléments, parfois mêlé d'objets gênants, ou un objet seul. */
+export type PieceKind = { weight: number } & ({ count: number; mixed: string | null } | { object: string });
 
 export type GameConfig = {
   /** Identifiants des 12 éléments de la chaîne. */
   chain: number[];
   /** Poids de tirage de chaque position de la chaîne. */
   weights: number[];
-  /** Pièces possibles : une paire, avec ou sans blocs neutres. */
-  pieces: { neutral: boolean; weight: number }[];
+  pieces: PieceKind[];
+  /** Objets magiques emportés à la ceinture. */
+  belt: string[];
 };
 
-/** Les deux cases de la paire ; `a` est à gauche à la rotation 0. */
-export type Piece = [a: Cell, b: Cell];
+/** De 1 à 4 cases ; à la rotation 0, les deux premières sont en bas, de gauche à droite. */
+export type Piece = Cell[];
 export type Drop = { col: number; rotation: number };
-export type Fall = { x: number; from: number; to: number; cell: Cell };
-export type Merge = { cells: Pos[]; target: Pos; from: Cell; to: Cell };
 export type Step =
   | { type: "fall"; falls: Fall[]; grid: Grid }
-  | { type: "merge"; merges: Merge[]; destroyed: Pos[]; grid: Grid };
+  | { type: "merge"; merges: Merge[]; destroyed: Pos[]; changed: Placed[]; grid: Grid }
+  | ({ type: "artefact"; by: Placed[]; grid: Grid } & Required<Pick<Outcome, "destroyed" | "moved" | "added" | "changed" | "path">>);
 
 export type GameState = {
   readonly config: GameConfig;
   grid: Grid;
   current: Piece;
-  next: Piece;
+  /** Pièces à venir ; la première est affichée. */
+  queue: Piece[];
   /** Nombre d'éléments débloqués, 3 au départ. */
   level: number;
   bonus: number;
   score: number;
-  drops: number;
   over: boolean;
+  effect: Effect | null;
+  /** Question en attente : la partie continue après `choose`. */
+  choice: Choice | null;
+  /** Objets encore disponibles ; null quand la poche est vidée. */
+  belt: (string | null)[];
+  /** Objets et éléments mis de côté pendant la partie. */
+  rewards: Record<string, number>;
 };
 
 export class Game {
   readonly state: GameState;
   readonly #rng: Rng;
+  #combo = 0;
+  #pending: { id: string; at: Pos; picks: number[] } | null = null;
 
   constructor(config: GameConfig, seed: string) {
     if (config.chain.length !== CHAIN_LENGTH || config.weights.length !== CHAIN_LENGTH) {
@@ -64,164 +68,235 @@ export class Game {
     this.#rng = createRng(seed);
     this.state = {
       config,
-      grid: Array.from({ length: WIDTH }, () => new Array<Cell>(HEIGHT).fill(EMPTY)),
-      current: [EMPTY, EMPTY],
-      next: [EMPTY, EMPTY],
+      grid: emptyGrid(),
+      current: [],
+      queue: [],
       level: START_LEVEL,
       bonus: 0,
       score: 0,
-      drops: 0,
       over: false,
+      effect: null,
+      choice: null,
+      belt: [...config.belt],
+      rewards: {},
     };
-    this.state.current = this.#drawPiece();
-    this.state.next = this.#drawPiece();
+    this.state.current = this.#drawPiece(false);
+    this.state.queue = [this.#drawPiece(true)];
   }
 
-  drop({ col, rotation }: Drop): Step[] {
+  drop(drop: Drop): Step[] {
     const s = this.state;
-    if (s.over) throw new Error("partie terminée");
-    const cells = pieceCells(s.current, { col, rotation });
+    this.#requireTurn();
+    const cells = pieceCells(s.current, drop);
     if (!cells) throw new Error("coup invalide");
 
+    this.#combo = -1;
+    const [first] = cells;
+    if (cells.length === 1 && typeof first.cell === "string") {
+      this.#pending = { id: first.cell, at: { x: first.x, y: first.y }, picks: [] };
+      const steps = this.#activate();
+      if (steps) return steps;
+    }
     for (const { x, y, cell } of cells) s.grid[x][y] = cell;
-    s.drops++;
+    return this.#settle([]);
+  }
 
-    const steps: Step[] = [];
-    let combo = 0;
+  /** Répond à la question posée par un objet magique. */
+  choose(option: number): Step[] {
+    const { choice } = this.state;
+    if (!choice || !this.#pending || !choice.options.includes(option)) throw new Error("choix invalide");
+    this.#pending.picks.push(option);
+    return this.#activate()!;
+  }
+
+  /** Sort un objet de la ceinture : il devient la prochaine pièce. */
+  use(slot: number): void {
+    const s = this.state;
+    this.#requireTurn();
+    const id = s.belt[slot];
+    if (!id) throw new Error("poche vide");
+    s.belt[slot] = null;
+    if (id === "RazKroll") s.queue = [this.#drawPiece(false)];
+    else s.queue.unshift([id]);
+  }
+
+  #requireTurn() {
+    if (this.state.over) throw new Error("partie terminée");
+    if (this.state.choice) throw new Error("un choix est attendu");
+  }
+
+  #context(): Context {
+    return { grid: this.state.grid, chain: this.state.config.chain, rng: this.#rng, drawElement: () => pickWeighted(this.#rng, this.#pool()) };
+  }
+
+  /** Joue un objet qui agit au lâcher. Null si l'objet tombe comme une pièce ordinaire. */
+  #activate(): Step[] | null {
+    const s = this.state;
+    const { id, at, picks } = this.#pending!;
+    s.choice = nextChoice(id, s.grid, picks);
+    if (s.choice) return [];
+    this.#pending = null;
+    const outcome = dropOutcome(id, at, this.#context(), picks);
+    if (!outcome) return null;
+    return this.#settle([this.#apply([{ ...at, cell: id }], [outcome])]);
+  }
+
+  #apply(by: Placed[], outcomes: Outcome[]): Step {
+    const s = this.state;
+    const destroyed = [...new Map(outcomes.flatMap((o) => o.destroyed ?? []).map((p) => [`${p.x},${p.y}`, p])).values()];
+    const changed = outcomes.flatMap((o) => o.changed ?? []).filter((c) => !destroyed.some((p) => p.x === c.x && p.y === c.y));
+    const moved = outcomes.flatMap((o) => o.moved ?? []).map((m) => ({ ...m, cell: s.grid[m.from.x][m.from.y] }));
+    const added = outcomes.flatMap((o) => o.added ?? []);
+
+    for (const p of destroyed) s.grid[p.x][p.y] = EMPTY;
+    for (const m of moved) s.grid[m.from.x][m.from.y] = EMPTY;
+    for (const { to, cell } of moved) s.grid[to.x][to.y] = cell;
+    for (const { x, y, cell } of [...added, ...changed]) s.grid[x][y] = cell;
+    for (const o of outcomes) {
+      o.rewards?.forEach((id) => this.#reward(id));
+      if (o.effect) s.effect = o.effect;
+    }
+    return {
+      type: "artefact", by, destroyed, changed, added, path: outcomes.flatMap((o) => o.path ?? []),
+      moved: moved.map(({ from, to }) => ({ from, to })), grid: copyGrid(s.grid),
+    };
+  }
+
+  #reward(id: string) {
+    this.state.rewards[id] = (this.state.rewards[id] ?? 0) + 1;
+  }
+
+  /** Chutes, déclenchements et transmutations jusqu'à ce que plus rien ne bouge. */
+  #settle(steps: Step[]): Step[] {
+    const s = this.state;
     for (;;) {
+      this.#combo++;
       const falls = applyGravity(s.grid);
       if (falls.length) steps.push({ type: "fall", falls, grid: copyGrid(s.grid) });
-      const step = this.#transmute();
+      const step = this.#land(falls) ?? this.#transmute();
       if (!step) break;
       steps.push(step);
-      combo++;
     }
 
-    s.bonus += Math.max(combo - 1, 0) * COMBO_BONUS;
-    s.score = s.bonus + gridPoints(s.grid);
+    s.bonus += Math.max(this.#combo - 1, 0) * COMBO_BONUS;
+    s.score = s.bonus + s.grid.flat().reduce<number>((sum, cell) => sum + cellPoints(cell), 0);
     s.over = s.grid.some((column) => column[LIMIT] !== EMPTY);
-    if (!s.over) {
-      s.current = s.next;
-      s.next = this.#drawPiece();
-    }
+    if (!s.over) this.#advance();
     return steps;
+  }
+
+  #land(falls: Fall[]): Step | null {
+    const { grid } = this.state;
+    const by: Placed[] = [];
+    const outcomes: Outcome[] = [];
+    const trigger = (placed: Placed, outcome: Outcome | null) => {
+      if (!outcome) return;
+      by.push(placed);
+      outcomes.push(outcome);
+    };
+    for (const { x, to, cell } of falls) {
+      if (grid[x][to - 1] === "Grenade(1)") trigger({ x, y: to - 1, cell: "Grenade(1)" }, pressedOutcome(grid, { x, y: to - 1 }));
+      if (typeof cell === "string") trigger({ x, y: to, cell }, landOutcome(cell, { x, y: to }, this.#context()));
+    }
+    return outcomes.length ? this.#apply(by, outcomes) : null;
   }
 
   #transmute(): Step | null {
     const s = this.state;
-    const merges: Merge[] = [];
-    const destroyed = new Map<string, Pos>();
-
-    for (const group of findGroups(s.grid)) {
-      const from = s.grid[group[0].x][group[0].y];
-      if (group.length < MIN_GROUP || from === CHAIN_LENGTH - 1) continue;
-      const target = group.reduce((t, p) => (p.y < t.y || (p.y === t.y && p.x < t.x) ? p : t));
-      merges.push({ cells: group, target, from, to: from + 1 });
-      for (const p of group) {
-        for (const n of neighbours(p)) {
-          if (s.grid[n.x][n.y] === NEUTRAL) destroyed.set(`${n.x},${n.y}`, n);
-        }
-      }
-    }
+    const { chain } = s.config;
+    const merges = findMerges(s.grid, { chain, reverse: s.effect?.kind === "reverse", double: s.effect?.kind === "double", rng: this.#rng });
     if (!merges.length) return null;
+    const collaterals = findCollaterals(s.grid, chain, merges);
 
-    for (const m of merges) {
-      for (const p of m.cells) s.grid[p.x][p.y] = EMPTY;
-      s.grid[m.target.x][m.target.y] = m.to;
-      if (m.to >= s.level && m.to < CHAIN_LENGTH) s.level++;
+    for (const p of merges.flatMap((m) => m.cells)) s.grid[p.x][p.y] = EMPTY;
+    for (const { target, from, to } of merges) {
+      s.grid[target.x][target.y] = to;
+      if (isElement(from) && isElement(to) && to >= s.level && to < CHAIN_LENGTH) s.level++;
     }
-    for (const p of destroyed.values()) s.grid[p.x][p.y] = EMPTY;
-    return { type: "merge", merges, destroyed: [...destroyed.values()], grid: copyGrid(s.grid) };
-  }
-
-  #drawPiece(): Piece {
-    const { weights, pieces } = this.state.config;
-    const pool = weights.slice(0, Math.min(this.state.level, CHAIN_LENGTH - 1));
-    const { neutral } = pieces[pickWeighted(this.#rng, pieces.map((p) => p.weight))];
-
-    let neutrals = 0;
-    const draw = (): Cell => {
-      if (!neutral) return pickWeighted(this.#rng, pool);
-      // Chaque bloc neutre déjà tiré rend le suivant moins probable.
-      const chance = Math.trunc(weights[0] / (neutrals + 1) ** 2);
-      const i = pickWeighted(this.#rng, [chance, ...pool]) - 1;
-      if (i >= 0) return i;
-      neutrals++;
-      return NEUTRAL;
+    for (const c of collaterals) {
+      s.grid[c.x][c.y] = c.to ?? EMPTY;
+      if (c.reward) this.#reward(c.cell);
+    }
+    return {
+      type: "merge",
+      merges,
+      destroyed: collaterals.filter((c) => c.to === null).map(({ x, y }) => ({ x, y })),
+      changed: collaterals.flatMap(({ x, y, to }) => (to === null ? [] : [{ x, y, cell: to }])),
+      grid: copyGrid(s.grid),
     };
-    const first = draw();
-    return [first, draw()];
   }
-}
 
-export const isVertical = (rotation: number) => rotation % 2 === 1;
-export const maxCol = (rotation: number) => WIDTH - (isVertical(rotation) ? 1 : 2);
-
-/** Cases occupées au-dessus de la grille au moment du lâcher, ou null si le coup sort du jeu. */
-export function pieceCells([a, b]: Piece, { col, rotation }: Drop) {
-  const valid = Number.isInteger(col) && Number.isInteger(rotation) && rotation >= 0 && rotation < 4;
-  if (!valid || col < 0 || col > maxCol(rotation)) return null;
-  const top = HEIGHT - 1;
-  switch (rotation) {
-    case 0: return [{ x: col, y: top, cell: a }, { x: col + 1, y: top, cell: b }];
-    case 1: return [{ x: col, y: top, cell: a }, { x: col, y: top - 1, cell: b }];
-    case 2: return [{ x: col + 1, y: top, cell: a }, { x: col, y: top, cell: b }];
-    default: return [{ x: col, y: top - 1, cell: a }, { x: col, y: top, cell: b }];
+  #advance() {
+    const s = this.state;
+    s.current = s.queue.shift()!;
+    if (s.effect) {
+      const left = s.effect.left - 1;
+      // Le daltonisme s'arrête un coup plus tôt : la pièce suivante est tirée d'avance.
+      s.effect = left < (s.effect.kind === "same" ? 1 : 0) ? null : { ...s.effect, left };
+    }
+    s.queue.push(this.#drawPiece(true));
+    const early = earlyEffect(s.current[0]);
+    if (early) s.queue = [this.#drawPiece(true, early)];
   }
-}
 
-/** Valeur d'un élément : 1, 3, 9, ... 177147. */
-export const cellPoints = (cell: Cell) => (cell >= 0 && cell < CHAIN_LENGTH ? 3 ** cell : 0);
+  #pool() {
+    return this.state.config.weights.slice(0, Math.min(this.state.level, CHAIN_LENGTH - 1));
+  }
 
-function gridPoints(grid: Grid): number {
-  return grid.flat().reduce((sum, cell) => sum + cellPoints(cell), 0);
-}
+  #drawPiece(withObjects: boolean, effect = this.state.effect): Piece {
+    const { weights, pieces } = this.state.config;
+    const piece = pieces[pickWeighted(this.#rng, pieces.map((p) => (withObjects || "count" in p ? p.weight : 0)))];
+    if ("object" in piece) return [piece.object === "Destroyer(null)" ? this.#randomDestroyer() : piece.object];
 
-function applyGravity(grid: Grid): Fall[] {
-  const falls: Fall[] = [];
-  grid.forEach((column, x) => {
-    let to = 0;
-    for (let from = 0; from < HEIGHT; from++) {
-      const cell = column[from];
-      if (cell === EMPTY) continue;
-      if (from !== to) {
-        column[to] = cell;
-        column[from] = EMPTY;
-        falls.push({ x, from, to, cell });
+    const pool = this.#pool();
+    const count = effect?.kind === "triple" ? 3 : effect?.kind === "quad" ? 4 : piece.count;
+    const only = effect?.kind === "same" ? pickWeighted(this.#rng, pool) : null;
+    let mixed = 0;
+    return Array.from({ length: count }, (): Cell => {
+      let element = 0;
+      if (piece.mixed) {
+        // Chaque objet déjà tiré rend le suivant moins probable.
+        const chance = Math.trunc(weights[0] / (mixed + 1) ** 2);
+        element = pickWeighted(this.#rng, [chance, ...pool]) - 1;
+        if (element < 0) {
+          if (mixed++ === 0 || piece.mixed !== "PolarBomb") return piece.mixed;
+          element = pickWeighted(this.#rng, pool);
+        }
+      } else {
+        element = pickWeighted(this.#rng, pool);
       }
-      to++;
+      return only ?? element;
+    });
+  }
+
+  #randomDestroyer(): string {
+    const { grid, config } = this.state;
+    const ids = [...new Set(occupied(grid).flatMap(({ cell }) => (isElement(cell) ? [config.chain[cell]] : [])))];
+    return `Destroyer(${ids.length ? ids[this.#rng.next(ids.length)] : this.#rng.next(4)})`;
+  }
+}
+
+/** Place de chaque case d'une pièce : colonne relative, puis ligne au-dessus de la plus basse. */
+export function pieceOffsets(piece: Piece, rotation: number): { dx: number; dy: number; cell: Cell }[] {
+  const big = piece.length > 2;
+  return piece.map((cell, i) => {
+    const even = i % 2 === 0;
+    switch (rotation) {
+      case 0: return { dx: even ? 0 : 1, dy: i > 1 ? 1 : 0, cell };
+      case 1: return { dx: i > 1 ? 1 : 0, dy: even ? 1 : 0, cell };
+      case 2: return { dx: even ? 1 : 0, dy: big && i < 2 ? 1 : 0, cell };
+      default: return { dx: big && i < 2 ? 1 : 0, dy: even ? 0 : 1, cell };
     }
   });
-  return falls;
 }
 
-function findGroups(grid: Grid): Pos[][] {
-  const seen = new Set<number>();
-  const groups: Pos[][] = [];
-  for (let x = 0; x < WIDTH; x++) {
-    for (let y = 0; y < HEIGHT; y++) {
-      const cell = grid[x][y];
-      if (cell === EMPTY || cell === NEUTRAL || seen.has(x * HEIGHT + y)) continue;
-      const group: Pos[] = [{ x, y }];
-      seen.add(x * HEIGHT + y);
-      for (const p of group) {
-        for (const n of neighbours(p)) {
-          const key = n.x * HEIGHT + n.y;
-          if (grid[n.x][n.y] !== cell || seen.has(key)) continue;
-          seen.add(key);
-          group.push(n);
-        }
-      }
-      groups.push(group);
-    }
-  }
-  return groups;
-}
+export const pieceWidth = (piece: Piece, rotation: number) =>
+  piece.length === 1 || (piece.length === 2 && rotation % 2 === 1) ? 1 : 2;
+export const maxCol = (piece: Piece, rotation: number) => WIDTH - pieceWidth(piece, rotation);
 
-function neighbours({ x, y }: Pos): Pos[] {
-  return [{ x: x - 1, y }, { x, y: y - 1 }, { x: x + 1, y }, { x, y: y + 1 }].filter(
-    (p) => p.x >= 0 && p.x < WIDTH && p.y >= 0 && p.y < HEIGHT,
-  );
+/** Cases occupées au-dessus de la grille au moment du lâcher, ou null si le coup sort du jeu. */
+export function pieceCells(piece: Piece, { col, rotation }: Drop): Placed[] | null {
+  const valid = Number.isInteger(col) && Number.isInteger(rotation) && rotation >= 0 && rotation < (piece.length === 1 ? 1 : 4);
+  if (!valid || col < 0 || col > maxCol(piece, rotation)) return null;
+  return pieceOffsets(piece, rotation).map(({ dx, dy, cell }) => ({ x: col + dx, y: HEIGHT - 2 + dy, cell }));
 }
-
-const copyGrid = (grid: Grid): Grid => grid.map((column) => [...column]);

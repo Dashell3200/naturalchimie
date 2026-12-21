@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api, messageOf } from "../api.ts";
-import { elementImage } from "../elements.ts";
+import { itemImage } from "../items.tsx";
 
 export function Welcome({ onSignedIn }: { onSignedIn: () => void }) {
   const [mode, setMode] = useState<"register" | "login">("register");
@@ -27,9 +27,9 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => void }) {
         <h1>Trois éléments identiques, une transmutation</h1>
         <p>Assemblez les éléments pour remonter la chaîne alchimique, de la potion verte à la pépite d'or.</p>
         <div className="recipe" aria-hidden="true">
-          {[0, 0, 0].map((id, i) => <img key={i} src={elementImage(id)} alt="" />)}
+          {[0, 0, 0].map((id, i) => <img key={i} src={itemImage(`Elt(${id})`)} alt="" />)}
           <span>→</span>
-          <img src={elementImage(1)} alt="" />
+          <img src={itemImage("Elt(1)")} alt="" />
         </div>
       </section>
 

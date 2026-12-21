@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { api, messageOf, useApi, type Bag } from "../api.ts";
+import { byOrder, isElementItem, ItemIcon, itemInfo } from "../items.tsx";
+import { Link } from "../router.tsx";
+
+export function InventoryPage() {
+  const { data: bag, setData: setBag, error, setError } = useApi<Bag>("/api/inventory");
+  const [selected, setSelected] = useState<string | null>(null);
+
+  if (!bag) return <section className="panel page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+
+  const fill = async (position: number, item: string | null) => {
+    try {
+      setBag(await api<Bag>("POST", "/api/belt", { position, item }));
+      setError("");
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  };
+
+  const ids = Object.keys(bag.items).sort(byOrder);
+  const groups = [
+    { title: "Éléments", ids: ids.filter(isElementItem) },
+    { title: "Objets", ids: ids.filter((id) => !isElementItem(id)) },
+  ];
+  const item = selected && bag.items[selected] ? itemInfo(selected) : null;
+  return (
+    <section className="panel page wide">
+      <h1>Inventaire</h1>
+      <h2>Ceinture</h2>
+      <p>Un objet rangé ici part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans l'inventaire.</p>
+      <div className="slots">
+        {bag.belt.map((id, i) => (
+          <div key={i} className="slot">
+            {id ? <ItemIcon id={id} /> : <span className="hint">Vide</span>}
+            {id && <span>{itemInfo(id).name}{!bag.items[id] && <small> (épuisé)</small>}</span>}
+            {id && <button className="link" onClick={() => fill(i, null)}>Retirer</button>}
+          </div>
+        ))}
+      </div>
+      {error && <p role="alert" className="error">{error}</p>}
+
+      {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/">Jouez une partie</Link> pour récolter des éléments.</p>}
+      {groups.filter((g) => g.ids.length).map((g) => (
+        <div key={g.title}>
+          <h2>{g.title}</h2>
+          <div className="item-grid">
+            {g.ids.map((id) => (
+              <button key={id} aria-pressed={id === selected} onClick={() => setSelected(id === selected ? null : id)}>
+                <ItemIcon id={id} /> <span className="quantity">{bag.items[id]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="item-details" aria-live="polite">
+        {item ? (
+          <>
+            <h2>{item.name}</h2>
+            <p>{item.description}</p>
+            {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
+            {item.playable && bag.belt.map((worn, i) => (
+              <button key={i} className="primary" disabled={worn === item.id} onClick={() => fill(i, item.id)}>
+                {worn === item.id ? "Dans la ceinture" : bag.belt.length > 1 ? `Mettre dans la poche ${i + 1}` : "Mettre dans la ceinture"}
+              </button>
+            ))}
+          </>
+        ) : (
+          ids.length > 0 && <p className="hint">Touchez un objet pour savoir à quoi il sert.</p>
+        )}
+      </div>
+    </section>
+  );
+}

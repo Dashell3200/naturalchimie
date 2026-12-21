@@ -5,9 +5,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée 15 Chouettes Timbres.",
-  "flavor": "Un exemple unique de recette sponsorisée ! [g]Oblitère[/g] a en effet été créée lors d'un concours de transmutation organisé par la Guilde et la société Chouettex. \nLa recette gagnante devenait de fait la propriété de Chouettex, tandis que l'alchimiste gagnant recevait des goodies de la compagnie à vie (une peluche par semaine). \nAu départ vendue à prix d'or par les boutiques Chouettex, les dirigeants se sont vite rendus compte que pouvoir s'affranchir de l'achat de carnets de chouettes timbres restait trop intéressant pour les consommateurs, quel que soit le prix de la recette. \n\"Oblitère\" a donc été retirée des boutiques. Mais en tant que recette officielle, elle peut encore être achetée auprès des gardiens des chaudrons. Une chance pour tous les alchimistes du royaume !",
+  "flavor": "Un exemple unique de recette sponsorisée ! Oblitère a en effet été créée lors d'un concours de transmutation organisé par la Guilde et la société Chouettex. La recette gagnante devenait de fait la propriété de Chouettex, tandis que l'alchimiste gagnant recevait des goodies de la compagnie à vie (une peluche par semaine). Au départ vendue à prix d'or par les boutiques Chouettex, les dirigeants se sont vite rendus compte que pouvoir s'affranchir de l'achat de carnets de chouettes timbres restait trop intéressant pour les consommateurs, quel que soit le prix de la recette. \"Oblitère\" a donc été retirée des boutiques. Mais en tant que recette officielle, elle peut encore être achetée auprès des gardiens des chaudrons. Une chance pour tous les alchimistes du royaume !",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -40,6 +41,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(11)",
@@ -72,6 +74,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -108,6 +111,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -148,6 +152,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -180,6 +185,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -221,6 +227,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -259,9 +266,10 @@
   "school": "ap",
   "category": "object",
   "description": "Crée un crux à vide. L'élément au choix définit l'élément ciblé par le crux.",
-  "flavor": "Le cruxaram est la toute première recette à avoir exploité la notion d'élément au choix. Suite à la redécouverte des Crux, l'envie de pouvoir créer facilement celui de son choix s'est vite imposée dans le royaume. \nHélas, créer une recette de crux pour chaque élément alchimique était une tâche un peu trop casse-pied et aucun alchimiste n'avait trop envie de s'y mettre.... Jusqu'à ce que Nestor Plaubin, alchimiste Audepint de son état, ait la lumineuse idée de laisser un élément de la recette au choix pour définir le crux demandé. \nApplaudissement général de toute la communauté alchimique.",
+  "flavor": "Le cruxaram est la toute première recette à avoir exploité la notion d'élément au choix. Suite à la redécouverte des Crux, l'envie de pouvoir créer facilement celui de son choix s'est vite imposée dans le royaume. Hélas, créer une recette de crux pour chaque élément alchimique était une tâche un peu trop casse-pied et aucun alchimiste n'avait trop envie de s'y mettre.... Jusqu'à ce que Nestor Plaubin, alchimiste Audepint de son état, ait la lumineuse idée de laisser un élément de la recette au choix pour définir le crux demandé. Applaudissement général de toute la communauté alchimique.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -307,6 +315,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -343,6 +352,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -379,6 +389,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -411,6 +422,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -447,6 +459,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -483,6 +496,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -515,6 +529,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -547,6 +562,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -583,6 +599,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -619,6 +636,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -651,6 +669,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -687,6 +706,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -727,6 +747,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -763,6 +784,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -799,6 +821,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -839,6 +862,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -879,6 +903,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -908,9 +933,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée une main du mentor.",
-  "flavor": "La recette [g]SerreManCinque[/g] n'est pas l'invention originale Jeezara. Il s'agit d'une déclinaison plus... politiquement correcte, pour permettre la validation d'une recette de main du mentor par la Guilde. \nAlors que Jeezara a plutôt l'habitude de garder ses découvertes secrètes, dans le cas de la main du mentor la demande était tellement forte (et les royalties promises tellement élevées) que l'école a fait une entorse à sa règle de non divulgation. \nLe procédé est parait-il plus coûteux que l'original mais sans douleur pour quiconque, ce qui a conduit à la validation de cette recette par la guilde. Elle a aussi permis de réduire énormément le nombre de cancres jeezaristes manchots. L'invention de cette recette a donc été applaudie des deux mains.",
+  "flavor": "La recette SerreManCinque n'est pas l'invention originale Jeezara. Il s'agit d'une déclinaison plus... politiquement correcte, pour permettre la validation d'une recette de main du mentor par la Guilde. Alors que Jeezara a plutôt l'habitude de garder ses découvertes secrètes, dans le cas de la main du mentor la demande était tellement forte (et les royalties promises tellement élevées) que l'école a fait une entorse à sa règle de non divulgation. Le procédé est parait-il plus coûteux que l'original mais sans douleur pour quiconque, ce qui a conduit à la validation de cette recette par la guilde. Elle a aussi permis de réduire énormément le nombre de cancres jeezaristes manchots. L'invention de cette recette a donc été applaudie des deux mains.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -944,9 +970,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée un Tejerkatum.",
-  "flavor": "Les recettes de l'antique confrérie \"Het\" sont le summum du rapport qualité/prix, mais elles sont hélas interdites par la guilde.\nLes habitudes sacrificielles des Hets sont la raison principale invoquée, mais le manque à gagner par la propagation de recettes aussi intéressantes n'y est certainement pas étranger non plus. \nOn peut noter que l'interdiction de [g]Het-Spirazaar[/g], qui permet de créer un Tejerkatum par le sacrifice d'un wombat, a été saluée comme une grande victoire pour la cause animale par la société geminite de protection du vivant poilu et cromignon.",
+  "flavor": "Les recettes de l'antique confrérie \"Het\" sont le summum du rapport qualité/prix, mais elles sont hélas interdites par la guilde. Les habitudes sacrificielles des Hets sont la raison principale invoquée, mais le manque à gagner par la propagation de recettes aussi intéressantes n'y est certainement pas étranger non plus. On peut noter que l'interdiction de Het-Spirazaar, qui permet de créer un Tejerkatum par le sacrifice d'un wombat, a été saluée comme une grande victoire pour la cause animale par la société geminite de protection du vivant poilu et cromignon.",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -980,9 +1007,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée une once de Dollyxir.",
-  "flavor": "[g]Val-Purliche[/g], aussi connue comme \"la recette de la honte\" pour Jeezara. Première recette créant le Dollyxir, c'est elle qui a été malencontreusement ébruitée par un étudiant, condamnant Jeezara à une médiatisation à outrance et à la distribution de cette recette secrète par la Guilde. \nLe scandale aurait pu en rester là si l'étudiant maladroit n'avait pas mystérieusement disparu peu de temps après. La réputation encore sulfureuse de Jeezara à l'époque a fait de l'école la coupable idéale de cette disparition. \nHélas, rien n'a pu être prouvé et la coupe des écoles suivante a fini par faire oublier cet épisode. Mais nul ne doute dans le royaume que le pauvre étudiant a fini dans une unité de recherche jeezariste particulièrement... désagréable.",
+  "flavor": "Val-Purliche, aussi connue comme \"la recette de la honte\" pour Jeezara. Première recette créant le Dollyxir, c'est elle qui a été malencontreusement ébruitée par un étudiant, condamnant Jeezara à une médiatisation à outrance et à la distribution de cette recette secrète par la Guilde. Le scandale aurait pu en rester là si l'étudiant maladroit n'avait pas mystérieusement disparu peu de temps après. La réputation encore sulfureuse de Jeezara à l'époque a fait de l'école la coupable idéale de cette disparition. Hélas, rien n'a pu être prouvé et la coupe des écoles suivante a fini par faire oublier cet épisode. Mais nul ne doute dans le royaume que le pauvre étudiant a fini dans une unité de recherche jeezariste particulièrement... désagréable.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -1016,9 +1044,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée un Aztèquéporteur.",
-  "flavor": "Formidablement pratique, l'Aztèquéporteur est issu d'une civilisation disparue voilà des siècles. Seule cette recette, qui permet d'en créer un pour un coût finalement modique, est parvenue jusqu'à nous.\nEn un sens ça tombe bien, car avec des inventions aussi fortiches cette civilisation nous aurait sûrement tous éclatés depuis longtemps.\nSelon les sources officielles, la recette Parmenator a été découverte au plus profond de la ziggourat d'or de la province de Yoruba. Depuis, les recherches se poursuivent dans toute cette région pour essayer de découvrir de nouvelles informations sur cette civilisation disparue. \nAu grand désespoir de l'école du coin, Jeezara détestant voir des curieux fouiner partout autour de chez elle. Il n'est donc pas rare de croiser des archéologues traîner un peu partout à Yoruba, et pas beaucoup plus rare de voir un mentor jeezariste en train de les insulter copieusement.",
+  "flavor": "Formidablement pratique, l'Aztèquéporteur est issu d'une civilisation disparue voilà des siècles. Seule cette recette, qui permet d'en créer un pour un coût finalement modique, est parvenue jusqu'à nous. En un sens ça tombe bien, car avec des inventions aussi fortiches cette civilisation nous aurait sûrement tous éclatés depuis longtemps. Selon les sources officielles, la recette Parmenator a été découverte au plus profond de la ziggourat d'or de la province de Yoruba. Depuis, les recherches se poursuivent dans toute cette région pour essayer de découvrir de nouvelles informations sur cette civilisation disparue. Au grand désespoir de l'école du coin, Jeezara détestant voir des curieux fouiner partout autour de chez elle. Il n'est donc pas rare de croiser des archéologues traîner un peu partout à Yoruba, et pas beaucoup plus rare de voir un mentor jeezariste en train de les insulter copieusement.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -1055,6 +1084,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -1084,9 +1114,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée deux charcleurs standards. Ne pas jeter sur la voie publique.",
-  "flavor": "Deux semaines après sa découverte du charcleur, l'aspirant Schrap croulait sous les commandes. Son charcleur avait un succès fou ! Il mit donc au point cette recette améliorée qui en donnait deux d'un coup. \nIl se retrouva avec deux fois moins de boulot et put à nouveau savourer les joies des week-ends bien mérités. \nTorgul Schrap continue ses études alchimiques, mais depuis que les royalties de son invention coulent à flot on voit bien que sa motivation scientifique s'est un peu émoussée.",
+  "flavor": "Deux semaines après sa découverte du charcleur, l'aspirant Schrap croulait sous les commandes. Son charcleur avait un succès fou ! Il mit donc au point cette recette améliorée qui en donnait deux d'un coup. Il se retrouva avec deux fois moins de boulot et put à nouveau savourer les joies des week-ends bien mérités. Torgul Schrap continue ses études alchimiques, mais depuis que les royalties de son invention coulent à flot on voit bien que sa motivation scientifique s'est un peu émoussée.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -1123,6 +1154,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -1155,6 +1187,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -1188,9 +1221,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée un RazKröll en état de fonctionnement.",
-  "flavor": "[g]Het-Contraulzhède[/g] est très  intéressante car il s'agit de l'unique recette de la confrérie \"Het\" autorisée par la guilde des alchimistes. \nCertainement parce que le sacrifice demandé par cette recette, marque de fabrique des Hets, n'a pas été considéré comme un crime répréhensible. En effet, le sacrifice de 3 chouettes timbres n'a offusqué personne : ni le bureau de validation, ni les associations de consommateurs, ni même Chouettex (sûrement très satisfait de voir une nouvelle façon de consommer ses produits).",
+  "flavor": "Het-Contraulzhède est très intéressante car il s'agit de l'unique recette de la confrérie \"Het\" autorisée par la guilde des alchimistes. Certainement parce que le sacrifice demandé par cette recette, marque de fabrique des Hets, n'a pas été considéré comme un crime répréhensible. En effet, le sacrifice de 3 chouettes timbres n'a offusqué personne : ni le bureau de validation, ni les associations de consommateurs, ni même Chouettex (sûrement très satisfait de voir une nouvelle façon de consommer ses produits).",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -1224,9 +1258,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée trois alchimites en parfaite santé.",
-  "flavor": "Interdite sous la pression de la société geminite protectrice du vivant poilu et tromignon, cette recette aurait pu être autorisée par la guilde quand on connait sa considération toute relative pour les alchimites.\nD'un point de vue purement scientifique cette recette a la particularité d'utiliser une alchimite pour en créer trois, ce qui est un cas unique dans toute l'histoire de l'alchimie moderne.",
+  "flavor": "Interdite sous la pression de la société geminite protectrice du vivant poilu et tromignon, cette recette aurait pu être autorisée par la guilde quand on connait sa considération toute relative pour les alchimites. D'un point de vue purement scientifique cette recette a la particularité d'utiliser une alchimite pour en créer trois, ce qui est un cas unique dans toute l'histoire de l'alchimie moderne.",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1271,6 +1306,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -1312,9 +1348,10 @@
   "school": "gu",
   "category": "object",
   "description": "Crée quatre bombes polarisées.",
-  "flavor": "Même si l'existence et le fonctionnement des bombes polarisées reste un mystère, plusieurs recettes ont été créées pour en transmuter. [g]Oolong[/g] est certainement une des plus intéressantes car elle en crée 4 d'un coup, très pratique pour des bombes fonctionnant par paire. \nQuelques alchimistes aux idées un peu alambiquées militent auprès de la Guilde pour changer la loi \"un seul type d'objet magique identique par alchimie à la coupe de écoles\". Persuadés que les bombes polarisées leur permettraient des stratégies alchimiques nouvelles pour gagner la coupe, ils aimeraient beaucoup pouvoir en utiliser plusieurs à la fois. \n La Guilde ne veut rien savoir, les accusant de militer pour un objet magique mineur alors que leurs vraies intentions seraient de pouvoir utiliser 4 Aztèquéporteurs à la fois. Tout le monde s'accorde à dire que ce serait effectivement bien plus intelligent de leur part.",
+  "flavor": "Même si l'existence et le fonctionnement des bombes polarisées reste un mystère, plusieurs recettes ont été créées pour en transmuter. Oolong est certainement une des plus intéressantes car elle en crée 4 d'un coup, très pratique pour des bombes fonctionnant par paire. Quelques alchimistes aux idées un peu alambiquées militent auprès de la Guilde pour changer la loi \"un seul type d'objet magique identique par alchimie à la coupe de écoles\". Persuadés que les bombes polarisées leur permettraient des stratégies alchimiques nouvelles pour gagner la coupe, ils aimeraient beaucoup pouvoir en utiliser plusieurs à la fois. La Guilde ne veut rien savoir, les accusant de militer pour un objet magique mineur alors que leurs vraies intentions seraient de pouvoir utiliser 4 Aztèquéporteurs à la fois. Tout le monde s'accorde à dire que ce serait effectivement bien plus intelligent de leur part.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1355,6 +1392,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -1400,6 +1438,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1437,6 +1476,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -1478,6 +1518,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -1523,6 +1564,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(20)",
@@ -1560,6 +1602,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -1597,6 +1640,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1642,6 +1686,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -1676,9 +1721,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée 500 kubors.",
-  "flavor": "L'invention de cette recette qui crée une somme non négligeable de kubors a été un véritable tremblement de terre. Les marchés financiers se sont affolés, la famille Audepint a hurlé à la mort, les cadres de Chouettex ont dansé la gigue... et  tout le monde dans le royaume se voyait déjà riche à millions.\nAprès 2 semaines de dévaluation continue du kubor tout le royaume a pu constater que rien n'avait changé... il fallait juste ajouter 2 zéros à tous les prix, et donc prévoir un porte-feuille beaucoup plus gros pour aller chercher le pain.",
+  "flavor": "L'invention de cette recette qui crée une somme non négligeable de kubors a été un véritable tremblement de terre. Les marchés financiers se sont affolés, la famille Audepint a hurlé à la mort, les cadres de Chouettex ont dansé la gigue... et tout le monde dans le royaume se voyait déjà riche à millions. Après 2 semaines de dévaluation continue du kubor tout le royaume a pu constater que rien n'avait changé... il fallait juste ajouter 2 zéros à tous les prix, et donc prévoir un porte-feuille beaucoup plus gros pour aller chercher le pain.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1715,6 +1761,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -1757,9 +1804,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée un Pyram.",
-  "flavor": "Recette extrêmement appréciée et très connue, il est très difficile de se la procurer. On raconte que la Guilde refuse de la diffuser alors que [g]Calamus[/g] n'est pas interdite. Les analyses des recettes achetées chaque semaine semblent d'ailleurs confirmer cette malheureuse hypothèse. \nPour parer à tout soulèvement populaire, la Guilde préfère donner cette recette uniquement à quelques alchimistes particulièrement méritants, ce qui a l'avantage de calmer les esprits et de donner à tout le monde l'envie de bien travailler pour la guilde, des fois que... \nBravo à la Guilde des alchimistes, c'est fourbe et particulièrement bien joué !\nAh, on me signale que ce n'est pas avec des remarques pareilles que je récupèrerai cette recette... Eh bien je dirais que vous avez bien raison, chers lecteurs, mais qui vous dit que je ne l'ai pas déjà ?",
+  "flavor": "Recette extrêmement appréciée et très connue, il est très difficile de se la procurer. On raconte que la Guilde refuse de la diffuser alors que Calamus n'est pas interdite. Les analyses des recettes achetées chaque semaine semblent d'ailleurs confirmer cette malheureuse hypothèse. Pour parer à tout soulèvement populaire, la Guilde préfère donner cette recette uniquement à quelques alchimistes particulièrement méritants, ce qui a l'avantage de calmer les esprits et de donner à tout le monde l'envie de bien travailler pour la guilde, des fois que... Bravo à la Guilde des alchimistes, c'est fourbe et particulièrement bien joué ! Ah, on me signale que ce n'est pas avec des remarques pareilles que je récupèrerai cette recette... Eh bien je dirais que vous avez bien raison, chers lecteurs, mais qui vous dit que je ne l'ai pas déjà ?",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -1796,6 +1844,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -1837,6 +1886,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -1868,9 +1918,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée une potion de vigueur.",
-  "flavor": "Découverte complètement par hasard par un étudiant Gemini qui voulait se faire des crèpes, Pasta Vigor est assurément la plus mauvaise recette alchimique pour créer une potion de vigueur. \nMalgré tout beaucoup d'alchimistes débutants s'en servent, sans doute parce qu'ils n'ont pas le niveau pour Asco Stéroidex, la recette par excellence des randonneurs.",
+  "flavor": "Découverte complètement par hasard par un étudiant Gemini qui voulait se faire des crèpes, Pasta Vigor est assurément la plus mauvaise recette alchimique pour créer une potion de vigueur. Malgré tout beaucoup d'alchimistes débutants s'en servent, sans doute parce qu'ils n'ont pas le niveau pour Asco Stéroidex, la recette par excellence des randonneurs.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -1900,9 +1951,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée une potion de vigueur.",
-  "flavor": "[g]Asco Stéroidex[/g], la recette la plus utilisée lors de la préparation des examens de fin d'année ! \nD'après les statistiques trimestrielles établies par les gardiens des chaudrons, on constate chaque année un bond de plus de 700% d'utilisation d'[g]Asco Stéroidex[/g] pendant le mois qui précède les examens. \nOn monterait même à 1140% durant la dernière semaine. \nEt après on s'étonne que les étudiants ont des cernes, avec toutes ces potions de vigueur qu'ils s'enfilent.... Heureusement, une bonne recette cosmétique après les épreuves et il n'y paraitra plus.",
+  "flavor": "Asco Stéroidex, la recette la plus utilisée lors de la préparation des examens de fin d'année ! D'après les statistiques trimestrielles établies par les gardiens des chaudrons, on constate chaque année un bond de plus de 700% d'utilisation d'Asco Stéroidex pendant le mois qui précède les examens. On monterait même à 1140% durant la dernière semaine. Et après on s'étonne que les étudiants ont des cernes, avec toutes ces potions de vigueur qu'ils s'enfilent.... Heureusement, une bonne recette cosmétique après les épreuves et il n'y paraitra plus.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1939,6 +1991,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -1980,6 +2033,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -2008,6 +2062,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -2040,6 +2095,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(16)",
@@ -2064,6 +2120,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(21)",
@@ -2088,6 +2145,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -2120,6 +2178,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -2152,6 +2211,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(25)",
@@ -2177,9 +2237,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Crée 10 smileys du POUM.",
-  "flavor": "Profitons de cette recette totalement inintéressante d'un point de vue alchimique pour parler des dérives mercantiles et marketing de l'alchimie moderne. Le POUM étant une association sans le sou, on devrait pouvoir éviter un procès. \nL'alchimie a un rôle humanitaire certain, dans le sens où elle est la voie du progrès pour tout le royaume. Les alchimistes montrent la voie, et leurs recherches sont le chemin à suivre vers la lumière, toute la populace les suivant joyeusement en dansant. \n\nHélas, 3 fois hélas, les chemins du progrès sont parfois détournés par des alchimistes sans scrupules ! Les récentes recettes publicitaires, créatrices de [g]smileys[/g] ridicules, sont une triste pantomime de transmutation. L'alchimie dans sa forme la plus vaine, tristement réduite de science première du royaume à \"mode rigolote pour la récré\".\nVous aussi, montrez votre désapprobation de ces recettes encombrantes, coûteuses et polluantes ! Refusez la dictature des recettes publicitaires, boycottez les smileys idiots et autres encres d'écriture aux couleurs de votre équipe de cricket préférée ! \nL'alchimie doit être une science utile et sérieuse ! On est pas là pour s'amuser, nom de nom !",
+  "flavor": "Profitons de cette recette totalement inintéressante d'un point de vue alchimique pour parler des dérives mercantiles et marketing de l'alchimie moderne. Le POUM étant une association sans le sou, on devrait pouvoir éviter un procès. L'alchimie a un rôle humanitaire certain, dans le sens où elle est la voie du progrès pour tout le royaume. Les alchimistes montrent la voie, et leurs recherches sont le chemin à suivre vers la lumière, toute la populace les suivant joyeusement en dansant. Hélas, 3 fois hélas, les chemins du progrès sont parfois détournés par des alchimistes sans scrupules ! Les récentes recettes publicitaires, créatrices de smileys ridicules, sont une triste pantomime de transmutation. L'alchimie dans sa forme la plus vaine, tristement réduite de science première du royaume à \"mode rigolote pour la récré\". Vous aussi, montrez votre désapprobation de ces recettes encombrantes, coûteuses et polluantes ! Refusez la dictature des recettes publicitaires, boycottez les smileys idiots et autres encres d'écriture aux couleurs de votre équipe de cricket préférée ! L'alchimie doit être une science utile et sérieuse ! On est pas là pour s'amuser, nom de nom !",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -2208,6 +2269,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -2240,6 +2302,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -2268,6 +2331,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -2296,6 +2360,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -2328,6 +2393,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -2360,6 +2426,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -2392,6 +2459,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -2424,6 +2492,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -2452,6 +2521,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -2484,6 +2554,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -2516,6 +2587,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -2548,6 +2620,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -2584,6 +2657,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -2616,6 +2690,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -2648,6 +2723,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -2680,6 +2756,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -2716,6 +2793,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -2749,9 +2827,10 @@
   "school": "gu",
   "category": "stupid",
   "description": "Flanque la colique. Pensez à bien vous laver les mains.",
-  "flavor": "Sans doute une des recettes les plus craintes du royaume. Alors que certaines recettes vraiment dangereuses génèrent plutôt une curiosité malsaine auprès du public qu'une véritable peur, il est amusant de constater que Rotavirus et son effet de colique fulgurant joue dans un tout autre registre. \nQuiconque parle de Rotavirus en société voit immédiatement son entourage reculer d'un bond ! Certains n'hésitant pas à emmener de force l'alchimiste sous la douche pour lui laver les mains à grandes eaux. \nDu coup, personne n'en parle. Mais il est de notoriété publique que cette recette est en bonne place dans les statistiques des recettes les plus populaires : faire fuir un gardien trop collant, punir un professeur trop sévère, ralentir un agent du fisc en pleine poursuite... les applications pratiques de Rotavirus ne manquent pas.",
+  "flavor": "Sans doute une des recettes les plus craintes du royaume. Alors que certaines recettes vraiment dangereuses génèrent plutôt une curiosité malsaine auprès du public qu'une véritable peur, il est amusant de constater que Rotavirus et son effet de colique fulgurant joue dans un tout autre registre. Quiconque parle de Rotavirus en société voit immédiatement son entourage reculer d'un bond ! Certains n'hésitant pas à emmener de force l'alchimiste sous la douche pour lui laver les mains à grandes eaux. Du coup, personne n'en parle. Mais il est de notoriété publique que cette recette est en bonne place dans les statistiques des recettes les plus populaires : faire fuir un gardien trop collant, punir un professeur trop sévère, ralentir un agent du fisc en pleine poursuite... les applications pratiques de Rotavirus ne manquent pas.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -2793,6 +2872,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(16)",
@@ -2826,6 +2906,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -2871,6 +2952,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -2903,6 +2985,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -2939,6 +3022,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -2967,6 +3051,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -2999,6 +3084,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -3027,6 +3113,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -3059,6 +3146,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -3091,6 +3179,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3123,6 +3212,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3155,6 +3245,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -3187,6 +3278,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3219,6 +3311,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -3247,6 +3340,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3283,6 +3377,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -3315,6 +3410,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3351,6 +3447,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3391,6 +3488,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -3423,6 +3521,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -3451,6 +3550,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -3487,6 +3587,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -3520,9 +3621,10 @@
   "school": "gu",
   "category": "elem",
   "description": "Crée 1 Pépite d'or.",
-  "flavor": "Recette mythique par excellence, [g]Flamelor[/g] permet à tout un chacun de créer sa pépite d'or sans effort... hormis celui de se procurer les éléments nécessaires. \nIl est de notoriété publique que d'autres recettes de création de pépites existent, toutes plus secrètes et plus efficaces. Mais tout le monde s'accorde à dire que ces recettes utilisent sûrement des éléments tous plus rares les uns que les autres, [g]Flamelor[/g] a donc la préférence des flemmards, bien contents de pouvoir créer une pépite d'or à partir des éléments qu'on peut trouver sur le pas de sa porte.",
+  "flavor": "Recette mythique par excellence, Flamelor permet à tout un chacun de créer sa pépite d'or sans effort... hormis celui de se procurer les éléments nécessaires. Il est de notoriété publique que d'autres recettes de création de pépites existent, toutes plus secrètes et plus efficaces. Mais tout le monde s'accorde à dire que ces recettes utilisent sûrement des éléments tous plus rares les uns que les autres, Flamelor a donc la préférence des flemmards, bien contents de pouvoir créer une pépite d'or à partir des éléments qu'on peut trouver sur le pas de sa porte.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3563,6 +3665,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -3591,6 +3694,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -3619,6 +3723,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -3647,6 +3752,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -3675,6 +3781,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -3703,6 +3810,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -3735,6 +3843,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -3771,6 +3880,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -3803,6 +3913,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -3835,6 +3946,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -3867,6 +3979,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -3903,6 +4016,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -3931,6 +4045,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -3967,6 +4082,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(24)",
@@ -4003,6 +4119,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -4035,6 +4152,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -4071,6 +4189,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(12)",
@@ -4099,6 +4218,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -4131,6 +4251,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -4159,6 +4280,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -4187,6 +4309,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -4223,6 +4346,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -4251,6 +4375,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -4279,6 +4404,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(10)",
@@ -4311,6 +4437,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -4339,6 +4466,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -4375,6 +4503,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -4415,6 +4544,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -4447,6 +4577,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -4479,6 +4610,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(8)",
@@ -4516,6 +4648,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -4557,6 +4690,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -4598,6 +4732,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -4643,6 +4778,7 @@
   "flavor": "Cette recette utilise une technique particulière dite de\" multiplication élémentaire pentagonale\". Technique jusqu'à présent unique dans toute l'histoire de l'alchimie. On applaudit bien fort.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(24)",
@@ -4684,6 +4820,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -4721,6 +4858,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -4766,6 +4904,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -4811,6 +4950,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -4856,6 +4996,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -4901,6 +5042,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -4942,6 +5084,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -4986,6 +5129,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -5018,6 +5162,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5050,6 +5195,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -5082,6 +5228,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -5114,6 +5261,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -5146,6 +5294,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -5182,6 +5331,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -5218,6 +5368,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -5250,6 +5401,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -5282,6 +5434,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -5318,6 +5471,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5346,6 +5500,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5378,6 +5533,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -5410,6 +5566,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -5438,6 +5595,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -5470,6 +5628,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5510,6 +5669,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -5542,6 +5702,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -5574,6 +5735,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -5606,6 +5768,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -5638,6 +5801,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -5670,6 +5834,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -5699,9 +5864,10 @@
   "school": "gm",
   "category": "morph",
   "description": "Modifie la couleur des yeux au hasard.",
-  "flavor": "Malgré tous les efforts de l'école Gemini, la colorimétrie rétinienne reste une des transmutations les plus instables. Les multiples versions de la recette Grassouille - aujourd'hui la 4.6 - en sont la preuve. \nA la sortie de cette version de la recette, un professeur de Gemini l'a annoncé : [i]\"La 4.6 sera la dernière version de Grassouille. La couleur des yeux a été stabilisée dans le temps, mais il est toujours impossible de la choisir avec certitude à l'éxécution de la recette. Nous conseillons donc aux alchimistes de recommencer jusqu'à ce que la couleur obtenue leur convienne.\"[/i]\nAprès cette annonce, de nombreuses moqueries ont été entendues du côté de l'école Audepint, la plus connue étant : \"Grassouille, satisfait ou recommencé\".",
+  "flavor": "Malgré tous les efforts de l'école Gemini, la colorimétrie rétinienne reste une des transmutations les plus instables. Les multiples versions de la recette Grassouille - aujourd'hui la 4.6 - en sont la preuve. A la sortie de cette version de la recette, un professeur de Gemini l'a annoncé : \"La 4.6 sera la dernière version de Grassouille. La couleur des yeux a été stabilisée dans le temps, mais il est toujours impossible de la choisir avec certitude à l'éxécution de la recette. Nous conseillons donc aux alchimistes de recommencer jusqu'à ce que la couleur obtenue leur convienne.\" Après cette annonce, de nombreuses moqueries ont été entendues du côté de l'école Audepint, la plus connue étant : \"Grassouille, satisfait ou recommencé\".",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -5735,6 +5901,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5767,6 +5934,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -5795,6 +5963,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -5831,6 +6000,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(18)",
@@ -5860,6 +6030,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -5892,6 +6063,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -5924,6 +6096,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -5952,6 +6125,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -5984,6 +6158,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -6012,6 +6187,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6044,6 +6220,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6073,9 +6250,10 @@
   "school": "gu",
   "category": "morph",
   "description": "Change la couleur de peau au hasard.",
-  "flavor": "A son apparition, Poltergruul a immédiatement déclenché une nouvelle mode. La couleur de peau de tout le royaume changeait tous les 4 matins. \nCette mode a coïncidé avec la venue d'une ambassade du lointain royaume de Perfidalbionie. En guise de bienvenue, le comité d'accueil de la Guilde des alchimistes avait préparé une petite surprise :\nun Poltergruul offert à chacun des membres de l'ambassade en visite. Plutôt sympa quand on connait les ingrédients nécessaires à cette recette. \n\nA l'étonnement général, les Perfidalbioniens ont très mal pris le changement de leur couleur de peau. Ils ont commencé à s'étriper entre eux comme s'ils ne se reconnaissaient pas. Le voyage a été ajourné et ils sont immédiatement rentrés chez eux. Il paraît qu'une guerre sanglante s'est déclenchée en Perfidalbionie dès leur retour. \nLe comité d'accueil a envoyé un petit mot d'excuse et d'encouragement, mais on en a jamais réentendu parler. \nEn tout cas personne n'a compris comment on pouvait attacher de l'importance à une bête couleur de peau. Ils sont bizarres ces Perfidalbioniens.",
+  "flavor": "A son apparition, Poltergruul a immédiatement déclenché une nouvelle mode. La couleur de peau de tout le royaume changeait tous les 4 matins. Cette mode a coïncidé avec la venue d'une ambassade du lointain royaume de Perfidalbionie. En guise de bienvenue, le comité d'accueil de la Guilde des alchimistes avait préparé une petite surprise : un Poltergruul offert à chacun des membres de l'ambassade en visite. Plutôt sympa quand on connait les ingrédients nécessaires à cette recette. A l'étonnement général, les Perfidalbioniens ont très mal pris le changement de leur couleur de peau. Ils ont commencé à s'étriper entre eux comme s'ils ne se reconnaissaient pas. Le voyage a été ajourné et ils sont immédiatement rentrés chez eux. Il paraît qu'une guerre sanglante s'est déclenchée en Perfidalbionie dès leur retour. Le comité d'accueil a envoyé un petit mot d'excuse et d'encouragement, mais on en a jamais réentendu parler. En tout cas personne n'a compris comment on pouvait attacher de l'importance à une bête couleur de peau. Ils sont bizarres ces Perfidalbioniens.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(24)",
@@ -6104,6 +6282,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6144,6 +6323,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -6185,6 +6365,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -6226,6 +6407,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6263,9 +6445,10 @@
   "school": "jz",
   "category": "morph",
   "description": "Transformation du visage et des cheveux au hasard !",
-  "flavor": "La recette [g]Chirur gigue[/g] est certainement le plus grand cauchemar des services administratifs du royaume. La création de cette recette jeezariste coïncidait avec les grands départs en vacances annuels. \nTous les alchimistes chirurgigués se sont fait refouler à la frontière, avec les problèmes que l'on sait : menaces terroristes abracadabrantes, explosion du nombre de dossiers de réfection de passeport, populace grincheuse car interdite de plage.\nCertainement la pire période estivale du royaume. A Jeezara, les mentors en rigolent encore.",
+  "flavor": "La recette Chirur gigue est certainement le plus grand cauchemar des services administratifs du royaume. La création de cette recette jeezariste coïncidait avec les grands départs en vacances annuels. Tous les alchimistes chirurgigués se sont fait refouler à la frontière, avec les problèmes que l'on sait : menaces terroristes abracadabrantes, explosion du nombre de dossiers de réfection de passeport, populace grincheuse car interdite de plage. Certainement la pire période estivale du royaume. A Jeezara, les mentors en rigolent encore.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -6304,9 +6487,10 @@
   "school": "gu",
   "category": "morph",
   "description": "Changer de sexe.",
-  "flavor": "[g]Choubidoune[/g], la célèbre recette pour changer de sexe, est très utilisée dans le millieu du grand banditisme. Les plus grands braqueurs de banque du royaume s'en servent souvent dès qu'il s'agit d'échapper aux autorités. \nA cause de cela, la Guilde doit souvent traiter des demandes d'interdiction de cette recette. Mais le \"LAI\" (Lobby des Alchimistes Indécis) veille au grain, et milite activement pour la liberté de choix de chacun. \nDétail amusant : la recette ne change pas la voix de son utilisateur, ce qui rend la transformation tout de suite moins convaincante. On peut penser que ce détail joue un rôle important dans le fait que la recette soit toujours autorisée.",
+  "flavor": "Choubidoune, la célèbre recette pour changer de sexe, est très utilisée dans le millieu du grand banditisme. Les plus grands braqueurs de banque du royaume s'en servent souvent dès qu'il s'agit d'échapper aux autorités. A cause de cela, la Guilde doit souvent traiter des demandes d'interdiction de cette recette. Mais le \"LAI\" (Lobby des Alchimistes Indécis) veille au grain, et milite activement pour la liberté de choix de chacun. Détail amusant : la recette ne change pas la voix de son utilisateur, ce qui rend la transformation tout de suite moins convaincante. On peut penser que ce détail joue un rôle important dans le fait que la recette soit toujours autorisée.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -6351,6 +6535,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -6395,6 +6580,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6431,6 +6617,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6475,6 +6662,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -6512,6 +6700,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -6553,6 +6742,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -6593,6 +6783,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -6625,6 +6816,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -6653,6 +6845,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -6685,6 +6878,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(14)",
@@ -6709,6 +6903,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -6737,6 +6932,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -6769,6 +6965,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6801,6 +6998,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -6829,6 +7027,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -6862,6 +7061,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -6898,6 +7098,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -6930,6 +7131,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -6963,6 +7165,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -6995,6 +7198,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -7027,6 +7231,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -7055,6 +7260,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7087,6 +7293,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -7112,9 +7319,10 @@
   "school": "ap",
   "category": "cloth",
   "description": "Transforme les motifs de l'uniforme en quelque chose d'inédit !",
-  "flavor": "Figure de la mode du siècle avant-avant-dernier, dame Melpomène Audepint (1295 - 1341) est encore aujourd'hui l'une des pionnières du motif vestimentaire alchimique. \nSes créations ont traversé les siècles sans rien perdre de leur originalité et de leur classe intemporelle. Le seul regret du monde de la mode est l'extrême parcimonie créatrice de dame Melpomène... 4 recettes en 46 ans. \n4e et dernière recette inventée avant sa triste fin le 14 Mulpore 1341, le [g]Melpomène numéro 4 [/g] est réputé comme son motif alchimique le plus réussi. \nEnfin, pour nos lecteurs qui s'intéressent davantage aux faits divers scabreux qu'à l'histoire de la mode vestimentaire, nous rappelons que dame Melpomène fut victime de sa propre participation au culte des [g]Même pas peur[/g]. Secte expérimentale aujourd'hui disparue qui promulguait le test des anciennes croyances par l'exemple. \nEn tant que [g]Grande prêtresse de la mouise 3e degré[/g], dame Melpomène eu l'insigne honneur de se jeter du haut du manoir Audepint déguisée en Catz le dos tartiné de confiture, sur fond de chants grégoriens entonnés par l'ensemble du culte en bas de la tour. Le résultat de l'expérience fut négatif. \nNe faites pas ça chez vous chers lecteurs, le culte des Même pas peur est aujourd'hui interdit par la Guilde des alchimistes.",
+  "flavor": "Figure de la mode du siècle avant-avant-dernier, dame Melpomène Audepint (1295 - 1341) est encore aujourd'hui l'une des pionnières du motif vestimentaire alchimique. Ses créations ont traversé les siècles sans rien perdre de leur originalité et de leur classe intemporelle. Le seul regret du monde de la mode est l'extrême parcimonie créatrice de dame Melpomène... 4 recettes en 46 ans. 4e et dernière recette inventée avant sa triste fin le 14 Mulpore 1341, le Melpomène numéro 4 est réputé comme son motif alchimique le plus réussi. Enfin, pour nos lecteurs qui s'intéressent davantage aux faits divers scabreux qu'à l'histoire de la mode vestimentaire, nous rappelons que dame Melpomène fut victime de sa propre participation au culte des Même pas peur. Secte expérimentale aujourd'hui disparue qui promulguait le test des anciennes croyances par l'exemple. En tant que Grande prêtresse de la mouise 3e degré, dame Melpomène eu l'insigne honneur de se jeter du haut du manoir Audepint déguisée en Catz le dos tartiné de confiture, sur fond de chants grégoriens entonnés par l'ensemble du culte en bas de la tour. Le résultat de l'expérience fut négatif. Ne faites pas ça chez vous chers lecteurs, le culte des Même pas peur est aujourd'hui interdit par la Guilde des alchimistes.",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -7156,6 +7364,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(12)",
@@ -7192,6 +7401,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -7228,6 +7438,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7272,6 +7483,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7304,6 +7516,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -7332,6 +7545,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -7364,6 +7578,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7396,6 +7611,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7428,6 +7644,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -7460,6 +7677,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7488,6 +7706,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(12)",
@@ -7516,6 +7735,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -7544,6 +7764,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7572,6 +7793,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -7600,6 +7822,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -7632,6 +7855,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -7664,6 +7888,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -7700,6 +7925,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -7732,6 +7958,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -7772,6 +7999,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -7812,6 +8040,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": true,
   "needs": [
    {
     "item": "Elt(10)",
@@ -7856,6 +8085,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": true,
   "needs": [
    {
     "item": "Elt(9)",
@@ -7888,6 +8118,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": true,
   "needs": [
    {
     "item": "Elt(4)",
@@ -7924,6 +8155,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": true,
   "needs": [
    {
     "item": "Elt(3)",
@@ -7968,6 +8200,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -8004,6 +8237,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -8048,6 +8282,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -8088,6 +8323,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(12)",
@@ -8128,6 +8364,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -8172,6 +8409,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(1)",
@@ -8212,6 +8450,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -8256,6 +8495,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -8296,6 +8536,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -8336,6 +8577,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -8376,6 +8618,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -8412,6 +8655,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -8448,6 +8692,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -8484,6 +8729,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(3)",
@@ -8524,6 +8770,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -8560,6 +8807,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Stamp",
@@ -8596,6 +8844,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -8632,6 +8881,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(0)",
@@ -8672,6 +8922,7 @@
   "flavor": "",
   "forbidden": true,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -8712,6 +8963,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -8756,6 +9008,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": true,
+  "flash": false,
   "needs": [
    {
     "item": "Alchimoth",
@@ -8800,6 +9053,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(12)",
@@ -8840,6 +9094,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -8872,6 +9127,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -8904,6 +9160,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -8936,6 +9193,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(9)",
@@ -8980,6 +9238,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -9016,6 +9275,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(20)",
@@ -9048,6 +9308,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(2)",
@@ -9088,6 +9349,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(5)",
@@ -9124,6 +9386,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(4)",
@@ -9160,6 +9423,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(7)",
@@ -9196,6 +9460,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(6)",
@@ -9232,6 +9497,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(17)",
@@ -9260,6 +9526,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(13)",
@@ -9288,6 +9555,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(25)",
@@ -9316,6 +9584,7 @@
   "flavor": "",
   "forbidden": false,
   "questOnly": false,
+  "flash": false,
   "needs": [
    {
     "item": "Elt(21)",
