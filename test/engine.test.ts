@@ -337,6 +337,54 @@ describe("rejeu", () => {
           if (current.length === 1) played.add(current[0]);
         }
         const steps = playAction(game, action);
+      const { config: _, ...state } = replay(config, seedHex, drops).state;
+      expect(game.state).toMatchObject(state);
+    }
+  });
+
+  it("garde une grille cohérente : aucun trou, aucune réaction en attente", () => {
+    const { game } = playRandomly(seed);
+    for (const column of game.state.grid) {
+      const top = column.findLastIndex((c) => c !== EMPTY);
+      expect(column.slice(0, top + 1)).not.toContain(EMPTY);
+    }
+    const points = game.state.grid.flat().reduce<number>((sum, c) => sum + cellPoints(c), 0);
+    expect(game.state.score).toBe(points + game.state.bonus);
+  });
+
+  it("rejoue à l'identique des parties pleines d'objets, de choix et de poches vidées", () => {
+    const objects = [
+      "Alchimoth", "Dynamit(0)", "Dynamit(1)", "Dynamit(2)", "Protoplop(0)", "Protoplop(1)", "PearGrain(0)", "PearGrain(1)", "Jeseleet(0)",
+      "Jeseleet(1)", "Dollyxir(0)", "Dollyxir(1)", "Delorean(0)", "Delorean(1)", "Detartrage", "Grenade(0)", "Grenade(1)", "Grenade(2)",
+      "Teleport", "Tejerkatum", "Pistonide", "PolarBomb", "Dalton", "Wombat", "MentorHand", "Patchinko", "Slide(0)", "Slide(1)", "Skater",
+      "Destroyer(null)", "Catz", "Empty",
+    ];
+    const full: GameConfig = {
+      ...config,
+      belt: ["RazKroll", "Teleport", "Dalton", "Empty"],
+      pieces: [
+        ...config.pieces,
+        { count: 3, mixed: null, weight: 500 },
+        ...["PolarBomb", "Block(1)", "Block(4)"].map((mixed) => ({ count: 2, mixed, weight: 500 })),
+        ...objects.map((object) => ({ object, weight: 150 })),
+      ],
+    };
+    const played = new Set<Cell>();
+    for (let i = 0; i < 400; i++) {
+      const seedHex = (i * 0x9e3779b1 + 7).toString(16).padStart(32, "0");
+      const game = new Game(full, seedHex);
+      let actions = "";
+      for (let n = i; !game.state.over && actions.length < 600; n = (n * 31 + 11) % 100003) {
+        const { choice, current, belt } = game.state;
+        let action;
+        if (choice) action = encodeChoice(choice.options[n % choice.options.length]);
+        else if (n % 9 === 0 && belt[n % 4]) action = encodeUse(n % 4);
+        else {
+          const rotation = current.length === 1 ? 0 : n % 4;
+          action = encodeDrop({ rotation, col: n % (maxCol(current, rotation) + 1) });
+          if (current.length === 1) played.add(current[0]);
+        }
+        const steps = playAction(game, action);
         if (steps.length) expect(steps.at(-1)!.grid).toEqual(game.state.grid);
         actions += action;
         for (const column of game.state.grid) expect(column.slice(0, column.findLastIndex((c) => c !== EMPTY) + 1)).not.toContain(EMPTY);
