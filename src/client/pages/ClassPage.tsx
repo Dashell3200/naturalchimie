@@ -7,6 +7,7 @@ import { Avatar } from "../Avatar.tsx";
 import { RaceBanner } from "../classes.tsx";
 import { byOrder, formatNumber, itemInfo, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
+import { Press } from "./PressPage.tsx";
 import { Knowledge, Objective, Ranking, ReputationGift, Wheels } from "./ClassRace.tsx";
 
 const TABS = [
@@ -16,12 +17,13 @@ const TABS = [
   { id: "rouages", name: "Rouages" },
   { id: "classement", name: "Classement" },
   { id: "coffre", name: "Coffre" },
+  { id: "annonces", name: "Petites annonces" },
   { id: "recrutement", name: "Recrutement" },
   { id: "membres", name: "Membres et droits" },
 ];
 /** Lance une action, puis relit la classe. */
 type Act = (method: "POST" | "DELETE", url: string, body?: object) => Promise<void>;
-type TabProps = { data: OwnClass; me: Me; act: Act; busy: boolean };
+type TabProps = { data: OwnClass; me: Me; act: Act; busy: boolean; refresh: () => Promise<void> };
 
 /** Pages réservées aux membres. */
 export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: () => Promise<void> }) {
@@ -43,7 +45,7 @@ export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: 
     }
     setBusy(false);
   };
-  const Tab = { objectif: Objective, savoirs: Knowledge, rouages: Wheels, classement: Ranking, coffre: Chest, recrutement: Recruiting, membres: Members }[tab] ?? Home;
+  const Tab = { objectif: Objective, savoirs: Knowledge, rouages: Wheels, classement: Ranking, coffre: Chest, annonces: Ads, recrutement: Recruiting, membres: Members }[tab] ?? Home;
   return (
     <section className="page">
       <h1>{data.name}</h1>
@@ -52,7 +54,7 @@ export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: 
         <Link href="/classes">Liste des classes</Link>
       </nav>
       {error && <p role="alert" className="error">{error}</p>}
-      <Tab data={data} me={me} act={act} busy={busy} />
+      <Tab data={data} me={me} act={act} busy={busy} refresh={async () => { await reload(); }} />
     </section>
   );
 }
@@ -113,6 +115,11 @@ function Chest({ data, me, act, busy }: TabProps) {
       {gifts.length === 0 ? <p>Aucun don récent.</p> : <Log lines={gifts} />}
     </>
   );
+}
+
+function Ads({ data, refresh }: TabProps) {
+  if (!hasRight(data.rights, "scribe")) return <p>Seuls les délégués et les scribes passent des annonces au nom de la classe.</p>;
+  return <Press gold={data.gold} forClass refresh={refresh} />;
 }
 
 function Recruiting({ data, act, busy }: TabProps) {
@@ -206,6 +213,7 @@ const LINES: Record<ClassLogLine["kind"], (l: ClassLogLine, author: ReactNode, t
   action: (l, author) => <>{author} a utilisé « {knowledgeName(l.details!.knowledge!)} »{l.details!.item && <> sur l'ingrédient {itemInfo(l.details!.item).name}</>}.</>,
   ranked: (l) => <>La lutte des classes est finie : votre classe est à la place {l.details!.rank}{l.details!.wheels! > 0 && <> et reçoit {plural(l.details!.wheels!, "rouage")}</>}.</>,
   rewards: (l, author) => <>{author} a choisi ces récompenses : {l.details!.rewards!.join(" ; ")}.</>,
+  ad: (l, author) => <>{author} a proposé une petite annonce au journal pour {formatNumber(l.gold!)} kubors.</>,
   awarded: (l, author, target) => <>{author} a donné à {target} : {l.details!.item}.</>,
 };
 const knowledgeName = (id: string) => raceData.knowledges.find((k) => k.id === id)!.name;

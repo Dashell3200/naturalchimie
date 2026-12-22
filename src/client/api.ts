@@ -135,6 +135,9 @@ export type Me = {
   /** Étape de la quête suivie qui se joue ici, ou null. */
   questGoal: { title: string; goal: Goal } | null;
   quest: { name: string; ready: boolean } | null;
+  /** Messages non lus. */
+  unread: number;
+  moderator: boolean;
   energy: number;
   maxEnergy: number;
   activePlay: Play | null;
@@ -179,6 +182,8 @@ export type Kingdom = {
     rareElements: string[];
     belt: boolean;
     cauldron: boolean;
+    /** Forum qui se trouve ici, ou null. */
+    forum: string | null;
     canRest: boolean;
     playBlocked: string | null;
   };
@@ -223,6 +228,8 @@ export type Shop = {
 export type News = {
   /** Comme « 2026-12-22 ». */
   day: string;
+  article: { id: number; rubric: string; title: string; body: string; author: string; publishedOn: string } | null;
+  ads: { id: number; body: string; author: string; className: string | null }[];
   cup: {
     place: { id: string; name: string };
     until: string;
@@ -236,6 +243,54 @@ export type News = {
   boards: { place: string | null; scores: { username: string; score: number }[] }[];
   zoom: { title: string; item: string; text: string };
   recipe: { name: string; category: string; description: string; flavor: string };
+};
+export type Perks = { colors: string[]; smileys: { name: string; quantity: number }[] };
+export type ForumList = { id: string; name: string; description: string; blocked: string | null; topics: number; lastAt: string | null }[];
+export type ForumTopics = {
+  id: string;
+  name: string;
+  description: string;
+  writeBlocked: string | null;
+  perks: Perks;
+  page: number;
+  pages: number;
+  topics: { id: number; title: string; pinned: boolean; locked: boolean; author: string | null; answers: number; lastAuthor: string | null; lastAt: string }[];
+};
+export type TopicView = {
+  id: number;
+  title: string;
+  pinned: boolean;
+  locked: boolean;
+  forum: { id: string; name: string };
+  page: number;
+  pages: number;
+  moderator: boolean;
+  writeBlocked: string | null;
+  perks: Perks;
+  /** Un message effacé n'a plus de texte. L'auteur est null si son compte a été supprimé. */
+  posts: {
+    id: number; body: string | null; removedBy: "author" | "moderator" | null; color: string | null; at: string; mine: boolean;
+    author: { username: string; avatar: string; title: string; school: School | null; moderator: boolean } | null;
+  }[];
+};
+export type Mail = { id: number; sent: boolean; fromGame: boolean; other: string | null; subject: string; at: string; read: boolean };
+export type Mailbox = { messages: Mail[]; page: number; pages: number; blocked: string[] };
+export type PressItem = {
+  id: number;
+  kind: "article" | "ad";
+  rubric: number | null;
+  title: string;
+  body: string;
+  days: number | null;
+  status: "draft" | "submitted" | "accepted" | "refused" | "published";
+  refusal: string | null;
+  publishedOn: string | null;
+  forClass: boolean;
+};
+export type ModerationQueue = {
+  reports: { id: number; reason: string; at: string; reporter: string; author: string | null; body: string; postId: number | null; topicId: number | null; topic: string | null; subject: string | null; removed: boolean }[];
+  press: { id: number; kind: "article" | "ad"; rubric: number | null; title: string; body: string; days: number | null; author: string; className: string | null; at: string }[];
+  muted: { username: string; until: string }[];
 };
 export type Profile = {
   username: string;

@@ -59,6 +59,7 @@ export function KingdomPage({ me, refresh }: { me: Me; refresh: () => Promise<vo
         <div className="actions">
           {place.playBlocked ? <p className="hint">{place.playBlocked}</p> : <Link href="/" className="primary">Jouer ici</Link>}
           {place.cauldron && <Link href="/chaudron" className="primary">Aller au chaudron</Link>}
+          {place.forum && <Link href={`/forum/${place.forum}`} className="primary">Discuter sur le forum</Link>}
           {place.canRest && <button className="primary" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</button>}
         </div>
         {!place.playBlocked && (

@@ -70,9 +70,14 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
         <Link href={profile} className="base">Mes infos</Link>
         <Link href="/grimoire" className="grim">Grimoire</Link>
         <Link href="/chaudron" className="cauldron-link">Chaudron</Link>
+        <Link href="/forum" className="forum-link">Forum</Link>
         <Link href="/classe" className="class-link">Classe</Link>
       </nav>
-      <p className="account"><Link href="/compte">Compte</Link> <button className="link" onClick={onLogout}>Déconnexion</button></p>
+      <p className="account">
+        <Link href="/messages" className={me.unread ? "unread" : undefined}>Messages{me.unread > 0 && ` (${me.unread})`}</Link>{" "}
+        {me.moderator && <Link href="/moderation">Modération</Link>}{" "}
+        <Link href="/compte">Compte</Link> <button className="link" onClick={onLogout}>Déconnexion</button>
+      </p>
     </aside>
   );
 }

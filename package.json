@@ -12,6 +12,7 @@
     "dev:client": "vite",
     "build": "vite build",
     "start": "node src/server/main.ts",
+    "moderator": "node src/server/moderator.ts",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "convert": "node tools/convert-data.ts",
