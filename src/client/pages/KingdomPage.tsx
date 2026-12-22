@@ -9,12 +9,14 @@ import { KingdomMap } from "./KingdomMap.tsx";
 
 /** On y écrit pour le journal, et on y retrouve ses anciens numéros. */
 const NEWSPAPER_PLACE = "guexpr";
+/** Le puits hermétique de la lutte des classes s'y trouve. */
+const WELL_PLACE = "kirvie";
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
 
 /** Bouton en forme de flèche du menu de droite. */
-function Action({ icon, children, kind, title, disabled = false, ...target }: ActionProps) {
+export function Action({ icon, children, kind, title, disabled = false, ...target }: ActionProps) {
   const className = `action${kind ? ` ${kind}` : ""}`;
   const content = <><img src={`/skin/icon_${icon}.png`} alt="" /><span>{children}</span></>;
   return "href" in target && !disabled
@@ -132,6 +134,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>Discuter sur le forum</Action></li>}
           {place.id === NEWSPAPER_PLACE && <li><Action icon="talk" href="/redaction">Articles et petites annonces</Action></li>}
           {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">Archives du journal</Action></li>}
+          {place.id === WELL_PLACE && <li><Action icon="down" href="/puits">Descendre au puits hermétique</Action></li>}
           {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</Action></li>}
         </ul>
       </nav>

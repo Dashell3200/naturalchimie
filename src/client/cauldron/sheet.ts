@@ -26,6 +26,7 @@ export class Drawings {
   readonly #items: Sheet;
   readonly #pages: (HTMLImageElement | undefined)[];
   readonly #itemPage: HTMLImageElement;
+  readonly #tinted = new Map<string, HTMLCanvasElement[]>();
 
   private constructor(sheet: Sheet, items: Sheet, pages: HTMLImageElement[], itemPage: HTMLImageElement) {
     this.#sheet = sheet;
@@ -50,6 +51,28 @@ export class Drawings {
     await Promise.all([...pages].filter((i) => !this.#pages[i]).map(async (i) => (this.#pages[i] = await loadImage(`/cauldron/${i}.webp`))));
   }
 
+  /** Teinte toutes les images de ces symboles. */
+  async tint(names: string[], color: string, strength: number) {
+    for (const name of names) {
+      await this.prepare(name);
+      const { f } = this.#sheet.sprites[name];
+      this.#tinted.set(name, f.map((cut) => {
+        const canvas = document.createElement("canvas");
+        if (!cut) return canvas;
+        const [page, x, y, width, height] = cut;
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d")!;
+        stamp(context, this.#pages[page]!, [page, x, y, width, height, 0, 0], 1);
+        context.globalCompositeOperation = "source-atop";
+        context.globalAlpha = strength;
+        context.fillStyle = color;
+        context.fillRect(0, 0, width, height);
+        return canvas;
+      }));
+    }
+  }
+
   has(name: string) {
     return name in this.#sheet.sprites;
   }
@@ -62,6 +85,8 @@ export class Drawings {
   draw(context: CanvasRenderingContext2D, name: string, frame = 1) {
     const sprite = this.#sheet.sprites[name];
     const cut = sprite.f[frame - 1];
+    const tinted = this.#tinted.get(name)?.[frame - 1];
+    if (cut && tinted) return context.drawImage(tinted, cut[5], cut[6], cut[3] / sprite.k, cut[4] / sprite.k);
     const page = cut && this.#pages[cut[0]];
     if (page) stamp(context, page, cut, sprite.k);
   }

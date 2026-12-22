@@ -1,3 +1,4 @@
+import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { savedElement } from "./classRace.ts";
@@ -193,7 +194,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       );
       return onlyText("Le gardien des chaudrons s'est absenté. Personne ne surveille vos recettes.");
     case "kaboom":
-      await tx.query("DELETE FROM player_effects WHERE user_id = $1 AND effect = 'cthulo'", [userId]);
+      await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [userId, CTHULHU]);
       return onlyText("L'entité démoniaque est bannie.");
   }
 }

@@ -11,7 +11,7 @@ import { cupPerks, cupWeek, isCupPlay, REPUTATION_BONUS } from "./cup.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
-import { readFacts } from "./facts.ts";
+import { CTHULHU, readFacts } from "./facts.ts";
 import { claimGifts } from "./gifts.ts";
 import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
@@ -138,12 +138,13 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const { player, active, notices, playBlocked, energyMax, schoolClass } = await transaction(db, async (tx) => {
+    const { player, active, notices, playBlocked, haunted, energyMax, schoolClass } = await transaction(db, async (tx) => {
       const before = await lockPlayer(tx, userId, config.dailyTokens);
       const gifts = await claimGifts(tx, before);
       const settled = await settleQuest(tx, before);
       const player = await reread(tx, before);
-      return { player, ...settled, notices: [...gifts, ...settled.notices], energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
+      const facts = await readFacts(tx, player);
+      return { player, ...settled, notices: [...gifts, ...settled.notices], energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), facts), haunted: facts.belongings.has(CTHULHU) };
     });
     const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
@@ -157,6 +158,7 @@ export function registerPlays(
       admin: config.adminMode ? player.admin : null,
       avatar: avatarOf({ ...player, face: rows[0].face }),
       faceChosen: player.face_chosen,
+      haunted,
       tokens: player.tokens,
       dailyTokens: config.dailyTokens,
       gold: player.gold,

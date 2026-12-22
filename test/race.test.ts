@@ -128,8 +128,10 @@ describe("lutte des classes", () => {
     await db.query("UPDATE players SET place_id = 'kirvie'");
     expect((await race(boss)).state.objective).toMatchObject({ atWell: true, offers: { [ELEMENT]: 3 } });
     expect(await post(boss, "race/give", { level: 0, items: { [ELEMENT]: 4 } })).toContain("pas");
-    expect((await boss("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 3 } })).body).toEqual({ given: { [ELEMENT]: 3 }, completed: false });
-    expect((await calls[1]("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 9 } })).body).toEqual({ given: { [ELEMENT]: 2 }, completed: true });
+    // Le puits rend ce qui ne sert à rien.
+    expect((await boss("POST", "/api/class/race/give", { level: 0, items: { "Elt(28)": 1 } })).body).toEqual({ given: {}, used: {}, completed: false });
+    expect((await boss("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 3 } })).body).toEqual({ given: { [ELEMENT]: 3 }, completed: false, used: { [ELEMENT]: 3 } });
+    expect((await calls[1]("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 9 } })).body).toEqual({ given: { [ELEMENT]: 2 }, completed: true, used: { [ELEMENT]: 2 } });
     // Le surplus reste au joueur, et un don fait sur une page périmée est refusé.
     expect((await db.query("SELECT quantity FROM inventory_items WHERE item = $1 AND quantity > 0", [ELEMENT])).rows).toEqual([{ quantity: 7 }]);
     expect(await post(calls[1], "race/give", { level: 0, items: { [ELEMENT]: 1 } })).toContain("autre membre");

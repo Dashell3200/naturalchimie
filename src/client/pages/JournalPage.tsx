@@ -4,6 +4,7 @@ import { PlayerLink, useAct } from "../community.tsx";
 import { ScoreDigits } from "../Digits.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
 import { Inline } from "../Markup.tsx";
+import { CupGraph } from "../CupGraph.tsx";
 import { MiniMap } from "../MiniMap.tsx";
 import { BackToGame, Link } from "../router.tsx";
 import { Ranking as RaceRanking } from "./ClassRace.tsx";
@@ -134,6 +135,7 @@ function Cup({ news: { cup, pastCups } }: { news: News }) {
           {cup.blocked ?? (cup.mine === null ? "Vous n'avez pas encore joué pour votre école." : `Votre meilleur score : ${formatNumber(cup.mine)} points.`)}
         </p>
       </Article>
+      <CupGraph cup={cup} />
       <div className="trophies">
         {cup.trophies.map((t) => (
           <section key={t.id}>

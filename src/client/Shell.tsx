@@ -28,7 +28,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
       </header>
       <div className={me ? "frame" : "frame visitor"}>
         {me && <Player me={me} onLogout={onLogout} />}
-        <main>{children}</main>
+        <main className={me?.haunted ? "haunted" : undefined}>{children}</main>
       </div>
       <footer>
         <p>

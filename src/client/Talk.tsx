@@ -88,7 +88,7 @@ export function Conversation({ start, place, username, onChange, onClose }: Prop
   const go = (page: string) => navigate(PAGES[page] ?? `/joueur/${encodeURIComponent(username)}`);
 
   return (
-    <div ref={box} className="conversation" role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">
+    <div ref={box} className={view.haunted ? "conversation haunted" : "conversation"} role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">
       <Stage place={place} face={view.face} narration={view.narration}>
         <h2>{view.person}</h2>
         {view.text && <p>{view.text}</p>}

@@ -116,6 +116,8 @@ export type Me = {
   /** À donner au composant Avatar. */
   avatar: string;
   faceChosen: boolean;
+  /** Un halo vert baigne chaque lieu. */
+  haunted: boolean;
   tokens: number;
   dailyTokens: number;
   gold: number;
@@ -251,6 +253,8 @@ export type News = {
   article: { id: number; rubric: string; title: string; body: string; author: string; publishedOn: string } | null;
   ads: { id: number; body: string; author: string; className: string | null }[];
   cup: {
+    /** Points de chaque école à la fin de chaque jour de la semaine, dans l'ordre des trophées. */
+    days: { school: School; points: number[] }[][];
     place: { id: string; name: string; position: [number, number] };
     until: string;
     /** Pourquoi on ne participe pas, ou null. */

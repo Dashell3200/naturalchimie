@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { hasRight, type Right } from "../../classRights.ts";
-import { useApi, type OwnClass, type Quantities, type RaceInfo, type RaceScores } from "../api.ts";
+import { useApi, type OwnClass, type RaceInfo, type RaceScores } from "../api.ts";
 import { RaceBanner } from "../classes.tsx";
-import { byOrder, formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
+import { formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 type Act = (method: "POST" | "DELETE", url: string, body?: object) => Promise<void>;
 type Props = { data: OwnClass; act: Act; busy: boolean };
 type State = NonNullable<RaceInfo["state"]>;
+type Need = NonNullable<State["objective"]>["needs"][number];
 type RaceProps = { info: RaceInfo; state: State; busy: boolean; run: (path: string, body?: object) => Promise<void>; can: (right: Right) => boolean };
 
 /** Lit la lutte de la classe, et la relit après chaque action. */
@@ -20,7 +21,7 @@ function useRace({ act, busy }: Props) {
   const props = info && { info, busy, run, can: (right: Right) => hasRight(info.rights, right) };
   return { props, loading: <p role={error ? "alert" : undefined}>{error || "Chargement…"}</p> };
 }
-const NotYet = ({ info }: { info: RaceInfo }) => (
+export const NotYet = ({ info }: { info: RaceInfo }) => (
   <>
     <RaceBanner race={info.race} />
     <p>{info.blocked ?? "Votre classe n'a pas participé à la dernière lutte."}</p>
@@ -37,61 +38,31 @@ export function Objective(props: Props) {
   return <CurrentObjective key={state.level} {...race} state={state} objective={state.objective} />;
 }
 
-function CurrentObjective({ info, state, objective, busy, run, can }: RaceProps & { objective: NonNullable<State["objective"]> }) {
-  const { needs, offers, payment, atWell } = objective;
-  const [gift, setGift] = useState<Quantities>({});
-  const [payments, setPayments] = useState(0);
-  const remaining = (item: string) => {
-    const need = needs.find((n) => n.item === item);
-    return need ? need.quantity - need.given : 0;
-  };
-  const direct = Object.keys(offers).filter((item) => remaining(item) > 0);
-  const swaps = Object.keys(offers).filter((item) => remaining(item) <= 0).sort(byOrder);
-  const items = Object.fromEntries(Object.entries(gift).filter(([, n]) => n > 0));
-  const give = async () => {
-    await run("race/give", { level: state.level, items, payments });
-    setGift({});
-    setPayments(0);
-  };
-  const amount = (item: string, max: number) => (
-    <label className="amount">Donner <input type="number" min={0} max={max} value={gift[item] ?? 0} aria-label={`Donner : ${itemInfo(item).name}`} onChange={(e) => setGift({ ...gift, [item]: Math.max(0, Math.min(max, Math.trunc(Number(e.target.value)))) })} /> / {max}</label>
+export function NeedList({ needs }: { needs: Need[] }) {
+  return (
+    <ul className="objective">
+      {needs.map((n) => (
+        <li key={n.item}>
+          <ItemIcon id={n.item} label={false} />
+          <span className="bar">
+            <i style={{ width: `${Math.min(100, (100 * n.given) / n.quantity)}%` }} />
+            <span>{itemInfo(n.item).name}</span><b>{n.given} / {n.quantity}</b>
+          </span>
+          <span className="check">{n.given >= n.quantity && <img src="/skin/race/fait.png" alt="Complet" />}</span>
+        </li>
+      ))}
+    </ul>
   );
+}
+
+function CurrentObjective({ info, state, objective: { needs, atWell }, busy, run, can }: RaceProps & { objective: NonNullable<State["objective"]> }) {
   return (
     <>
       <RaceBanner race={info.race} />
       <h2>Objectif {state.level + 1}</h2>
       <p>Réunissez tous ces ingrédients. Chaque objectif accompli rapporte un point de savoir ou un rouage à la classe, et des points à votre école.</p>
-      <ul className="objective">
-        {needs.map((n) => (
-          <li key={n.item}>
-            <ItemIcon id={n.item} label={false} />
-            <span className="bar">
-              <i style={{ width: `${Math.min(100, (100 * n.given) / n.quantity)}%` }} />
-              <span>{itemInfo(n.item).name}</span><b>{n.given} / {n.quantity}</b>
-            </span>
-            <span className="check">{n.given >= n.quantity && <img src="/skin/race/fait.png" alt="Complet" />}</span>
-            {atWell && direct.includes(n.item) && amount(n.item, Math.min(offers[n.item], remaining(n.item)))}
-          </li>
-        ))}
-      </ul>
-      {atWell ? (
-        <section className="panel">
-          <h3>Le puits hermétique</h3>
-          {direct.length + swaps.length === 0 && !payment && <p>Vous n'avez aucun des ingrédients demandés.</p>}
-          {swaps.length > 0 && (
-            <>
-              <p>Grâce aux savoirs de la classe, ces objets remplacent aussi un ingrédient :</p>
-              <ul className="swaps">{swaps.map((item) => <li key={item}><ItemIcon id={item} label={false} /> {itemInfo(item).name} {amount(item, offers[item])}</li>)}</ul>
-            </>
-          )}
-          {payment && <label className="amount">Bakchich : éléments à payer {formatNumber(payment)} kubors chacun <input type="number" min={0} max={9999} value={payments} onChange={(e) => setPayments(Math.max(0, Math.trunc(Number(e.target.value))))} /></label>}
-          <p className="actions">
-            <button className="primary" disabled={busy || (Object.keys(items).length === 0 && payments === 0)} onClick={give}>Jeter dans le puits</button>
-            {direct.length > 0 && <button disabled={busy} onClick={() => setGift({ ...gift, ...Object.fromEntries(direct.map((item) => [item, Math.min(offers[item], remaining(item))])) })}>Choisir tous les ingrédients demandés</button>}
-          </p>
-          <p className="hint">Un don ne se reprend pas. Ce qui ne sert à rien n'est pas pris.</p>
-        </section>
-      ) : <p className="notice">Les dons se font au puits hermétique, au Donjon K. <Link href="/royaume">Voir la carte</Link></p>}
+      <NeedList needs={needs} />
+      <p className="notice">Les dons se font au puits hermétique, au Donjon K. {atWell ? <Link href="/puits">Descendre au puits hermétique</Link> : <Link href="/royaume">Voir la carte</Link>}</p>
       <Jokers {...{ info, state, busy, run, can }} />
       <Actions {...{ info, state, busy, run, can }} needs={needs} />
       <Doublers {...{ info, busy, run }} />
