@@ -74,5 +74,4 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - Le Troc Trotteur, le journal, la coupe, le coiffeur et les événements de Noël manquent.
 - L'aurificateur est affiché en boutique, mais pas en vente : son effet n'existe pas encore.
 - Les changements d'apparence, les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
-- Quatre personnages de l'école Shang-Kah n'ont pas de dessin : leur fichier manque.
 - Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.

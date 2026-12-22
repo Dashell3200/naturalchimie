@@ -247,11 +247,38 @@
   "normal": "jzylasse",
   "normal2": "jzylasse-normal2"
  },
+ "skdaft": {
+  "1": "skdaft-normal",
+  "happy": "skdaft-happy",
+  "happy2": "skdaft-happy2",
+  "normal": "skdaft-normal"
+ },
+ "skmelch": {
+  "1": "skmelch-normal",
+  "angry": "skmelch-angry",
+  "happy": "skmelch-happy",
+  "normal": "skmelch-normal",
+  "sad": "skmelch-normal"
+ },
  "skprofa": {
-  "1": "skprofa",
+  "1": "skprofa-normal",
   "angry": "skprofa-angry",
-  "disp": "skprofa",
+  "disp": "skprofa-normal",
   "happy": "skprofa-happy",
-  "normal": "skprofa"
+  "normal": "skprofa-normal"
+ },
+ "skprofb": {
+  "1": "skprofb-normal",
+  "angry": "skprofb-angry",
+  "back": "skprofb-normal",
+  "happy": "skprofb-happy",
+  "normal": "skprofb-normal",
+  "surprised": "skprofb-surprised"
+ },
+ "sksellmedi": {
+  "1": "sksellmedi-normal",
+  "angry": "sksellmedi-angry",
+  "happy": "sksellmedi-happy",
+  "normal": "sksellmedi-normal"
  }
 }
