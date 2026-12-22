@@ -26,6 +26,8 @@ export type Player = {
   grade_choice: string[] | null;
   keeper_away_until: Date | null;
   face: number[];
+  /** Faux tant que le joueur n'a pas choisi son personnage. */
+  face_chosen: boolean;
 };
 
 /**

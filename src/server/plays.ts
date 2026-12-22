@@ -5,6 +5,7 @@ import { replay } from "../engine/replay.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
+import { avatarOf } from "./face.ts";
 import { readFacts } from "./facts.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
@@ -106,6 +107,8 @@ export function registerPlays(
     const play = await activePlay(db, userId);
     return {
       username: rows[0].username,
+      avatar: avatarOf(player),
+      faceChosen: player.face_chosen,
       tokens: player.tokens,
       dailyTokens: config.dailyTokens,
       gold: player.gold,
@@ -253,8 +256,8 @@ export function registerPlays(
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School }>(
-      "SELECT id, username, created_at, grade, school FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
+    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[] }>(
+      "SELECT id, username, created_at, grade, school, face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
       [request.params.username],
     );
     const user = rows[0];
@@ -272,6 +275,7 @@ export function registerPlays(
     ]);
     return {
       username: user.username,
+      avatar: avatarOf(user),
       since: user.created_at,
       grade: user.grade,
       gradeName: gradeName(user.grade),

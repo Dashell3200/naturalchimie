@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Me } from "./api.ts";
+import { Avatar } from "./Avatar.tsx";
 import { formatNumber, plural } from "./items.tsx";
 import { Link } from "./router.tsx";
 
@@ -49,6 +50,7 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const profile = `/joueur/${encodeURIComponent(me.username)}`;
   return (
     <aside>
+      {me.faceChosen && <Link href={profile} className="portrait"><Avatar face={me.avatar} frame="portrait" alt={`Portrait de ${me.username}`} /></Link>}
       <div className="vitals">
         <h2><Link href={profile}>{me.username}</Link></h2>
         <p>{me.gradeName}, niveau {me.grade}{me.school && <><br />École {me.school}</>}</p>

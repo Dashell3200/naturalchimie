@@ -1,12 +1,16 @@
 import { randomInt } from "node:crypto";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
+import type { FastifyInstance } from "fastify";
+import { isStartFace, RANK, SCHOOL, START_CHOICES, type Frame } from "../avatarParts.ts";
+import { drawAvatar, type AvatarData } from "./avatarDrawing.ts";
+import { HttpError } from "./errors.ts";
+import { readData } from "./items.ts";
 import type { FaceChange } from "./recipes.ts";
+import type { School } from "./schools.ts";
+import type { AsPlayer } from "./wallet.ts";
 
-/**
- * Nombre de variantes de départ pour chaque partie du portrait (Data.DEFAULT_FACE).
- * L'apparence est enregistrée dès maintenant ; son dessin attend la conversion des images Flash.
- */
-const VARIANTS = [6, 4, 0, 0, 4, 0, 0, 3, 3, 4, 4, 2, 2, 2, 0, 0, 8, 6, 5, 4, 4, 4, 27, 27, 27, 0, 27];
-export const randomFace = () => VARIANTS.map((n) => (n ? randomInt(n) : 0));
+export const randomFace = () => START_CHOICES.map((n) => (n ? randomInt(n) : 0));
 
 // Codes spéciaux des recettes : échange de genre, puis changement de personnage.
 const SWAP_GENDER = -1;
@@ -29,4 +33,67 @@ export function changeFace(face: number[], changes: FaceChange[], jokerValue: (p
     }
   }
   return next;
+}
+
+/** Numéros des écoles dans le jeu d'origine : ils choisissent les couleurs de l'uniforme. */
+const SCHOOL_COLORS: Record<School, number> = { gu: 0, gm: 1, ap: 2, sk: 3, jz: 4 };
+/** Premier niveau de chaque tenue : profane, aspirant, apprenti, presqualchimiste, alchimiste, professeur. */
+const OUTFIT_GRADES = [0, 1, 4, 7, 8, 13];
+
+/** Apparence à montrer, avec l'uniforme de l'école et du niveau, sous la forme lue par `/api/avatars`. */
+export function avatarOf({ face, school, grade }: { face: number[]; school: School; grade: number }): string {
+  const shown = [...face];
+  shown[SCHOOL] = SCHOOL_COLORS[school];
+  shown[RANK] = OUTFIT_GRADES.findLastIndex((from) => grade >= from);
+  return shown.join(".");
+}
+
+const compress = promisify(gzip);
+
+export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
+  const data = readData<AvatarData>("avatar");
+
+  app.get<{ Params: { frame: Frame; face: string } }>(
+    "/api/avatars/:frame/:face",
+    {
+      // Un dessin ne change jamais : le navigateur le garde, une page peut donc en montrer plusieurs.
+      config: { rateLimit: { max: 600, timeWindow: "1 minute" } },
+      schema: {
+        params: {
+          type: "object",
+          properties: { frame: { enum: ["portrait", "full"] }, face: { type: "string", pattern: "^\\d{1,4}(\\.\\d{1,4}){26}$" } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const svg = drawAvatar(data, request.params.face.split(".").map(Number), request.params.frame);
+      reply.type("image/svg+xml").headers({ "cache-control": "public, max-age=31536000, immutable", vary: "accept-encoding" });
+      if (!/\bgzip\b/.test(String(request.headers["accept-encoding"]))) return svg;
+      return reply.header("content-encoding", "gzip").send(await compress(svg));
+    },
+  );
+
+  /** Le personnage se choisit une seule fois. Ensuite, seules les recettes le changent. */
+  app.post<{ Body: { face: number[] } }>(
+    "/api/me/face",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["face"],
+          additionalProperties: false,
+          properties: { face: { type: "array", minItems: START_CHOICES.length, maxItems: START_CHOICES.length, items: { type: "integer" } } },
+        },
+      },
+    },
+    async (request, reply) => {
+      const { face } = request.body;
+      if (!isStartFace(face)) throw new HttpError(400, "Cette apparence n'est pas proposée aux nouveaux joueurs.");
+      await asPlayer(request, async (tx, player) => {
+        if (player.face_chosen) throw new HttpError(409, "Vous avez déjà choisi votre personnage.");
+        await tx.query("UPDATE players SET face = $2, face_chosen = true WHERE user_id = $1", [player.user_id, face]);
+      });
+      return reply.code(204).send();
+    },
+  );
 }
