@@ -51,6 +51,7 @@ export class Sound {
   #rotation = 0;
   #closed = false;
   #ended = false;
+  #begun = false;
 
   constructor(music: string, settings: SoundSettings) {
     this.#settings = settings;
@@ -62,11 +63,16 @@ export class Sound {
     // Le navigateur refuse tout son avant un premier geste dans la page.
     for (const gesture of ["pointerdown", "keydown"]) addEventListener(gesture, this.#start);
     this.#start();
-    void context.resume().then(() => this.play("activation"));
   }
 
   get settings() {
     return this.#settings;
+  }
+
+  /** Lance la musique, une fois l'écran de départ passé. */
+  begin() {
+    this.#begun = true;
+    this.#start();
   }
 
   change(changes: Partial<SoundSettings>) {
@@ -148,7 +154,7 @@ export class Sound {
 
   readonly #start = () => {
     if (context?.state === "suspended") void context.resume();
-    if (this.#ended) return;
+    if (this.#ended || !this.#begun) return;
     if (!this.#audible(this.#settings.music)) return this.#music.pause();
     this.#music.volume = this.#level(MUSIC) * this.#fade ** 5;
     if (this.#music.paused) this.#music.play().catch(() => {}); // refusé avant le premier geste, on réessaiera

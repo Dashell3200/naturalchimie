@@ -9,6 +9,7 @@ import { Link } from "../router.tsx";
 import { placeMusic, sceneView } from "../Stage.tsx";
 import { Board } from "./board.ts";
 import { GoalText } from "./goal.tsx";
+import { PausePanel, QuestDone } from "./overlays.tsx";
 import { MAX_VOLUME, readSettings, Sound, type SoundSettings } from "./sound.ts";
 import { ActionSync, type SyncState } from "./sync.ts";
 
@@ -45,11 +46,28 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     setAudio({ ...audio, ...changes });
   };
 
+  /** Ce que l'écran de départ attend du joueur, puis les panneaux posés sur le tableau. */
+  const [waiting, setWaiting] = useState(play.actions === "" ? "Chargement du jeu" : null);
+  const [paused, setPaused] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const blocked = waiting !== null || paused || asking;
+  const pausable = waiting === null && !view.over && !asking;
+  const togglePause = () => {
+    if (!pausable) return;
+    board.current?.hold(0);
+    if (board.current) board.current.paused = !paused;
+    setPaused(!paused);
+  };
+  /** Lu par les écouteurs du clavier, posés une seule fois. */
+  const live = useRef({ waiting, blocked, togglePause });
+  live.current = { waiting, blocked, togglePause };
+
   useEffect(() => {
     // La fin s'affiche quand l'animation ET la vérification du serveur sont terminées.
     let result: Play | null = null;
     let settled = false;
     let active = true;
+    let told = false;
     const finish = () => result && settled && setTimeout(() => active && onFinished(result!), 900);
 
     // L'envoi continue si le joueur change de page : aucun coup n'est perdu.
@@ -65,10 +83,15 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       (isSettled) => {
         setView(snapshot());
         if (!isSettled || settled) return;
+        if (game.canStop && !told && !game.state.over) {
+          told = true;
+          current.hold(0);
+          setAsking(true);
+        }
         settled = game.state.over;
         finish();
       },
-      { scene: sceneView(play.placeId), goldScore: play.goldScore, sound: played },
+      { scene: sceneView(play.placeId), goldScore: play.goldScore, sound: played, intro: play.actions === "", onWaiting: (label) => active && setWaiting(label) },
     );
     board.current = current;
     current.mount(host.current!).catch(() => active && setError("Le jeu n'a pas pu s'afficher. Rechargez la page."));
@@ -79,6 +102,13 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement && event.target.type === "range")) return;
+      if (live.current.waiting !== null) {
+        if (event.target instanceof HTMLButtonElement || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        return current.begin();
+      }
+      if (event.key.toLowerCase() === "p" && !event.repeat) return live.current.togglePause();
+      if (live.current.blocked) return;
       const choosing = game.state.choice !== null;
       const climb = (dy: -1 | 1) => {
         if (!choosing) return dy > 0 ? current.rotate() : current.drop();
@@ -152,7 +182,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
               <button
                 key={i}
                 className={`pocket pocket-${i + 1}`}
-                disabled={!id || view.over || !!view.choice}
+                disabled={!id || view.over || !!view.choice || blocked}
                 onClick={(event) => {
                   event.currentTarget.blur();
                   board.current?.use(i);
@@ -163,7 +193,18 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
                 aria-label={id ? itemInfo(id).name : "Poche vide"}
               />
             ))}
-            <SoundButtons audio={audio} change={change} />
+            {!paused && <SoundButtons audio={audio} change={change} />}
+            {waiting !== null && <button className="start" onClick={() => board.current?.begin()} aria-label={waiting} />}
+            {paused && <PausePanel audio={audio} change={change} resume={togglePause} />}
+            {asking && (
+              <QuestDone
+                fragile={goal?.type === "create"}
+                answer={(stop) => {
+                  setAsking(false);
+                  if (stop) board.current?.stop();
+                }}
+              />
+            )}
           </div>
         </div>
         <div className="client-foot">
@@ -177,25 +218,25 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           {sync.status === "failed" && <p role="alert" className="error">{sync.message}</p>}
           {error && <p role="alert" className="error">{error}</p>}
           <p className="hint">
-            Gauche et droite pour déplacer, haut pour tourner, bas pour lâcher.
+            Gauche et droite pour déplacer, haut pour tourner, bas pour lâcher, P pour la pause.
             {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}
           </p>
-          <p className="game-links"><Link href="/">Mettre en pause</Link>{!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}</p>
+          <p className="game-links">{pausable && <button className="link" onClick={togglePause}>{paused ? "Reprendre" : "Pause"}</button>}<Link href="/">Quitter et finir plus tard</Link>{!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}</p>
         </div>
       </div>
 
       <div className="controls" role="group" aria-label="Commandes">
-        <button onClick={() => board.current?.move(-1)} aria-label={view.choice ? "Choix précédent" : "Gauche"}>←</button>
-        <button onClick={() => board.current?.rotate()} disabled={!!view.choice} aria-label="Tourner">↻</button>
-        <button onClick={() => void board.current?.drop()} aria-label={confirmLabel}>{view.choice ? "✓" : "↓"}</button>
-        <button onClick={() => board.current?.move(1)} aria-label={view.choice ? "Choix suivant" : "Droite"}>→</button>
+        <button disabled={blocked} onClick={() => board.current?.move(-1)} aria-label={view.choice ? "Choix précédent" : "Gauche"}>←</button>
+        <button onClick={() => board.current?.rotate()} disabled={!!view.choice || blocked} aria-label="Tourner">↻</button>
+        <button disabled={blocked} onClick={() => void board.current?.drop()} aria-label={confirmLabel}>{view.choice ? "✓" : "↓"}</button>
+        <button disabled={blocked} onClick={() => board.current?.move(1)} aria-label={view.choice ? "Choix suivant" : "Droite"}>→</button>
       </div>
 
       <aside className="game-side">
         {goal && (
           <div className="panel">
             <GoalText title={GOAL_TITLES[goal.type]} goal={goal} chain={chain} have={view.gathered} />
-            {view.canStop && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
+            {view.canStop && !asking && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
           </div>
         )}
         {view.mode && <div className="panel mode"><ModeGauge mode={view.mode} chain={chain} /></div>}

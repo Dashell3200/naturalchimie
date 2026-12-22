@@ -3,11 +3,13 @@ import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from 
 import { cellPoints, HEIGHT, LIMIT, occupied, parseObject, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
 import { numberedCell, type Choice } from "../../engine/artefacts.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
-import { itemInfo } from "../items.tsx";
+import { cellItem, itemInfo } from "../items.tsx";
 import { bounce, clamp, distance, elastic, linear, out, Particle, Chase, pick, quart, spray, type Point } from "./motion.ts";
 import { BOTTOM, cellX, cellY, centerOf, LEFT, playObjects, Roulette, type Artefact, type Theatre } from "./objects.ts";
 import { CELL, Item } from "./pieces.ts";
 import type { Sound } from "./sound.ts";
+import { openCurtain } from "./intro.ts";
+import { createModeView, type ModeView } from "./modeViews.ts";
 import { Spirit } from "./spirit.ts";
 import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
@@ -47,6 +49,10 @@ export type BoardOptions = {
   /** Le tableau seul, sans score ni ceinture, pour la démonstration. */
   bare?: boolean;
   sound?: Sound;
+  /** Montre l'écran de départ avant la première pièce. */
+  intro?: boolean;
+  /** Le jeu attend un geste pour commencer ; `null` une fois qu'il l'a reçu. */
+  onWaiting?: (label: string | null) => void;
 };
 
 /** Dessine une partie et traduit les commandes en actions. Les règles restent dans le moteur. */
@@ -87,6 +93,8 @@ export class Board {
   #column = 0;
   #picks: number[] = [];
   #roulette: Roulette | null = null;
+  #mode: ModeView | null = null;
+  #press: (() => void) | null = null;
   #wanted: number | null = null;
   #busy = true;
   #destroyed = false;
@@ -115,6 +123,7 @@ export class Board {
       loadSheet("client"),
       loadSheet("items"),
       !bare && loadSheet("objects"),
+      !bare && loadSheet("modes"),
     ]);
     const place = scene && (await backdrop(scene.url, scene.offset, SCREEN.bare, SCREEN.height).catch(() => null));
     this.#ready = true;
@@ -129,11 +138,15 @@ export class Board {
     for (const { cell, ...p } of occupied(this.#game.state.grid)) this.#place(p, cell);
     this.#showScore(this.#game.state.score);
     const { over, current } = this.#game.state;
+    this.#app.ticker.add(({ deltaMS }) => this.#tick((Math.min(deltaMS, 100) / 1000) * TICKS_PER_SECOND));
+    if (this.#options.intro && !over) await openCurtain(this.#root, this.#theatre(), goldScore ?? null, this.#pressed);
+    if (this.#destroyed) return;
+    this.#spirit?.start();
+    this.#options.sound?.begin();
     if (!over) {
       this.#next = this.#newGroup(current);
       this.#setBox(this.#next);
     }
-    this.#app.ticker.add(({ deltaMS }) => this.#tick((Math.min(deltaMS, 100) / 1000) * TICKS_PER_SECOND));
     if (over) return this.#settle();
     await this.#turn();
   }
@@ -143,6 +156,29 @@ export class Board {
     if (!this.#ready) return;
     this.#app.ticker?.stop();
     this.#app.destroy(true, { children: true });
+  }
+
+  /** Répond à l'écran de départ. */
+  begin() {
+    this.#press?.();
+    this.#press = null;
+  }
+
+  readonly #pressed = (label: string) => {
+    this.#options.onWaiting?.(label);
+    return new Promise<void>((resolve) => {
+      this.#press = () => {
+        this.#options.onWaiting?.(null);
+        resolve();
+      };
+    });
+  };
+
+  /** Fige la partie. */
+  set paused(paused: boolean) {
+    if (!this.#ready || this.#destroyed) return;
+    if (paused) this.#app.ticker.stop();
+    else this.#app.ticker.start();
   }
 
   /** Déplace la pièce d'une colonne, ou passe au choix voisin quand un objet pose une question. */
@@ -249,6 +285,7 @@ export class Board {
     this.#busy = true;
     playAction(this.#game, STOP);
     this.#onAction(STOP);
+    this.#onChange(false);
     this.#removeGroup();
     void this.#gameOver();
   }
@@ -272,10 +309,14 @@ export class Board {
       this.#nextBox.addChild(window);
       this.#nextBox.mask = window;
       const slots = new Clip("slots", { frame: this.#game.state.belt.length + 1 });
-      this.#spirit = new Spirit();
+      const { mode, config } = this.#game.state;
+      this.#mode = mode && createModeView(mode, () => this.#theatre(), () => this.#game.state.mode!, config.chain);
+      if (this.#mode?.screen) this.#stage.addChild(this.#mode.screen);
+      this.#spirit = new Spirit(mode && mode.mode !== "dig" ? (this.#mode?.box ?? new Container()) : null);
       this.#score = new Digits("digits", "center");
       const score = at(new Container({ children: [this.#score] }), 252.2, 2.4);
       this.#root.addChild(new Clip("frame1"), box, at(slots, 202.8, 253.1), new Clip("frame2"), this.#spirit, new Clip("frame3"), score);
+      if (this.#mode?.panel) this.#root.addChild(this.#mode.panel);
       if (goldScore !== null) {
         const digits = new Digits("goldDigits", "right");
         digits.value = goldScore;
@@ -522,15 +563,21 @@ export class Board {
     this.#onAction(action);
     const { choice, over } = this.#game.state;
     if (!choice) {
+      const size = this.#group!.piece.length;
       placePiece?.();
       this.#removeGroup();
+      this.#mode?.dropped?.(size);
       let combo = 0;
+      let landed = false;
       for (const step of steps) {
         await this.#play(step, combo, before);
         if (this.#destroyed) return;
+        if (!landed && step.type === "fall") this.#mode?.landed?.(size);
+        landed = true;
         if (step.type !== "fall") combo++;
       }
       this.#clearChoice();
+      this.#mode?.settled?.(this.#game.state.mode!);
       this.#showScore(this.#game.state.score);
       if (import.meta.env.DEV) this.#check();
       if (over) return this.#gameOver();
@@ -589,7 +636,24 @@ export class Board {
     this.#options.sound?.end();
     this.#shake = 0;
     await this.#help.fall((duration, update, sleep) => this.#animate(duration, update, out(bounce), sleep));
+    if (!this.#destroyed) await this.#gather();
     if (!this.#destroyed) this.#settle();
+  }
+
+  /** Les éléments créés pour une quête quittent le tableau et rejoignent la pyramide. */
+  async #gather() {
+    const { goal, chain } = this.#game.state.config;
+    if (goal?.type !== "create") return;
+    const missing = { ...goal.items };
+    const found = [...this.#tiles.values()].sort((a, b) => b.at.x - a.at.x || b.at.y - a.at.y).filter(({ item }) => {
+      const id = cellItem(item.cell, chain);
+      return missing[id] > 0 && missing[id]--;
+    });
+    if (!found.length || this.#still) return;
+    for (const { item } of found) this.#effects.addChild(item);
+    this.#options.sound?.play("transmutation_destructrice");
+    await Promise.all(found.map((tile) => this.#clear(this.#take(tile.at)!, true)));
+    await this.#animate(80, () => {});
   }
 
   async #play(step: Step, combo: number, bonus: number) {
@@ -600,6 +664,7 @@ export class Board {
     }
     if (step.type === "artefact") return this.#playArtefact(step);
     this.#spirit?.cheer(combo);
+    this.#mode?.merged?.(step);
     await this.#transmute(step, combo);
   }
 
@@ -853,6 +918,7 @@ export class Board {
   // ---- Objets magiques ----
 
   async #playArtefact(step: Artefact) {
+    if (!this.#still && !step.by.length && this.#mode?.play) await this.#mode.play(step);
     const arrived = !this.#still && (await playObjects(this.#theatre(), step));
     if (this.#destroyed) return;
     // Ce que l'animation n'a pas fait elle-même : l'objet s'efface, les cases détruites brûlent.
