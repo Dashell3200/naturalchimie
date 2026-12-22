@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { savedElement } from "./classRace.ts";
 import type { Tx } from "./db.ts";
 import { talkAfterRecipe } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
@@ -37,6 +38,8 @@ export type CauldronOutcome =
       rankUp: { category: string; rank: string } | null;
       /** Vrai si la quête suivie demandait cette transmutation. */
       forQuest: boolean;
+      /** Élément rendu par un savoir de la classe. */
+      saved: string | null;
     };
 
 /** Objets produits par une recette, connus d'avance. */
@@ -74,6 +77,11 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
   const confiscated = keeperHere && !step && isForbidden(recipe, player.school);
   const kept = step ? await recordBrew(tx, userId, active!, step.index, products) : {};
   const result = await applyResult(tx, player, recipe, joker, confiscated, kept);
+  // Seuls les éléments et les objets de combat peuvent être doublés par la classe.
+  const [made] = Object.entries(products).map(([item, n]) => ({ item, quantity: n - (kept[item] ?? 0) }));
+  const doubles = !confiscated && made?.quantity > 0 && (recipe.category === "elem" || recipe.category === "object");
+  await tx.query("UPDATE players SET last_brew = $2 WHERE user_id = $1", [userId, doubles ? made : null]);
+  const saved = await savedElement(tx, player, ingredients);
   await tx.query(
     `INSERT INTO player_recipes (user_id, recipe, uses) VALUES ($1, $2, 1)
      ON CONFLICT (user_id, recipe) DO UPDATE SET uses = player_recipes.uses + 1, known = player_recipes.known AND NOT $3`,
@@ -92,7 +100,7 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
       rankUp = { category, rank };
     }
   }
-  return { success: true, recipe: recipe.name, recipeId: recipe.id, confiscated, result: { type: recipe.result.type, ...result }, rankUp, forQuest: step !== null };
+  return { success: true, recipe: recipe.name, recipeId: recipe.id, confiscated, result: { type: recipe.result.type, ...result }, rankUp, forQuest: step !== null, saved };
 }
 
 async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string | null, confiscated: boolean, kept: Quantities): Promise<{ text: string; items: Quantities }> {

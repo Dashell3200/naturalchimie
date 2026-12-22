@@ -3,6 +3,7 @@ import type { GameConfig } from "../engine/game.ts";
 import type { Goal } from "../engine/goals.ts";
 import type { Right } from "../classRights.ts";
 import type { School } from "../schoolNames.ts";
+import type { LogDetails, LogKind } from "../server/classes.ts";
 import type { DialogView } from "../server/dialogs.ts";
 import type { Notice, PlayReport, QuestView } from "../server/quests.ts";
 
@@ -20,12 +21,53 @@ export type PublicClass = {
   school: School;
   schoolName: string;
   grade: number;
+  victories: number;
   presentation: string;
   since: string;
   members: { username: string; avatar: string; grade: number }[];
   applicationBlocked: string | null;
 };
-export type ClassLogLine = { id: number; kind: "created" | "joined" | "left" | "fired" | "rights" | "gold"; author: string | null; target: string | null; gold: number | null; at: string };
+export type ClassLogLine = { id: number; kind: LogKind; author: string | null; target: string | null; gold: number | null; details: LogDetails | null; at: string };
+
+type RaceAction = { id: string; name: string; description: string; blocked: string | null };
+export type RaceInfo = {
+  race: RaceTime;
+  rights: Right[];
+  gold: number;
+  blocked: string | null;
+  prizes: { item: string; name: string; quantity: number; isRecipe: boolean }[];
+  receivers: string[];
+  doublers: { play: number; brew: number };
+  state: {
+    level: number;
+    rank: number | null;
+    wheels: number;
+    /** null pendant la trêve. */
+    objective: {
+      needs: { item: string; quantity: number; given: number; actions: RaceAction[] }[];
+      atWell: boolean;
+      /** Ce que le joueur possède et peut donner. */
+      offers: Quantities;
+      /** Prix d'un élément en kubors, ou null. */
+      payment: number | null;
+    } | null;
+    jokers: { owned: number; price: number; buyBlocked: string | null; useBlocked: string | null };
+    actions: RaceAction[];
+    reputations: { guild: boolean; school: boolean };
+    points: number;
+    earned: number;
+    tree: { id: string; name: string; place: [number, number]; max: number; level: number; after: string[]; current: string | null; next: string | null; blocked: string | null }[];
+    spied: { id: string; name: string; description: string } | null;
+    schoolRank: number | null;
+    maxSteps: number;
+    rewards: { id: string; name: string; summary: string; line: number; step: number }[];
+  } | null;
+};
+export type RaceScores = {
+  race: RaceTime;
+  schools: { school: School; name: string; points: number; rank: number }[];
+  classes: { id: number; name: string; school: School; level: number; rank: number }[];
+};
 export type OwnClass = {
   id: number;
   name: string;
@@ -33,6 +75,8 @@ export type OwnClass = {
   grade: number;
   presentation: string;
   gold: number;
+  guildReputation: number;
+  schoolReputation: number;
   race: RaceTime;
   rights: Right[];
   recruiting: boolean;

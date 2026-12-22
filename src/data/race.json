@@ -1,0 +1,1210 @@
+{
+ "needs": {
+  "Elt(0)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(1)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(2)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(3)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(4)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(5)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(6)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(7)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(8)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(9)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(10)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(11)": {
+   "ap": 5,
+   "jz": 5,
+   "gm": 5,
+   "sk": 5
+  },
+  "Elt(12)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(13)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(14)": {
+   "ap": 8,
+   "gm": 5,
+   "jz": 5,
+   "sk": 8
+  },
+  "Elt(15)": {
+   "ap": 16,
+   "gm": 16,
+   "jz": 8
+  },
+  "Elt(16)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(17)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(18)": {
+   "ap": 8,
+   "gm": 8,
+   "jz": 5,
+   "sk": 5
+  },
+  "Elt(19)": {
+   "ap": 16,
+   "gm": 16,
+   "sk": 8
+  },
+  "Elt(20)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(21)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(22)": {
+   "ap": 12,
+   "gm": 5,
+   "jz": 8,
+   "sk": 8
+  },
+  "Elt(23)": {
+   "gm": 8,
+   "jz": 16,
+   "sk": 16
+  },
+  "Elt(24)": {
+   "ap": 2,
+   "jz": 2,
+   "gm": 2,
+   "sk": 2
+  },
+  "Elt(25)": {
+   "ap": 4,
+   "jz": 4,
+   "gm": 4,
+   "sk": 4
+  },
+  "Elt(26)": {
+   "ap": 5,
+   "gm": 12,
+   "jz": 8,
+   "sk": 8
+  },
+  "Elt(27)": {
+   "ap": 8,
+   "jz": 16,
+   "sk": 16
+  },
+  "Pa": {
+   "ap": 3,
+   "jz": 3,
+   "gm": 3,
+   "sk": 3
+  },
+  "Alchimoth": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Dynamit(0)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Dynamit(1)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Dynamit(2)": {
+   "sk": 12
+  },
+  "Protoplop(0)": {
+   "jz": 12
+  },
+  "Protoplop(1)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "PearGrain(0)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "PearGrain(1)": {
+   "gm": 12
+  },
+  "Jeseleet(0)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Jeseleet(1)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Dollyxir(0)": {
+   "ap": 16,
+   "jz": 16,
+   "gm": 16,
+   "sk": 16
+  },
+  "Delorean(0)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Delorean(1)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Detartrage": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "RazKroll": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Grenade(0)": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Grenade(1)": {
+   "jz": 12
+  },
+  "Teleport": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Tejerkatum": {
+   "ap": 16,
+   "jz": 16,
+   "gm": 16,
+   "sk": 16
+  },
+  "Pistonide": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "PolarBomb": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Dalton": {
+   "ap": 16,
+   "jz": 16,
+   "gm": 16,
+   "sk": 16
+  },
+  "Wombat": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "MentorHand": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "Patchinko": {
+   "sk": 12
+  },
+  "Catz": {
+   "ap": 12,
+   "jz": 12,
+   "gm": 12,
+   "sk": 12
+  },
+  "QuestObj(geminishregular)": {
+   "ap": 3,
+   "jz": 3,
+   "gm": 3,
+   "sk": 3
+  },
+  "QuestObj(menthol)": {
+   "ap": 3,
+   "jz": 3,
+   "gm": 3,
+   "sk": 3
+  },
+  "QuestObj(chocapic)": {
+   "gm": 12
+  },
+  "QuestObj(milk)": {
+   "ap": 3,
+   "jz": 3,
+   "gm": 3,
+   "sk": 3
+  }
+ },
+ "knowledges": [
+  {
+   "id": "jk",
+   "name": "Recours en grâce",
+   "description": "Votre classe peut acheter un second joker.",
+   "place": [
+    0,
+    0
+   ],
+   "max": 1,
+   "school": null,
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "exch",
+   "name": "Voie de la sagesse",
+   "description": "Une fois par objectif, vous pouvez échanger ::X:: ::COMP:: contre un point de savoir.",
+   "place": [
+    1,
+    0
+   ],
+   "max": 2,
+   "school": null,
+   "after": [],
+   "values": [
+    2,
+    1
+   ],
+   "perMember": false,
+   "words": [
+    "rouages",
+    "rouage"
+   ]
+  },
+  {
+   "id": "easy",
+   "name": "Trop facile !",
+   "description": "Les demandes de potions ont ::X::% de chance d'être remplacées par un élément de rang 5 à 9 (feuille menthol à oxyde).",
+   "place": [
+    2,
+    0
+   ],
+   "max": 3,
+   "school": null,
+   "after": [],
+   "values": [
+    33,
+    66,
+    100
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "thumb",
+   "name": "Coup de pouce",
+   "description": "La taille des objectifs demandés à la classe est réduite de ::X::%.",
+   "place": [
+    3,
+    0
+   ],
+   "max": 5,
+   "school": null,
+   "after": [],
+   "values": [
+    3,
+    6,
+    9,
+    12,
+    15
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "pa",
+   "name": "Ravitaillement",
+   "description": "Chaque objectif rempli fait gagner ::X:: ::COMP:: de vigueur à chaque alchimiste de la classe.",
+   "place": [
+    4,
+    0
+   ],
+   "max": 3,
+   "school": null,
+   "after": [],
+   "values": [
+    1,
+    2,
+    3
+   ],
+   "perMember": false,
+   "words": [
+    "potion",
+    "potions",
+    "potions"
+   ]
+  },
+  {
+   "id": "gugive",
+   "name": "Force de persuasion",
+   "description": "Vous pouvez diviser par 2 le nombre d'un ingrédient demandé contre ::X:: points de réputation Guilde.",
+   "place": [
+    0,
+    1
+   ],
+   "max": 5,
+   "school": null,
+   "after": [
+    "jk"
+   ],
+   "values": [
+    25,
+    21,
+    17,
+    13,
+    10
+   ],
+   "perMember": true,
+   "words": null
+  },
+  {
+   "id": "focus",
+   "name": "Concentration",
+   "description": "::X::% de chance de gagner un élément supplémentaire à chaque partie.",
+   "place": [
+    1,
+    1
+   ],
+   "max": 5,
+   "school": null,
+   "after": [
+    "exch"
+   ],
+   "values": [
+    10,
+    20,
+    30,
+    40,
+    50
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "lump",
+   "name": "Grumeaux alchimiques",
+   "description": "A chaque recette effectuée, ::X::% de chance de récupérer un élément dépensé de plus haut niveau.",
+   "place": [
+    2,
+    1
+   ],
+   "max": 3,
+   "school": null,
+   "after": [],
+   "values": [
+    10,
+    20,
+    30
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "crash",
+   "name": "Déflation élémentaire",
+   "description": "A chaque nouvel objectif, ::X::% de chance qu'un élément requis de plus haut niveau soit remplacé par un élément de rang inférieur.",
+   "place": [
+    3,
+    1
+   ],
+   "max": 5,
+   "school": null,
+   "after": [],
+   "values": [
+    20,
+    40,
+    60,
+    80,
+    100
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "negoc",
+   "name": "Négociations",
+   "description": "Le prix d'achat d'un joker est réduit de ::X:: kubors.",
+   "place": [
+    4,
+    1
+   ],
+   "max": 3,
+   "school": null,
+   "after": [
+    "pa"
+   ],
+   "values": [
+    400,
+    700,
+    1000
+   ],
+   "perMember": true,
+   "words": null
+  },
+  {
+   "id": "shine",
+   "name": "Ca brille c'est pareil",
+   "description": "Vous pouvez donner une pépite d'or à la place d'un élément de même niveau.",
+   "place": [
+    5,
+    1
+   ],
+   "max": 1,
+   "school": "ap",
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "press",
+   "name": "Sous pression",
+   "description": "Vous pouvez donner une bière Geminish Regular à la place d'un élément de rang 10 (couivre ou équivalent).",
+   "place": [
+    5,
+    1
+   ],
+   "max": 1,
+   "school": "gm",
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "random",
+   "name": "Essayons ça...",
+   "description": "Donner un objet magique remplace des éléments requis au hasard.",
+   "place": [
+    5,
+    1
+   ],
+   "max": 1,
+   "school": "jz",
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "vigor",
+   "name": "Don vigoureux",
+   "description": "Vous pouvez donner une potion de vigueur pour remplacer deux élements de rang 1 à 8 alchimiques (potion verte à Flaum).",
+   "place": [
+    5,
+    1
+   ],
+   "max": 1,
+   "school": "sk",
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "bakch",
+   "name": "Bakchich",
+   "description": "Donner ::X:: kubors remplace le don d'un élément de plus haut niveau.",
+   "place": [
+    6,
+    1
+   ],
+   "max": 3,
+   "school": "ap",
+   "after": [],
+   "values": [
+    2000,
+    1450,
+    900
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "hungry",
+   "name": "Gourmandise",
+   "description": "Vous pouvez donner un pétale chocolaté à la place de ::X:: ::COMP:: de rang 11 ou 12 (mercurule / pépite d'or et équivalents).",
+   "place": [
+    6,
+    1
+   ],
+   "max": 3,
+   "school": "gm",
+   "after": [],
+   "values": [
+    1,
+    2,
+    3
+   ],
+   "perMember": false,
+   "words": [
+    "élément",
+    "éléments",
+    "éléments"
+   ]
+  },
+  {
+   "id": "catz",
+   "name": "Hi can doo it, lit me tryz !",
+   "description": "Donner un Catz remplace un élément de rang ::X:: (::COMP:: ou équivalent).",
+   "place": [
+    6,
+    1
+   ],
+   "max": 3,
+   "school": "jz",
+   "after": [],
+   "values": [
+    10,
+    11,
+    12
+   ],
+   "perMember": false,
+   "words": [
+    "couivre",
+    "mercurule",
+    "pépite d'or"
+   ]
+  },
+  {
+   "id": "hot",
+   "name": "Chaud devant",
+   "description": "Vous pouvez donner des éléments du feu à la place d'éléments de l'eau de même niveau, de la charbonide ::COMP::.",
+   "place": [
+    6,
+    1
+   ],
+   "max": 3,
+   "school": "sk",
+   "after": [],
+   "values": [
+    10,
+    11,
+    12
+   ],
+   "perMember": false,
+   "words": [
+    "à l'étincelle incluse",
+    "à la pyropâte incluse",
+    "au magma inclus"
+   ]
+  },
+  {
+   "id": "secret",
+   "name": "Arrangements secrets",
+   "description": "A la fin de la lutte, la classe gagne 1 rouage supplémentaire par tranche de ::X:: rouages en stock.",
+   "place": [
+    0,
+    2
+   ],
+   "max": 2,
+   "school": null,
+   "after": [
+    "gugive"
+   ],
+   "values": [
+    10,
+    7
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "cancel",
+   "name": "Régression",
+   "description": "Une demande d'objet magique peut être supprimée contre ::X:: ::COMP::.",
+   "place": [
+    1,
+    2
+   ],
+   "max": 1,
+   "school": null,
+   "after": [],
+   "values": [
+    1
+   ],
+   "perMember": false,
+   "words": [
+    "rouage"
+   ]
+  },
+  {
+   "id": "tp",
+   "name": "Téléportation",
+   "description": "Chaque jour, la classe dispose de ::X:: téléporteurs vers le puits élémentaire.",
+   "place": [
+    2,
+    2
+   ],
+   "max": 5,
+   "school": null,
+   "after": [],
+   "values": [
+    2,
+    5,
+    10,
+    15,
+    20
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "bonus",
+   "name": "Prime spéciale",
+   "description": "Les quêtes journalières de votre école vous font gagner 1 élément demandé dans votre objectif, de rang 11 maximum.",
+   "place": [
+    3,
+    2
+   ],
+   "max": 1,
+   "school": null,
+   "after": [],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "wheel",
+   "name": "Stage pratique",
+   "description": "Vous gagnez un rouage supplémentaire tous les ::X:: points de savoir acquis.",
+   "place": [
+    4,
+    2
+   ],
+   "max": 3,
+   "school": null,
+   "after": [],
+   "values": [
+    5,
+    4,
+    3
+   ],
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "scgive",
+   "name": "Electron libre",
+   "description": "Vous pouvez supprimer un type d'ingrédients demandé contre ::X:: points de réputation de l'école.",
+   "place": [
+    5,
+    2
+   ],
+   "max": 3,
+   "school": null,
+   "after": [
+    "shine",
+    "press",
+    "random",
+    "vigor"
+   ],
+   "values": [
+    80,
+    50,
+    30
+   ],
+   "perMember": true,
+   "words": null
+  },
+  {
+   "id": "spy",
+   "name": "Espionnage",
+   "description": "Au premier point dépensé, ce savoir devient un des savoirs exclusifs d'une autre école.",
+   "place": [
+    6,
+    2
+   ],
+   "max": 1,
+   "school": null,
+   "after": [
+    "bakch",
+    "hungry",
+    "catz",
+    "hot"
+   ],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "corrup",
+   "name": "Nerfs d'acier",
+   "description": "A la fin de la compétition, chaque joker disponible se transforme en ::X:: ::COMP::.",
+   "place": [
+    1,
+    3
+   ],
+   "max": 3,
+   "school": null,
+   "after": [
+    "cancel"
+   ],
+   "values": [
+    1,
+    2,
+    3
+   ],
+   "perMember": false,
+   "words": [
+    "rouage",
+    "rouages",
+    "rouages"
+   ]
+  },
+  {
+   "id": "bours",
+   "name": "Boursicoti",
+   "description": "Une fois par objectif, vous pouvez dépenser ::X:: kubors de la classe pour recevoir un rouage supplémentaire.",
+   "place": [
+    3,
+    3
+   ],
+   "max": 1,
+   "school": "ap",
+   "after": [
+    "bonus"
+   ],
+   "values": [
+    1900
+   ],
+   "perMember": true,
+   "words": null
+  },
+  {
+   "id": "actpl",
+   "name": "Trip menthol",
+   "description": "Une fois par objectif, vous pouvez dépenser un rouage pour que la classe dispose d'autant d'actions \"doubler mes éléments\" sur une partie au choix que de membres. (disponibles jusqu'à la fin de la lutte)",
+   "place": [
+    3,
+    3
+   ],
+   "max": 1,
+   "school": "gm",
+   "after": [
+    "bonus"
+   ],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "actrec",
+   "name": "Dollyxomatic",
+   "description": "Une fois par objectif, vous pouvez dépenser un rouage pour que la classe dispose d'autant d'actions \"doubler mon dernier résultat de recette élémentaire ou de combat alchimique\" que de membres (disponibles jusqu'à la fin de la lutte)",
+   "place": [
+    3,
+    3
+   ],
+   "max": 1,
+   "school": "jz",
+   "after": [
+    "bonus"
+   ],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "score",
+   "name": "Aurificateur amélioré",
+   "description": "Battre le score de votre aurificateur vous fait gagner de 1 à 3 éléments supplémentaires choisis dans l'objectif actuel (éléments restants à rendre et présents sur le lieu de la partie).",
+   "place": [
+    3,
+    3
+   ],
+   "max": 1,
+   "school": "sk",
+   "after": [
+    "bonus"
+   ],
+   "values": null,
+   "perMember": false,
+   "words": null
+  },
+  {
+   "id": "pride",
+   "name": "Fierté de l'école",
+   "description": "Chaque nouvel objectif accompli fait gagner ::X:: point de réputation de l'école à tous les alchimistes de la classe.",
+   "place": [
+    5,
+    3
+   ],
+   "max": 3,
+   "school": null,
+   "after": [
+    "scgive"
+   ],
+   "values": [
+    5,
+    10,
+    15
+   ],
+   "perMember": false,
+   "words": null
+  }
+ ],
+ "wheels": [
+  {
+   "id": "sa",
+   "name": "Caisse surprise",
+   "summary": "Une caisse surprise pour chaque joueur",
+   "line": 0,
+   "step": 1,
+   "reward": {
+    "type": "item",
+    "item": "Surprise(0)",
+    "amount": 1,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "pya",
+   "name": "1 Pyram",
+   "summary": "Un pyram pour chaque joueur",
+   "line": 0,
+   "step": 4,
+   "reward": {
+    "type": "token",
+    "amount": 1,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "repota",
+   "name": "Réputation extérieure 2",
+   "summary": "20 points de réputation auprès des 3 autres écoles, pour chaque joueur",
+   "line": 0,
+   "step": 6,
+   "reward": {
+    "type": "reput",
+    "own": false,
+    "amount": 20,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "chra",
+   "name": "Chronium x 1",
+   "summary": "Un Chronium, à distribuer",
+   "line": 0,
+   "step": 8,
+   "reward": {
+    "type": "item",
+    "item": "Elt(28)",
+    "amount": 1,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "chrb",
+   "name": "Chronium x 4",
+   "summary": "4 Chroniums, à distribuer",
+   "line": 0,
+   "step": 11,
+   "reward": {
+    "type": "item",
+    "item": "Elt(28)",
+    "amount": 4,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "chrc",
+   "name": "1 Chronium par membre",
+   "summary": "1 Chronium par membre, à distribuer",
+   "line": 0,
+   "step": 13,
+   "reward": {
+    "type": "item",
+    "item": "Elt(28)",
+    "amount": 0,
+    "all": false,
+    "perMember": true
+   }
+  },
+  {
+   "id": "repsca",
+   "name": "Réputation de l'école",
+   "summary": "12 points de réputation de votre école, pour chaque joueur",
+   "line": 1,
+   "step": 0,
+   "reward": {
+    "type": "reput",
+    "own": true,
+    "amount": 12,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "repotb",
+   "name": "Réputation extérieure",
+   "summary": "8 points de réputation auprès des 3 autres écoles, pour chaque joueur",
+   "line": 1,
+   "step": 3,
+   "reward": {
+    "type": "reput",
+    "own": false,
+    "amount": 8,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "pyb",
+   "name": "1 Pyram",
+   "summary": "Un pyram pour chaque joueur",
+   "line": 1,
+   "step": 5,
+   "reward": {
+    "type": "token",
+    "amount": 1,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "robja",
+   "name": "Recette secrète : combat x 1",
+   "summary": "Une recette de combat alchimique exclusive à la lutte, à distribuer",
+   "line": 1,
+   "step": 7,
+   "reward": {
+    "type": "secretrecipe",
+    "kind": "obj",
+    "amount": 1,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "pyc",
+   "name": "4 Pyrams",
+   "summary": "4 pyrams pour chaque joueur",
+   "line": 1,
+   "step": 10,
+   "reward": {
+    "type": "token",
+    "amount": 4,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "robjb",
+   "name": "Recette secrète : combat x 4",
+   "summary": "4 recettes de combat alchimique exclusives à la lutte, à distribuer",
+   "line": 1,
+   "step": 12,
+   "reward": {
+    "type": "secretrecipe",
+    "kind": "obj",
+    "amount": 4,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "rec",
+   "name": "Recette au hasard",
+   "summary": "Une recette de la Guilde au hasard, pour chaque joueur",
+   "line": 2,
+   "step": 1,
+   "reward": {
+    "type": "randomrecipe",
+    "minWeight": 30,
+    "maxWeight": 250,
+    "amount": 1,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "sb",
+   "name": "Super caisse surprise",
+   "summary": "Une super caisse surprise, pour chaque joueur",
+   "line": 2,
+   "step": 3,
+   "reward": {
+    "type": "item",
+    "item": "Surprise(1)",
+    "amount": 1,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "repscb",
+   "name": "Réputation de l'école 2",
+   "summary": "30 points de réputation de votre école, pour chaque joueur",
+   "line": 2,
+   "step": 5,
+   "reward": {
+    "type": "reput",
+    "own": true,
+    "amount": 30,
+    "all": true,
+    "perMember": false
+   }
+  },
+  {
+   "id": "recota",
+   "name": "Recette autre école x 1",
+   "summary": "Une recette d'une autre école, à distribuer",
+   "line": 2,
+   "step": 7,
+   "reward": {
+    "type": "otherrecipe",
+    "amount": 1,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "rava",
+   "name": "Recette secrète : avatar x 1",
+   "summary": "Une recette d'avatar exclusive à la lutte, à distribuer",
+   "line": 2,
+   "step": 9,
+   "reward": {
+    "type": "secretrecipe",
+    "kind": "avatar",
+    "amount": 1,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "recotb",
+   "name": "Recette autre école x 4",
+   "summary": "4 recettes d'une autre école, à distribuer",
+   "line": 2,
+   "step": 11,
+   "reward": {
+    "type": "otherrecipe",
+    "amount": 4,
+    "all": false,
+    "perMember": false
+   }
+  },
+  {
+   "id": "ravb",
+   "name": "Recette secrète : avatar x 4",
+   "summary": "4 recettes d'avatar exclusives à la lutte, à distribuer",
+   "line": 2,
+   "step": 13,
+   "reward": {
+    "type": "secretrecipe",
+    "kind": "avatar",
+    "amount": 4,
+    "all": false,
+    "perMember": false
+   }
+  }
+ ]
+}

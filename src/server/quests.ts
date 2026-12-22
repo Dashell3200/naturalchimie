@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
+import { questBonus } from "./classRace.ts";
 import { drawDailyQuest } from "./dailyQuests.ts";
 import type { Tx } from "./db.ts";
 import { dialogById, giverPlace, givingDialogs, goalPlace } from "./dialogData.ts";
@@ -145,6 +146,10 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
         if (rowCount) rewards.push("Une poche de ceinture de plus");
       }
     }
+  }
+  if (quest.daily && quest.school) {
+    const bonus = await questBonus(tx, player);
+    if (bonus) add(items, { [bonus]: 1 });
   }
   await tx.query("DELETE FROM player_quests WHERE user_id = $1 AND quest = $2", [userId, quest.id]);
   await tx.query(

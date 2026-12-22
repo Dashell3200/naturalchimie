@@ -4,6 +4,8 @@ import { SCHOOLS, type School } from "../schoolNames.ts";
 export { SCHOOLS, type School };
 export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id);
 const ALL = Object.keys(SCHOOLS) as School[];
+/** Les quatre écoles, sans la Guilde. */
+export const TRUE_SCHOOLS = ALL.filter((s) => s !== "gu");
 
 /** Chaque école a une école adverse. La Guilde est neutre. */
 export const OPPONENTS: Partial<Record<School, School>> = { ap: "gm", gm: "ap", jz: "sk", sk: "jz" };
@@ -44,7 +46,7 @@ export function playReputation(school: School, place: School, factor: number): P
 /** Première impression faite aux cinq factions en rejoignant sa toute première école. */
 export const welcomeReputation = (school: School): Partial<Reputations> =>
   Object.fromEntries(
-    ALL.filter((s) => s !== "gu").map((s) => [s, s === school ? WELCOME.own : s === OPPONENTS[school] ? WELCOME.opponent : WELCOME.neutral]),
+    TRUE_SCHOOLS.map((s) => [s, s === school ? WELCOME.own : s === OPPONENTS[school] ? WELCOME.opponent : WELCOME.neutral]),
   );
 
 export const leavingCost = (schoolsLeft: number) => LEAVING_COSTS[Math.min(schoolsLeft, LEAVING_COSTS.length - 1)];

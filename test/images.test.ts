@@ -9,7 +9,7 @@ const missing = (files: string[]) => files.filter((f) => !existsSync(`public${f}
 
 describe("images", () => {
   it("dessine chaque élément et chaque objet", () => {
-    // Le joker n'apparaît que dans les recettes. Les objets de coupe attendent l'étape 4.
+    // Le joker n'apparaît que dans les recettes. Les objets « Sct » sont montrés avec l'image de leur savoir.
     const objects = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
     expect(missing([...objects, ...elements.map((e) => `Elt(${e.id})`)].map(itemImage))).toEqual([]);
   });
