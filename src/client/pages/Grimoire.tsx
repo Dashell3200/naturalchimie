@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, messageOf, useApi, type Bag, type Grimoire, type Me } from "../api.ts";
 import { Book } from "../Book.tsx";
 import { ownedIngredients, plural } from "../items.tsx";
-import { Link } from "../router.tsx";
+import { BackToGame, Link } from "../router.tsx";
 
 export function GrimoirePage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   const { data: grimoire, error, setError, reload } = useApi<Grimoire>("/api/grimoire");
@@ -27,21 +27,22 @@ export function GrimoirePage({ me, refresh }: { me: Me; refresh: () => Promise<v
 
   return (
     <section className="page wide">
-      <h1>Grimoire</h1>
-      <p>{plural(grimoire.recipes.length, "recette")} sur {grimoire.total}. Une recette réussie peut faire monter votre rang dans sa catégorie.</p>
-      <div className="buy">
-        <button className="primary" disabled={busy || me.tokens < 1} onClick={buy}>Acheter une recette au hasard (1 pyram)</button>
-        <p role="status">{bought && <>Vous apprenez la recette <strong>{bought}</strong>.</>}</p>
-      </div>
+      <h1 className="sr-only">Grimoire</h1>
       {error && <p role="alert" className="error">{error}</p>}
-      <p className="hint">
-        {grimoire.keeperAwayUntil
-          ? `Le gardien des chaudrons est absent jusqu'à ${new Date(grimoire.keeperAwayUntil).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. Les recettes interdites passent inaperçues.`
-          : "Le gardien des chaudrons confisque le résultat des recettes interdites."}
-      </p>
-
       {bag && <Book grimoire={grimoire} owned={ownedIngredients(bag)} />}
-      <p><Link href="/chaudron">Aller au chaudron</Link></p>
+      <BackToGame />
+      <div className="book-notes">
+        <p>{plural(grimoire.recipes.length, "recette")} sur {grimoire.total}. Une recette réussie peut faire monter votre rang dans sa catégorie. <Link href="/chaudron">Aller au chaudron</Link></p>
+        <p>
+          {grimoire.keeperAwayUntil
+            ? `Le gardien des chaudrons est absent jusqu'à ${new Date(grimoire.keeperAwayUntil).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. Les recettes interdites passent inaperçues.`
+            : "Le gardien des chaudrons confisque le résultat des recettes interdites."}
+        </p>
+        <div className="buy">
+          <button className="primary" disabled={busy || me.tokens < 1} onClick={buy}>Acheter une recette au hasard (1 pyram)</button>
+          <p role="status">{bought && <>Vous apprenez la recette <strong>{bought}</strong>.</>}</p>
+        </div>
+      </div>
     </section>
   );
 }

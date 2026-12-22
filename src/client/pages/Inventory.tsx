@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, messageOf, useApi, type Bag, type Me, type Quantities } from "../api.ts";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
-import { Link } from "../router.tsx";
+import { BackToGame, Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
 const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer" };
@@ -109,8 +109,9 @@ export function InventoryPage({ me }: { me: Me }) {
           {!ids.some((id) => itemInfo(id).playable) && <p>Aucun objet de votre sac ne va dans la ceinture.</p>}
         </div>
       )}
-      <p className="about">Un objet rangé dans la ceinture part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans votre sac.{bag.belt.some((id) => id && !bag.items[id]) && " Un objet de la ceinture est épuisé."}</p>
+      <p className="panel small-print">Stockez des objets magiques dans votre ceinture pour les utiliser en jeu, dans les lieux autorisés. Un objet qui n'a pas servi revient dans votre sac.{bag.belt.some((id) => id && !bag.items[id]) && " Un objet de la ceinture est épuisé."}</p>
       {!me.beltAllowed && <p className="notice">La ceinture est interdite ici ({me.place}). Vos objets y restent, mais ne partent pas en partie.</p>}
+      <BackToGame />
     </section>
   );
 }

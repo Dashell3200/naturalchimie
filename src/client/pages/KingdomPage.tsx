@@ -131,7 +131,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         <ul>
           <li><Action icon="play" kind="play" href="/jouer" disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay && <small>{place.playBlocked}</small>}</li>
           <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
-          {!place.playBlocked && <li><Action icon="rank" href="/journal" title="Les meilleurs scores de la semaine sont dans le journal.">Classement</Action></li>}
+          {!place.playBlocked && <li><Action icon="rank" href="/journal/classement" title="Les meilleurs scores de la semaine sont dans le journal.">Classement</Action></li>}
           {talk.people.map((p) => (
             <li key={p.id} className={p.forQuest ? "for-quest" : undefined}><Action icon="talk" disabled={talk.busy || talk.start !== null} onClick={() => talk.open(p.id)}>{p.name}{p.forQuest && " (quête)"}</Action></li>
           ))}

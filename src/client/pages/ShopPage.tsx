@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { api, messageOf, useApi, type Product, type Shop } from "../api.ts";
 import { Price } from "../Digits.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";
-import { Link } from "../router.tsx";
+import { BackToGame, Link } from "../router.tsx";
 
 const MAX_LOTS = 1000;
 type Tab = "buy" | "sell";
@@ -100,7 +100,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   };
 
   return (
-    <section className="shop">
+    <section className={id === "chx" ? "shop owl-desk" : "shop"}>
       <h1 className="sr-only">{shop.name}</h1>
       <div className="shop-tabs">
         <button aria-pressed={tab === "buy"} onClick={() => show("buy", null)}>Acheter</button>
@@ -134,7 +134,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
           {offer && <span>{offer.picture}</span>}
         </div>
       </div>
-      <p className="shop-links"><Link href="/">Retour en jeu</Link></p>
+      <BackToGame />
     </section>
   );
 }

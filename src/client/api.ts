@@ -248,7 +248,7 @@ export type News = {
     top: { username: string; school: School; score: number }[];
   };
   troc: { id: string; name: string };
-  boards: { place: string | null; scores: { username: string; score: number }[] }[];
+  boards: { name: string; place: string | null; scores: { username: string; school: School; score: number }[] }[];
   zoom: { title: string; item: string; text: string };
   recipe: { name: string; category: string; description: string; flavor: string };
   /** Photo de Noël tirée au sort ce jour-là. */
