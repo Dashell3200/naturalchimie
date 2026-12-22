@@ -1,0 +1,227 @@
+[
+ {
+  "id": "tuto",
+  "look": "cadkeeper2",
+  "forbidden": {
+   "text": "Recette interdite détectée ! Alerte ! Alerte ! Je confisque le résultat.",
+   "frame": "angry"
+  },
+  "fail": {
+   "text": "Voilà ce qui arrive quand on ne fait pas attention. Ca pète.",
+   "frame": "happy"
+  },
+  "luck": {
+   "text": "Mais... Tu ne connais pas VRAIMENT cette recette, non ?",
+   "frame": "angry"
+  },
+  "goOut": [
+   {
+    "text": "Beuh... Me sens pas très bien... Je... Je vais y aller !",
+    "frame": "normal",
+    "effect": "coliq"
+   },
+   {
+    "text": "Eh ! Qu'est-ce que !",
+    "frame": "normal",
+    "effect": "umbra"
+   },
+   {
+    "text": "Mais ! Je... je... Eeeeeh !",
+    "frame": "normal",
+    "effect": "redux"
+   }
+  ],
+  "success": [
+   {
+    "text": "Ooooh. Bravo !",
+    "frame": "happy"
+   },
+   {
+    "text": "Très belle transmutation. Chapeau.",
+    "frame": "happy"
+   }
+  ]
+ },
+ {
+  "id": "g1",
+  "look": "cadkeeper2",
+  "forbidden": {
+   "text": "Stop ! Interdit ! Résultat confisqué ! Non mais z'avez pas honte, non ?",
+   "frame": "angry"
+  },
+  "fail": {
+   "text": "Ah. Je me disais bien que je connaissais pas cette recette...",
+   "frame": "angry"
+  },
+  "luck": {
+   "text": "Sacré coup de moule, alchimiste.",
+   "frame": "happy"
+  },
+  "goOut": [
+   {
+    "text": "Beuh... Me sens pas très bien... Mal au ventre...",
+    "frame": "normal",
+    "effect": "coliq"
+   },
+   {
+    "text": "Eh ! Qu'est-ce que !",
+    "frame": "normal",
+    "effect": "umbra"
+   },
+   {
+    "text": "Mais ! Je... je... Eeeeeh !",
+    "frame": "normal",
+    "effect": "redux"
+   }
+  ],
+  "success": [
+   {
+    "text": "Oh. Très joli.",
+    "frame": "happy"
+   },
+   {
+    "text": "Voilà, ça c'est de la belle transmutation.",
+    "frame": "happy"
+   },
+   {
+    "text": "Ah bon ça existe cette recette ? Il faut que je m'en souvienne.",
+    "frame": "happy"
+   },
+   {
+    "text": "Ahahah ! C'est absolument ridicule !",
+    "frame": "happy",
+    "category": "morph"
+   }
+  ]
+ },
+ {
+  "id": "g2",
+  "look": "cadkeeper3",
+  "forbidden": {
+   "text": "Recette interdite détectée ! Alerte ! Alerte ! Je confisque le résultat.",
+   "frame": "angry"
+  },
+  "fail": {
+   "text": "Je savais que ça allait rater.",
+   "frame": "happy"
+  },
+  "luck": {
+   "text": "Hum... normalement ça aurait dû rater. C'est bizarre.",
+   "frame": "angry"
+  },
+  "goOut": [
+   {
+    "text": "Beuh... Me sens pas très bien... Je... Je vais y aller !",
+    "frame": "normal",
+    "effect": "coliq"
+   },
+   {
+    "text": "Eh ! Qu'est-ce que !",
+    "frame": "normal",
+    "effect": "umbra"
+   },
+   {
+    "text": "Mais ! Je... je... Eeeeeh !",
+    "frame": "normal",
+    "effect": "redux"
+   }
+  ],
+  "success": [
+   {
+    "text": "Mais ? Mais pourquoi ça n'explose pas, là ? Avec les étudiants ça explose tout le temps.",
+    "frame": "angry"
+   },
+   {
+    "text": "Une recette réussie ? Vraiment réussie ? Sans tricher ni rien ? C'est historique.",
+    "frame": "happy"
+   }
+  ]
+ },
+ {
+  "id": "g3",
+  "look": "cadkeeper2",
+  "forbidden": {
+   "text": "Formidable une recette interdite ! On a pas souvent la chance de voir ça ! C'est trop chouette. Bon par contre je dois te confisquer ta transmutation.",
+   "frame": "happy"
+  },
+  "fail": {
+   "text": "Aïe...",
+   "frame": "angry"
+  },
+  "luck": {
+   "text": "Wahou ! Quelle chance tu as ! Réussir une recette inconnue ! Je suis jaloux.",
+   "frame": "happy"
+  },
+  "goOut": [
+   {
+    "text": "Beuh... Me sens pas très bien... Je... Je vais y aller !",
+    "frame": "normal",
+    "effect": "coliq"
+   },
+   {
+    "text": "Eh ! Qu'est-ce que !",
+    "frame": "normal",
+    "effect": "umbra"
+   },
+   {
+    "text": "Mais ! Je... je... Eeeeeh !",
+    "frame": "normal",
+    "effect": "redux"
+   }
+  ],
+  "success": [
+   {
+    "text": "Bravo ! Quel coup de poignet dans le lancer d'éléments !",
+    "frame": "happy"
+   },
+   {
+    "text": "Quel sûreté du geste dans le tirage de la corde !",
+    "frame": "happy"
+   },
+   {
+    "text": "Oh c'est... euh... comment dire... original !",
+    "frame": "angry",
+    "category": "morph"
+   },
+   {
+    "text": "C'est complètement has-been mais je suis sûr qu'avec un peu de chance, tu vas lancer une mode.",
+    "frame": "happy",
+    "category": "cloth"
+   }
+  ]
+ },
+ {
+  "id": "g4",
+  "look": "cadkeeper3",
+  "forbidden": {
+   "text": "Grumph... c'est interdit. Je confisque.",
+   "frame": "angry"
+  },
+  "fail": {
+   "text": "Grumph... évident, ça. Rahlala...",
+   "frame": "angry"
+  },
+  "luck": {
+   "text": "Pfff. Coup de pot. Si ça ne tenait qu'à moi je confisquerais le résultat. Grumph...",
+   "frame": "angry"
+  },
+  "goOut": [
+   {
+    "text": "Beuh... Me sens pas très bien... Je... Je vais y aller !",
+    "frame": "normal",
+    "effect": "coliq"
+   },
+   {
+    "text": "Eh ! Qu'est-ce que !",
+    "frame": "normal",
+    "effect": "umbra"
+   },
+   {
+    "text": "Mais ! Je... je... Eeeeeh !",
+    "frame": "normal",
+    "effect": "redux"
+   }
+  ],
+  "success": []
+ }
+]

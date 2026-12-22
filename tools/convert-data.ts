@@ -191,7 +191,7 @@ const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
   };
 });
 
-const { dailyTexts, seasons, people, quests, dialogs } = convertStory(source, {
+const { dailyTexts, seasons, people, quests, dialogs, keepers } = convertStory(source, {
   items: objectIds,
   places: placeIds,
   recipes: recipeIds,
@@ -212,7 +212,7 @@ const race = convertRace({ load, plain, int, check, items: new Set([...objectIds
 writeFileSync(join(outDir, "race.json"), JSON.stringify(race, null, 1) + "\n");
 console.log(`savoirs : ${race.knowledges.length}, récompenses : ${race.wheels.length}`);
 
-for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms, titles })) {
+for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms, titles, keepers })) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }

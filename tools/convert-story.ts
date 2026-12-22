@@ -247,5 +247,18 @@ export function convertStory(source: string, known: Known) {
     name: mod.attributes.name,
     mods: mod.children.map((m) => ({ school: m.attributes.align ?? null, place: m.attributes.zone || null, play: play(m)! })),
   }));
-  return { people, quests, dialogs, dailyTexts, seasons };
+  // --- Gardiens des chaudrons : ce qu'ils disent d'une recette ---
+  const keepers = readTags(join(source, "keepers.xml"))[0].children.map(({ attributes, children }) => {
+    const remarks = (name: string) =>
+      children.filter((c) => c.name === name).map((c) => ({
+        text: clean(c.text),
+        frame: c.attributes.frame.replace("anry", "angry"),
+        ...(c.attributes.to && { effect: c.attributes.to }),
+        ...(c.attributes.cat && { category: c.attributes.cat }),
+      }));
+    const [forbidden, fail, luck] = ["forbidden", "fail", "luck"].map((name) => remarks(name)[0]);
+    check(forbidden && fail && luck, `répliques manquantes pour le gardien ${attributes.id}`);
+    return { id: attributes.id, look: attributes.gfx, forbidden, fail, luck, goOut: remarks("goOut"), success: remarks("success") };
+  });
+  return { people, quests, dialogs, dailyTexts, seasons, keepers };
 }

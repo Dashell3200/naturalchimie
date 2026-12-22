@@ -4,6 +4,7 @@ import { formatNumber, ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
 import { Scene } from "../Stage.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
+import { CauldronRoom } from "./CauldronRoom.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
@@ -68,18 +69,18 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
 
   const { place, energy, maxEnergy, quest } = kingdom;
   const school = kingdom.map.find((p) => p.id === place.id)?.school ?? "gu";
-  return (
+  const cover = talk.start ? (
+    <Conversation start={talk.start} place={place.id} username={me.username} onChange={async () => { await Promise.all([reload(), refresh()]); }} onClose={talk.close} />
+  ) : moving ? (
+    <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
+  ) : null;
+  /** La page autour de l'image du lieu, avec le grimoire tout en bas dans la salle des chaudrons. */
+  const layout = (stage: ReactNode, book: ReactNode) => (
     <section className="kingdom">
       <div className="here">
         <h1 className="sr-only">{place.name}</h1>
         {[error, talk.error].filter(Boolean).map((e) => <p key={e} role="alert" className="error">{e}</p>)}
-        {talk.start ? (
-          <Conversation start={talk.start} place={place.id} username={me.username} onChange={async () => { await Promise.all([reload(), refresh()]); }} onClose={talk.close} />
-        ) : moving ? (
-          <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
-        ) : (
-          <Scene place={place.id} />
-        )}
+        {stage}
         <p className={`about school-${school}`}>{place.description}</p>
 
         {kingdom.enrolments.length > 0 && (
@@ -125,12 +126,15 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
               {!g.action.possible && <small>Il vous manque de quoi le faire : <Link href="/quete">voir la quête</Link>.</small>}
             </li>
           ))}
-          {place.cauldron && <li><Action icon="recipe" href="/chaudron">Aller au chaudron</Action></li>}
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
           {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>Discuter sur le forum</Action></li>}
           {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</Action></li>}
         </ul>
       </nav>
+      {book && <div className="room-book">{book}</div>}
     </section>
   );
+  return place.cauldron
+    ? <CauldronRoom me={me} refresh={async () => { await Promise.all([reload(), refresh()]); }} cover={cover}>{layout}</CauldronRoom>
+    : layout(cover ?? <Scene place={place.id} />, null);
 }
