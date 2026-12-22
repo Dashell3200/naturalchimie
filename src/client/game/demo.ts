@@ -1,4 +1,5 @@
 import { Game, maxCol, type GameConfig } from "../../engine/game.ts";
+import { sceneView } from "../Stage.tsx";
 import { Board } from "./board.ts";
 import { bestDrop } from "./demoMoves.ts";
 
@@ -10,7 +11,7 @@ const CONFIG: GameConfig = {
 };
 
 /** Joue toute seule dans `host`, et recommence quand la partie est perdue. Renvoie de quoi l'arrêter. */
-export function playDemo(host: HTMLElement): () => void {
+export function playDemo(host: HTMLElement, place: string): () => void {
   let board: Board | null = null;
   let timer = 0;
   const wait = (ms: number, next: () => void) => { timer = window.setTimeout(next, ms); };
@@ -31,7 +32,7 @@ export function playDemo(host: HTMLElement): () => void {
         wait(170, step);
       };
       wait(500, step);
-    });
+    }, { scene: sceneView(place), bare: true });
     board = current;
     // Sans affichage possible, la page d'accueil garde simplement son décor.
     current.mount(host).catch(() => {});

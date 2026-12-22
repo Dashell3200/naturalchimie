@@ -1,112 +1,193 @@
-import { Application, Assets, Container, Graphics, Sprite, Texture } from "pixi.js";
-import { maxCol, pieceCells, pieceOffsets, pieceWidth, type Drop, type Game, type Step } from "../../engine/game.ts";
-import { HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
+import { Application, ColorMatrixFilter, Container, Graphics, Sprite, Text, type Renderer } from "pixi.js";
+import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from "../../engine/game.ts";
+import { cellPoints, HEIGHT, LIMIT, occupied, parseObject, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
-import { cellItem, itemBadge, itemImage } from "../items.tsx";
+import { itemInfo } from "../items.tsx";
+import { bounce, clamp, distance, elastic, linear, out, Particle, Chase, pick, quart, spray, type Point } from "./motion.ts";
+import { CELL, Item } from "./pieces.ts";
+import { Spirit } from "./spirit.ts";
+import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
-const SIZE = 64;
-const HEADROOM = 3.4; // lignes au-dessus de la limite, où la pièce attend
-export const BOARD_WIDTH = WIDTH * SIZE;
-export const BOARD_HEIGHT = (LIMIT + HEADROOM) * SIZE;
+/** Écran du jeu Flash, en pixels d'origine. Sans ses commandes, il ne reste que le tableau. */
+export const SCREEN = { width: 300, height: 356, bare: 200 };
+/** Coin bas gauche du tableau. */
+const LEFT = 10;
+const BOTTOM = SCREEN.height - 5;
+const LIMIT_Y = BOTTOM - LIMIT * CELL;
+/** Hauteur où la pièce attend, et place de la suivante. */
+const WAIT_Y = 60;
+const NEXT = { x: 230, y: 181 };
+const SPIRIT = { x: 247, y: 75 };
+const HELP_HIDDEN = -91;
+const POCKETS = [{ x: 202.8, y: 277.1 }, { x: 252.8, y: 277.1 }, { x: 204.8, y: 309.1 }, { x: 255.8, y: 319.1 }];
+/** Objets ramassés par une transmutation voisine : ils partent vers la pyramide. */
+const PICKED = new Set(["Catz", "QuestObj", "DigReward", "Pumpkin", "NowelBall", "Choco"]);
 
-const centerX = (x: number) => (x + 0.5) * SIZE;
-/** Les deux lignes du haut de la grille sont celles où la pièce attend. */
-const centerY = (y: number) => BOARD_HEIGHT - ((y >= HEIGHT - 2 ? y - (HEIGHT - 2) + LIMIT + 0.8 : y) + 0.5) * SIZE;
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const easeFall = (t: number) => t * t;
+const cellX = (x: number) => LEFT + x * CELL;
+const cellY = (y: number) => BOTTOM - (y + 1) * CELL;
 const key = (p: Pos) => `${p.x},${p.y}`;
+
+/** Une case du tableau : sa place dans la grille, sa chute et son rebond. */
+type Tile = {
+  item: Item;
+  at: Pos;
+  speed: number;
+  falling: boolean;
+  /** Lignes traversées par la colonne, pour l'objet du haut qui la fait rebondir. */
+  drop: number;
+  bounce: { time: number; height: number; speed: number } | null;
+};
+
+/** Un groupe d'éléments qui attend, glisse et tourne comme dans Group.hx. */
+type Group = { view: Container; piece: Piece; items: Item[]; col: number; rotation: number; angle: number };
+
+type Tick = (ticks: number) => boolean;
+export type BoardOptions = {
+  /** Image du lieu et son cadrage. */
+  scene?: { url: string; offset: readonly [number, number] } | null;
+  goldScore?: number | null;
+  /** Le tableau seul, sans score ni ceinture, pour la démonstration. */
+  bare?: boolean;
+};
 
 /** Dessine une partie et traduit les commandes en actions. Les règles restent dans le moteur. */
 export class Board {
-  readonly #app = new Application();
+  readonly #app = new Application<Renderer>();
   readonly #game: Game;
   readonly #onAction: (action: string) => void;
   /** Reçoit vrai quand plus rien ne bouge. */
   readonly #onChange: (settled: boolean) => void;
-  readonly #speed = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
-  readonly #cells = new Map<string, Container>();
-  readonly #layer = new Container();
-  readonly #piece = new Container();
-  readonly #guide = new Graphics();
-  readonly #selection = new Graphics();
-  #col = 2;
-  #rotation = 0;
+  readonly #options: BoardOptions;
+  readonly #still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  readonly #tiles = new Map<string, Tile>();
+  readonly #ticks = new Set<Tick>();
+  readonly #particles = new Set<Particle>();
+
+  readonly #root = new Container();
+  /** Tout ce qui tremble avec le tableau. */
+  readonly #stage = new Container();
+  readonly #layer = new Container({ sortableChildren: true });
+  readonly #selection = new Container();
+  readonly #groups = new Container();
+  readonly #nextBox = new Container();
+  readonly #belt = new Container();
+  readonly #effects = new Container();
+
+  #spirit: Spirit | null = null;
+  #score: Digits | null = null;
+  #goldLight: Clip | null = null;
+  #help!: Help;
+  #group: Group | null = null;
+  #next: Group | null = null;
+  #pockets: (Item | null)[] = [];
+  #held: -1 | 0 | 1 = 0;
+  #wantsDrop: (() => void) | null = null;
+  #shake = 0;
   #option = 0;
   #wanted: number | null = null;
   #busy = true;
   #destroyed = false;
   #ready = false;
 
-  constructor(game: Game, onAction: (action: string) => void, onChange: (settled: boolean) => void) {
+  constructor(game: Game, onAction: (action: string) => void, onChange: (settled: boolean) => void, options: BoardOptions = {}) {
     this.#game = game;
     this.#onAction = onAction;
     this.#onChange = onChange;
+    this.#options = options;
   }
 
   async mount(host: HTMLElement) {
-    const { config: { chain, pieces, belt }, grid } = this.#game.state;
-    const objects = pieces.flatMap((p) => ("object" in p ? p.object : (p.mixed ?? [])));
-    const images = new Set([...chain.map((id) => `Elt(${id})`), ...objects, ...belt, ...occupied(grid).map(({ cell }) => cellItem(cell, chain)), "Neutral"].map(itemImage));
+    const { bare, scene, goldScore } = this.#options;
+    const width = bare ? SCREEN.bare : SCREEN.width;
+    const scale = 1.5;
     await Promise.all([
       this.#app.init({
-        width: BOARD_WIDTH,
-        height: BOARD_HEIGHT,
+        width: width * scale,
+        height: SCREEN.height * scale,
         backgroundAlpha: 0,
         antialias: true,
+        preference: "webgl",
         resolution: Math.min(devicePixelRatio, 2),
       }),
-      Assets.load([...images]),
+      loadSheet("client"),
+      loadSheet("items"),
     ]);
+    const place = scene && (await backdrop(scene.url, scene.offset, SCREEN.bare, SCREEN.height).catch(() => null));
     this.#ready = true;
     if (this.#destroyed) return this.#app.destroy(true);
+    addGlow(this.#app.renderer);
+    this.#root.scale.set(scale);
+    this.#app.stage.addChild(this.#root);
+    this.#draw(place ? new Sprite(place) : null, goldScore ?? null);
     host.append(this.#app.canvas);
-    this.#app.stage.addChild(this.#background(), this.#guide, this.#layer, this.#selection, this.#piece);
     this.#app.canvas.addEventListener("pointerdown", this.#onPointer);
+
     for (const { cell, ...p } of occupied(this.#game.state.grid)) this.#place(p, cell);
-    this.#next();
+    this.#showScore(this.#game.state.score);
+    const { over, current } = this.#game.state;
+    if (!over) {
+      this.#next = this.#newGroup(current);
+      this.#setBox(this.#next);
+    }
+    this.#app.ticker.add(({ deltaMS }) => this.#tick((Math.min(deltaMS, 100) / 1000) * TICKS_PER_SECOND));
+    if (over) return this.#settle();
+    await this.#turn();
   }
 
   destroy() {
     this.#destroyed = true;
-    if (this.#ready) this.#app.destroy(true);
+    if (!this.#ready) return;
+    this.#app.ticker?.stop();
+    this.#app.destroy(true, { children: true });
   }
 
-  /** Déplace la pièce, ou passe au choix voisin quand un objet pose une question. */
+  /** Déplace la pièce d'une colonne, ou passe au choix voisin quand un objet pose une question. */
   move(direction: -1 | 1) {
     if (this.#busy) return;
-    const { choice, current } = this.#game.state;
+    const { choice } = this.#game.state;
     if (choice) {
       this.#option = (this.#option + direction + choice.options.length) % choice.options.length;
       return this.#drawChoice();
     }
-    this.#col = Math.max(0, Math.min(maxCol(current, this.#rotation), this.#col + direction));
-    this.#drawPiece();
+    const group = this.#group!;
+    group.col = clamp(group.col + direction, 0, maxCol(group.piece, group.rotation));
+  }
+
+  /** La pièce glisse tant que la direction reste appuyée. */
+  hold(direction: -1 | 0 | 1) {
+    this.#held = direction;
   }
 
   rotate() {
-    const { choice, current } = this.#game.state;
-    if (this.#busy || choice || current.length === 1) return;
-    this.#rotation = (this.#rotation + 1) % 4;
-    this.#col = Math.min(this.#col, maxCol(current, this.#rotation));
-    this.#drawPiece();
+    const group = this.#group;
+    if (this.#busy || !group || this.#game.state.choice || group.piece.length === 1 || this.#isTurning(group)) return;
+    group.rotation = (group.rotation + 1) % 4;
   }
 
-  /** Place la pièce d'un coup, pour la démonstration. */
+  /** Vise un coup, pour la démonstration. */
   aim({ col, rotation }: Drop) {
-    if (this.#busy) return;
-    this.#col = col;
-    this.#rotation = rotation;
-    this.#drawPiece();
+    if (this.#busy || !this.#group) return;
+    this.#group.rotation = rotation;
+    this.#group.col = col;
   }
 
-  /** Lâche la pièce, ou valide le choix en cours. */
+  /** Lâche la pièce dès qu'elle est en place, ou valide le choix en cours. */
   async drop() {
     if (this.#busy) return;
     const { choice, current } = this.#game.state;
     if (choice) return this.#run(encodeChoice(choice.options[this.#option]));
-    const drop = { col: this.#col, rotation: this.#rotation };
-    const cells = pieceCells(current, drop)!;
-    return this.#run(encodeDrop(drop), () => cells.forEach(({ cell, ...p }) => this.#place(p, cell)));
+    if (this.#wantsDrop) return;
+    this.#held = 0;
+    if (!this.#still) await new Promise<void>((resolve) => (this.#wantsDrop = resolve));
+    this.#wantsDrop = null;
+    if (this.#destroyed || this.#busy) return;
+    const { col, rotation } = this.#group!;
+    const cells = pieceCells(current, { col, rotation })!;
+    return this.#run(encodeDrop({ col, rotation }), () => {
+      const group = this.#group!;
+      cells.forEach(({ x, y }, i) => this.#addTile({ x, y }, group.items[i], cellX(x), group.view.y + this.#itemOffset(group, i).y));
+      group.items = [];
+    });
   }
 
   use(slot: number) {
@@ -119,6 +200,16 @@ export class Board {
     playAction(this.#game, encodeUse(slot));
     this.#onAction(encodeUse(slot));
     this.#onChange(false);
+    this.#usePocket(slot);
+  }
+
+  /** L'objet d'une poche grossit sous le pointeur. */
+  hover(slot: number, over: boolean) {
+    const item = this.#pockets[slot];
+    if (!item) return;
+    const [from, to] = [item.body.scale.x, over ? 1 : 0.6];
+    const curve = out(elastic(1));
+    this.#animate(1 / 0.06, (k) => !item.destroyed && item.body.scale.set(from + (to - from) * curve(k)));
   }
 
   /** Termine la partie une fois l'objectif de la quête atteint. */
@@ -127,51 +218,621 @@ export class Board {
     this.#busy = true;
     playAction(this.#game, STOP);
     this.#onAction(STOP);
-    this.#clearPiece();
-    this.#onChange(true);
+    this.#removeGroup();
+    void this.#gameOver();
   }
+
+  // ---- Décor ----
+
+  #draw(place: Sprite | null, goldScore: number | null) {
+    const at = (view: Container, x: number, y: number) => (view.position.set(x, y), view);
+    this.#help = new Help(this.#stage, this.#layer);
+    if (place) this.#stage.addChildAt(place, 0);
+    this.#stage.addChild(at(new Clip("limit"), 0, LIMIT_Y), this.#layer, this.#selection);
+    const clip = new Graphics().rect(0, 0, SCREEN.bare, SCREEN.height).fill(0xffffff);
+    const area = new Container({ children: [this.#stage, clip] });
+    this.#stage.mask = clip;
+    this.#root.addChild(new Clip("panel"), area, at(new Clip("limitBorder"), 7, LIMIT_Y), this.#groups);
+
+    this.#root.addChild(new Clip("frame0"));
+    if (!this.#options.bare) {
+      const box = at(new Container({ children: [new Clip("nextBack"), this.#nextBox, new Clip("nextFront")] }), 203.9, 144.4);
+      const window = new Graphics().poly([5, 10, 89, 7, 91, 82, 6, 84]).fill(0xffffff);
+      this.#nextBox.addChild(window);
+      this.#nextBox.mask = window;
+      const slots = new Clip("slots", { frame: this.#game.state.belt.length + 1 });
+      this.#spirit = new Spirit();
+      this.#score = new Digits("digits", "center");
+      const score = at(new Container({ children: [this.#score] }), 252.2, 2.4);
+      this.#root.addChild(new Clip("frame1"), box, at(slots, 202.8, 253.1), new Clip("frame2"), this.#spirit, new Clip("frame3"), score);
+      if (goldScore !== null) {
+        const digits = new Digits("goldDigits", "right");
+        digits.value = goldScore;
+        this.#goldLight = new Clip("goldLight");
+        this.#root.addChild(at(new Container({ children: [new Clip("goldBack"), at(this.#goldLight, -36.5, 1.5), at(new Container({ children: [digits] }), 27, -4.7)] }), 266, 28));
+      }
+      this.#pockets = this.#game.state.belt.map((id, i) => {
+        if (!id) return null;
+        const item = new Item(id, this.#game.state.config.chain);
+        item.body.scale.set(0.6);
+        item.position.set(POCKETS[i].x, POCKETS[i].y - 15);
+        this.#belt.addChild(item);
+        return item;
+      });
+      this.#root.addChild(this.#belt);
+    }
+    this.#root.addChild(this.#effects);
+  }
+
+  #showScore(score: number) {
+    if (this.#score) this.#score.value = score;
+    if (this.#goldLight) this.#goldLight.frame = score >= this.#options.goldScore! ? 2 : 1;
+  }
+
+  // ---- Horloge ----
+
+  #tick(t: number) {
+    this.#spirit?.update(this.#still ? 0 : t);
+    this.#help.update(t);
+    for (const p of [...this.#particles]) {
+      if (p.update(t)) continue;
+      this.#particles.delete(p);
+      p.view.destroy({ children: true });
+    }
+    for (const tile of this.#tiles.values()) {
+      tile.item.update(t);
+      if (tile.bounce) this.#bounce(tile, t);
+    }
+    for (const run of [...this.#ticks]) if (!run(t)) this.#ticks.delete(run);
+    if (this.#group) this.#moveGroup(this.#group, t);
+    if (this.#shake > 0) {
+      this.#shake -= 0.3 * t;
+      const shift = () => (pick(Math.round(Math.max(this.#shake, 0) * 5)) / 5) * (pick(2) * 2 - 1);
+      this.#stage.position.set(shift(), shift());
+    }
+  }
+
+  /** Répète `run` à chaque image, tant qu'il renvoie vrai. */
+  #until(run: Tick): Promise<void> {
+    if (this.#destroyed) return new Promise(() => {}); // plus rien à montrer : la suite n'a pas lieu
+    if (this.#still) {
+      while (run(1));
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.#ticks.add((t) => {
+        if (run(t)) return true;
+        resolve();
+        return false;
+      });
+    });
+  }
+
+  #animate(duration: number, update: (k: number) => void, curve = linear, sleep = 0): Promise<void> {
+    let time = -sleep;
+    return this.#until((t) => {
+      time += t;
+      if (time < 0) return true;
+      const k = Math.min(time / duration, 1);
+      update(curve(k));
+      return k < 1;
+    });
+  }
+
+  // ---- Groupes ----
+
+  #newGroup(piece: Piece): Group {
+    const view = new Container({ sortableChildren: true });
+    const middle = piece.length === 2 ? 0.5 : 1;
+    const items = piece.map((cell, i) => {
+      const item = new Item(cell, this.#game.state.config.chain);
+      item.position.set(((i % 2) - middle) * CELL, -Math.floor(i / 2) * CELL);
+      return item;
+    });
+    view.addChild(...items);
+    const group = { view, piece, items, col: 2, rotation: 0, angle: 0 };
+    this.#sortGroup(group);
+    return group;
+  }
+
+  /** Les cases du bas et de gauche passent devant, quel que soit le sens de la pièce. */
+  #sortGroup(group: Group) {
+    group.items.forEach((item, i) => {
+      const { x, y } = this.#itemOffset(group, i);
+      item.zIndex = y - x / 100;
+    });
+  }
+
+  #itemOffset(group: Group, i: number): Point {
+    const { x, y } = group.items[i];
+    const [cos, sin] = [[1, 0], [0, 1], [-1, 0], [0, -1]][group.rotation];
+    return { x: x * cos - y * sin, y: x * sin + y * cos };
+  }
+
+  #boxPosition(piece: Piece): Point {
+    return { x: NEXT.x + (piece.length > 2 ? 15 : piece.length === 1 ? 30 : 0) - 203.9, y: NEXT.y + (piece.length > 2 ? 15 : 0) - 144.4 };
+  }
+
+  #setBox(group: Group) {
+    const { x, y } = this.#boxPosition(group.piece);
+    group.view.position.set(x, y);
+    this.#nextBox.addChild(group.view);
+  }
+
+  /** Fait glisser une pièce dans sa boîte, ou hors d'elle. */
+  #slide(group: Group, from: number, to: number, duration: number, curve: (t: number) => number) {
+    return this.#animate(duration, (k) => !group.view.destroyed && (group.view.y = from + (to - from) * k), curve);
+  }
+
+  #removeGroup() {
+    this.#group?.view.destroy({ children: true });
+    this.#group = null;
+  }
+
+  /** Abscisse de la pièce quand sa colonne est `col`. */
+  #groupX({ piece, rotation }: Group, col: number) {
+    if (piece.length === 2) return cellX(col) + (rotation % 2 ? 0 : CELL / 2);
+    return cellX(col) + (rotation === 0 || rotation === 3 ? CELL : 0);
+  }
+
+  #isTurning(group: Group) {
+    return Math.abs(turnLeft(group)) > 8;
+  }
+
+  /** Suit les touches, tourne et recale la pièce sur sa colonne. */
+  #moveGroup(group: Group, t: number) {
+    const { view, piece } = group;
+    if (this.#busy) return;
+    const last = maxCol(piece, group.rotation);
+    const ease = 0.7 ** t;
+    view.y = view.y * ease + (WAIT_Y - (piece.length > 2 && group.rotation >= 2 ? 25 : 0)) * (1 - ease);
+    const turn = turnLeft(group);
+    if (turn) {
+      group.angle += Math.abs(turn) < 0.2 ? turn : turn * Math.min(0.48 * t, 1);
+      view.angle = group.angle;
+      for (const item of group.items) item.angle = -group.angle;
+      this.#sortGroup(group);
+    }
+
+    group.col = clamp(group.col, 0, last);
+    const zero = this.#groupX(group, 0);
+    const near = (view.x - zero) / CELL;
+    const step = Math.min(7 * t, 20);
+    if (this.#held < 0 && Math.round(near) > 0) {
+      group.col = Math.round(near) - 1;
+      view.x -= step;
+    } else if (this.#held > 0 && Math.floor(near) < last) {
+      group.col = Math.floor(near) + 1;
+      view.x += step;
+    } else {
+      const x = this.#groupX(group, group.col);
+      view.x = view.x * ease + x * (1 - ease);
+      if (this.#wantsDrop && Math.abs(view.x - x) <= 6 && Math.abs(turnLeft(group)) <= 7) this.#wantsDrop();
+    }
+  }
+
+  /** Amène la pièce suivante au-dessus du tableau, puis en montre une nouvelle dans la boîte. */
+  async #turn() {
+    const { current, queue } = this.#game.state;
+    let group = this.#next;
+    if (!group || group.piece !== current) {
+      group?.view.destroy({ children: true });
+      group = this.#newGroup(current);
+      this.#setBox(group);
+    }
+    this.#next = null;
+    const start = group.view.y;
+    await this.#slide(group, start, start + 100, 1 / 0.12, linear);
+    if (this.#destroyed) return;
+    this.#groups.addChild(group.view);
+    this.#group = group;
+    group.col = 2;
+    group.view.x = this.#groupX(group, 2);
+    this.#showHelp(current);
+    await this.#slide(group, -100, WAIT_Y - 30, 1 / 0.1, linear);
+    if (this.#destroyed) return;
+    group.col = Math.min(2, maxCol(current, 0));
+    this.#fillBox(queue[0]);
+    this.#wait();
+  }
+
+  #fillBox(piece: Piece) {
+    this.#next?.view.destroy({ children: true });
+    const next = this.#newGroup(piece);
+    this.#next = next;
+    this.#setBox(next);
+    void this.#slide(next, -194.4, next.view.y, 1 / 0.05, out(quart));
+  }
+
+  /** L'objet choisi s'éclaire, disparaît dans un halo, et prend la place de la pièce suivante. */
+  #usePocket(slot: number) {
+    const item = this.#pockets[slot];
+    this.#pockets[slot] = null;
+    const old = this.#next;
+    const next = this.#game.state.queue[0];
+    this.#next = this.#newGroup(next);
+    this.#setBox(this.#next);
+    const { y } = this.#next.view;
+    if (old) void this.#slide(old, old.view.y, old.view.y - 100, 1 / 0.05, out(quart)).then(() => old.view.destroy({ children: true }));
+    void this.#slide(this.#next, y + 100, y, 1 / 0.05, out(quart));
+    if (!item) return;
+    const from = item.body.scale.x;
+    void this.#animate(1 / 0.155, (k) => {
+      item.body.scale.set(from + (0.15 - from) * k);
+      item.light = k;
+    }).then(() => {
+      this.#halo({ x: item.x + CELL / 2, y: item.y + CELL / 2 }, 0.3, 1.3, 7);
+      item.destroy({ children: true });
+    });
+  }
+
+  #showHelp(piece: Piece) {
+    const { effect, config } = this.#game.state;
+    const [cell] = piece;
+    const help = typeof cell === "string" ? itemInfo(cell).help : null;
+    if (help) this.#help.show(cell, help, null, config.chain);
+    else if (effect) this.#help.show(effect.by, itemInfo(effect.by).help ?? "", effect.left + (effect.kind === "same" ? 0 : 1), config.chain);
+    else this.#help.hide();
+  }
+
+  // ---- Déroulement d'un coup ----
 
   async #run(action: string, placePiece?: () => void) {
     this.#busy = true;
+    const before = this.#game.state.bonus;
     const steps = playAction(this.#game, action);
     this.#onAction(action);
-    this.#selection.clear();
-    if (!this.#game.state.choice) {
-      this.#clearPiece();
+    this.#selection.removeChildren().forEach((c) => c.destroy({ children: true }));
+    const { choice, over } = this.#game.state;
+    if (!choice) {
       placePiece?.();
-      for (const step of steps) await this.#play(step);
-      if (this.#destroyed) return;
+      this.#removeGroup();
+      let combo = 0;
+      for (const step of steps) {
+        await this.#play(step, combo, before);
+        if (this.#destroyed) return;
+        if (step.type !== "fall") combo++;
+      }
+      this.#showScore(this.#game.state.score);
       if (import.meta.env.DEV) this.#check();
+      if (over) return this.#gameOver();
+      return this.#turn();
     }
-    this.#next();
+    this.#wait();
   }
 
   /** Attend le joueur : prochaine pièce ou question d'un objet. */
-  #next() {
-    const { over, choice, current } = this.#game.state;
+  #wait() {
+    const { choice } = this.#game.state;
     if (choice) {
-      this.#option = Math.floor(choice.options.length / 2);
-      if (choice.kind === "shift") this.#option = 0;
-      this.#drawPiece();
+      this.#option = choice.kind === "shift" ? 0 : Math.floor(choice.options.length / 2);
       this.#drawChoice();
-    } else if (!over) {
-      this.#rotation = 0;
-      this.#col = Math.min(2, maxCol(current, 0));
-      this.#drawPiece();
     }
-    this.#busy = over;
+    this.#busy = false;
     this.#onChange(true);
     const wanted = this.#wanted;
     this.#wanted = null;
     if (wanted !== null) this.use(wanted);
   }
 
+  #settle() {
+    this.#busy = true;
+    this.#onChange(true);
+  }
+
+  /** Le grand panneau noir « Fin de partie » tombe devant le tableau. */
+  async #gameOver() {
+    this.#busy = true;
+    for (const combo of [1, 2]) this.#spirit?.cheer(combo);
+    this.#shake = 0;
+    await this.#help.fall((duration, update, sleep) => this.#animate(duration, update, out(bounce), sleep));
+    if (!this.#destroyed) this.#settle();
+  }
+
+  async #play(step: Step, combo: number, bonus: number) {
+    if (step.type === "fall") {
+      await this.#fall(step);
+      if (this.#game.state.mode?.mode !== "dig") this.#showScore(bonus + step.grid.flat().reduce<number>((sum, cell) => sum + cellPoints(cell), 0));
+      return;
+    }
+    if (step.type === "artefact") return this.#playArtefact(step);
+    this.#spirit?.cheer(combo);
+    await this.#transmute(step);
+  }
+
+  async #fall(step: Extract<Step, { type: "fall" }>) {
+    const falling = new Set<Tile>();
+    const top = new Map<number, { tile: Tile; drop: number }>();
+    for (const { x, from, to } of step.falls) {
+      const tile = this.#take({ x, y: from })!;
+      this.#put({ x, y: to }, tile);
+      tile.speed = 1.4;
+      tile.falling = true;
+      tile.bounce = null;
+      falling.add(tile);
+      top.set(x, { tile, drop: from - to });
+    }
+    for (const { tile, drop } of top.values()) tile.drop = drop;
+    await this.#until((t) => {
+      for (const tile of falling) {
+        const { item, at } = tile;
+        const y = cellY(at.y);
+        item.y = Math.min(item.y + (10 + tile.speed) * t, y);
+        tile.speed = Math.min(tile.speed ** (2 ** ((t * 30) / 32)), 25);
+        if (y - item.y >= 4) continue;
+        item.position.set(cellX(at.x), y);
+        tile.falling = false;
+        falling.delete(tile);
+        if (tile.drop) this.#startBounce(tile);
+      }
+      return falling.size > 0;
+    });
+  }
+
+  /** La colonne entière s'écrase un peu sous le choc, de moins en moins vers le bas. */
+  #startBounce(top: Tile) {
+    const speed = ((pick(2) * 2 - 1) * pick(10)) / 1000;
+    let deep = 3;
+    for (let i = 0; i <= top.at.y && deep > 0; i++) {
+      const y = top.at.y - i;
+      const tile = this.#tiles.get(key({ x: top.at.x, y }));
+      if (!tile) continue;
+      const moved = tile === top || tile.speed > 0;
+      let height = clamp(top.drop + Math.max(0, (4 - i) * 2), 3, 13) * 1.8;
+      if (!moved) {
+        deep--;
+        height /= y === 0 ? 2.5 : 1.8;
+      } else if (y === 0) height = 4;
+      tile.bounce = { time: 0, height, speed };
+    }
+    top.drop = 0;
+  }
+
+  #bounce(tile: Tile, t: number) {
+    const b = tile.bounce!;
+    b.time = Math.min(b.time + (0.04 + b.speed) * t, 1);
+    tile.item.y = cellY(tile.at.y) - b.height * 2 ** (-10 * b.time) * Math.cos((20 * b.time * Math.PI) / 3);
+    if (b.time < 1) return;
+    tile.bounce = null;
+    tile.speed = 0;
+    tile.item.y = cellY(tile.at.y);
+  }
+
+  /** Les éléments blanchissent, éclatent, et leurs éclats se rassemblent pour former le nouveau. Porté d'Element.hx. */
+  async #transmute(step: Extract<Step, { type: "merge" }>) {
+    const work = step.merges.flatMap((m) => {
+      const parts: Particle[] = [];
+      const others = m.cells.filter((p) => key(p) !== key(m.target)).map((p) => this.#take(p)!);
+      const target = this.#take(m.target)!;
+      return [...others.map((tile) => this.#vanish(tile, parts)), this.#reform(target, m.target, m.to, parts)];
+    });
+    for (const p of step.destroyed) work.push(this.#clear(this.#take(p)!));
+    for (const { cell, ...p } of step.changed) work.push(this.#wear(p, cell));
+    await Promise.all(work);
+  }
+
+  /** Blanchit une case. */
+  #warm({ item }: Tile) {
+    return this.#animate(5, (k) => (item.light = k));
+  }
+
+  #fade({ item }: Tile) {
+    return this.#animate(5, (k) => (item.alpha = 1 - k)).then(() => item.destroy({ children: true }));
+  }
+
+  /** Disparaît dans des éclats, confiés à `parts` quand ils doivent former un nouvel élément. */
+  async #vanish(tile: Tile, parts?: Particle[]) {
+    await this.#warm(tile);
+    const burst = this.#burst(centerOf(tile));
+    if (parts) parts.push(...burst);
+    else scatter(burst);
+    await this.#fade(tile);
+  }
+
+  async #reform(tile: Tile, at: Pos, to: Cell, parts: Particle[]) {
+    await this.#warm(tile);
+    const center = centerOf(tile);
+    parts.push(...this.#burst(center));
+    let time = 24;
+    await this.#until((t) => {
+      tile.item.alpha = Math.max(tile.item.alpha - 0.2 * t, 0);
+      time -= 1.2 * t;
+      if (time < 20) for (const p of parts) p.attract(center, 0.15 * t, 1.62 * t);
+      return time > 0;
+    });
+    if (this.#destroyed) return;
+    this.#halo(center, 0.4, 1.3, 8);
+    for (const p of parts) {
+      const angle = Math.atan2(center.y - p.y, center.x - p.x);
+      const speed = Math.max(1.68, 16 - distance(p, center));
+      p.view.rotation = angle;
+      p.vx = -Math.cos(angle) * speed;
+      p.vy = -Math.sin(angle) * speed;
+      p.growth = 1.05;
+      p.fade = "height";
+      p.timer = 8 + Math.random() * 10;
+    }
+    tile.item.destroy({ children: true });
+    await this.#cool(this.#place(at, to));
+  }
+
+  /** Revient du blanc à sa couleur. */
+  #cool({ item }: Tile) {
+    let heat = 0;
+    item.light = 1;
+    return this.#until((t) => {
+      heat = Math.min(heat * 1.2 ** t + 2 * t, 100);
+      if (!item.destroyed) item.light = 1 - heat / 100;
+      return heat < 100;
+    });
+  }
+
+  /** Un voisin de la transmutation disparaît, ou part vers la pyramide s'il se ramasse. */
+  async #clear(tile: Tile) {
+    await this.#warm(tile);
+    const parts = this.#burst(centerOf(tile));
+    const { cell } = tile.item;
+    if (typeof cell === "string" && PICKED.has(parseObject(cell).kind) && this.#spirit) this.#collect(parts, cell);
+    else scatter(parts);
+    await this.#fade(tile);
+  }
+
+  /** Un bloc s'abîme d'un cran. */
+  async #wear(at: Pos, cell: Cell) {
+    const tile = this.#take(at)!;
+    await this.#warm(tile);
+    scatter(this.#burst(centerOf(tile)));
+    tile.item.destroy({ children: true });
+    await this.#cool(this.#place(at, cell));
+  }
+
+  /** Les éclats volent vers la pyramide, d'où sort l'objet gagné. Porté de PickUp.hx. */
+  #collect(parts: Particle[], cell: Cell) {
+    for (const p of parts) p.chase = new Chase(SPIRIT);
+    void this.#until(() => {
+      for (const p of parts) {
+        if (p.timer !== null || distance(p, SPIRIT) > 23) continue;
+        p.chase = null;
+        p.fade = "size";
+        p.timer = 15 + pick(15);
+      }
+      return parts.some((p) => p.timer === null);
+    }).then(() => {
+      if (this.#destroyed || this.#still) return;
+      const item = new Item(cell, this.#game.state.config.chain);
+      const p = this.#addParticle(new Particle(item));
+      [p.x, p.y, p.vy, p.weight, p.timer] = [SPIRIT.x - 15, SPIRIT.y - 15, 2, -0.25, 30];
+      item.light = 1;
+      let heat = 0;
+      void this.#until((t) => {
+        heat = Math.min(heat * 1.1 ** t + t, 100);
+        if (!item.destroyed) item.light = 1 - heat / 100;
+        return heat < 100;
+      });
+      this.#halo(SPIRIT, 0.3, 1.3, 8);
+      scatter(this.#burst(SPIRIT));
+    });
+  }
+
+  // ---- Effets ----
+
+  #addParticle(p: Particle) {
+    p.view.position.set(p.x, p.y);
+    if (this.#still) return p;
+    this.#effects.addChild(p.view);
+    this.#particles.add(p);
+    return p;
+  }
+
+  /** Un éclat blanc et six étincelles autour d'une case qui se transforme. */
+  #burst(center: Point): Particle[] {
+    if (this.#still) return [];
+    this.#flash("transformExplosion", center, 0.6 + Math.random() * 0.3, "max");
+    return Array.from({ length: 6 }, () => {
+      const clip = new Clip("transformPart", { white: true });
+      if (pick(3) === 0) clip.blendMode = "max";
+      const p = spray(clip, center, 4, 4 + Math.random() * 8);
+      p.friction = 0.9;
+      p.scale = 0.5 + Math.random() * 0.5;
+      return this.#addParticle(p);
+    });
+  }
+
+  /** Joue une fois une animation du SWF. */
+  #flash(name: string, { x, y }: Point, scale = 1, blendMode: Clip["blendMode"] = "normal") {
+    if (this.#still) return;
+    const clip = new Clip(name);
+    clip.position.set(x, y);
+    clip.scale.set(scale);
+    clip.angle = Math.random() * 360;
+    clip.blendMode = blendMode;
+    this.#effects.addChild(clip);
+    void this.#until((t) => clip.play(t)).then(() => clip.destroy({ children: true }));
+  }
+
+  #halo(center: Point, scale: number, growth: number, timer: number) {
+    const clip = new Clip("transformCircle");
+    const p = new Particle(clip);
+    [p.x, p.y, p.growth, p.timer, p.alpha] = [center.x, center.y, growth, timer, 1];
+    p.setScale(scale);
+    this.#addParticle(p);
+  }
+
+  /** Flammes et braises d'un objet détruit. */
+  #blaze(center: Point) {
+    if (this.#still) return;
+    this.#flash("explosion", center);
+    for (let i = 0; i < 8; i++) {
+      const clip = new Clip("parts");
+      clip.blendMode = "add";
+      clip.scale.set(0.4 + pick(30) / 100);
+      const p = spray(clip, center, 4, 12 + Math.random() * 12);
+      [p.friction, p.timer, p.weight] = [0.85, 10 + pick(30), 0.35];
+      this.#addParticle(p);
+    }
+  }
+
+  // ---- Objets magiques ----
+
+  async #playArtefact(step: Extract<Step, { type: "artefact" }>) {
+    // Un objet qui agit au lâcher n'est pas dans la grille : son image s'efface ici.
+    const waiting = step.by.filter((b) => b.y >= HEIGHT - 2).flatMap((b) => this.#take(b) ?? []);
+    const work = waiting.map((tile) => this.#vanish(tile));
+    if (step.path.length) await this.#walk(step);
+    for (const p of step.destroyed) {
+      const tile = this.#take(p);
+      if (!tile) continue;
+      this.#blaze(centerOf(tile));
+      tile.item.destroy({ children: true });
+    }
+    if (step.destroyed.length) {
+      this.#shake = 3;
+      work.push(this.#animate(12, () => {}));
+    }
+    await Promise.all(work);
+    if (this.#destroyed) return;
+
+    // Part de la position affichée : le joueur a peut-être déjà fait glisser la rangée.
+    const moves = step.moved.map(({ from, to }) => {
+      const tile = this.#take(from)!;
+      return { tile, to, x: tile.item.x, y: tile.item.y };
+    });
+    for (const { tile, to } of moves) this.#put(to, tile);
+    if (moves.length) {
+      await this.#animate(12, (k) => {
+        for (const { tile, to, x, y } of moves) tile.item.position.set(x + (cellX(to.x) - x) * k, y + (cellY(to.y) - y) * k);
+      }, out(quart));
+    }
+    if (this.#destroyed) return;
+    for (const { cell, ...p } of step.changed) this.#take(p)?.item.destroy({ children: true });
+    await Promise.all([...step.changed, ...step.added].map(({ cell, ...p }) => this.#cool(this.#place(p, cell))));
+  }
+
+  /** Promène le wombat le long de son trajet ; chaque case disparaît à son passage. */
+  async #walk({ path, destroyed }: Extract<Step, { type: "artefact" }>) {
+    const walker = new Item("Wombat", this.#game.state.config.chain);
+    walker.zIndex = 1000;
+    this.#layer.addChild(walker);
+    const eaten = new Set(destroyed.map(key));
+    let from = { x: -1, y: path[0].y };
+    for (const to of [...path, { x: WIDTH, y: path.at(-1)!.y }]) {
+      const [x, y] = [cellX(from.x), cellY(from.y)];
+      await this.#animate(3.5, (k) => walker.position.set(x + (cellX(to.x) - x) * k, y + (cellY(to.y) - y) * k));
+      if (this.#destroyed) return;
+      if (eaten.has(key(to))) this.#take(to)?.item.destroy({ children: true });
+      from = to;
+    }
+    walker.destroy({ children: true });
+  }
+
   readonly #onPointer = (event: PointerEvent) => {
     const { choice } = this.#game.state;
     if (this.#busy || !choice || choice.kind === "shift") return;
     const bounds = this.#app.canvas.getBoundingClientRect();
-    const x = Math.floor(((event.clientX - bounds.left) / bounds.width) * WIDTH);
-    const y = Math.floor(((bounds.bottom - event.clientY) / bounds.height) * (LIMIT + HEADROOM));
+    const px = ((event.clientX - bounds.left) / bounds.width) * SCREEN.width;
+    const py = ((event.clientY - bounds.top) / bounds.height) * SCREEN.height;
+    const x = Math.floor((px - LEFT) / CELL);
+    const y = Math.floor((BOTTOM - py) / CELL);
     if (choice.kind === "cell" && x !== choice.column) return;
     const option = choice.options.indexOf(choice.kind === "column" ? x : y);
     if (option < 0) return;
@@ -179,216 +840,172 @@ export class Board {
     void this.drop();
   };
 
-  async #play(step: Step) {
-    if (step.type === "fall") {
-      const moves = step.falls.map((f) => {
-        const view = this.#take({ x: f.x, y: f.from })!;
-        this.#cells.set(key({ x: f.x, y: f.to }), view);
-        return { view, from: view.y, to: centerY(f.to) };
-      });
-      return this.#tween(170, (t) => moves.forEach((m) => (m.view.y = m.from + (m.to - m.from) * easeFall(t))));
-    }
-    if (step.type === "artefact") return this.#playArtefact(step);
-
-    const leaving = step.destroyed.map((p) => ({ view: this.#take(p)!, from: p, target: p }));
-    for (const m of step.merges) {
-      for (const p of m.cells) leaving.push({ view: this.#take(p)!, from: p, target: m.target });
-    }
-    const flashes = step.merges.map((m) => this.#flash(m.target));
-    await this.#tween(230, (t) => {
-      const k = easeOut(t);
-      for (const { view, from, target } of leaving) {
-        view.position.set(centerX(from.x + (target.x - from.x) * k), centerY(from.y + (target.y - from.y) * k));
-        view.scale.set(1 - 0.75 * k);
-        view.alpha = 1 - k * 0.8;
-      }
-      flashes.forEach((f) => ((f.alpha = Math.sin(Math.PI * t * 0.5)), f.scale.set(0.3 + k)));
-    });
-    if (this.#destroyed) return;
-    leaving.forEach(({ view }) => view.destroy());
-    this.#replace(step.changed);
-    const created = step.merges.map((m) => this.#place(m.target, m.to));
-    await this.#pop(created, (t) => flashes.forEach((f) => (f.alpha = 1 - t)));
-    if (!this.#destroyed) flashes.forEach((f) => f.destroy());
-  }
-
-  async #playArtefact(step: Extract<Step, { type: "artefact" }>) {
-    // Un objet qui agit au lâcher n'est pas dans la grille : son image s'efface ici.
-    const waiting = step.by.filter((b) => b.y >= HEIGHT - 2).flatMap((b) => this.#take(b) ?? []);
-    if (step.path.length) await this.#walk(step);
-    if (this.#destroyed) return;
-
-    const leaving = [...step.destroyed.flatMap((p) => this.#take(p) ?? []), ...waiting];
-    const flashes = step.destroyed.map((p) => this.#flash(p));
-    await this.#tween(260, (t) => {
-      leaving.forEach((view) => (view.scale.set(1 + 0.25 * t), (view.alpha = 1 - t)));
-      flashes.forEach((f) => ((f.alpha = Math.sin(Math.PI * t)), f.scale.set(0.4 + t)));
-    });
-    if (this.#destroyed) return;
-    [...leaving, ...flashes].forEach((view) => view.destroy());
-
-    // Part de la position affichée : le joueur a peut-être déjà fait glisser la rangée.
-    const moves = step.moved.map(({ from, to }) => {
-      const view = this.#take(from)!;
-      return { view, to, x: view.x, y: view.y };
-    });
-    for (const { view, to } of moves) this.#cells.set(key(to), view);
-    if (moves.length) {
-      await this.#tween(320, (t) => {
-        const k = easeOut(t);
-        for (const { view, to, x, y } of moves) {
-          view.position.set(x + (centerX(to.x) - x) * k, y + (centerY(to.y) - y) * k);
-        }
-      });
-    }
-    if (this.#destroyed) return;
-    this.#replace(step.changed);
-    if (step.added.length) await this.#pop(step.added.map(({ cell, ...p }) => this.#place(p, cell)));
-  }
-
-  /** Promène le wombat le long de son trajet ; chaque case disparaît à son passage. */
-  async #walk({ path, destroyed }: Extract<Step, { type: "artefact" }>) {
-    const walker = this.#view("Wombat");
-    this.#layer.addChild(walker);
-    const eaten = new Set(destroyed.map(key));
-    let from = { x: -1, y: path[0].y };
-    for (const to of [...path, { x: WIDTH, y: path.at(-1)!.y }]) {
-      await this.#tween(110, (t) => walker.position.set(centerX(from.x + (to.x - from.x) * t), centerY(from.y + (to.y - from.y) * t)));
-      if (this.#destroyed) return;
-      if (eaten.has(key(to))) this.#take(to)?.destroy();
-      from = to;
-    }
-    walker.destroy();
-  }
-
-  #replace(cells: (Pos & { cell: Cell })[]) {
-    for (const { cell, ...p } of cells) {
-      this.#take(p)?.destroy();
-      this.#place(p, cell);
-    }
-  }
-
-  #pop(views: Container[], also?: (t: number) => void) {
-    return this.#tween(150, (t) => {
-      views.forEach((view) => view.scale.set(0.6 + 0.4 * easeOut(t) + 0.12 * Math.sin(Math.PI * t)));
-      also?.(t);
-    });
-  }
-
-  #tween(duration: number, update: (t: number) => void): Promise<void> {
-    return new Promise((resolve) => {
-      const start = performance.now();
-      const frame = () => {
-        if (this.#destroyed) return resolve();
-        const t = this.#speed ? Math.min(1, (performance.now() - start) / duration) : 1;
-        update(t);
-        if (t === 1) resolve();
-        else requestAnimationFrame(frame);
-      };
-      frame();
-    });
-  }
-
-  #clearPiece() {
-    this.#piece.removeChildren().forEach((c) => c.destroy());
-    this.#guide.clear();
-  }
-
-  #drawPiece() {
-    this.#clearPiece();
-    const { current, choice } = this.#game.state;
-    for (const { dx, dy, cell } of pieceOffsets(current, this.#rotation)) {
-      const view = this.#view(cell);
-      view.position.set(centerX(this.#col + dx), centerY(HEIGHT - 2 + dy));
-      this.#piece.addChild(view);
-    }
-    if (choice) return;
-    this.#guide
-      .rect(this.#col * SIZE, BOARD_HEIGHT - LIMIT * SIZE, pieceWidth(current, this.#rotation) * SIZE, LIMIT * SIZE)
-      .fill({ color: 0xffe9b8, alpha: 0.09 });
-  }
-
   #drawChoice() {
     const { kind, options, row, column } = this.#game.state.choice!;
     const value = options[this.#option];
-    const area = { x: 0, y: 0, width: WIDTH, height: LIMIT };
-    if (kind === "row") Object.assign(area, { y: value, height: 1 });
-    if (kind === "column") Object.assign(area, { x: value, width: 1 });
-    if (kind === "cell") Object.assign(area, { x: column, y: value, width: 1, height: 1 });
-    if (kind === "shift") {
-      // Montre tout de suite la ligne ou la colonne une fois glissée.
-      if (row === undefined) Object.assign(area, { x: column, width: 1, height: options.length });
-      else Object.assign(area, { y: row, height: 1 });
-      for (const [position, view] of this.#cells) {
-        const [x, y] = position.split(",").map(Number);
-        if (row === y) view.x = centerX((x + value) % WIDTH);
-        else if (row === undefined && column === x) view.y = centerY((y + value) % options.length);
-      }
+    this.#selection.removeChildren().forEach((c) => c.destroy({ children: true }));
+    const mark = (name: string, x: number, y: number) => {
+      const clip = new Clip(name);
+      clip.position.set(x, y);
+      this.#selection.addChild(clip);
+    };
+    if (kind === "row") mark("lineSelector", LEFT, cellY(value));
+    if (kind === "column") mark("columnSelector", cellX(value), BOTTOM - 210);
+    if (kind === "cell") {
+      const y = cellY(value);
+      this.#selection.addChild(new Graphics().rect(cellX(column!), y, CELL, CELL).fill({ color: 0x3a85b5, alpha: 0.6 }).stroke({ color: 0xffffff, width: 1.5 }));
     }
-    this.#selection
-      .clear()
-      .roundRect(area.x * SIZE + 2, BOARD_HEIGHT - (area.y + area.height) * SIZE + 2, area.width * SIZE - 4, area.height * SIZE - 4, 10)
-      .fill({ color: 0xffc94a, alpha: 0.22 })
-      .stroke({ color: 0xffc94a, width: 4 });
+    if (kind !== "shift") return;
+    // Montre tout de suite la ligne ou la colonne une fois glissée.
+    if (row === undefined) mark("columnSelector", cellX(column!), BOTTOM - 210);
+    else mark("lineSelector", LEFT, cellY(row));
+    for (const { item, at } of this.#tiles.values()) {
+      if (row === at.y) item.x = cellX((at.x + value) % WIDTH);
+      else if (row === undefined && column === at.x) item.y = cellY((at.y + value) % options.length);
+    }
   }
+
+  // ---- Grille affichée ----
 
   #place(p: Pos, cell: Cell) {
-    const view = this.#view(cell);
-    view.position.set(centerX(p.x), centerY(p.y));
-    this.#layer.addChild(view);
-    this.#cells.set(key(p), view);
-    return view;
+    return this.#addTile(p, new Item(cell, this.#game.state.config.chain), cellX(p.x), cellY(p.y));
   }
 
-  #take(p: Pos): Container | undefined {
-    const view = this.#cells.get(key(p));
-    this.#cells.delete(key(p));
-    return view;
+  #addTile(p: Pos, item: Item, x: number, y: number): Tile {
+    item.position.set(x, y);
+    item.angle = 0;
+    this.#layer.addChild(item);
+    const tile: Tile = { item, at: p, speed: 0, falling: false, drop: 0, bounce: null };
+    this.#put(p, tile);
+    return tile;
   }
 
-  #view(cell: Cell): Container {
-    const id = cellItem(cell, this.#game.state.config.chain);
-    const holder = new Container({ label: String(cell) });
-    holder.addChild(this.#sprite(itemImage(id), typeof cell === "number" ? SIZE : SIZE * 0.9));
-    const badge = itemBadge(id);
-    if (badge) holder.addChild(this.#sprite(badge, SIZE * 0.5));
-    return holder;
+  #put(p: Pos, tile: Tile) {
+    tile.at = { x: p.x, y: p.y };
+    tile.item.zIndex = (HEIGHT - p.y) * WIDTH - p.x;
+    this.#tiles.set(key(p), tile);
   }
 
-  #sprite(url: string, size: number) {
-    const sprite = new Sprite({ texture: Texture.EMPTY, anchor: 0.5 });
-    const show = (texture: Texture) => {
-      if (sprite.destroyed) return;
-      sprite.texture = texture;
-      sprite.setSize(size);
-    };
-    // Certains objets, comme un bloc abîmé, n'apparaissent qu'en cours de partie.
-    if (Assets.cache.has(url)) show(Assets.get(url));
-    else void Assets.load<Texture>(url).then(show);
-    return sprite;
-  }
-
-  #flash(p: Pos) {
-    const flash = new Graphics().circle(0, 0, SIZE * 0.55).fill({ color: 0xfff6d8, alpha: 0.85 });
-    flash.position.set(centerX(p.x), centerY(p.y));
-    this.#layer.addChild(flash);
-    return flash;
+  #take(p: Pos): Tile | undefined {
+    const tile = this.#tiles.get(key(p));
+    this.#tiles.delete(key(p));
+    return tile;
   }
 
   /** En développement : l'affichage doit correspondre exactement à la grille du moteur. */
   #check() {
     const describe = (cells: [string, string][]) => cells.map((c) => c.join("=")).sort().join(" ");
-    const shown = describe([...this.#cells].map(([position, view]) => [position, view.label]));
+    const shown = describe([...this.#tiles].map(([position, { item }]) => [position, String(item.cell)]));
     const real = describe(occupied(this.#game.state.grid).map((c) => [key(c), String(c.cell)]));
     if (shown !== real) console.error(`affichage différent du moteur\naffiché : ${shown}\nmoteur : ${real}`);
   }
+}
 
-  #background() {
-    const g = new Graphics();
-    for (let x = 1; x < WIDTH; x++) g.moveTo(x * SIZE, BOARD_HEIGHT - LIMIT * SIZE).lineTo(x * SIZE, BOARD_HEIGHT);
-    g.stroke({ color: 0xffffff, alpha: 0.05, width: 2 });
-    const y = BOARD_HEIGHT - LIMIT * SIZE;
-    for (let x = 4; x < BOARD_WIDTH; x += 20) g.moveTo(x, y).lineTo(x + 12, y);
-    return g.stroke({ color: 0xffffff, alpha: 0.75, width: 3, cap: "round" });
+/** Degrés qui restent à tourner, par le plus court chemin. */
+function turnLeft({ angle, rotation }: Group) {
+  const turn = (((rotation * 90 - angle) % 360) + 360) % 360;
+  return turn > 180 ? turn - 360 : turn;
+}
+
+const centerOf = ({ item }: Tile): Point => ({ x: item.x + CELL / 2, y: item.y + CELL / 2 });
+
+function scatter(parts: Particle[]) {
+  for (const p of parts) {
+    p.growth = 1.05;
+    p.fade = "size";
+    p.timer = 10 + Math.random() * 20;
+  }
+}
+
+/** Le mode « overlay » de Flash avec du blanc double la lumière du fond. Pixi ne le propose qu'en filtre, très lent : on détourne « max », inutilisé ici. */
+function addGlow(renderer: Renderer) {
+  const { gl, state } = renderer as unknown as { gl?: WebGLRenderingContext; state: { blendModesMap: Record<string, number[]> } };
+  if (gl) state.blendModesMap.max = [gl.DST_COLOR, gl.ONE, gl.ZERO, gl.ONE];
+}
+
+/** Panneau à rouages qui descend du haut du tableau pour expliquer un objet, puis annonce la fin de la partie. */
+class Help {
+  readonly #view = new Container();
+  #panel = new Clip("help");
+  readonly #text = new Text({ style: { fontFamily: "Trebuchet MS, Verdana, sans-serif", fontSize: 11, lineHeight: 12, fill: 0x6f88a2, wordWrap: true, wordWrapWidth: 110 }, resolution: 4 });
+  readonly #left = new Digits("countDigits", "left");
+  readonly #icon = new Container();
+  readonly #wheels: { clip: Clip; steps: number[]; step: number; wait: number }[];
+  #y = HELP_HIDDEN;
+  #from = HELP_HIDDEN;
+  #to = HELP_HIDDEN;
+  #time = 1;
+  #ended = false;
+
+  readonly #tiles: Container;
+
+  constructor(stage: Container, tiles: Container) {
+    this.#tiles = tiles;
+    const wheel = (x: number, y: number, scale: number, steps: number[]) => {
+      const clip = new Clip("wheel");
+      clip.position.set(x, y);
+      clip.scale.set(scale);
+      this.#view.addChild(clip);
+      return { clip, steps, step: 0, wait: 10 };
+    };
+    this.#wheels = [wheel(40, 80.5, 1.2, [16, 3, 4]), wheel(190.2, 124.3, 0.5, [6, 2, 2]), wheel(161.3, 71.3, 0.75, [8, 3, 3]), wheel(108.4, 85.7, 0.5, [7, 2, 2])];
+    // Un peu plus bas que dans Flash, où le cadre rognait la première ligne.
+    this.#text.position.set(70.6, 21);
+    this.#left.position.set(25, 89);
+    this.#icon.position.set(24, 56);
+    this.#view.addChild(this.#panel, this.#left, this.#text, this.#icon);
+    this.#view.y = this.#y;
+    stage.addChild(this.#view);
+  }
+
+  show(cell: Cell, text: string, left: number | null, chain: number[]) {
+    this.#panel.frame = left === null ? 1 : 2;
+    this.#left.visible = left !== null;
+    if (left !== null) this.#left.value = left;
+    this.#text.text = text;
+    this.#icon.removeChildren().forEach((c) => c.destroy({ children: true }));
+    const item = new Item(cell, chain);
+    const grey = new ColorMatrixFilter();
+    grey.saturate(-0.7);
+    item.filters = grey;
+    item.scale.set(0.75);
+    this.#icon.addChild(item);
+    this.#go(-10);
+  }
+
+  hide() {
+    this.#go(HELP_HIDDEN);
+  }
+
+  #go(to: number) {
+    if (this.#to === to) return;
+    [this.#from, this.#to, this.#time] = [this.#y, to, 0];
+  }
+
+  update(t: number) {
+    if (this.#time < 1 && !this.#ended) {
+      this.#time = Math.min(this.#time + 0.026 * t, 1);
+      const curve = this.#to === HELP_HIDDEN ? elastic(0.3) : out(elastic(0.27));
+      this.#view.y = this.#y = this.#from + (this.#to - this.#from) * curve(this.#time);
+    }
+    const speed = t * (this.#ended ? 15 : 1);
+    for (const w of this.#wheels) {
+      if (this.#ended) w.step = 0;
+      if (w.step === 0) w.clip.angle += speed;
+      if (w.step === 1) w.clip.angle -= speed;
+      w.wait -= w.step === 2 ? 0.1 * t : speed;
+      if (w.wait > 0) continue;
+      w.step = (w.step + 1) % 3;
+      w.wait = w.steps[w.step];
+    }
+  }
+
+  fall(animate: (duration: number, update: (k: number) => void, sleep: number) => Promise<void>) {
+    this.#ended = true;
+    this.#panel.frame = 3;
+    for (const part of [this.#left, this.#text, this.#icon]) part.visible = false;
+    this.#view.parent!.setChildIndex(this.#view, this.#view.parent!.getChildIndex(this.#tiles));
+    const from = this.#view.y;
+    return animate(1 / 0.02, (k) => (this.#view.y = from + (285 - from) * k), 35);
   }
 }

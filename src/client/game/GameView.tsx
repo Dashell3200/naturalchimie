@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { pieceOffsets, type Piece } from "../../engine/game.ts";
 import { CHAIN_LENGTH } from "../../engine/grid.ts";
 import { replay } from "../../engine/replay.ts";
 import { gathered } from "../../engine/goals.ts";
@@ -7,8 +6,8 @@ import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api, messageOf, type Play } from "../api.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
-import { sceneImage } from "../Stage.tsx";
-import { Board, BOARD_HEIGHT, BOARD_WIDTH } from "./board.ts";
+import { sceneView } from "../Stage.tsx";
+import { Board } from "./board.ts";
 import { GoalText } from "./goal.tsx";
 import { ActionSync, type SyncState } from "./sync.ts";
 
@@ -58,31 +57,45 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         settled = game.state.over;
         finish();
       },
+      { scene: sceneView(play.placeId), goldScore: play.goldScore },
     );
     board.current = current;
     current.mount(host.current!).catch(() => active && setError("Le jeu n'a pas pu s'afficher. Rechargez la page."));
 
+    const slide = (direction: -1 | 1) => {
+      current.move(direction);
+      current.hold(direction);
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const choosing = game.state.choice !== null;
       const actions: Record<string, () => unknown> = {
-        ArrowLeft: () => current.move(-1),
-        ArrowRight: () => current.move(1),
+        ArrowLeft: () => (choosing ? current.move(-1) : slide(-1)),
+        ArrowRight: () => (choosing ? current.move(1) : slide(1)),
         ArrowUp: () => (choosing ? current.move(1) : current.rotate()),
         ArrowDown: () => (choosing ? current.move(-1) : current.drop()),
-        ...(choosing && { Enter: () => current.drop(), " ": () => current.drop() }),
+        " ": () => (choosing ? current.drop() : current.rotate()),
+        ...(choosing && { Enter: () => current.drop() }),
       };
       const slot = /^Digit([1-4])$/.exec(event.code);
       const action = slot ? () => current.use(Number(slot[1]) - 1) : actions[event.key];
-      if (!action || (choosing && event.target instanceof HTMLButtonElement && !event.key.startsWith("Arrow"))) return;
+      if (!action || (event.target instanceof HTMLButtonElement && !event.key.startsWith("Arrow") && !slot)) return;
       event.preventDefault();
-      if (event.repeat && !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      if (event.repeat && !(choosing && event.key.startsWith("Arrow"))) return;
       void action();
     };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") current.hold(0);
+    };
+    const letGo = () => current.hold(0);
     addEventListener("keydown", onKey);
+    addEventListener("keyup", onKeyUp);
+    addEventListener("blur", letGo);
     return () => {
       active = false;
       removeEventListener("keydown", onKey);
+      removeEventListener("keyup", onKeyUp);
+      removeEventListener("blur", letGo);
       current.destroy();
     };
   }, [game]);
@@ -100,7 +113,6 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   const { chain, goal } = play.config;
   const artefact = !view.over && view.current.length === 1 && typeof view.current[0] === "string" ? itemInfo(view.current[0]) : null;
   const confirmLabel = view.choice ? "Valider" : "Lâcher";
-  const scene = sceneImage(play.placeId);
   return (
     <section className="game" aria-label={`Partie à : ${play.place}`}>
       <ol className="chain" aria-label="Chaîne alchimique">
@@ -113,34 +125,30 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
 
       <div className="client">
         <div className="client-main">
-          <div className="board-frame">
-            {scene && <img className="backdrop" src={scene} alt="" />}
-            <div ref={host} className="board" style={{ aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}` }} />
-            {view.over && <p className="board-message">Partie terminée</p>}
-          </div>
-          <div className="client-side">
+          <div className="screen">
+            <div ref={host} className="board" />
             <h2 className="sr-only">Score</h2>
-            <output className="score" aria-live="polite">{formatNumber(view.score)}</output>
-            {play.goldScore !== null && (
-              <p className={view.score >= play.goldScore ? "gold-score met" : "gold-score"} title="Score à atteindre pour l'aurification">{formatNumber(play.goldScore)}<i aria-hidden="true" /></p>
-            )}
-            <p className="client-place">{play.place}{play.isCup && <strong>Coupe des écoles</strong>}</p>
-            <h2 className="sr-only">Pièce suivante</h2>
-            <NextPiece piece={view.next} chain={chain} />
-            <div className="pockets" role="group" aria-label="Ceinture">
-              {[0, 1, 2, 3].map((i) => {
-                const id = view.belt[i];
-                if (i >= view.belt.length) return <img key={i} src={`/skin/pocket_${i + 1}.png`} alt="" />;
-                return (
-                  <button key={i} disabled={!id || view.over || !!view.choice} onClick={() => board.current?.use(i)} title={id ? itemInfo(id).description : "Poche vide"}>
-                    {id && <ItemIcon id={id} />}
-                  </button>
-                );
-              })}
-            </div>
+            <output className="sr-only" aria-live="polite">{formatNumber(view.score)}{play.goldScore !== null && ` sur ${formatNumber(play.goldScore)} pour l'aurification`}</output>
+            <p className="sr-only">Pièce suivante : {view.next.map((cell) => itemInfo(cellItem(cell, chain)).name).join(", ")}</p>
+            {view.belt.map((id, i) => (
+              <button
+                key={i}
+                className={`pocket pocket-${i + 1}`}
+                disabled={!id || view.over || !!view.choice}
+                onClick={(event) => {
+                  event.currentTarget.blur();
+                  board.current?.use(i);
+                }}
+                onPointerEnter={() => board.current?.hover(i, true)}
+                onPointerLeave={() => board.current?.hover(i, false)}
+                title={id ? `${itemInfo(id).name} : ${itemInfo(id).description}` : "Poche vide"}
+                aria-label={id ? itemInfo(id).name : "Poche vide"}
+              />
+            ))}
           </div>
         </div>
         <div className="client-foot">
+          <p className="client-place">{play.place}{play.isCup && <strong>Coupe des écoles</strong>}</p>
           <div role="status" className="game-status">
             {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
             {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} Flèches puis Entrée{view.choice.kind !== "shift" && ", ou touchez la grille"}.</p>}
@@ -219,14 +227,4 @@ function ModeGauge({ mode, chain }: { mode: ModeState; chain: number[] }) {
         </>
       );
   }
-}
-
-function NextPiece({ piece, chain }: { piece: Piece; chain: number[] }) {
-  return (
-    <div className={`next-piece${piece.length > 2 ? " big" : ""}`}>
-      {pieceOffsets(piece, 0).map(({ dx, dy, cell }, i) => (
-        <span key={i} style={{ gridColumn: dx + 1, gridRow: 2 - dy }}><ItemIcon id={cellItem(cell, chain)} /></span>
-      ))}
-    </div>
-  );
 }
