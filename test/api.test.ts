@@ -606,7 +606,7 @@ describe("boutiques", () => {
     expect(sold).toBeGreaterThan(80);
     await expectBalancedLedger();
     vi.unstubAllEnvs();
-  });
+  }, 60_000); // plus d'une centaine d'achats, un par un
 
   it("ouvre des caisses surprises sans jamais échouer", async () => {
     await player();
