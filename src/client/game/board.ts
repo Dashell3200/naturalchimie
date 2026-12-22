@@ -5,6 +5,7 @@ import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../eng
 import { itemInfo } from "../items.tsx";
 import { bounce, clamp, distance, elastic, linear, out, Particle, Chase, pick, quart, spray, type Point } from "./motion.ts";
 import { CELL, Item } from "./pieces.ts";
+import type { Sound } from "./sound.ts";
 import { Spirit } from "./spirit.ts";
 import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
@@ -48,6 +49,7 @@ export type BoardOptions = {
   goldScore?: number | null;
   /** Le tableau seul, sans score ni ceinture, pour la démonstration. */
   bare?: boolean;
+  sound?: Sound;
 };
 
 /** Dessine une partie et traduit les commandes en actions. Les règles restent dans le moteur. */
@@ -162,6 +164,7 @@ export class Board {
     const group = this.#group;
     if (this.#busy || !group || this.#game.state.choice || group.piece.length === 1 || this.#isTurning(group)) return;
     group.rotation = (group.rotation + 1) % 4;
+    this.#options.sound?.rotate();
   }
 
   /** Vise un coup, pour la démonstration. */
@@ -273,6 +276,7 @@ export class Board {
 
   #tick(t: number) {
     this.#spirit?.update(this.#still ? 0 : t);
+    this.#options.sound?.update(t);
     this.#help.update(t);
     for (const p of [...this.#particles]) {
       if (p.update(t)) continue;
@@ -524,6 +528,7 @@ export class Board {
   async #gameOver() {
     this.#busy = true;
     for (const combo of [1, 2]) this.#spirit?.cheer(combo);
+    this.#options.sound?.end();
     this.#shake = 0;
     await this.#help.fall((duration, update, sleep) => this.#animate(duration, update, out(bounce), sleep));
     if (!this.#destroyed) this.#settle();
@@ -537,11 +542,12 @@ export class Board {
     }
     if (step.type === "artefact") return this.#playArtefact(step);
     this.#spirit?.cheer(combo);
-    await this.#transmute(step);
+    await this.#transmute(step, combo);
   }
 
   async #fall(step: Extract<Step, { type: "fall" }>) {
     const falling = new Set<Tile>();
+    if (step.falls.length) this.#options.sound?.play("chute");
     const top = new Map<number, { tile: Tile; drop: number }>();
     for (const { x, from, to } of step.falls) {
       const tile = this.#take({ x, y: from })!;
@@ -563,7 +569,9 @@ export class Board {
         item.position.set(cellX(at.x), y);
         tile.falling = false;
         falling.delete(tile);
-        if (tile.drop) this.#startBounce(tile);
+        if (!tile.drop) continue;
+        this.#startBounce(tile);
+        this.#options.sound?.play("chute_choc");
       }
       return falling.size > 0;
     });
@@ -599,12 +607,14 @@ export class Board {
   }
 
   /** Les éléments blanchissent, éclatent, et leurs éclats se rassemblent pour former le nouveau. Porté d'Element.hx. */
-  async #transmute(step: Extract<Step, { type: "merge" }>) {
+  async #transmute(step: Extract<Step, { type: "merge" }>, combo: number) {
+    this.#options.sound?.play("transmutation_start");
+    if (step.destroyed.length) this.#options.sound?.play("transmutation_destructrice");
     const work = step.merges.flatMap((m) => {
       const parts: Particle[] = [];
       const others = m.cells.filter((p) => key(p) !== key(m.target)).map((p) => this.#take(p)!);
       const target = this.#take(m.target)!;
-      return [...others.map((tile) => this.#vanish(tile, parts)), this.#reform(target, m.target, m.to, parts)];
+      return [...others.map((tile) => this.#vanish(tile, parts)), this.#reform(target, m.target, m.to, parts, combo)];
     });
     for (const p of step.destroyed) work.push(this.#clear(this.#take(p)!));
     for (const { cell, ...p } of step.changed) work.push(this.#wear(p, cell));
@@ -629,14 +639,20 @@ export class Board {
     await this.#fade(tile);
   }
 
-  async #reform(tile: Tile, at: Pos, to: Cell, parts: Particle[]) {
+  async #reform(tile: Tile, at: Pos, to: Cell, parts: Particle[], combo: number) {
     await this.#warm(tile);
     const center = centerOf(tile);
     parts.push(...this.#burst(center));
     let time = 24;
+    let heard = false;
+    const once = () => {
+      if (!heard) this.#options.sound?.transmuted(combo);
+      heard = true;
+    };
     await this.#until((t) => {
       tile.item.alpha = Math.max(tile.item.alpha - 0.2 * t, 0);
       time -= 1.2 * t;
+      if (time < 10) once();
       if (time < 20) for (const p of parts) p.attract(center, 0.15 * t, 1.62 * t);
       return time > 0;
     });
@@ -786,6 +802,7 @@ export class Board {
       tile.item.destroy({ children: true });
     }
     if (step.destroyed.length) {
+      this.#options.sound?.play("transmutation_destructrice");
       this.#shake = 3;
       work.push(this.#animate(12, () => {}));
     }
