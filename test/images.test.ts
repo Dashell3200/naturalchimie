@@ -22,6 +22,6 @@ describe("images", () => {
       return face ? [`/people/${face}.webp`] : [];
     });
     expect(missing(files)).toEqual([]);
-    expect([...lookless].sort()).toEqual(["", "skdaft", "skmelch", "skprofb", "sksellmedi", "test"]);
+    expect([...lookless].sort()).toEqual(["", "test"]);
   });
 });
