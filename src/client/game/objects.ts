@@ -49,9 +49,9 @@ const same = (a: Pos, b: Pos) => a.x === b.x && a.y === b.y;
 const FRONT = 1000;
 const BACK = -1000;
 
-const whiten = (t: Theatre, tiles: Placed[], speed: number) => t.animate(100 / speed, (k) => tiles.forEach(({ item }) => (item.light = k)));
+export const whiten = (t: Theatre, tiles: Placed[], speed: number) => t.animate(100 / speed, (k) => tiles.forEach(({ item }) => (item.light = k)));
 /** Clignote avant d'exploser. */
-function blink(t: Theatre, tiles: Placed[], duration = 10) {
+export function blink(t: Theatre, tiles: Placed[], duration = 10) {
   let time = 0;
   return t.until((ticks) => {
     time += ticks;
@@ -59,7 +59,7 @@ function blink(t: Theatre, tiles: Placed[], duration = 10) {
     return time < duration;
   });
 }
-const wait = (t: Theatre, ticks: number) => t.animate(ticks, () => {});
+export const wait = (t: Theatre, ticks: number) => t.animate(ticks, () => {});
 
 /** L'objet lâché s'efface avant d'agir. */
 async function fade(t: Theatre, at: Pos) {
@@ -209,13 +209,17 @@ const descale: Actor = async (t, { destroyed }, at) => {
 /** Une ligne d'éléments apparaît au-dessus du tableau, un par un. */
 const plop: Actor = async (t, { added }, at) => {
   await fade(t, at);
+  await plopIn(t, added);
+};
+
+export async function plopIn(t: Theatre, added: Artefact["added"]) {
   await Promise.all(added.map(async ({ cell, ...p }) => {
     await wait(t, Math.random() * 15);
     const { item } = t.place(p, cell);
     item.y -= Math.random() * 40;
     t.flash("transformExplosion", { x: item.x + CELL / 2, y: item.y + CELL / 2 }, 0.8, "max");
   }));
-};
+}
 
 /** Chaque colonne se retourne : le bas passe devant en grossissant, le haut derrière, dans l'ombre. */
 const pear: Actor = async (t, { moved }, at, arg) => {

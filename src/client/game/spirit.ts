@@ -8,6 +8,8 @@ const MOODS = {
 } as const;
 type Mood = keyof typeof MOODS;
 
+/** Place de la boîte dans l'écran, et de la pyramide dans la boîte. */
+const HOLD = { x: 201.5, y: 48.2 };
 const HOME = { x: 46.8, y: 82.6 };
 
 /** La pyramide qui flotte dans sa boîte et réagit aux transmutations en chaîne. Portée de Spirit.hx. */
@@ -26,21 +28,34 @@ export class Spirit extends Container {
   #floats = true;
   #shake = 0;
   #trembling = false;
-  #intro = -12;
+  #intro: number | null = null;
 
-  constructor() {
+  /** `guest` prend la place de la pyramide dans sa boîte, pour les modes spéciaux. */
+  constructor(guest: Container | null = null) {
     super();
-    const mask = new Graphics().rect(15, -36, 70, 85).ellipse(46, 48, 26, 13).fill(0xffffff);
-    const body = new Container({ children: [this.#clip, mask] });
+    const mask = new Graphics().rect(-8, -48, 98, 111).ellipse(46, 63, 40, 13.3).fill(0xffffff);
+    const body: Container = new Container();
+    body.addChild(this.#clip, mask);
     this.#clip.position.set(HOME.x, HOME.y + 70);
     this.#clip.scale.set(0.5);
     const shadow = new Clip("spiritShadow");
     shadow.position.set(45.8, 65.3);
     shadow.scale.y = 0.281;
+    this.#clip.visible = !guest;
+    if (guest) {
+      // Ses dessins sont placés par rapport à l'écran.
+      guest.position.set(-HOLD.x, -HOLD.y);
+      body.addChild(guest);
+    }
     this.#front.position.set(7.7, 42.2);
     this.addChild(new Clip("spiritBack"), shadow, body, this.#front);
     body.mask = mask;
-    this.position.set(201.5, 48.2);
+    this.position.copyFrom(HOLD);
+  }
+
+  /** Sort de sa boîte au début de la partie. */
+  start() {
+    this.#intro ??= -12;
   }
 
   /** Réagit à la énième transmutation d'affilée d'un même coup, à partir de 0. */
@@ -54,6 +69,7 @@ export class Spirit extends Container {
   update(t: number) {
     this.#front.frame = 1 + pick(this.#front.length);
     this.#animate((t * 30) / 32);
+    if (this.#intro === null) return;
     if (this.#intro < 100) {
       this.#intro = Math.min(this.#intro + t, 100);
       const at = Math.max(this.#intro / 100, 0);
