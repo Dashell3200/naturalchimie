@@ -14,6 +14,9 @@ import { readInventory, type Player } from "./wallet.ts";
 const CUP_REMINDER_DAY = 4;
 
 /** Lit tout ce que les conditions de l'archive peuvent demander sur un joueur. */
+/** Souvenir de l'entité réveillée pendant la quête « Invité surprise » : un halo vert baigne chaque lieu jusqu'à la bonne recette. */
+export const CTHULHU = "cthulo";
+
 export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
   const id = [player.user_id];
   const belongings = await tx.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", id);

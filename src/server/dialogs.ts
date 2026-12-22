@@ -8,7 +8,7 @@ import { dialogById, dialogs, faceOf, type Dialog } from "./dialogData.ts";
 import { canVisitSchools, joinSchool } from "./enrolment.ts";
 import { cutHair } from "./hairdresser.ts";
 import { HttpError } from "./errors.ts";
-import { readFacts } from "./facts.ts";
+import { CTHULHU, readFacts } from "./facts.ts";
 import { keeperOnDuty } from "./keeper.ts";
 import { acceptTonic, followToAltus } from "./owl.ts";
 import { placeName } from "./places.ts";
@@ -61,6 +61,8 @@ export type DialogView = {
   choices: Choice[];
   /** Page à ouvrir ensuite, parmi `PAGES`. */
   go: string | null;
+  /** Vrai quand un halo vert baigne les lieux. */
+  haunted: boolean;
   items: Quantities;
   offers: { id: string; name: string; text: string; daily: boolean }[] | null;
   locked: { id: string; name: string; reason: string }[];
@@ -125,6 +127,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
     go: phase?.go === "photo" ? "album" : phase?.go && PAGES.includes(phase.go) ? phase.go : null,
+    haunted: facts.belongings.has(CTHULHU),
     items,
     offers: offers && offers.open.map(({ quest, story }) => ({ id: quest.id, name: story.name, text: story.begin.text, daily: quest.daily })),
     locked: offers?.locked ?? [],

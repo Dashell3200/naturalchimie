@@ -1,6 +1,7 @@
 /** Ce que la revue des sources d'origine a fait retrouver : visites de Chouettex, classements, contacts, archives. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cupPlace } from "../src/server/cup.ts";
+import { cupPlace, cupWeek } from "../src/server/cup.ts";
+import { recipes } from "../src/server/recipes.ts";
 import { transaction } from "../src/server/db.ts";
 import { sendFromGame } from "../src/server/messages.ts";
 import { questMoved, remindBeginner } from "../src/server/owl.ts";
@@ -132,6 +133,43 @@ describe("objets", () => {
     expect((await get(call, "/api/inventory")).items).toMatchObject({ GodFather: 1, "Pumpkin(0)": 5 });
     expect((await buy()).status).toBe(409);
     await expectBalancedLedger();
+  });
+});
+
+describe("halo vert", () => {
+  it("baigne les lieux jusqu'à la recette qui chasse l'entité", async () => {
+    const call = await player();
+    await remember("cthulo");
+    expect(await get(call, "/api/me")).toMatchObject({ haunted: true });
+    await put({ place_id: "gucaul" });
+    const { id, needs } = recipes.find((r) => r.result.type === "kaboom")!;
+    await db.query("INSERT INTO player_recipes (user_id, recipe, known) VALUES (1, $1, true)", [id]);
+    const ingredients = Object.fromEntries(needs.map((n) => [n.item, n.quantity]));
+    await give(ingredients);
+    expect((await call("POST", "/api/cauldron", { ingredients })).body.result.text).toContain("bannie");
+    expect(await get(call, "/api/me")).toMatchObject({ haunted: false });
+  });
+});
+
+describe("graphique de la coupe", () => {
+  it("donne les points de chaque école jour après jour", async () => {
+    const call = await player();
+    await player("Bella");
+    const play = (id: number, school: string, score: number, day: string) =>
+      db.query(
+        `INSERT INTO plays (user_id, place_id, rules_version, config, seed, status, score, level, ended_at, cup_week, cup_school)
+         VALUES ($1, 'agoraa', 1, '{}', 'x', 'finished', $2, 3, $3, $4, $5)`,
+        [id, score, new Date(`2027-01-${day}T12:00:00Z`), cupWeek(), school],
+      );
+    await play(1, "ap", 100, "11");
+    await play(1, "ap", 80, "12");
+    await play(2, "ap", 300, "13");
+    await play(1, "ap", 200, "14");
+    const { cup } = await get(call, "/api/news");
+    const curve = (trophy: number) => cup.days[trophy].find((c: any) => c.school === "ap").points;
+    expect(curve(0)).toEqual([100, 100, 200, 250]); // la moyenne, du lundi au jeudi
+    expect(curve(2)).toEqual([100, 100, 400, 500]);
+    expect(cup.days[0].find((c: any) => c.school === "gm").points).toEqual([0, 0, 0, 0]);
   });
 });
 

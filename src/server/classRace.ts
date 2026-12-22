@@ -504,7 +504,7 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         if (level !== row.level) throw new HttpError(409, "Un autre membre a déjà rempli cet objectif. Vous n'avez rien perdu : voici le nouveau.");
         const learned = learnedIn(row);
         const { needs, used, payments: paid, given, powers } = contribute(row.needs, items, payments, schoolClass.school, learned, randomInt);
-        if (Object.keys(given).length === 0) throw new HttpError(409, "Rien de tout cela n'est demandé. Vous n'avez rien perdu.");
+        if (Object.keys(given).length === 0) return { given, used: {}, completed: false };
         const gold = paid * powerOf(learned, "bakch");
         await change(tx, player.user_id, { ...Object.fromEntries(Object.entries(used).map(([item, n]) => [item, -n])), gold: -gold }, `class:give:${schoolClass.id}`);
         row.needs = needs;
@@ -512,7 +512,7 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         await count(tx, player.user_id, { rnbing: Object.values(given).reduce((sum, n) => sum + n, 0) });
         const completed = await finishObjective(tx, player, state);
         await save(tx, row);
-        return { given, completed };
+        return { given, used, completed };
       }),
   );
 

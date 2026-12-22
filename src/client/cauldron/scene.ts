@@ -1,11 +1,11 @@
 import type { CauldronOutcome, Quantities } from "../api.ts";
 import { clamp, elastic, out, pick, quart, quint, random } from "../game/curves.ts";
 import { byOrder } from "../items.tsx";
-import { ABOVE_RIM, INSIDE } from "./pot.ts";
+import type { Vessel } from "./pot.ts";
 import { isBehind, placeAt, Ring, shadeAt } from "./ring.ts";
 import { Drawings, loadImage } from "./sheet.ts";
 
-/** Le chaudron de cauldron.swf, porté de Cauldron.hx, Inventory.hx et result/*.hx. Durées en trente-deuxièmes de seconde. */
+/** Le chaudron et le puits de cauldron.swf, portés de Cauldron.hx, Inventory.hx et result/*.hx. Durées en trente-deuxièmes de seconde. */
 export const WIDTH = 500;
 export const HEIGHT = 300;
 const SCALE = 2;
@@ -14,12 +14,8 @@ const TICKS_PER_SECOND = 32;
 const FRAMES_PER_TICK = 30 / TICKS_PER_SECOND;
 const MAX_STEP = 3;
 
-const POT = { x: 240, y: 140 };
-const SOUP = { x: 8.55, y: 49.8 };
-const SOUP_START = 13;
 const SOUP_DRAINED = 90;
 const SOUP_STEP = 1.5;
-const BACKDROP_Y = -20;
 const ROPE_X = 30;
 const ROPE = { hidden: -162, ready: 15, hover: 25, pulled: 120 };
 const CANCEL = { hidden: -50, ready: 0, y: -2 };
@@ -29,9 +25,10 @@ const PICTURE = { x: 253, y: 114, width: 90, height: 72 };
 /** Le smiley gagné se place après son nombre. */
 const SMILEY_X = 253;
 const HALF_ITEM = 15;
+/** Part de la couleur du puits dans ses éclaboussures. */
+const SPLASH_TINT = 0.75;
 /** Au-delà, les ingrédients d'une grosse recette sont comptés sans tous voler. */
 const MAX_FLYING = 40;
-const SOUP_COLOR = "#9a4602";
 const SHADE_COLOR = "#2b2524";
 const RANK_FRAMES = ["elem", "morph", "stupid", "cloth", "object"];
 const ALARM = "255,51,0";
@@ -43,11 +40,13 @@ type Tween = { value: number; from: number; to: number; curve: (t: number) => nu
 type Drop = { id: string; falling: boolean; timer: number; from: { x: number; y: number }; to: { x: number; y: number }; height: number; angle: number; spin: number; speed: number; back: number; sink: number; surface: number };
 type Grain = { sprite: string; frame: number; x: number; y: number; vx: number; vy: number; weight: number; friction: number; angle: number; spin: number; scale: number; growth: number; timer: number; blend: GlobalCompositeOperation; layer: "pot" | "top" };
 type Bubble = { kind: number; frame: number; x: number; y: number; scaleX: number; scaleY: number; layer: "soup" | "pot" };
+type Card = { frame: number; number: string | null; rank: number; picture: HTMLImageElement | null; mask: number; until: number; alpha: number };
 type Keeper = { dx: number; scale: number; alpha: number; skew: number; stretch: [number, number]; blur: number };
 
 export type SceneState = { phase: "idle" | "brewing" | "result"; waiting: boolean; ready: boolean; left: Quantities };
 type Options = {
   canvas: HTMLCanvasElement;
+  vessel: Vessel;
   backdrop: string;
   still: boolean;
   onChange: (state: SceneState) => void;
@@ -101,11 +100,12 @@ function drawArt(paint: Paint, { glow, tint, strength = 1, shadow = false }: { g
 export class CauldronScene {
   readonly #options: Options;
   readonly #context: CanvasRenderingContext2D;
-  readonly #inside = new Path2D(INSIDE);
-  readonly #aboveRim = new Path2D(ABOVE_RIM);
+  readonly #vessel: Vessel;
+  readonly #inside: Path2D;
+  readonly #aboveRim: Path2D;
   #drawings!: Drawings;
   #backdrop!: HTMLImageElement;
-  #swirls!: HTMLCanvasElement;
+  #swirls: HTMLCanvasElement | null = null;
   readonly #alarms = new Map<string, HTMLCanvasElement>();
   readonly #art = new Map<string, Art>();
   readonly #card = newCanvas(WIDTH, HEIGHT, SCALE);
@@ -126,7 +126,7 @@ export class CauldronScene {
   #ready = false;
   #hover: string | null = null;
   #keys = new Set<string>();
-  #soup = SOUP_START;
+  #soup: number;
   #rope = ROPE.hidden;
   #cancel = CANCEL.hidden;
   #shake = 0;
@@ -134,7 +134,9 @@ export class CauldronScene {
   #keeperImage: HTMLImageElement | null = null;
   #keeperFace: string | null = null;
   #keeper: Keeper = { dx: 0, scale: 1, alpha: 1, skew: 0, stretch: [1, 1], blur: 0 };
-  #shown: { frame: number; number: string | null; rank: number; picture: HTMLImageElement | null; mask: number; until: number; alpha: number } | null = null;
+  /** Verdict du puits : 1 si rien n'a servi, 2 sinon. */
+  #verdict: 1 | 2 | null = null;
+  #shown: Card | null = null;
   #prize: { id: string; x: number; y: number; scale: number; alpha: number; behind: boolean } | null = null;
   #explosion: number | null = null;
   #hole: number | null = null;
@@ -146,6 +148,10 @@ export class CauldronScene {
 
   constructor(options: Options) {
     this.#options = options;
+    this.#vessel = options.vessel;
+    this.#inside = new Path2D(options.vessel.inside);
+    this.#aboveRim = new Path2D(options.vessel.aboveRim);
+    this.#soup = options.vessel.start;
     options.canvas.width = WIDTH * SCALE;
     options.canvas.height = HEIGHT * SCALE;
     this.#context = options.canvas.getContext("2d")!;
@@ -153,9 +159,10 @@ export class CauldronScene {
 
   async start(stock: Quantities, keeper: string | null) {
     const [drawings, backdrop] = await Promise.all([Drawings.load(), loadImage(this.#options.backdrop), this.setKeeper(keeper)]);
+    await Promise.all([drawings.prepare(this.#vessel.sprite), this.#vessel.splash && drawings.tint(["part", "bub2"], this.#vessel.splash, SPLASH_TINT)]);
     this.#drawings = drawings;
     this.#backdrop = backdrop;
-    this.#swirls = this.#drawSwirls();
+    if (this.#vessel.boils) this.#swirls = this.#drawSwirls();
     this.#ring = new Ring(Object.keys(stock).filter((id) => stock[id] > 0).sort(byOrder));
     this.#stock = { ...stock };
     await Promise.all(this.#ring.ids.map((id) => this.#prepare(id)));
@@ -256,13 +263,13 @@ export class CauldronScene {
   }
 
   settle(fast = false) {
-    void this.#animate("soup", this.#soup, SOUP_START, out(elastic(fast ? 0.8 : 0.5)), fast ? 0.01 : 0.015, (y) => (this.#soup = y));
+    void this.#animate("soup", this.#soup, this.#vessel.start, out(elastic(fast ? 0.8 : 0.5)), fast ? 0.01 : 0.015, (y) => (this.#soup = y));
     this.#raiseRope();
   }
 
-  /** Les ingrédients jetés sont perdus. */
-  spend() {
-    for (const [id, n] of Object.entries(this.#dropped)) this.#stock[id] = Math.max(0, (this.#stock[id] ?? 0) - n);
+  /** Les ingrédients jetés sont perdus, ou seulement ceux que le puits a pris. */
+  spend(used = this.#dropped) {
+    for (const [id, n] of Object.entries(used)) this.#stock[id] = Math.max(0, (this.#stock[id] ?? 0) - n);
     this.#dropped = {};
     this.#tell();
   }
@@ -283,6 +290,19 @@ export class CauldronScene {
     if (type === "kaboom") return this.settle();
     if (type === "keeper") return this.#keeperImage ? this.#chaseKeeper(detail ?? "coliq") : this.settle();
     return this.#showCard(outcome, picture);
+  }
+
+  /** Le puits dit si les ingrédients ont servi, et attend que le joueur l'ait lu. */
+  async judge(useful: boolean) {
+    this.#phase = "result";
+    this.#tell();
+    this.#verdict = useful ? 2 : 1;
+    await this.#showResult({ frame: this.#verdict, number: null, rank: 0, picture: null, mask: 1, until: 12, alpha: 1 });
+    void this.#animate("soup", this.#soup, this.#vessel.start, out(elastic(0.3)), 0.015, (y) => (this.#soup = y));
+    this.#raiseRope();
+    await this.#hideResult();
+    this.#shown = null;
+    this.#verdict = null;
   }
 
   /** Attend un temps compté comme dans le jeu, sans avancer quand la page est cachée. */
@@ -332,12 +352,13 @@ export class CauldronScene {
 
   #throw(id: string) {
     const from = placeAt(this.#ring.angleOf(id) ?? 0);
-    const y = POT.y + SOUP.y + this.#soup - 5 - pick(28);
+    const { drop, soup, ...vessel } = this.#vessel;
+    const y = vessel.y + soup.y + this.#soup + drop.y - pick(drop.height);
     const depth = pick(25);
     const sink = 6 + (3 / 25) * depth;
     this.#flying.push({
       id, falling: true, timer: 0, from, sink,
-      to: { x: POT.x + SOUP.x + side() * pick(50) - HALF_ITEM, y: y + sink },
+      to: { x: vessel.x + soup.x + drop.x + side() * pick(drop.width), y: y + sink },
       height: 90 + pick(80), angle: 0, spin: side() * random(10), speed: 0.038, back: 0.1 + (1.7 / 25) * depth,
       surface: y + 8,
     });
@@ -453,26 +474,34 @@ export class CauldronScene {
     const [item, amount] = Object.entries(items)[0] ?? [null, 0];
     const numbered = { gold: "gold", tokens: "token" }[item ?? ""] ?? (type === "smiley" ? "smile" : type === "add" ? "item" : null);
     const quantity = type === "smiley" ? Number.parseInt(text, 10) : amount;
-    this.#shown = {
-      frame: type === "color" ? (detail === "1" ? 6 : 3) : { gold: 1, token: 2, smile: 4, item: 5 }[numbered ?? "item"]!,
-      number: numbered && `n${numbered}_${quantity}`,
-      rank: RANK_FRAMES.indexOf(outcome.rankPoint ?? "") + 1,
-      picture, mask: 1, until: 12, alpha: 1,
-    };
     if (type === "add" && item) {
       await this.#prepare(item);
       this.#prize = { id: item, ...PRIZE, scale: 2, alpha: 1, behind: false };
     }
-    for (let i = 0; i < 15; i++) this.#puff();
-    await this.#click();
+    await this.#showResult({
+      frame: type === "color" ? (detail === "1" ? 6 : 3) : { gold: 1, token: 2, smile: 4, item: 5 }[numbered ?? "item"]!,
+      number: numbered && `n${numbered}_${quantity}`,
+      rank: RANK_FRAMES.indexOf(outcome.rankPoint ?? "") + 1,
+      picture, mask: 1, until: 12, alpha: 1,
+    });
     this.settle();
-    const card = this.#shown;
-    card.until = 21;
-    card.mask = 13;
-    const faded = this.#animate("card", 1, 0, out(quint), 0.05, (alpha) => (card.alpha = alpha));
+    const faded = this.#hideResult();
     await (item && this.#prize ? this.#storePrize(item, quantity, outcome.forQuest) : faded);
     this.#shown = null;
     this.#prize = null;
+  }
+
+  async #showResult(card: Card) {
+    this.#shown = card;
+    for (let i = 0; i < 15; i++) this.#puff();
+    await this.#click();
+  }
+
+  #hideResult() {
+    const card = this.#shown!;
+    card.until = 21;
+    card.mask = 13;
+    return this.#animate("card", 1, 0, out(quint), 0.05, (alpha) => (card.alpha = alpha));
   }
 
   /** L'objet créé rejoint sa place autour du chaudron, sauf s'il part avec la quête. */
@@ -540,7 +569,7 @@ export class CauldronScene {
 
     const frames = ticks * FRAMES_PER_TICK;
     this.#nextBubble -= 2 * ticks;
-    if (this.#nextBubble <= 0 && this.#phase === "idle") {
+    if (this.#nextBubble <= 0 && this.#vessel.boils && this.#phase === "idle") {
       this.#nextBubble = 10 + pick(90);
       const x = side() * pick(80);
       this.#bubbles.push({
@@ -607,7 +636,7 @@ export class CauldronScene {
       lit: drawArt(paint, { glow: "#d9efff", shadow: true }),
       empty: drawArt(paint, { glow: "#7a97ad", shadow: true, tint: "#cccccc", strength: 0.7 }),
       dark: drawArt(paint, { glow: SHADE_COLOR, tint: SHADE_COLOR }),
-      soup: drawArt(paint, { tint: SOUP_COLOR }),
+      soup: drawArt(paint, { tint: this.#vessel.color, strength: this.#vessel.opacity }),
     });
   }
 
@@ -662,14 +691,14 @@ export class CauldronScene {
     context.fillRect(0, 0, WIDTH, HEIGHT);
     context.translate(jolt(), jolt());
     const [bx, by] = [jolt(), jolt()];
-    context.drawImage(this.#backdrop, bx, BACKDROP_Y + by, 510, 350);
+    context.drawImage(this.#backdrop, this.#vessel.backdrop.x + bx, this.#vessel.backdrop.y + by, 510, 350);
     if (this.#hole !== null) this.#at(500, 300, () => this.#drawings.draw(context, "van", Math.floor(this.#hole!)));
     if (this.#keeperImage) this.#drawKeeper(bx, by);
 
     const slots = [...this.#ring.slots].sort((a, b) => shadeAt(b.angle) - shadeAt(a.angle));
     for (const { id, angle } of slots) if (isBehind(angle)) this.#drawItem(id, angle);
     if (this.#prize?.behind) this.#drawPrize();
-    this.#at(POT.x + jolt(), POT.y + jolt(), () => this.#drawPot());
+    this.#at(this.#vessel.x + jolt(), this.#vessel.y + jolt(), () => this.#drawPot());
     this.#at(ROPE_X, this.#rope, () => this.#drawings.draw(context, "rope"));
     for (const { id, angle } of slots) if (!isBehind(angle)) this.#drawItem(id, angle);
     this.#at(0, HEIGHT, () => this.#drawings.draw(context, "arrow"));
@@ -737,21 +766,22 @@ export class CauldronScene {
   /** La soupe, ses remous et ses bulles, puis ce qui tombe dedans, le tout caché par le bord du chaudron. */
   #drawPot() {
     const context = this.#context;
-    this.#drawings.draw(context, "pot");
+    const { sprite, soupSprite, soup, x, y } = this.#vessel;
+    this.#drawings.draw(context, sprite);
     context.save();
     context.clip(this.#inside);
     context.translate(0, this.#soup);
-    this.#drawings.draw(context, "soup");
-    context.translate(SOUP.x, SOUP.y);
+    this.#drawings.draw(context, soupSprite);
+    context.translate(soup.x, soup.y);
     context.globalCompositeOperation = "overlay";
     context.globalAlpha = 0.6;
-    context.drawImage(this.#swirls, -130, -40, 260, 80);
+    if (this.#swirls) context.drawImage(this.#swirls, -130, -40, 260, 80);
     context.globalAlpha = 1;
     this.#drawBubbles("soup");
     context.restore();
     context.save();
     context.clip(this.#aboveRim);
-    context.translate(-POT.x, -POT.y);
+    context.translate(-x, -y);
     for (const drop of this.#flying) this.#drawInSoup(drop);
     context.globalCompositeOperation = "overlay";
     this.#drawBubbles("pot");
@@ -838,7 +868,7 @@ export class CauldronScene {
     context.globalCompositeOperation = "source-over";
     context.clearRect(0, 0, WIDTH, HEIGHT);
     context.translate(CARD.x, CARD.y);
-    this.#drawings.draw(context, "card", frame);
+    this.#drawings.draw(context, this.#verdict ? "verdict" : "card", frame);
     if (number && this.#drawings.has(number)) this.#drawings.draw(context, number);
     if (rank) {
       // `_lvlup` est placé à (106,2 ; 112,75) dans la carte.

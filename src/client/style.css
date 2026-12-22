@@ -211,11 +211,10 @@ button.play-button:hover:enabled { padding: 6px 0 0; color: #614e4a; }
 .class-log time { color: var(--muted); font-size: .85rem; }
 .with-icon { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; align-items: center; }
 .with-icon > :is(img, .item-icon) { width: 48px; }
-.race-actions, .swaps { list-style: none; margin: 0; padding: 0; }
+.race-actions { list-style: none; margin: 0; padding: 0; }
 .race-actions > li { padding: 10px 0; border-top: 1px solid var(--line); }
 .race-actions select { font: inherit; color: inherit; background: var(--night); border: 1px solid var(--line); padding: 6px; max-width: 100%; }
-.swaps li, .amount { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.swaps .item-icon { width: 36px; }
+.amount { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .amount input { width: 5em; }
 /* Tableau noir d'origine : une case, une barre à remplir à la craie, une coche. */
 .objective { list-style: none; margin: 0; padding: 14px 12px; display: grid; gap: 6px; background: #4f5a60; border: 6px solid #8a6b45; }
@@ -292,6 +291,8 @@ textarea { width: 100%; font: inherit; padding: 8px; color: var(--cream); backgr
 .cauldron-room { position: relative; aspect-ratio: 500 / 300; background: var(--night); overflow: hidden; }
 .cauldron-room canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .cauldron-room .hint { padding: 20px; }
+.cauldron-room > img { display: block; width: 100%; }
+.well-gift .item-icon { display: inline-block; width: 28px; vertical-align: middle; }
 /* Les mêmes gestes au clavier : le dessin montre l'ingrédient choisi, et le bouton en cours s'affiche en haut. */
 .cauldron-keys button { position: absolute; top: 12px; left: 50%; translate: -50%; }
 .cauldron-keys button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -501,6 +502,12 @@ button.product.sold-out:not(.link) { background-image: url("/skin/product_bg_sol
 .scene { position: relative; aspect-ratio: 509 / 313; background: var(--night); width: 100%; align-self: end; overflow: hidden; }
 .scene > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .scene > .wood { object-fit: fill; }
+/* Halo vert de ZoneEffect.hx : il part des bords, bat lentement et fait trembler le décor. */
+.haunted :is(.scene, .cauldron-room) { container-type: inline-size; }
+.haunted :is(.scene, .cauldron-room)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #777; box-shadow: inset 0 0 8cqw 17cqw #390; mix-blend-mode: overlay; animation: haunt 1.56s ease-in-out infinite alternate; }
+.haunted .scene > img:not(.wood) { animation: shiver .12s steps(2) infinite; }
+@keyframes haunt { from { opacity: 1; } to { opacity: .5; } }
+@keyframes shiver { 25% { translate: .6px -.4px; } 50% { translate: -.5px .6px; } 75% { translate: .4px .5px; } }
 .scene > .face { animation: arrive 0.25s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(6%) scale(1.04); } }
 .bubble { position: relative; align-self: end; justify-self: start; display: grid; gap: 4px; width: max-content; max-width: 58%; margin: 16px 0 26px 14px; padding: 10px 14px; background: #fff; color: #33363a; transform: rotate(-0.5deg); box-shadow: 5px 6px 0 rgb(0 0 0 / 0.35); }
@@ -690,6 +697,15 @@ input[type="checkbox"] { padding: 0; }
 .score-table :is(th, td):first-child { width: 58px; text-align: right; } .score-table :is(th, td):nth-child(n + 3) { text-align: right; }
 .score-table .score-digits { display: inline-block; }
 .score-pager { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 4px; } .score-pager button { min-height: 0; padding: 0 8px 2px; font-size: 18px; } .score-pager button:disabled { opacity: .4; } .score-pager span { padding: 0 10px; }
+/* Graphique de la coupe, aux couleurs de schoolCup.swf. */
+.cup-graph { position: relative; width: min(100% - 20px, 452px); margin: 10px auto; }
+.cup-graph svg { display: block; width: 100%; }
+.cup-graph circle:hover { stroke: #000; stroke-width: 2; }
+.cup-tabs { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: 14.7%; }
+.cup-tabs button { min-width: 0; min-height: 0; padding: 0 4px; border: 0; border-radius: 0; background: linear-gradient(#5f584f, #948b80); color: #d0c8ba; font-size: 12px; line-height: 13px; text-shadow: 0 1px 1px #2b2524, 0 0 2px #2b2524; box-shadow: none; }
+.cup-tabs button:is([aria-pressed="true"], :hover) { background: linear-gradient(#5a4632, #a5875c); color: #fcecad; }
+.cup-graph figcaption { position: absolute; top: 14.7%; left: 0; right: 0; padding: 1px 8px; background: #302d2c; color: #e6cfb8; font-size: 11px; line-height: 15px; }
+.cup-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 4px 0; font-size: 12px; } .cup-key i { display: inline-block; width: 10px; height: 10px; border: 1px solid #423d35; border-radius: 50%; }
 .back-to-game { display: block; width: 217px; height: 22px; margin: 14px auto; padding-left: 36px; background: url("/skin/button_back2map.gif") no-repeat; color: var(--night); font-size: 12px; line-height: 21px; font-weight: 700; text-decoration: none; }
 .back-to-game:hover { color: #5c2a0a; }
 
@@ -754,7 +770,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .fragile .quest-window button:last-child { left: calc(92.5 * var(--u)); }
 .quest-window button:is(:hover, :focus):enabled { background-image: url("/skin/game_button_over.webp"); outline: 0; }
 @keyframes pop { 0% { scale: 0; } 20% { scale: 1.25; } 35% { scale: .9; } 50% { scale: 1.06; } 70% { scale: .98; } 100% { scale: 1; } }
-@media (prefers-reduced-motion: reduce) { .quest-title { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .quest-title, .haunted .scene > img, .haunted :is(.scene, .cauldron-room)::after { animation: none; } }
 .board canvas { display: block; width: 100% !important; height: 100% !important; }
 .client-place { margin: 0; color: #d9c4a8; }
 .client-place strong { margin-left: 1ch; color: var(--ember); }
