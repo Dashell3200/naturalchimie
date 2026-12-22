@@ -18,25 +18,18 @@ export const byOrder = (a: string, b: string) => order.indexOf(a) - order.indexO
 export const cellItem = (cell: Cell, chain: number[]) => (typeof cell === "number" ? `Elt(${chain[cell]})` : cell);
 
 const argument = (id: string) => /\((\w+)\)/.exec(id)?.[1] ?? "";
-/** Images d'origine retrouvées dans des pages du site. Les autres objets sont redessinés. */
-const ORIGINAL: Record<string, string> = { "Surprise(0)": "surprise0", Gift: "gift", "QuestObj(geminishred)": "questobjgeminishred" };
 /** Trouvaille des fouilles : « DigReward(Elt(3)) » contient un élément 3. */
 const found = (id: string) => /^DigReward\((.+)\)$/.exec(id)?.[1];
 
 export function itemImage(id: string): string {
   const inside = found(id);
   if (inside) return itemImage(inside);
-  if (ORIGINAL[id]) return `/objects/${ORIGINAL[id]}.png`;
   if (isElementItem(id)) return `/elements/${argument(id)}.png`;
-  const kind = id.replace(/\(.*/, "").toLowerCase();
-  if (kind === "destroyer") return "/objects/destroyer.svg";
-  if (kind === "questobj") return "/objects/quest.svg";
-  if (kind === "countblock") return `/objects/block${argument(id)}.svg`;
-  return `/objects/${kind}${argument(id)}.svg`;
+  if (id === "Destroyer(null)") return "/objects/destroyer.svg"; // crux à vide, sans dessin d'origine
+  return `/objects/${id.replace("CountBlock", "Block").replace(/[()]/g, "").toLowerCase()}.png`;
 }
-/** Un crux à vide montre l'élément qu'il vise ; une trouvaille, la terre qui la recouvre. */
-export const itemBadge = (id: string): string | null =>
-  found(id) ? "/objects/block1.svg" : id.startsWith("Destroyer(") && argument(id) !== "null" ? `/elements/${argument(id)}.png` : null;
+/** Une trouvaille est montrée avec la terre qui la recouvre. */
+export const itemBadge = (id: string): string | null => (found(id) ? "/objects/block1.png" : null);
 
 export function ItemIcon({ id, label = true }: { id: string; label?: boolean }) {
   const badge = itemBadge(id);

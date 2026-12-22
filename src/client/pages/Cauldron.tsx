@@ -79,7 +79,7 @@ export function CauldronPage({ me, refresh }: { me: Me; refresh: () => Promise<v
       </div>
 
       <div role="status" className="outcome">{outcome && <Outcome outcome={outcome} />}</div>
-      {outcome?.success && outcome.view && !heard && <Conversation start={outcome.view} username={me.username} onChange={refresh} onClose={() => setHeard(true)} />}
+      {outcome?.success && outcome.view && !heard && <Conversation place="gucaul" start={outcome.view} username={me.username} onChange={refresh} onClose={() => setHeard(true)} />}
       {error && <p role="alert" className="error">{error}</p>}
 
       <h2>Recettes connues</h2>

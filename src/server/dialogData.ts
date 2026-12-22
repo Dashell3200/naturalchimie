@@ -9,6 +9,8 @@ type Phase = {
   text: string;
   /** Texte de narration : personne ne parle. */
   narration?: boolean;
+  /** Expression du personnage, ou « personnage:expression » quand un autre prend la parole. */
+  frame?: string;
   /** Réponses du joueur, ou répliques qui suivent directement. Sans suite, le dialogue est terminé. */
   next?: string[];
   /** Le dialogue se termine mal : la quête n'avance pas. */
@@ -44,7 +46,23 @@ type RawDialog = {
 };
 
 export const people = readData<{ id: string; name: string; look: string; place: string }[]>("people");
-const personByLook = new Map(people.map((p) => [p.look, p.name]));
+/** L'archive ne nomme que ceux qui donnent des quêtes. Les autres portaient en titre le nom de travail du dialogue. */
+const OTHERS: [look: string, name: string][] = [
+  ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],
+  ["guchx", "Chouettex"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"],
+  ["gusellagora", "La potion joyeuse"], ["jzarcheo", "Archéologue"], ["jzlesee", "Lésée Torniche"], ["jzmonster", "Monstre gardien"], ["jzmysta", "Contact louche"],
+  ["jzpoumb", "Souvenirs du POUM"], ["jzrhesus", "Rhésus"], ["jzylas", "Ylasse"], ["skdaft", "Arun & Daworld"], ["sksellmedi", "Super Supérette"],
+];
+const personByLook = new Map([...OTHERS, ...people.map((p): [string, string] => [p.look, p.name])]);
+
+/** Dessins disponibles : pour chaque personnage, l'image de chaque expression. */
+const faces = readData<Record<string, Record<string, string>>>("faces");
+/** Image d'un personnage dans `public/people`, ou null s'il n'a pas été retrouvé. */
+export function faceOf(look: string, frame = "1"): string | null {
+  const [other, expression] = frame.split(":");
+  const known = faces[expression ? other : look];
+  return known?.[expression ?? frame] ?? known?.["1"] ?? known?.normal ?? null;
+}
 
 export const dialogs = readData<RawDialog[]>("dialogs").map((d) => ({
   ...d,

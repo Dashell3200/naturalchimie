@@ -166,6 +166,7 @@ const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
     name: m.fullName ?? m.name,
     intro: plain(m.intro).replaceAll("|", "").trim(),
     place: m.place || null,
+    look: m.gfx,
     condition: m.cond ?? null,
     sell: { ratio: Number(m.sell?.ratio ?? "1"), products: m.sell?.products ?? "" },
     products,

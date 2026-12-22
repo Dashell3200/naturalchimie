@@ -4,6 +4,7 @@
   "name": "Chouettex, service immédiat",
   "intro": "Chouettex à votre service ! N'importe où dans le royaume, le commerce le plus proche de vous !",
   "place": null,
+  "look": "guchx",
   "condition": "hascollection(siflex)",
   "sell": {
    "ratio": 0.7,
@@ -83,6 +84,7 @@
   "name": "Boutique Discount Chouettex",
   "intro": "La vente à emporter Chouettex ! Des prix réduits pour tous !",
   "place": "chouet",
+  "look": "guchxemp",
   "condition": null,
   "sell": {
    "ratio": 0.9,
@@ -195,6 +197,7 @@
   "name": "Boutique de la potion joyeuse",
   "intro": "Approchez ! Les meilleurs articles de la capitale au meilleur prix ! La potion joyeuse ! La boutique qu'il vous faut !",
   "place": "agoraa",
+  "look": "gusellagora",
   "condition": null,
   "sell": {
    "ratio": 1,
@@ -362,6 +365,7 @@
   "name": "Boutique de la pépite dorée",
   "intro": "Des articles alchimiques de qualité, depuis 1355.",
   "place": "apvos",
+  "look": "apsellfbg",
   "condition": null,
   "sell": {
    "ratio": 1,
@@ -496,6 +500,7 @@
   "name": "Boutique de souvenirs du POUM",
   "intro": "Soutenez le POUM ! Achetez un souvenir de la Ziggourat d'or, le plus beau site historique du royaume !",
   "place": "jzzig",
+  "look": "jzpoumb",
   "condition": null,
   "sell": {
    "ratio": 1,
@@ -586,6 +591,7 @@
   "name": "Boutique du manoir",
   "intro": "Vous désirez quelque chose ?",
   "place": "aphall",
+  "look": "apshop",
   "condition": "sch(ap)|reput(ap,1)",
   "sell": {
    "ratio": 1.37,
@@ -742,6 +748,7 @@
   "name": "Boutique du boyau",
   "intro": "Mmmh ? C'est pour quoi ?",
   "place": "jzboy",
+  "look": "jzborgne",
   "condition": "sch(jz)|reput(jz,1)",
   "sell": {
    "ratio": 1.37,
@@ -898,6 +905,7 @@
   "name": "Boutique officielle Gemini",
   "intro": "Bienvenue !",
   "place": "gmsch",
+  "look": "gmprof",
   "condition": "sch(gm)|reput(gm,1)",
   "sell": {
    "ratio": 1.37,
@@ -1065,6 +1073,7 @@
   "name": "Boutique communale",
   "intro": "Bienvenue à la boutique Shang-Kah !",
   "place": "sktupu",
+  "look": "skprofb",
   "condition": "sch(sk)|reput(sk,1)",
   "sell": {
    "ratio": 1.37,
@@ -1144,6 +1153,7 @@
   "name": "Boutique communale",
   "intro": "Bienvenue à la boutique Shang-Kah !",
   "place": "skshar",
+  "look": "skprofb",
   "condition": "sch(sk)|reput(sk,1)",
   "sell": {
    "ratio": 1.37,
@@ -1245,6 +1255,7 @@
   "name": "Super Supérette de la médina",
   "intro": "Bienvenue à la Super Supérette de la Médina ! La seule boutique à ouverture continue du désert de Sharrukin !",
   "place": "skmedi",
+  "look": "sksellmedi",
   "condition": null,
   "sell": {
    "ratio": 1,
@@ -1368,6 +1379,7 @@
   "name": "Récompenses des transmuteurs",
   "intro": "Bienvenue ! La Guilde aime récompenser comme il se doit les plus grands alchimistes du royaume. Tous mes articles sont exclusifs et de première qualité !",
   "place": "stimpk",
+  "look": "guoporg",
   "condition": null,
   "sell": {
    "ratio": 1.15,
@@ -1656,6 +1668,7 @@
   "name": "Boutique de la fête des Courgesprits",
   "intro": "Articles exclusifs pour les alchimistes qui apportent leur aide à la fête des Courgesprits. La boutique est ouverte pendant toute la durée de la fête des Courgesprits.",
   "place": "enfagu",
+  "look": "gucourgea",
   "condition": "worldmod(halow)",
   "sell": {
    "ratio": 1,
@@ -1724,6 +1737,7 @@
   "name": "Le Troc Trotteur",
   "intro": "Bienvenue, je suis le Troc trotteur ! Je propose mes échanges d'éléments à tous les alchimistes du royaume. Décide-toi vite car je me déplace tous les jours. Si tu veux me suivre, ma destination du jour est toujours indiquée dans le journal. J'espère que tu trouveras ton bonheur dans ce que je propose aujourd'hui !",
   "place": null,
+  "look": "gutroc",
   "condition": null,
   "sell": {
    "ratio": 1.15,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, messageOf, type DialogView, type Kingdom, type Talk as Reply } from "./api.ts";
 import { ItemList } from "./items.tsx";
 import { navigate } from "./router.tsx";
+import { Stage } from "./Stage.tsx";
 
 const PAGES: Record<string, string> = { play: "/", quest: "/quete" };
 const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil" };
@@ -37,7 +38,7 @@ export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; userna
     void open(waiting.id);
   }, [place, waiting?.id, start, busy]);
 
-  if (start) return <Conversation start={start} username={username} onChange={onChange} onClose={() => setStart(null)} />;
+  if (start) return <Conversation start={start} place={kingdom.place.id} username={username} onChange={onChange} onClose={() => setStart(null)} />;
   // Ceux qui viennent d'eux-mêmes ne sont listés que s'ils font avancer la quête.
   const people = kingdom.people.filter((p) => p.forQuest || !p.auto);
   if (!people.length && !error) return null;
@@ -54,10 +55,10 @@ export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; userna
   );
 }
 
-type Props = { start: DialogView; username: string; onChange: () => Promise<void>; onClose: () => void };
+type Props = { start: DialogView; place: string; username: string; onChange: () => Promise<void>; onClose: () => void };
 
 /** Une conversation, de sa première réplique à la dernière. */
-export function Conversation({ start, username, onChange, onClose }: Props) {
+export function Conversation({ start, place, username, onChange, onClose }: Props) {
   const [view, setView] = useState(start);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,9 +99,12 @@ export function Conversation({ start, username, onChange, onClose }: Props) {
   const go = (page: string) => navigate(PAGES[page] ?? `/joueur/${encodeURIComponent(username)}`);
 
   return (
-    <div ref={box} className="talk" role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">
-      <h2>{view.person}</h2>
-      {view.text && <p className={view.narration ? "narration" : undefined}>{view.text}</p>}
+    <div ref={box} className="conversation" role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">
+      <Stage place={place} face={view.face} narration={view.narration}>
+        <h2>{view.person}</h2>
+        {view.text && <p>{view.text}</p>}
+      </Stage>
+      <div className="talk">
       {Object.keys(view.items).length > 0 && <div className="received"><strong>Vous recevez :</strong> <ItemList items={view.items} /></div>}
       {view.offers && <Offers view={view} busy={busy} onAccept={accept} />}
       {error && <p role="alert" className="error">{error}</p>}
@@ -109,6 +113,7 @@ export function Conversation({ start, username, onChange, onClose }: Props) {
         {ended && view.go && <li><button onClick={() => go(view.go!)}>{PAGE_NAMES[view.go]}</button></li>}
         {(ended || error) && <li><button disabled={busy} onClick={onClose}>Fermer</button></li>}
       </ul>
+      </div>
     </div>
   );
 }
