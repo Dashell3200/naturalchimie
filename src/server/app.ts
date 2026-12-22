@@ -23,8 +23,10 @@ import { registerNews } from "./news.ts";
 import { registerPlays } from "./plays.ts";
 import { registerPress } from "./press.ts";
 import { registerQuests } from "./quests.ts";
+import { registerSponsors } from "./sponsors.ts";
 import { registerTitles } from "./titles.ts";
 import { actingAsPlayer } from "./wallet.ts";
+import { registerWheel } from "./wheel.ts";
 
 export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
   const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, ...options });
@@ -73,6 +75,8 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerModeration(app, asPlayer);
   registerTitles(app, asPlayer);
   registerChristmas(app, asPlayer);
+  registerWheel(app, asPlayer);
+  registerSponsors(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

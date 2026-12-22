@@ -13,6 +13,7 @@ import { learnRecipe } from "./progress.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest, type Notice } from "./quests.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
 import { addQuantities, change, goTo, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import { WHEEL_PLACE } from "./wheel.ts";
 
 /** Dialogue du nouveau à la salle des chaudrons, et dialogues qui suivent deux recettes de quête. */
 const CAULDRON_PLACE = "gucaul";
@@ -24,6 +25,8 @@ const KEEPERS = ["g1_dialog", "g2_dialog", "g3_dialog", "g4_dialog"];
 const OPENING = "";
 const CONTINUE = "continue";
 const LEAVE = "end";
+/** Pages où un dialogue peut mener. */
+const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored"];
 
 /** Les gardiens se relaient à 5 h, 11 h, 17 h et 23 h, heure de Paris. */
 function keeperOnDuty(now = new Date()): string {
@@ -57,7 +60,7 @@ export type DialogView = {
   /** Dessin de celui qui parle. */
   face: string | null;
   choices: Choice[];
-  /** Page à ouvrir ensuite : jouer, quête, profil ou album photo. */
+  /** Page à ouvrir ensuite, parmi `PAGES`. */
   go: string | null;
   items: Quantities;
   offers: { id: string; name: string; text: string; daily: boolean }[] | null;
@@ -122,7 +125,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     narration: phase?.narration ?? false,
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
-    go: phase?.go === "photo" ? "album" : phase?.go && ["play", "quest", "profile", "album"].includes(phase.go) ? phase.go : null,
+    go: phase?.go === "photo" ? "album" : phase?.go && PAGES.includes(phase.go) ? phase.go : null,
     items,
     offers: offers && offers.open.map(({ quest, story }) => ({ id: quest.id, name: story.name, text: story.begin.text, daily: quest.daily })),
     locked: offers?.locked ?? [],
@@ -158,7 +161,10 @@ export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
   app.post<{ Body: { dialog: string } }>("/api/talk", body("dialog"), (request) =>
     asPlayer(request, async (tx, player) => {
       const { active } = await settleQuest(tx, player);
-      const found = availableDialogs(player, await readFacts(tx, player), active).find(({ dialog }) => dialog.id === request.body.dialog);
+      const available = availableDialogs(player, await readFacts(tx, player), active);
+      // Katarina n'est pas dans la liste du lieu : on lui parle depuis la page de sa roue.
+      if (player.place_id === WHEEL_PLACE) available.push({ dialog: dialogById.get("wheel")!, forQuest: false });
+      const found = available.find(({ dialog }) => dialog.id === request.body.dialog);
       if (!found) throw new HttpError(409, "Cette personne n'est pas disponible ici.");
       const { dialog } = found;
       return answer(tx, player, await enter(tx, player, dialog, dialog.links.begin ? OPENING : "begin", active));

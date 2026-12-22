@@ -37,7 +37,7 @@ describe("images", () => {
   it("illustre chaque chapitre de l'aide et chaque objet de collection retrouvé", () => {
     expect(missing(help.sections.flatMap((s) => s.blocks.flatMap((b) => ("image" in b ? [b.image] : []))))).toEqual([]);
     // Dessins absents de toutes les sources. Aucun de ces objets ne s'obtient dans le jeu.
-    expect(missing(belongings.map((b) => belongingImage(b.id)))).toEqual(["runepp", "vcup", "bcup", "acup", "gfsa", "gfsb", "gfsc", "gfsd"].map(belongingImage));
+    expect(missing(belongings.map((b) => belongingImage(b.id)))).toEqual(["runepp", "vcup", "bcup", "acup"].map(belongingImage));
   });
 
   it("dessine chaque personnage retrouvé", () => {

@@ -8,6 +8,7 @@ import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
 import { welcome } from "./progress.ts";
 import { startPrologue } from "./quests.ts";
+import { findSponsor } from "./sponsors.ts";
 import { lockPlayer } from "./wallet.ts";
 
 const SESSION_DAYS = 30;
@@ -56,7 +57,7 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
 
   const password = { type: "string", minLength: 10, maxLength: 200 };
 
-  app.post<{ Body: { username: string; email: string; password: string } }>(
+  app.post<{ Body: { username: string; email: string; password: string; sponsor?: string } }>(
     "/api/auth/register",
     {
       config: strictLimit,
@@ -69,6 +70,7 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
             username: { type: "string", pattern: "^[A-Za-z0-9_-]{3,20}$" },
             email: { type: "string", format: "email", maxLength: 254 },
             password,
+            sponsor: { type: "string", maxLength: 20 },
           },
         },
       },
@@ -77,6 +79,7 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
       const { username, email } = request.body;
       const passwordHash = await hash(request.body.password, ARGON);
       const userId = await transaction(db, async (tx) => {
+        const sponsor = request.body.sponsor ? await findSponsor(tx, request.body.sponsor) : null;
         const { rows } = await tx.query<{ id: number }>(
           "INSERT INTO users (username, email) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id",
           [username, email],
@@ -85,8 +88,8 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
         const { id } = rows[0];
         await tx.query("INSERT INTO identities (user_id, provider, subject, password_hash) VALUES ($1, 'password', $2, $3)", [id, String(id), passwordHash]);
         await tx.query(
-          "INSERT INTO players (user_id, tokens, tokens_refilled_on, face) VALUES ($1, 0, (now() AT TIME ZONE 'Europe/Paris')::date, $2)",
-          [id, randomFace()],
+          "INSERT INTO players (user_id, tokens, tokens_refilled_on, face, sponsor_id) VALUES ($1, 0, (now() AT TIME ZONE 'Europe/Paris')::date, $2, $3)",
+          [id, randomFace(), sponsor],
         );
         await welcome(tx, id, config.dailyTokens);
         await startPrologue(tx, id);

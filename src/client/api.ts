@@ -130,7 +130,6 @@ export type Me = {
   place: string;
   /** Pourquoi on ne peut pas jouer ici, ou null. */
   playBlocked: string | null;
-  beltAllowed: boolean;
   /** La prochaine partie compte pour la Coupe des écoles. */
   isCup: boolean;
   /** Étape de la quête suivie qui se joue ici, ou null. */
@@ -168,7 +167,7 @@ export type KnownRecipe = {
   lent: boolean;
   rankChance: number;
 };
-export type Grimoire = { total: number; cauldronHere: boolean; keeperAwayUntil: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
+export type Grimoire = { total: number; cauldronHere: boolean; ranks: Rank[]; recipes: KnownRecipe[] };
 export type CauldronOutcome =
   | { success: false }
   | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };
@@ -326,6 +325,10 @@ export type Profile = {
   best: number | null;
   recent: { id: number; place: string; score: number; bestElement: number; endedAt: string }[];
 };
+
+export type Prize = "pyram1" | "pyram3" | "pyram5" | "slot" | "pa" | "recipe" | "elt_earth" | "elt_water" | "elt_fire" | "elt_wind";
+export type Spin = { prize: Prize; text: string; items: Quantities; hat: boolean; owls: number };
+export type Sponsored = { steps: number[]; friends: { username: string; avatar: string; gradeName: string; games: number }[] };
 
 export class ApiError extends Error {
   /** 0 quand le serveur n'a pas pu être joint. */

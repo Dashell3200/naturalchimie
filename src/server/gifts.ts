@@ -45,6 +45,12 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
     const gifts = rows.filter((r) => r.cause.startsWith(`${kind}:`));
     if (gifts.length > 0) notices.push({ ...announcement, ...(await receive(tx, player, gifts)) });
   }
+  const owls = rows.filter((r) => r.cause.startsWith("sponsor:"));
+  if (owls.length > 0) {
+    await receive(tx, player, owls);
+    // La chouette facteur les annonce elle-même, là où se trouve le joueur.
+    await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'gfcall') ON CONFLICT DO NOTHING", [player.user_id]);
+  }
   for (const { gift: { thrower } } of rows) {
     if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour 24 heures.` });
   }

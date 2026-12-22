@@ -12,7 +12,7 @@ import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { trocDeals, trocPlace, type Deal } from "./troc.ts";
 import { count } from "./titles.ts";
-import { change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
+import { addPocket, change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
 
 type RawProduct = {
   id: string;
@@ -48,7 +48,6 @@ const SPECIALS: Record<string, { name: string; description: string; category?: s
   SlotA: { name: "Poche de ceinture", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotb", pocket: true },
   SlotB: { name: "Poche de ceinture des transmuteurs", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotrk", pocket: true },
 };
-const MAX_POCKETS = 4;
 /** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
 /** Le journal de ce remake est gratuit : personne ne le vend. */
@@ -119,10 +118,10 @@ const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
 
-/** Boutiques du lieu, plus Chouettex, qui livre partout. */
+/** Boutiques du lieu. Chouettex livre partout : son icône est déjà en haut de chaque page. */
 export const listShops = (player: Player, facts: Facts) =>
   merchants
-    .filter((m) => isHere(m, player))
+    .filter((m) => m.id !== "chx" && isHere(m, player))
     .map((m) => ({ id: m.id, name: m.name, closed: lockedReason(m.condition, facts) }));
 
 async function openShop(tx: Tx, player: Player, id: string) {
@@ -186,10 +185,7 @@ async function showShop(tx: Tx, player: Player, id: string) {
 async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<string> {
   if (p.belonging) {
     await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2)", [player.user_id, p.belonging]);
-    if (SPECIALS[p.id]?.pocket) {
-      if (player.belt_size >= MAX_POCKETS) throw new HttpError(409, "Votre ceinture a déjà toutes ses poches.");
-      await tx.query("UPDATE players SET belt_size = belt_size + 1 WHERE user_id = $1", [player.user_id]);
-    }
+    if (SPECIALS[p.id]?.pocket && !(await addPocket(tx, player.user_id))) throw new HttpError(409, "Votre ceinture a déjà toutes ses poches.");
     return p.name;
   }
   if (p.type === "recipe") {

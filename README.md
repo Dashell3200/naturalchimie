@@ -63,6 +63,7 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `src/data/avatarMisc.json` : les métamorphoses (courgesprits, bonhomme de neige, livre, fantôme, squelette, fée), tirées de `Naturalchimie2/fla/persos/library/avatar_misc.fla` par `npm run convert:avatars-misc -- <dossier extrait>`. Ce fichier est un zip de fichiers XML, à extraire d'abord.
 - `public/scenes`, `public/shop`, `public/smileys`, `public/elements/unknown.png` et une partie de `public/skin` (boutons, grimoire, cadre de jeu) : images d'origine de Motion Twin, reprises de [naturalchimie3](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3) d'Eternaltwin, où elles sont sous CC BY-NC-SA 4.0. Seules les images en viennent : son code est sous une autre licence, l'AGPL.
 - `public/people/demo-*.webp` : personnages de l'animation de la page d'accueil, tirés de `botGame.swf`.
+- `public/wheel` : la roue de la chance et Katarina, tirées de `wheel.swf` (même dépôt que `public/objects`). Le mouvement (`src/client/wheelMotion.ts`) suit le code Haxe d'origine.
 - `public/game` : écran de jeu, effets et objets de la partie, tirés de `game.swf` et `objectMc.swf` (même dépôt que `public/objects`), rangés en planches. Chaque `.json` donne, pour chaque dessin, son échelle et ses images : page, place, taille et décalage. L'affichage (`src/client/game`) reprend les positions, durées et effets du code Haxe d'origine. `modes` contient l'écran de départ et les dessins des quatre modes spéciaux (`modeViews.ts`).
 - `public/sounds` : bruitages d'origine, tirés de `fla/game/swf/sound.swf` dans l'archive de Motion Twin. Ceux que le jeu téléchargeait à part (dynamite, wombat, vent, gel, fin de partie…) n'y sont pas : ils restent muets.
 - `public/music` : musiques d'origine de Zotho LHUN. Leur licence n'est pas connue : il faut l'accord de l'auteur avant toute mise en ligne (voir `public/music/CREDITS.md`).
@@ -108,8 +109,9 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Halloween** : du 25 octobre au 7 novembre.
 - **Noël** : du 1er décembre au 4 janvier. Les boules de Noël changent de lieu chaque jour. Le Poum Noël offre un cadeau et une photo par apparence, et le journal tire une photo au sort chaque jour (`src/server/christmas.ts`).
 - **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné le dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
+- **Chouette Roue de la Chance** : les douze cases viennent de l'archive et ont toutes la même chance. Le nombre de potions du lot (cinq) et le choix de l'élément rare (un des deux derniers de sa famille) sont de ce remake (`src/server/wheel.ts`).
+- **Parrainage** : l'archive donne trois étapes, 0, 20 et 100, sans dire de quoi. Ce sont ici des parties terminées par le filleul, et la première étape demande une vraie partie (`src/server/sponsors.ts`). Chacune rapporte une chouette d'or au parrain.
 - **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
-- **Gardien des chaudrons** : il vend une recette au hasard contre un pyram.
 - **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles

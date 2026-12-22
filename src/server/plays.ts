@@ -22,6 +22,7 @@ import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
 import { count, readTitles, reach, titleName } from "./titles.ts";
+import { thankSponsor } from "./sponsors.ts";
 import { addQuantities, change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
@@ -173,7 +174,6 @@ export function registerPlays(
       place: placeName(player.place_id),
       playBlocked,
       isCup: isCupPlay(player, next.quest !== null),
-      beltAllowed: isCupPlay(player, next.quest !== null) || beltAllowed(player.place_id, next.changes),
       /** Étape de la quête suivie qui se joue ici. */
       questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
       quest: active && { name: active.story.name, ready: isDone(active), steps: nextSteps(active) },
@@ -274,6 +274,7 @@ export function registerPlays(
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
     await prepareGrade(tx, userId);
     await countPlay(tx, userId, play, game, gains);
+    await thankSponsor(tx, userId);
     return tx.query<PlayRow>(
       // Une partie finie après la semaine de coupe arrive trop tard.
       `UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now(),

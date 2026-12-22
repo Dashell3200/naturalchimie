@@ -4,8 +4,8 @@ import { ItemList } from "./items.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
-const PAGES: Record<string, string> = { play: "/jouer", quest: "/quete", album: "/photos" };
-const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo" };
+const PAGES: Record<string, string> = { play: "/jouer", quest: "/quete", album: "/photos", wheel: "/roue", sponsored: "/filleuls" };
+const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo", wheel: "Voir la roue", sponsored: "Voir le parrainage" };
 
 /** Habitants à qui parler dans le lieu, et conversation en cours. */
 export function useTalk(kingdom: Kingdom | null) {

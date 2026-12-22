@@ -22,7 +22,9 @@ import { ProfilePage } from "./pages/ProfilePage.tsx";
 import { PublicClassPage } from "./pages/PublicClassPage.tsx";
 import { QuestPage } from "./pages/QuestPage.tsx";
 import { ShopPage } from "./pages/ShopPage.tsx";
+import { SponsoredPage } from "./pages/SponsoredPage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
+import { WheelPage } from "./pages/WheelPage.tsx";
 import { navigate, usePath } from "./router.tsx";
 import { Shell } from "./Shell.tsx";
 
@@ -69,7 +71,7 @@ export function App() {
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
-    if (path === "/inventaire") return <InventoryPage me={me} />;
+    if (path === "/inventaire") return <InventoryPage />;
     if (path === "/jouer") return <PlayPage me={me} refresh={refresh} />;
     if (path === "/photos") return <PhotosPage />;
     if (journal) return <JournalPage me={me} tab={journal[1] ?? ""} />;
@@ -86,7 +88,9 @@ export function App() {
     if (ownClass || path === "/classes") return <ClassesPage me={me} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage me={me} refresh={refresh} />;
     if (path === "/banque") return <BankPage me={me} />;
-    if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
+    if (path === "/roue") return <WheelPage me={me} refresh={refresh} />;
+    if (path === "/filleuls") return <SponsoredPage me={me} />;
+    if (path === "/grimoire") return <GrimoirePage />;
     return <KingdomPage key={path} me={me} refresh={refresh} showMap={path === "/royaume"} />;
   };
 
