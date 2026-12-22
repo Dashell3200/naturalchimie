@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { keepers, remarkOn } from "../src/server/keeper.ts";
 import { brew } from "../src/server/alchemy.ts";
 import { transaction } from "../src/server/db.ts";
 import { openPlaces, places } from "../src/server/places.ts";
@@ -286,7 +287,7 @@ describe("chaudron", () => {
 
   it("explose et garde les ingrédients si le mélange est faux", async () => {
     const call = await player();
-    expect((await cauldron(call, { "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 1 })).body).toEqual({ success: false });
+    expect((await cauldron(call, { "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 1 })).body).toMatchObject({ success: false });
     expect((await call("GET", "/api/inventory")).body.items).toEqual({ "Elt(3)": 1 });
     await expectBalancedLedger();
   });
@@ -320,6 +321,27 @@ describe("chaudron", () => {
     expect(await run()).toMatchObject({ success: true, confiscated: false });
     expect(await tokens()).toBe(7);
     await expectBalancedLedger();
+  });
+
+  it("montre le gardien de garde, qui commente les recettes et s'absente quand on le chasse", async () => {
+    const call = await player();
+    const face = async () => (await call("GET", "/api/grimoire")).body.keeper;
+    expect(await face()).toMatch(/^cadkeeper[23]$/);
+    const { body } = await cauldron(call, { "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 2 });
+    expect(body).toMatchObject({ success: true, wasKnown: true, rankPoint: "elem" });
+    const keeper = keepers.find((k) => k.id === "g1")!;
+    const said = (outcome: object, roll = 1) => remarkOn(keeper, { ...body, ...outcome }, () => roll)?.text ?? null;
+    expect(said({})).toBeNull();
+    expect(said({}, 0)).toBe(keeper.success[0].text);
+    expect(said({ success: false }, 0)).toBe(keeper.fail.text);
+    expect(said({ wasKnown: false })).toBe(keeper.luck.text);
+    expect(said({ confiscated: true })).toBe(keeper.forbidden.text);
+    expect(said({ result: { type: "keeper", detail: "umbra" } })).toBe("Eh ! Qu'est-ce que !");
+    await db.query("UPDATE players SET keeper_away_until = now() + interval '1 hour'");
+    expect(await face()).toBeNull();
+    expect((await call("GET", "/api/kingdom")).body.people.map((p: { id: string }) => p.id).filter((id: string) => /^g\d_dialog$/.test(id))).toEqual([]);
+    await db.query("UPDATE players SET keeper_away_until = NULL, place_id = 'agoraa'");
+    expect(await face()).toBeNull();
   });
 
   it("vend une recette au hasard chez Chouettex, hors du menu des lieux, contre un pyram", async () => {

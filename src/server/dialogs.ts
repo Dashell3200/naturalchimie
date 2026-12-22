@@ -8,6 +8,7 @@ import { canVisitSchools, joinSchool } from "./enrolment.ts";
 import { cutHair } from "./hairdresser.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
+import { keeperOnDuty } from "./keeper.ts";
 import { placeName } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest, type Notice } from "./quests.ts";
@@ -15,11 +16,9 @@ import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
 import { addQuantities, change, goTo, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 import { WHEEL_PLACE } from "./wheel.ts";
 
-/** Dialogue du nouveau à la salle des chaudrons, et dialogues qui suivent deux recettes de quête. */
-const CAULDRON_PLACE = "gucaul";
-const CAULDRON_LESSON = { quest: "grim", dialog: "tuto_1" };
+/** Dialogue de chaque gardien des chaudrons, et dialogues qui suivent deux recettes de quête. */
+const KEEPER_DIALOGS: Record<string, string> = { tuto: "tuto_1", g1: "g1_dialog", g2: "g2_dialog", g3: "g3_dialog", g4: "g4_dialog" };
 const AFTER_RECIPE: Record<string, string> = { qkevin: "keeper_qkevin", qcthu: "keeper_cthul" };
-const KEEPERS = ["g1_dialog", "g2_dialog", "g3_dialog", "g4_dialog"];
 
 /** Étape avant la première réplique, quand c'est au joueur d'aborder le personnage. */
 const OPENING = "";
@@ -28,17 +27,12 @@ const LEAVE = "end";
 /** Pages où un dialogue peut mener. */
 const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored"];
 
-/** Les gardiens se relaient à 5 h, 11 h, 17 h et 23 h, heure de Paris. */
-function keeperOnDuty(now = new Date()): string {
-  const hour = Number(now.toLocaleTimeString("en-GB", { timeZone: "Europe/Paris", hour: "2-digit" }).slice(0, 2));
-  return KEEPERS[Math.floor(((hour + 19) % 24) / 6)];
-}
-
 /** Personnages à qui parler ici. Les dialogues attendus par la quête suivie passent en premier. */
 export function availableDialogs(player: Player, facts: Facts, active: ActiveQuest | null): { dialog: Dialog; forQuest: boolean }[] {
   const expected = expectedDialogs(active, player.place_id);
   const open = dialogs.filter((d) => d.kind === "open" && (d.place === player.place_id || (d.place === null && d.auto)) && isTrue(d.condition, facts));
-  const keeper = player.place_id === CAULDRON_PLACE ? dialogById.get(facts.quest?.id === CAULDRON_LESSON.quest ? CAULDRON_LESSON.dialog : keeperOnDuty())! : null;
+  const onDuty = keeperOnDuty(player, facts.quest?.id ?? null);
+  const keeper = onDuty && dialogById.get(KEEPER_DIALOGS[onDuty.id])!;
   return [...expected.map((dialog) => ({ dialog, forQuest: true })), ...[...open, ...(keeper ? [keeper] : [])].map((dialog) => ({ dialog, forQuest: false }))];
 }
 

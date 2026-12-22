@@ -45,6 +45,9 @@ export type Player = {
   last_brew: { item: string; quantity: number } | null;
 };
 
+/** Vrai quand une recette a fait fuir le gardien des chaudrons, jusqu'à la relève. */
+export const isKeeperAway = (player: Player): boolean => player.keeper_away_until !== null && player.keeper_away_until > new Date();
+
 /**
  * Ajoute (ou retire, si négatif) des quantités et écrit une ligne de journal pour chacune.
  * Échoue sans rien changer si le joueur n'a pas assez : la transaction est annulée.

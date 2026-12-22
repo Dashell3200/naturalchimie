@@ -9,6 +9,8 @@ import { SMILEYS } from "../src/community.ts";
 import { sceneImage } from "../src/client/Stage.tsx";
 import { elements, readData } from "../src/server/items.ts";
 import { openPlaces } from "../src/server/places.ts";
+import { keepers } from "../src/server/keeper.ts";
+import { recipes } from "../src/server/recipes.ts";
 import { merchants } from "../src/server/merchants.ts";
 
 const missing = (files: string[]) => files.filter((f) => !existsSync(`public${f}`));
@@ -32,6 +34,22 @@ describe("images", () => {
     // Un nombre mal lu enverrait le trait très loin du lieu.
     expect(Object.entries(outlines).filter(([, d]) => d.match(/-?[\d.]+/g)!.some((n) => Math.abs(Number(n)) > 100)).map(([id]) => id)).toEqual([]);
     expect(missing(["quest.svg", "cup.svg", "pa.webp", "leaves.webp", "tired.webp", ...readData<{ id: string }[]>("teleporters").map((t) => `${t.id}.webp`)].map((f) => `/map/${f}`))).toEqual([]);
+  });
+
+  it("a la carte de chaque résultat du chaudron et le visage de chaque réplique du gardien", () => {
+    const { sprites } = JSON.parse(readFileSync("public/cauldron/sheet.json", "utf8")) as { sprites: Record<string, unknown> };
+    const numbers = recipes.flatMap(({ result }) => {
+      switch (result.type) {
+        case "add": return [`nitem_${result.quantity}`];
+        case "win": return [result.gold ? `ngold_${result.gold}` : `ntoken_${result.tokens}`];
+        case "smiley": return [`nsmile_${result.quantity}`];
+        default: return [];
+      }
+    });
+    expect([...new Set(numbers)].filter((n) => !sprites[n])).toEqual([]);
+    const remarks = keepers.flatMap((k) => [k.forbidden, k.fail, k.luck, ...k.goOut, ...k.success].map((r) => ({ look: k.look, ...r })));
+    expect(remarks.filter((r) => !r.text || !faceOf(r.look, r.frame))).toEqual([]);
+    expect(missing(remarks.map((r) => `/people/${faceOf(r.look, r.frame)}.webp`))).toEqual([]);
   });
 
   it("a les chiffres d'origine des récompenses", () => {

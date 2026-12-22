@@ -288,10 +288,15 @@ textarea { width: 100%; font: inherit; padding: 8px; color: var(--cream); backgr
 .satchel .quantity { left: 1px; right: auto; bottom: 1px; min-width: 0; padding: 0; background: none; color: #dff3fb; font: 700 13px/1 Verdana, Arial, sans-serif; letter-spacing: 1px; text-shadow: 1px 0 #17303f, -1px 0 #17303f, 0 1px #17303f, 0 -1px #17303f, 1px 1px #17303f; }
 .usable { position: absolute; top: -4px; left: -1px; color: #ff8a1c; font: 700 19px/1 Verdana, Arial, sans-serif; text-shadow: 1px 0 #4b1b00, -1px 0 #4b1b00, 0 1px #4b1b00, 0 -1px #4b1b00; }
 .item-details { position: sticky; bottom: 0; z-index: 1; padding: 8px 0; background: var(--night); display: grid; gap: 8px; justify-items: start; align-content: start; }
-.cauldron { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.cauldron > div { display: grid; gap: 8px; align-content: start; }
-.pot { padding: 12px; background: #1c2b25; border: 1px solid #45705c; justify-items: start; }
-.pot .item-grid { width: 100%; min-height: 72px; }
+.room-book { grid-column: 1 / -1; padding: 0 14px 0 16px; }
+.cauldron-room { position: relative; aspect-ratio: 500 / 300; background: var(--night); overflow: hidden; }
+.cauldron-room canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cauldron-room .hint { padding: 20px; }
+/* Les mêmes gestes au clavier : le dessin montre l'ingrédient choisi, et le bouton en cours s'affiche en haut. */
+.cauldron-keys button { position: absolute; top: 12px; left: 50%; translate: -50%; }
+.cauldron-keys button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.keeper-says { position: absolute; top: 7%; left: 4%; max-width: 56%; margin: 0; padding: 10px 14px; background: #fdf6d8; color: #2c251e; border-radius: 12px; font-size: 14px; pointer-events: none; }
+.keeper-says::after { content: ""; position: absolute; left: 100%; top: 45%; border: 8px solid transparent; border-left: 14px solid #fdf6d8; border-right: 0; }
 .outcome:not(:empty) { display: grid; gap: 8px; justify-self: stretch; padding: 12px 14px; background: var(--plum-light); border: 1px solid var(--line); }
 .gain, .gain.outcome { display: flex; align-items: center; gap: 12px; }
 .book-notes { margin-top: 10px; font-size: 14px; }
@@ -353,7 +358,7 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .here { min-width: 0; }
 /* Page d'un lieu : le décor et sa légende, puis le menu en flèches. */
 .kingdom { display: grid; grid-template-columns: 500px 199px; align-items: start; margin: -14px -14px 0 -16px; }
-.here > :not(.stage, .about) { margin-inline: 12px; }
+.here > :not(.stage, .about, :has(> .cauldron-room, > .stage)) { margin-inline: 12px; }
 .here > .about { margin: 0 10px 0 12px; }
 .about { padding: 4px 4px 8px; font-size: 14px; line-height: 14px; color: #e6cfb8; }
 .about::first-letter { float: left; margin-right: 5px; font-size: 32px; line-height: 1; font-weight: 700; color: var(--initial, inherit); }
@@ -867,7 +872,6 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .stage > .bubble { grid-area: 2 / 1; justify-self: stretch; width: auto; max-width: none; margin: -14px 8px 10px; }
   .stage > .bubble::after { left: auto; right: 24%; top: -20px; width: 26px; height: 22px; clip-path: polygon(0 100%, 60% 0, 55% 55%, 100% 100%); }
   h1 { font-size: 1.5rem; }
-  .cauldron { grid-template-columns: 1fr; }
   /* La sacoche garde ses cases et n'en montre que cinq par ligne. */
   .satchel { background-position: -50px 0, -50px 100%; }
   .satchel > div { grid-template-columns: repeat(5, 60px); padding-left: 20px; background-position: -50px 0; }
@@ -940,6 +944,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   /* Le menu du lieu passe sous le décor, en deux colonnes. */
   .kingdom { grid-template-columns: minmax(0, 1fr); margin: 0; gap: 12px; }
   .here > * { margin-inline: 0 !important; }
+  .room-book { grid-column: 1; padding: 0; order: 2; }
   .place-menu { min-height: 0; padding: 8px 7px 14px; border-radius: 10px; background: #a48c74; }
   .place-menu::before { content: none; }
   .place-menu li + li { margin: 0; }
