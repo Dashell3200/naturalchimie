@@ -392,7 +392,7 @@ button.action:not(.link):disabled { background-image: url("/skin/act_menu_blocke
 .action.play:not(:disabled):hover { background-image: url("/skin/play_menu_1.gif"); color: #4d4236; }
 /* Carte du monde : une fenêtre qui défile sur la grande image. */
 .map { position: relative; width: 100%; max-width: 660px; overflow: hidden; border: 3px solid var(--line); background: #6c7070; }
-.map .lands { height: 300px; overflow: auto; scrollbar-width: none; }
+.map .lands { position: relative; height: 300px; overflow: auto; scrollbar-width: none; }
 .map .lands::-webkit-scrollbar { display: none; }
 .map svg { display: block; }
 .map image, .map polyline, .map .stones, .map-tip { pointer-events: none; }
@@ -406,15 +406,15 @@ button.action:not(.link):disabled { background-image: url("/skin/act_menu_blocke
 .map .stones { fill: #ff9900; filter: drop-shadow(0 0 1px #25293d); }
 .map .stones.free { fill: #3dc601; }
 .map .walker { filter: drop-shadow(0 0 2px #fcf89c) drop-shadow(0 0 4px #ff9900); }
-.map-tip > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-.map-tip p { position: relative; min-width: 90px; margin: 0; padding: 5px 12px; background: #5b4b3a; border: 2px solid #1b1e29; border-radius: 5px; color: #fff; font-size: 12px; line-height: 14px; font-weight: 700; text-align: center; }
+.map-tip { position: absolute; padding: 16px 0 0 10px; }
+.map-tip > p { position: relative; margin: 0; padding: 9px 10px; background: #86725c; border: 2px solid #1b1510; border-radius: 6px; box-shadow: inset 0 0 0 2px #86725c, inset 0 0 0 4px #5d4e3e; color: #fff; font-size: 12px; line-height: 14px; font-weight: 700; text-align: center; text-shadow: 0 0 2px #1b1510, 0 0 2px #1b1510; }
+.map-tip > div { display: flex; justify-content: center; gap: 6px; padding-top: 3px; }
+.map-tip .item-icon { width: 26px; height: 26px; }
 .map-tip em { display: block; color: #ffc27a; font-size: 10px; line-height: 12px; font-style: normal; font-weight: 400; }
-.map-tip b { position: absolute; top: -17px; left: -15px; width: 28px; height: 25px; background: url("/map/pa.webp") 0 0 / 100% 100%; font-size: 12px; line-height: 23px; text-shadow: 0 0 2px #1b1e29, 0 0 2px #1b1e29; }
+.map-tip b { position: absolute; top: -14px; left: -11px; width: 28px; height: 25px; background: url("/map/pa.webp") 0 0 / 100% 100%; font-size: 12px; line-height: 23px; text-shadow: 0 0 2px #1b1e29, 0 0 2px #1b1e29; }
 .map-tip small { position: absolute; bottom: 100%; right: 6px; padding: 0 6px; background: #1b1e29; border-radius: 4px 4px 0 0; color: #ffbb13; font-size: 9px; line-height: 13px; white-space: nowrap; }
 .map > p { position: absolute; margin: 0; }
 .map .region { top: 0; left: 0; display: flex; align-items: center; gap: 6px; padding: 3px 14px 3px 6px; background: #000000b3; color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
-.map .rare { left: 50%; bottom: 0; display: flex; gap: 6px; padding: 4px 10px; background: #000000b3; transform: translateX(-50%); pointer-events: none; }
-.map .rare .item-icon { width: 30px; height: 30px; }
 .map .teleporters { top: 0; right: 0; display: flex; justify-content: flex-end; gap: 4px; padding: 6px 14px 10px 40px; background: url("/map/leaves.webp") 0 0 / 100% 100% no-repeat; }
 .map .teleporters button { padding: 0; line-height: 0; }
 .map .teleporters button:hover:enabled { filter: brightness(1.25); }

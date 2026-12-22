@@ -9,6 +9,9 @@ import { Link } from "../router.tsx";
 const WIDTH = 1500;
 const HEIGHT = 900;
 const SCALE = 1.25;
+/** Place réservée à la bulle d'un lieu, en pixels. */
+const TIP_WIDTH = 190;
+const TIP_HEIGHT = 104;
 type Point = [number, number];
 
 const outlines: Record<string, string> = shapes.places;
@@ -59,6 +62,8 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
   const [tired, setTired] = useState<Way | null>(null);
   const world = useRef<HTMLDivElement>(null);
   const push = useRef<Point>([0, 0]);
+  /** Souris, en pixels de la carte. null au clavier et au doigt : la bulle se pose alors près du lieu. */
+  const [mouse, setMouse] = useState<Point | null>(null);
   const byId = new Map(kingdom.map.map((p) => [p.id, p]));
   const ways = new Map(kingdom.ways.map((w) => [w.id, w]));
   const here = byId.get(kingdom.place.id);
@@ -108,6 +113,18 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
     if (!way) return `${place.name}, vous êtes ici`;
     return `${place.name}, ${way.cost ? `${way.cost} point${way.cost > 1 ? "s" : ""} de déplacement` : "sans fatigue"}${targets.has(id) ? ", votre quête" : ""}${way.blocked ? `. ${way.blocked}` : ""}`;
   };
+  const follow = (e: React.PointerEvent<SVGPathElement>) => {
+    const map = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
+    setMouse(e.pointerType === "mouse" ? [e.clientX - map.left, e.clientY - map.top] : null);
+  };
+  /** Coin de la bulle : à droite du curseur, ou à gauche et au-dessus quand la place manque. */
+  const tipCorner = ({ id, position }: MapPlace): Point => {
+    const [x, y] = mouse ?? [(position[0] + boxes.get(id)![2]) * SCALE, position[1] * SCALE];
+    const { scrollLeft, scrollTop, clientWidth, clientHeight } = world.current!;
+    const left = x + 12 + TIP_WIDTH > scrollLeft + clientWidth ? x - 12 - TIP_WIDTH : x + 12;
+    const top = y + 8 + TIP_HEIGHT > scrollTop + clientHeight ? y - 8 - TIP_HEIGHT : y + 8;
+    return [Math.max(left, scrollLeft), Math.max(top, scrollTop)];
+  };
   const drawPlace = (id: string) => {
     const place = byId.get(id)!;
     const way = ways.get(id);
@@ -117,7 +134,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
         <path
           d={outlines[id]} className={`place${way && !canReach(way) ? " far" : ""}${shown === id && way && canReach(way) ? " lit" : ""}`}
           role="button" tabIndex={0} aria-label={describe(id)} aria-disabled={way && !canReach(way) ? true : undefined}
-          onPointerEnter={() => setShown(id)} onPointerLeave={(e) => e.pointerType === "mouse" && setShown(null)} onFocus={() => setShown(id)} onBlur={() => setShown(null)}
+          onPointerEnter={(e) => { setShown(id); follow(e); }} onPointerMove={follow} onPointerLeave={(e) => e.pointerType === "mouse" && setShown(null)} onFocus={(e) => { setShown(id); if (e.currentTarget.matches(":focus-visible")) setMouse(null); }} onBlur={() => setShown(null)}
           // Au doigt, le premier appui montre le lieu et le chemin, le second y va.
           onPointerDown={(e) => { if (e.pointerType !== "mouse") e.currentTarget.dataset.ready = String(shown === id); }}
           onClick={(e) => { if (e.currentTarget.dataset.ready !== "false") go(id); delete e.currentTarget.dataset.ready; }}
@@ -156,23 +173,23 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
               {stagesTo(shownWay.id).flatMap((w) => stonesOn(roadOf(w)).map(({ x, y, angle, stone }, i) => <path key={`${w.id} ${i}`} d={shapes.stones[stone]} transform={`translate(${x} ${y}) rotate(${angle}) scale(.8)`} />))}
             </g>
           )}
-          {shownPlace && (
-            <foreignObject className="map-tip" x={Math.min(Math.max(shownPlace.position[0] - 80, 0), WIDTH - 160)} y={shownPlace.position[1] + boxes.get(shownPlace.id)![1] - 100} width={160} height={96}>
-              <div>
-                <p className={shownPlace.belt ? "with-objects" : undefined}>
-                  {shownWay && canReach(shownWay) && <b>{shownWay.cost}</b>}
-                  {shownPlace.belt && <small>objets magiques</small>}
-                  {shownPlace.name}
-                  {shownWay?.blocked && <em>{shownWay.blocked}</em>}
-                </p>
-              </div>
-            </foreignObject>
-          )}
         </svg>
+        {shownPlace && (
+          <div className="map-tip" style={{ left: tipCorner(shownPlace)[0], top: tipCorner(shownPlace)[1], width: TIP_WIDTH }}>
+            <p>
+              {shownWay && canReach(shownWay) && <b>{shownWay.cost}</b>}
+              {shownPlace.belt && <small>objets magiques</small>}
+              {shownPlace.name}
+              {shownWay?.blocked && <em>{shownWay.blocked}</em>}
+            </p>
+            <div aria-label="Éléments rares de ce lieu">
+              {shownPlace.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}
+            </div>
+          </div>
+        )}
       </div>
 
       <p className="region"><img src={`/smileys/${here.school}.gif`} alt="" /> {kingdom.place.region}</p>
-      {shownPlace && <p className="rare" aria-label="Éléments rares de ce lieu">{shownPlace.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}</p>}
       {kingdom.teleporters.length > 0 && (
         <p className="teleporters">
           {kingdom.teleporters.map((t) => (
