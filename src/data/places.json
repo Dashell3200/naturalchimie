@@ -21,6 +21,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    305,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -74,6 +78,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    70,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -128,6 +136,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    250,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -164,6 +176,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -200,6 +216,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    270,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -242,6 +262,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    240,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -301,6 +325,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    255,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -348,6 +376,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    50,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -390,6 +422,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    200,
+    5
+   ],
    "chain": [
     8,
     9,
@@ -426,6 +462,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     24,
     9,
@@ -473,6 +513,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    230,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -526,6 +570,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    260,
+    0
+   ],
    "chain": [
     8,
     25,
@@ -591,6 +639,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    80,
+    0
+   ],
    "chain": [
     24,
     25,
@@ -654,6 +706,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    63,
+    0
+   ],
    "chain": [
     24,
     13,
@@ -699,6 +755,10 @@
   "rest": "sch(ap)",
   "game": {
    "mode": "dft",
+   "view": [
+    220,
+    0
+   ],
    "chain": [
     24,
     9,
@@ -746,6 +806,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     24,
     25,
@@ -791,6 +855,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    235,
+    0
+   ],
    "chain": [
     24,
     9,
@@ -832,6 +900,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    110,
+    0
+   ],
    "chain": [
     24,
     25,
@@ -883,6 +955,10 @@
   "rest": null,
   "game": {
    "mode": "ice",
+   "view": [
+    190,
+    0
+   ],
    "chain": [
     24,
     25,
@@ -919,6 +995,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     8,
     25,
@@ -961,6 +1041,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     24,
     9,
@@ -997,6 +1081,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    50,
+    -10
+   ],
    "chain": [
     16,
     9,
@@ -1050,6 +1138,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    200,
+    -10
+   ],
    "chain": [
     16,
     17,
@@ -1097,6 +1189,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    240,
+    -10
+   ],
    "chain": [
     12,
     9,
@@ -1154,6 +1250,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    100,
+    -10
+   ],
    "chain": [
     16,
     13,
@@ -1231,6 +1331,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    75,
+    -10
+   ],
    "chain": [
     16,
     13,
@@ -1276,6 +1380,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    2,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -1327,6 +1435,10 @@
   "rest": null,
   "game": {
    "mode": "dig",
+   "view": [
+    80,
+    -10
+   ],
    "chain": [
     8,
     9,
@@ -1372,6 +1484,10 @@
   "rest": "sch(jz)",
   "game": {
    "mode": "dft",
+   "view": [
+    165,
+    -5
+   ],
    "chain": [
     12,
     17,
@@ -1413,6 +1529,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     12,
     17,
@@ -1458,6 +1578,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    310,
+    -10
+   ],
    "chain": [
     12,
     13,
@@ -1505,6 +1629,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     8,
     13,
@@ -1550,6 +1678,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    10,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -1591,6 +1723,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    270,
+    -10
+   ],
    "chain": [
     12,
     9,
@@ -1644,6 +1780,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    220,
+    -10
+   ],
    "chain": [
     20,
     9,
@@ -1715,6 +1855,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    70,
+    -10
+   ],
    "chain": [
     20,
     13,
@@ -1766,6 +1910,10 @@
   "rest": "sch(gm)",
   "game": {
    "mode": "dft",
+   "view": [
+    15,
+    -10
+   ],
    "chain": [
     20,
     13,
@@ -1811,6 +1959,10 @@
   "rest": null,
   "game": {
    "mode": "mission",
+   "view": [
+    110,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -1858,6 +2010,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    200,
+    0
+   ],
    "chain": [
     12,
     21,
@@ -1915,6 +2071,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    160,
+    0
+   ],
    "chain": [
     8,
     13,
@@ -1960,6 +2120,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    120,
+    0
+   ],
    "chain": [
     20,
     21,
@@ -2001,6 +2165,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     8,
     9,
@@ -2042,6 +2210,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     12,
     9,
@@ -2083,6 +2255,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    205,
+    -10
+   ],
    "chain": [
     16,
     9,
@@ -2136,6 +2312,10 @@
   "rest": "sch(sk)+!grade(sk,8)",
   "game": {
    "mode": "dft",
+   "view": [
+    305,
+    -8
+   ],
    "chain": [
     16,
     9,
@@ -2177,6 +2357,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    185,
+    -7
+   ],
    "chain": [
     8,
     9,
@@ -2234,6 +2418,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    55,
+    -10
+   ],
    "chain": [
     8,
     17,
@@ -2288,6 +2476,10 @@
   "rest": "sch(sk)+grade(sk,8)",
   "game": {
    "mode": "dft",
+   "view": [
+    170,
+    0
+   ],
    "chain": [
     8,
     17,
@@ -2333,6 +2525,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    227,
+    -5
+   ],
    "chain": [
     8,
     17,
@@ -2375,6 +2571,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     16,
     17,
@@ -2420,6 +2620,10 @@
   "rest": null,
   "game": {
    "mode": "wind",
+   "view": [
+    220,
+    0
+   ],
    "chain": [
     16,
     9,
@@ -2465,6 +2669,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    175,
+    -10
+   ],
    "chain": [
     12,
     17,
@@ -2528,6 +2736,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    305,
+    -5
+   ],
    "chain": [
     8,
     9,
@@ -2564,6 +2776,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     16,
     17,
@@ -2612,6 +2828,10 @@
   "rest": "sch(sk)+grade(sk,13)",
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     16,
     17,
@@ -2648,6 +2868,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     16,
     9,
@@ -2684,6 +2908,10 @@
   "rest": null,
   "game": {
    "mode": "dft",
+   "view": [
+    0,
+    0
+   ],
    "chain": [
     16,
     17,

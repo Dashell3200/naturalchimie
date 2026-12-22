@@ -7,6 +7,13 @@ const VIEW = { width: 400, height: 246 };
 
 export const sceneImage = (place: string) => (UNDRAWN.has(place) ? null : `/scenes/${place}.webp`);
 
+/** Morceau du décor montré derrière la partie, cadré comme dans le jeu d'origine. */
+export function sceneView(place: string) {
+  const url = sceneImage(place);
+  const [x, y] = places.find((p) => p.id === place)?.game.view ?? [0, 0];
+  return url ? { url, offset: [-x, -y] as const } : null;
+}
+
 /** Décor d'un lieu, dans son cadre de bois. */
 export function Scene({ place, children }: { place: string | null; children?: ReactNode }) {
   const image = place && sceneImage(place);

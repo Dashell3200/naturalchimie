@@ -9,7 +9,6 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <div className="intro">
       <h1 className="sr-only">Naturalchimie</h1>
-      <button className="login-link link" onClick={() => setMode("login")}>J'ai déjà un compte</button>
       {mode ? (
         <SignIn key={mode} mode={mode} onMode={setMode} onSignedIn={onSignedIn} />
       ) : (
@@ -29,6 +28,7 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => void }) {
             <Demo />
           </div>
           <button className="play-button" onClick={() => setMode("register")}>jouer</button>
+          <button className="login-link link" onClick={() => setMode("login")}>J'ai déjà un compte</button>
         </>
       )}
     </div>
@@ -61,7 +61,7 @@ function Demo() {
     let stop: (() => void) | undefined;
     let active = true;
     // Chargé à part : le moteur de rendu est lourd, et le texte doit s'afficher tout de suite.
-    import("../game/demo.ts").then(({ playDemo }) => { if (active) stop = playDemo(host.current!); }, () => {});
+    import("../game/demo.ts").then(({ playDemo }) => { if (active) stop = playDemo(host.current!, place); }, () => {});
     const timer = setInterval(() => setTurn((n) => n + 1), TURN);
     return () => {
       active = false;
@@ -76,7 +76,6 @@ function Demo() {
   return (
     <div className="demo" aria-hidden="true">
       <div className="demo-board">
-        <img className="backdrop" src={`/scenes/${place}.webp`} alt="" />
         <div ref={host} className="board" />
       </div>
       <img key={id} className="speaker" src={`/people/demo-${id}.webp`} alt="" />
@@ -132,7 +131,7 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
       </label>
       {error && <p role="alert" className="error">{error}</p>}
       <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
-      <p>
+      <p className="form-links">
         <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? "J'ai déjà un compte" : "Je n'ai pas encore de compte"}</button>{" "}
         <button type="button" className="link" onClick={() => onMode(null)}>Retour</button>
       </p>

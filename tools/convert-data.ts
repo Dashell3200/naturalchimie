@@ -64,6 +64,8 @@ const places = load("map.xml").map.place.map((p: Node) => {
     rest: (p.extraaction ?? []).filter((a: Node) => a.aid === "rest").map((a: Node) => a.cond)[0] ?? null,
     game: {
       mode: p.game.mode ?? "dft",
+      // Coin du décor visible derrière la partie.
+      view: (p.game.bg ?? "0:0").split(":").slice(0, 2).map(int),
       chain,
       artefacts: p.game.artft ?? "default",
       weightFactors: p.game.modWeight ?? null,

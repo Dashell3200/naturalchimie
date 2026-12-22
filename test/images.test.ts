@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { itemImage } from "../src/client/items.tsx";
 import { dialogs, faceOf } from "../src/server/dialogData.ts";
@@ -15,6 +15,12 @@ describe("images", () => {
     // Le joker n'apparaît que dans les recettes. Les objets « Sct » sont montrés avec l'image de leur savoir.
     const objects = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
     expect(missing([...objects, ...elements.map((e) => `Elt(${e.id})`)].map(itemImage))).toEqual([]);
+  });
+
+  it("a le dessin animé de chaque case possible dans une partie", () => {
+    const { sprites } = JSON.parse(readFileSync("public/game/items.json", "utf8")) as { sprites: Record<string, unknown> };
+    const cells = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker");
+    expect([...cells, "Neutral", "NowelBall", ...elements.map((e) => `Elt(${e.id})`)].filter((id) => !sprites[id])).toEqual([]);
   });
 
   it("a le décor de chaque lieu ouvert et l'image de chaque smiley", () => {
