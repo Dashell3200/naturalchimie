@@ -9,7 +9,7 @@ import { change } from "../src/server/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 const NOW = new Date("2027-01-13T12:00:00Z"); // un mercredi
-const NEXT_WEEK = new Date("2027-01-17T12:00:00Z");
+const NEXT_WEEK = new Date("2027-01-18T12:00:00Z");
 const WEEK = cupWeek(NOW);
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
 afterEach(() => void vi.useRealTimers());
@@ -40,10 +40,10 @@ async function playOnce(call: Call) {
 }
 
 describe("Coupe des écoles", () => {
-  it("change de lieu le dimanche à minuit, heure de Paris", () => {
-    expect(cupWeek(new Date("2027-01-16T22:59:00Z"))).toBe(WEEK);
-    expect(cupWeek(new Date("2027-01-16T23:01:00Z"))).toBe(WEEK + 1);
-    expect(weekStart(WEEK)).toBe("2027-01-10");
+  it("change de lieu le lundi à minuit, heure de Paris", () => {
+    expect(cupWeek(new Date("2027-01-17T22:59:00Z"))).toBe(WEEK);
+    expect(cupWeek(new Date("2027-01-17T23:01:00Z"))).toBe(WEEK + 1);
+    expect(weekStart(WEEK)).toBe("2027-01-11");
     const seen = new Set(Array.from({ length: 200 }, (_, i) => cupPlace(WEEK + i)));
     expect(seen.size).toBeGreaterThan(5);
     for (const id of seen) expect(openPlaces.some((p) => p.id === id && p.event > 0)).toBe(true);
@@ -71,13 +71,13 @@ describe("Coupe des écoles", () => {
     expect(body).toMatchObject({ status: "finished", isCup: false });
   });
 
-  it("fait attendre dimanche celui qui a changé d'école", async () => {
+  it("fait attendre lundi celui qui a changé d'école", async () => {
     const call = await pupil("Altus", "ap");
     await give({ gold: 1000 });
     await put({ place_id: "kirvie" });
     expect((await call("POST", "/api/school/leave")).status).toBe(200);
     await put({ school: "gm" });
-    expect((await news(call)).cup.blocked).toContain("dimanche");
+    expect((await news(call)).cup.blocked).toContain("lundi");
     vi.setSystemTime(NEXT_WEEK);
     expect((await news(call)).cup.blocked).toBeNull();
   });
@@ -149,7 +149,7 @@ describe("Troc Trotteur", () => {
       const day = new Date(NOW.getTime() + i * 86_400_000).toISOString().slice(0, 10);
       const deals = trocDeals(day);
       expect(deals).toHaveLength(4);
-      for (const { item, quantity, wants } of deals) {
+      for (const { item, quantity, wants: [wants] } of deals) {
         expect(wants.item).not.toBe(item);
         const ratio = (price.get(wants.item)! * wants.quantity) / (price.get(item)! * quantity);
         expect(ratio, `${day} ${item} contre ${wants.item}`).toBeGreaterThan(0.4);
@@ -168,9 +168,10 @@ describe("Troc Trotteur", () => {
     const [deal] = trocDeals("2027-01-13");
     const buy = () => call("POST", "/api/shops/troc/buy", { product: deal.id, quantity: 1 });
     expect((await buy()).status).toBe(409);
-    await give({ [deal.wants.item]: deal.wants.quantity + 20 });
+    const [want] = deal.wants;
+    await give({ [want.item]: want.quantity + 20 });
     const { body } = await buy();
-    expect(body.shop.products[0]).toMatchObject({ left: 0, wants: { ...deal.wants, stock: expect.any(Number) } });
+    expect(body.shop.products[0]).toMatchObject({ left: 0, wants: [{ ...want, stock: expect.any(Number) }] });
     expect((await call("GET", "/api/inventory")).body.items).toMatchObject({ [deal.item]: deal.quantity });
     expect((await buy()).status).toBe(409);
     await put({ place_id: openPlaces.find((p) => p.id !== place)!.id });

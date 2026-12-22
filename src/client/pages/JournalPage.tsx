@@ -3,22 +3,36 @@ import { useApi, type Me, type News } from "../api.ts";
 import { PlayerLink, useAct } from "../community.tsx";
 import { ScoreDigits } from "../Digits.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
+import { Inline } from "../Markup.tsx";
+import { MiniMap } from "../MiniMap.tsx";
 import { BackToGame, Link } from "../router.tsx";
+import { Ranking as RaceRanking } from "./ClassRace.tsx";
+import { RankingsPage } from "./RankingsPage.tsx";
 import { ChristmasPhoto } from "./PhotosPage.tsx";
 
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 const editionDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 const TABS = [
-  { id: "", name: "Une" },
+  { id: "une", name: "Une" },
+  { id: "nouveautes", name: "Nouveautés" },
   { id: "classement", name: "Classement" },
   { id: "coupe", name: "Coupe des écoles" },
+  { id: "lutte", name: "Lutte des classes" },
 ];
 
-/** Le Guildian Express : une édition par jour, la même pour tous. */
-export function JournalPage({ me, tab }: { me: Me; tab: string }) {
-  const { data: news, error, reload } = useApi<News>("/api/news");
+/** Le Guildian Express : une édition par jour, la même pour tous. `detail` : jour d'un ancien numéro, ou lieu d'un classement. */
+export function JournalPage({ me, tab, detail }: { me: Me; tab: string; detail: string }) {
+  const day = tab === "une" && detail ? `?day=${detail}` : "";
+  const { data: news, error, reload } = useApi<News>(`/api/news${day}`);
   const { act, busy, error: actError } = useAct(reload);
+  const pages: Record<string, (news: News) => ReactNode> = {
+    nouveautes: (news) => <Novelties news={news} />,
+    classement: () => <RankingsPage place={detail || "partout"} />,
+    coupe: (news) => <Cup news={news} />,
+    lutte: () => <div className="express-wide express-race"><RaceRanking /></div>,
+    archives: (news) => <Archives days={news.archives} />,
+  };
   if (!news) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
   const remove = (id: number) => me.moderator && (
     <button className="link" disabled={busy} onClick={() => confirm("Retirer ce texte du journal ?") && act("DELETE", `/api/press/${id}`)}>Retirer</button>
@@ -29,14 +43,15 @@ export function JournalPage({ me, tab }: { me: Me; tab: string }) {
         <div className="express-head">
           <h1 className="sr-only">Le Guildian Express</h1>
           <p className="edition">{editionDay(news.day)}</p>
-          <p className="express-cup"><b>Coupe des écoles</b><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
+          <p className="express-cup"><b>Coupe des écoles</b><MiniMap place={news.cup.place.id} position={news.cup.place.position} /><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
           <nav aria-label="Rubriques du journal">
-            {TABS.map(({ id, name }) => <span key={id}><Link href={id ? `/journal/${id}` : "/journal"} aria-current={id === tab ? "page" : undefined}>{name}</Link> - </span>)}
-            <Link href="/classes">Lutte des classes</Link> - <Link href="/redaction">Rédaction</Link>
+            {TABS.map(({ id, name }) => <span key={id}><Link href={id === "une" ? "/journal" : `/journal/${id}`} aria-current={id === tab ? "page" : undefined}>{name}</Link> - </span>)}
+            <Link href="/journal/archives" aria-current={tab === "archives" ? "page" : undefined}>Archives</Link> - <Link href="/redaction">Rédaction</Link>
           </nav>
         </div>
         {actError && <p role="alert" className="express-error">{actError}</p>}
-        {tab === "coupe" ? <Cup news={news} /> : tab === "classement" ? <Boards news={news} /> : <FrontPage news={news} remove={remove} />}
+        {!news.today && <p className="old-edition">Vous lisez un ancien numéro. <Link href="/journal">Lire celui d'aujourd'hui</Link></p>}
+        {pages[tab]?.(news) ?? <FrontPage news={news} remove={remove} />}
         <p className="express-foot">Guildian Express Publication</p>
       </section>
       <BackToGame />
@@ -110,7 +125,7 @@ function FrontPage({ news: { article, photo, zoom, recipe, boards, ads, balls, t
   );
 }
 
-function Cup({ news: { cup } }: { news: News }) {
+function Cup({ news: { cup, pastCups } }: { news: News }) {
   return (
     <div className="express-wide">
       <Article title="La coupe des écoles" rubric={cup.place.name}>
@@ -130,14 +145,32 @@ function Cup({ news: { cup } }: { news: News }) {
         ))}
       </div>
       {cup.top.length > 0 && <Ranking title="Les meilleurs de la coupe" scores={cup.top} />}
+      {pastCups.length > 0 && (
+        <Article title="Les coupes précédentes" rubric="Archives">
+          <table className="past-cups">
+            <thead><tr><th>Semaine finie le</th><th>Lieu</th>{pastCups[0].winners.map((w) => <th key={w.trophy}>{w.trophy}</th>)}</tr></thead>
+            <tbody>{pastCups.map((c) => <tr key={c.day}><td>{longDay(c.day)}</td><td>{c.place}</td>{c.winners.map((w) => <td key={w.trophy}>{w.school ?? "personne"}</td>)}</tr>)}</tbody>
+          </table>
+        </Article>
+      )}
     </div>
   );
 }
 
-const Boards = ({ news: { boards } }: { news: News }) => (
+const Novelties = ({ news: { news, boards } }: { news: News }) => (
   <div className="express-wide">
-    <Article title="Meilleurs scores de la semaine" rubric="Classement"><p>Un classement pour chaque façon de jouer. Tout repart de zéro chaque semaine.</p></Article>
+    {news.length === 0 && <Article title="Rien de neuf" rubric="Nouveautés"><p>Les résultats de la Coupe des écoles et de la lutte des classes paraîtront ici.</p></Article>}
+    {news.map((n) => <Article key={n.title + n.day} title={n.title} rubric="Nouveautés" date={longDay(n.day)}><p><Inline text={n.text} /></p></Article>)}
+    <Article title="Meilleurs scores de la semaine" rubric="Nouveautés"><p>Les meilleurs de chaque façon de jouer. Tout repart de zéro chaque lundi matin à minuit.</p></Article>
     <div className="rankings">{boards.map((b) => <Ranking key={b.name} title={b.place ? `${b.name}, ${b.place}` : b.name} scores={b.scores} />)}</div>
+  </div>
+);
+
+const Archives = ({ days }: { days: string[] }) => (
+  <div className="express-wide">
+    <Article title="Archives du journal" rubric="Guildian Express">
+      <ul className="old-editions">{days.map((day) => <li key={day}><Link href={`/journal/une/${day}`}>{editionDay(day)}</Link></li>)}</ul>
+    </Article>
   </div>
 );
 

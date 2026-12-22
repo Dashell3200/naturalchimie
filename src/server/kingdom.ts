@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
@@ -9,21 +10,24 @@ import { availableDialogs, describeDialog } from "./dialogs.ts";
 import { enrolments, joinSchool, leaveSchool, leavingOffer } from "./enrolment.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
-import { itemInfo, readData } from "./items.ts";
+import { itemInfo, itemName, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
+import { noticeTired } from "./owl.ts";
 import { closedReason, findPlace, openPlaces, type Place } from "./places.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
 import { count } from "./titles.ts";
-import { change, goTo, maxEnergy, recover, requireNoPlay, reread, type AsPlayer, type Player } from "./wallet.ts";
+import { change, goTo, maxEnergy, recover, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
 const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");
 /** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: "gucaul", tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
+/** Dernier élément de l'eau, du feu, de la terre et du vent : ce que contient un Chronium. */
+const LAST_ELEMENTS = [15, 19, 23, 27];
 
 export type Way = {
   id: string; name: string;
@@ -122,6 +126,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
       const { rowCount } = await tx.query("UPDATE players SET energy = energy - $2 WHERE user_id = $1 AND energy >= $2", [player.user_id, way.cost]);
       if (!rowCount) throw new HttpError(409, "Vous êtes trop fatigué pour bouger. Reposez-vous, buvez une potion de vigueur ou revenez demain.");
       await goTo(tx, player, way.id);
+      await noticeTired(tx, player.user_id);
       return after(tx, player);
     }),
   );
@@ -174,7 +179,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);
       if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, "Vous êtes déjà en pleine forme.");
-      if (!action || !["refill", "ceat", "open", "sopen", "bopen", "gopen"].includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
+      if (!action || !["refill", "ceat", "open", "sopen", "bopen", "gopen", "kexplode"].includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
       await change(tx, player.user_id, { [item]: -1 }, `use:${item}`);
       if (action === "refill") {
         await count(tx, player.user_id, { opa: 1 });
@@ -185,6 +190,15 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
         await count(tx, player.user_id, { xmch: 1 });
         await tx.query("UPDATE players SET energy = energy + 1 WHERE user_id = $1", [player.user_id]);
         return { text: "Vous récupérez un point de déplacement.", items: {} };
+      }
+      if (action === "kexplode") {
+        const items: Quantities = {};
+        for (let i = 0; i < 2; i++) {
+          const shard = `Elt(${LAST_ELEMENTS[randomInt(LAST_ELEMENTS.length)]})`;
+          items[shard] = (items[shard] ?? 0) + 1;
+        }
+        await change(tx, player.user_id, items, `use:${item}`);
+        return { text: `Le Chronium se brise : ${Object.entries(items).map(([id, n]) => `${n} × ${itemName(id)}`).join(" et ")}.`, items };
       }
       if (action === "bopen") return openChristmasBall(tx, player);
       if (action === "gopen") return openGift(tx, player);

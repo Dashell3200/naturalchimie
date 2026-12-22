@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MAX_DEDICATION } from "../../community.ts";
-import { useApi, type Me, type Profile, type Rank, type Reputation } from "../api.ts";
+import { useApi, type Contact, type Me, type Profile, type Rank, type Reputation } from "../api.ts";
 import { RichText, useAct } from "../community.tsx";
 import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
@@ -48,6 +48,14 @@ const RankTip = ({ name: school, rank, points, next }: Reputation) => (
   </div></div>
 );
 
+function ContactButton({ username }: { username: string }) {
+  const { data: contacts, reload } = useApi<Contact[]>("/api/contacts");
+  const { act, busy, error } = useAct(reload);
+  if (!contacts) return null;
+  const isContact = contacts.some((c) => c.username === username);
+  return <><button className="link" disabled={busy} onClick={() => act("POST", "/api/contacts", { username, contact: !isContact })}>{isContact ? "Retirer de mes contacts" : "Ajouter à mes contacts"}</button>{error && <span role="alert"> {error}</span>}</>;
+}
+
 export function ProfilePage({ username, me, refresh }: { username: string; me: Me | null; refresh: () => Promise<void> }) {
   const { data: profile, error, reload } = useApi<Profile>(`/api/players/${encodeURIComponent(username)}`);
   const [editing, setEditing] = useState(false);
@@ -69,7 +77,7 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
           {profile.dedication ? <RichText text={profile.dedication} /> : isMe && "Aucune dédicace."}{" "}
           {isMe && <button className="link" aria-expanded={editing} onClick={() => setEditing(!editing)}>Modifier</button>}
         </p>
-        {me && !isMe && <p className="plate-write"><Link href={`/messages/ecrire/${encodeURIComponent(profile.username)}`}>Écrire à {profile.username}</Link></p>}
+        {me && !isMe && <p className="plate-write"><Link href={`/messages/ecrire/${encodeURIComponent(profile.username)}`}>Écrire à {profile.username}</Link> <ContactButton username={profile.username} /></p>}
         <ul className="tubes" aria-label="Rangs de transmutation">{profile.ranks.map((r) => <Tube key={r.id} rank={r} />)}</ul>
         <div className="plate-reputations">{profile.reputations.map((r) => (
           <div key={r.id} className="tipped" tabIndex={0}>

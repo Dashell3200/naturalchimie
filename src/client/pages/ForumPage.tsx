@@ -22,7 +22,7 @@ export function ForumsPage() {
       <ul className="forums">
         {data.map((f) => (
           <li key={f.id}>
-            <h2>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}</h2>
+            <h2>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}{f.unread > 0 && !f.blocked && <small className="fresh">{plural(f.unread, "nouveauté")}</small>}</h2>
             <p>{f.description}</p>
             <p className="hint">{f.blocked ?? (f.lastAt ? `${plural(f.topics, "discussion")}, dernier message le ${longTime(f.lastAt)}` : "Aucune discussion pour l'instant.")}</p>
           </li>
@@ -34,7 +34,8 @@ export function ForumsPage() {
 
 export function ForumPage({ id }: { id: string }) {
   const [page, setPage] = useState(1);
-  const { data, error: loadError } = useApi<ForumTopics>(`/api/forums/${id}?page=${page}`);
+  const { data, error: loadError, reload } = useApi<ForumTopics>(`/api/forums/${id}?page=${page}`);
+  const reading = useAct(reload);
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +56,7 @@ export function ForumPage({ id }: { id: string }) {
   return (
     <section className="page">
       <h1>{data.name}</h1>
-      <p>{data.description} <Link href="/forum">Tous les forums</Link></p>
+      <p>{data.description} <Link href="/forum">Tous les forums</Link>{data.topics.some((t) => t.unread) && <> <button className="link" disabled={reading.busy} onClick={() => reading.act("POST", `/api/forums/${id}/read`)}>Marquer tous lus</button></>}</p>
       {data.writeBlocked ? <p className="hint">{data.writeBlocked}</p> : !writing && <p><button className="primary" onClick={() => setWriting(true)}>Ouvrir une discussion</button></p>}
       {writing && (
         <form className="page writer" onSubmit={open}>
@@ -68,9 +69,10 @@ export function ForumPage({ id }: { id: string }) {
       {data.topics.length === 0 && <p>Aucune discussion pour l'instant.</p>}
       <ul className="topics">
         {data.topics.map((t) => (
-          <li key={t.id}>
+          <li key={t.id} className={t.unread ? "unread" : undefined}>
             <div>
               <Link href={`/discussion/${t.id}`}>{t.title}</Link>
+              {t.unread && <small> nouveau</small>}
               {t.pinned && <small> épinglée</small>}{t.locked && <small> fermée</small>}
               <p className="hint">ouverte par <PlayerLink name={t.author} /></p>
             </div>

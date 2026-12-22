@@ -101,7 +101,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Apparence** : le personnage se choisit une fois, parmi les choix de départ du jeu d'origine. L'uniforme suit l'école et le niveau, avec une tenue par titre, de profane à professeur.
 - **Classes** : les coûts, les niveaux et le nombre de membres viennent de l'archive. Les luttes suivent le calendrier d'origine, trois semaines puis une de trêve (`src/server/race.ts`). Les savoirs, les récompenses et les points des ingrédients viennent de l'archive (`src/data/race.json`).
 - **Lutte des classes, règles reconstituées** : le code serveur d'origine manque. La taille des objectifs suit l'historique d'une vraie classe (`src/server/raceRules.ts`). Un objectif impair donne un point de savoir, un objectif pair un rouage. Chaque objectif rapporte à l'école cinq points par membre.
-- **Coupe des écoles** : le lieu change chaque dimanche à minuit, heure de Paris, et seul le meilleur score de chacun compte. Les trois trophées et leurs avantages viennent de l'aide du jeu. Les treize meilleurs reçoivent de la réputation, selon un barème de ce remake (`src/server/cup.ts`).
+- **Coupe des écoles** : elle va du lundi au dimanche, heure de Paris, dans un lieu qui change chaque semaine, et seul le meilleur score de chacun compte. Les trois trophées et leurs avantages viennent de l'aide du jeu. Les treize meilleurs reçoivent de la réputation, selon un barème de ce remake (`src/server/cup.ts`). Un commissaire se tient sur le lieu de la coupe, et Chouettex passe le jeudi chez ceux qui ne l'ont pas jouée.
 - **Aurificateur** : il fixe un score 10 % au-dessus de la moyenne du joueur. Le battre donne 50 % de kubors en plus, et des éléments avec le bon savoir de classe. Ces deux nombres sont de ce remake.
 - **Troc Trotteur** : l'archive ne dit pas ce qu'il échange. Quatre échanges sont tirés chaque jour, entre 80 et 120 % de la valeur des éléments (`src/server/troc.ts`).
 - **Journal** : il est gratuit et change chaque jour. L'original se vendait.
@@ -113,14 +113,17 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Score demandé par une quête** : il suit la moyenne des dix dernières parties normales, entre 2 000 et 40 000 points.
 - **Halloween** : du 25 octobre au 7 novembre.
 - **Noël** : du 1er décembre au 4 janvier. Les boules de Noël changent de lieu chaque jour. Le Poum Noël offre un cadeau et une photo par apparence, et le journal tire une photo au sort chaque jour (`src/server/christmas.ts`).
-- **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné le dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
+- **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné à la fin du dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
 - **Chouette Roue de la Chance** : les douze cases viennent de l'archive et ont toutes la même chance. Le nombre de potions du lot (cinq) et le choix de l'élément rare (un des deux derniers de sa famille) sont de ce remake (`src/server/wheel.ts`).
 - **Parrainage** : l'archive donne trois étapes, 0, 20 et 100, sans dire de quoi. Ce sont ici des parties terminées par le filleul, et la première étape demande une vraie partie (`src/server/sponsors.ts`). Chacune rapporte une chouette d'or au parrain.
 - **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
+- **Classements** : par lieu, sur la semaine ou depuis toujours, pour tout le monde, son école ou ses contacts. « Partout » ne compte que les parties normales, car les scores des modes spéciaux ne se comparent pas (`src/server/rankings.ts`).
+- **Visites de Chouettex** : ses textes viennent de l'archive, mais pas leur fréquence. Un débutant est relancé après quatre parties sans avancer dans une quête, et la potion offerte à un joueur épuisé ne l'est qu'une fois (`src/server/owl.ts`).
+- **Courges d'Halloween** : l'archive dit qui peut les échanger contre une Chouette d'or, mais pas le prix, fixé ici à 20 courges de chaque sorte (`src/server/troc.ts`).
+- **Messages et forums** : 15 smileys par texte au plus, et dix minutes avant de renvoyer un texte identique au même joueur (`src/community.ts`, `src/server/messages.ts`).
 - **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles
 
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
-- L'échange de courges du Troc Trotteur, à Halloween, n'est pas reconstitué.
 - Onze lieux n'ont jamais eu de décor, ni jamais ouvert, dans le jeu d'origine.

@@ -2,12 +2,14 @@
 import type { FastifyInstance } from "fastify";
 import type { Mode } from "../engine/modes.ts";
 import { readPhoto } from "./christmas.ts";
-import { cupWeek, describeCup, weekStart } from "./cup.ts";
+import { raceVictories } from "./classRace.ts";
+import { cupWeek, describeCup, pastCups, weekStart } from "./cup.ts";
 import type { Tx } from "./db.ts";
+import { HttpError } from "./errors.ts";
 import { readData } from "./items.ts";
 import { findPlace, placeName } from "./places.ts";
 import { parisToday } from "./race.ts";
-import { composeEdition, readAds, readFrontPage } from "./press.ts";
+import { composeEdition, readAds, readArchives, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
 import { christmasBallPlace, currentSeason } from "./seasons.ts";
@@ -30,17 +32,17 @@ const zooms = readData<{ id: string; title: string; item: string; text: string }
 const printable = recipes.filter((r) => !r.questOnly && !r.flash && r.id !== "beta");
 const pick = <T>(rubric: string, day: string, from: T[]): T => from[seeded(`${rubric}:${day}`).next(from.length)];
 
-async function bestScores(tx: Tx) {
+async function bestScores(tx: Tx, week: number) {
   // Une quête peut changer la partie : ses scores ne se comparent pas aux autres.
   const { rows } = await tx.query<{ mode: Mode | null; username: string; school: School; score: number }>(
     `SELECT mode, username, school, score FROM (
        SELECT mode, user_id, score, row_number() OVER (PARTITION BY mode ORDER BY score DESC, ended_at) AS position FROM (
          SELECT DISTINCT ON (config->>'mode', user_id) config->>'mode' AS mode, user_id, score, ended_at FROM plays
-         WHERE status = 'finished' AND quest IS NULL AND ended_at >= $1::date::timestamp AT TIME ZONE 'Europe/Paris'
+         WHERE status = 'finished' AND quest IS NULL AND ended_at >= $1::date::timestamp AT TIME ZONE 'Europe/Paris' AND ended_at < $3::date::timestamp AT TIME ZONE 'Europe/Paris'
          ORDER BY config->>'mode', user_id, score DESC, ended_at
        ) AS best
      ) AS ranked JOIN users ON users.id = ranked.user_id JOIN players ON players.user_id = ranked.user_id WHERE position <= $2 ORDER BY position`,
-    [weekStart(cupWeek()), SCORES_SHOWN],
+    [weekStart(week), SCORES_SHOWN, weekStart(week + 1)],
   );
   return BOARDS.map(({ mode, name, place }) => ({
     name,
@@ -49,21 +51,49 @@ async function bestScores(tx: Tx) {
   }));
 }
 
+/** Nouveautés du royaume, avec les phrases de texts.xml. */
+async function readNews(tx: Tx, day: string) {
+  const cups = (await pastCups(tx, day)).map((cup) => {
+    const won = cup.winners.flatMap((w) => w.school ?? []);
+    const most = won.toSorted((a, b) => won.filter((s) => s === b).length - won.filter((s) => s === a).length)[0];
+    const others = won.filter((s) => s !== most);
+    const results = "Retrouvez tous les résultats et le nouveau lieu tiré au sort dans le [Guildian Express](/journal/coupe) !";
+    const text =
+      others.length === 0 ? `Cette semaine, **${most} remporte les ${won.length} trophées de la Coupe des écoles !** ${results}`
+      : others.length === 1 ? `Cette semaine, **${most}** remporte 2 coupes des écoles et **${others[0]}** empoche la troisième ! ${results}`
+      : `${others.map((s) => `**${s}**`).join(", ")} et **${most}** se partagent les trophées de la Coupe des Ecoles cette semaine ! ${results}`;
+    return { day: cup.day, title: "Coupe des écoles", text };
+  });
+  const races = (await raceVictories(tx, day)).map(({ id, name, day }) => ({
+    day, title: "Lutte des classes",
+    text: `La lutte des classes est terminée, **bravo à [${name.replace(/[[\]*]/g, "")}](/classes/${id})** qui remporte la première place ! Pensez à choisir vos récompenses et rendez-vous dans une semaine pour une nouvelle lutte.`,
+  }));
+  return [...cups, ...races].sort((a, b) => b.day.localeCompare(a.day));
+}
+
 export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
-  app.get("/api/news", (request) =>
+  /** Sans jour demandé, le journal d'aujourd'hui. Les anciens numéros gardent leur une et leurs annonces. */
+  app.get<{ Querystring: { day?: string } }>("/api/news", { schema: { querystring: { type: "object", properties: { day: { type: "string", format: "date" } } } } }, (request) =>
     asPlayer(request, async (tx, player) => {
-      const day = parisToday();
-      await composeEdition(tx, day);
+      const today = parisToday();
+      await composeEdition(tx, today);
+      const archives = await readArchives(tx);
+      const day = request.query.day ?? today;
+      if (!archives.includes(day)) throw new HttpError(404, "Ce numéro du journal n'est pas dans les archives.");
       const recipe = pick("recipe", day, printable);
       return {
         day,
+        today: day === today,
+        archives,
+        news: await readNews(tx, day),
+        pastCups: await pastCups(tx, day),
         article: await readFrontPage(tx, day),
         ads: await readAds(tx, day),
         photo: await readPhoto(tx, day),
-        balls: currentSeason() === "xmas" ? placeName(christmasBallPlace(day)) : null,
+        balls: day === today && currentSeason() === "xmas" ? placeName(christmasBallPlace(day)) : null,
         cup: await describeCup(tx, player),
         troc: { id: trocPlace(day), name: placeName(trocPlace(day)) },
-        boards: await bestScores(tx),
+        boards: await bestScores(tx, cupWeek(new Date(`${day}T12:00:00Z`))),
         zoom: pick("zoom", day, zooms),
         recipe: { name: recipe.name, category: categoryName(recipe.category), description: recipe.description, flavor: recipe.flavor },
       };

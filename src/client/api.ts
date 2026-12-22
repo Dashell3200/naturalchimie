@@ -221,7 +221,7 @@ export type Product = {
   tokens: number;
   gold: number;
   /** Ce qu'il faut donner en échange, chez le Troc Trotteur. */
-  wants: { item: string; quantity: number; stock: number } | null;
+  wants: { item: string; quantity: number; stock: number }[] | null;
   quantity: number;
   max: number;
   owned: boolean;
@@ -243,10 +243,15 @@ export type Shop = {
 export type News = {
   /** Comme « 2026-12-22 ». */
   day: string;
+  /** Faux pour un ancien numéro. */
+  today: boolean;
+  archives: string[];
+  news: { day: string; title: string; text: string }[];
+  pastCups: { day: string; place: string; winners: { trophy: string; school: string | null }[] }[];
   article: { id: number; rubric: string; title: string; body: string; author: string; publishedOn: string } | null;
   ads: { id: number; body: string; author: string; className: string | null }[];
   cup: {
-    place: { id: string; name: string };
+    place: { id: string; name: string; position: [number, number] };
     until: string;
     /** Pourquoi on ne participe pas, ou null. */
     blocked: string | null;
@@ -263,9 +268,17 @@ export type News = {
   /** Lieu où sont cachées les boules de Noël, pendant la fête. */
   balls: string | null;
 };
+export type Rankings = {
+  places: { id: string; name: string; school: School }[];
+  page: number;
+  pages: number;
+  missing: string | null;
+  scores: { position: number; username: string; school: School; score: number; place: string; at: string; highlight: boolean }[];
+};
+export type Contact = { username: string; avatar: string; school: School; gradeName: string };
 export type Photo = { id: number; avatar: string; year: number; at: string; won: boolean };
-export type Perks = { colors: string[]; smileys: { name: string; quantity: number }[] };
-export type ForumList = { id: string; name: string; description: string; blocked: string | null; topics: number; lastAt: string | null }[];
+export type Perks = { pin: boolean; stamps: number; colors: string[]; smileys: { name: string; quantity: number }[] };
+export type ForumList = { id: string; name: string; description: string; blocked: string | null; topics: number; unread: number; lastAt: string | null }[];
 export type ForumTopics = {
   id: string;
   name: string;
@@ -274,7 +287,7 @@ export type ForumTopics = {
   perks: Perks;
   page: number;
   pages: number;
-  topics: { id: number; title: string; pinned: boolean; locked: boolean; author: string | null; answers: number; lastAuthor: string | null; lastAt: string }[];
+  topics: { id: number; title: string; pinned: boolean; locked: boolean; unread: boolean; author: string | null; answers: number; lastAuthor: string | null; lastAt: string }[];
 };
 export type TopicView = {
   id: number;
@@ -293,7 +306,7 @@ export type TopicView = {
     author: { username: string; avatar: string; title: string; school: School | null; moderator: boolean } | null;
   }[];
 };
-export type Mail = { id: number; sent: boolean; fromGame: boolean; other: string | null; subject: string; at: string; read: boolean };
+export type Mail = { id: number; sent: boolean; fromGame: boolean; other: string | null; subject: string; at: string; read: boolean; archived: boolean };
 export type Mailbox = { messages: Mail[]; page: number; pages: number; blocked: string[] };
 export type PressItem = {
   id: number;

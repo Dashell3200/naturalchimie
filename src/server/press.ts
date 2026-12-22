@@ -12,6 +12,7 @@ import { change, type AsPlayer, type Player } from "./wallet.ts";
 const MAX_DRAFTS = 20;
 /** Annonces montrées le même jour. Les autres attendent leur tour. */
 const ADS_SHOWN = 8;
+const ARCHIVES_KEPT = 60;
 const FROM = "Guildian Express";
 
 type Press = {
@@ -70,6 +71,10 @@ export const readAds = async (tx: Tx, day: string) =>
      WHERE kind = 'ad' AND status = 'published' AND published_on <= $1::date AND published_on + days > $1::date ORDER BY published_on DESC, press.id DESC`,
     [day],
   )).rows.map(({ id, body, author, school_class }) => ({ id, body, author, className: school_class }));
+
+/** Jours des derniers numéros, du plus récent au plus ancien. */
+export const readArchives = async (tx: Tx) =>
+  (await tx.query<{ day: string }>("SELECT day::text FROM editions ORDER BY editions.day DESC LIMIT $1", [ARCHIVES_KEPT])).rows.map((r) => r.day);
 
 /** Article à la une. Faute de nouveauté, le dernier paru y reste. */
 export async function readFrontPage(tx: Tx, day: string) {

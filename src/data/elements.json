@@ -4,202 +4,231 @@
   "name": "Potion verte",
   "description": "Un élément alchimique des plus courants. Valeur : 1 point.",
   "weight": 110,
-  "price": 1
+  "price": 1,
+  "action": null
  },
  {
   "id": 1,
   "name": "Potion jaune",
   "description": "Un élément alchimique des plus courants. Valeur : 3 points.",
   "weight": 110,
-  "price": 1
+  "price": 1,
+  "action": null
  },
  {
   "id": 2,
   "name": "Potion orange",
   "description": "Un élément alchimique des plus courants. Valeur : 9 points.",
   "weight": 106,
-  "price": 1
+  "price": 1,
+  "action": null
  },
  {
   "id": 3,
   "name": "Potion violette",
   "description": "Un élément alchimique des plus courants. Valeur : 27 points.",
   "weight": 106,
-  "price": 2
+  "price": 2,
+  "action": null
  },
  {
   "id": 4,
   "name": "Feuille menthol",
   "description": "Premier élément alchimique complexe, la Feuille menthol n'est pas comestible en salade. Valeur : 81 points.",
   "weight": 104,
-  "price": 3
+  "price": 3,
+  "action": null
  },
  {
   "id": 5,
   "name": "Foloeil",
   "description": "Nos ancêtres pensaient que croiser le regard d'un Foloeil portait malheur à leur alchimie. On a prouvé depuis que c'était n'importe quoi. Valeur : 243 points.",
   "weight": 102,
-  "price": 5
+  "price": 5,
+  "action": null
  },
  {
   "id": 6,
   "name": "Cranos",
   "description": "Elément alchimique le plus macabre, le Cranos peut faire tourner de l'oeil les alchimistes les plus sensibles quand il apparaît. Valeur : 729 points.",
   "weight": 102,
-  "price": 6
+  "price": 6,
+  "action": null
  },
  {
   "id": 7,
   "name": "Flaum",
   "description": "Dernier élément standard, il est indispensable pour les recettes 100% bio. Valeur : 2187 points.",
   "weight": 100,
-  "price": 8
+  "price": 8,
+  "action": null
  },
  {
   "id": 8,
   "name": "Oxyde",
   "description": "Le premier élément métallique. Valeur : 6561 points.",
   "weight": 95,
-  "price": 15
+  "price": 15,
+  "action": null
  },
  {
   "id": 9,
   "name": "Couivre",
   "description": "Le second élément métallique. Valeur : 19683 points.",
   "weight": 95,
-  "price": 25
+  "price": 25,
+  "action": null
  },
  {
   "id": 10,
   "name": "Mercurule",
   "description": "Le 3e élément métallique. Valeur : 59049 points.",
   "weight": 90,
-  "price": 80
+  "price": 80,
+  "action": null
  },
  {
   "id": 11,
   "name": "Pépite d'or",
   "description": "Le dernier élément métallique. Valeur : 177147 points.",
   "weight": 80,
-  "price": 180
+  "price": 180,
+  "action": null
  },
  {
   "id": 12,
   "name": "Rosée",
   "description": "Premier élément de l'eau. Valeur : 6561 points.",
   "weight": 95,
-  "price": 25
+  "price": 25,
+  "action": null
  },
  {
   "id": 13,
   "name": "Valvéole",
   "description": "Second élément de l'eau. Valeur : 19683 points.",
   "weight": 95,
-  "price": 40
+  "price": 40,
+  "action": null
  },
  {
   "id": 14,
   "name": "Torrentine",
   "description": "3e élément de l'eau. Valeur : 59049 points.",
   "weight": 90,
-  "price": 110
+  "price": 110,
+  "action": null
  },
  {
   "id": 15,
   "name": "Abyssonne",
   "description": "4e et dernier élément de l'eau. Très rare ! Valeur : 177147 points.",
   "weight": 75,
-  "price": 260
+  "price": 260,
+  "action": null
  },
  {
   "id": 16,
   "name": "Charbonide",
   "description": "Le premier élément du feu. Valeur : 6561 points.",
   "weight": 95,
-  "price": 25
+  "price": 25,
+  "action": null
  },
  {
   "id": 17,
   "name": "Etincelle",
   "description": "Le deuxième élément du feu. Valeur : 19683 points.",
   "weight": 95,
-  "price": 40
+  "price": 40,
+  "action": null
  },
  {
   "id": 18,
   "name": "Pyropâte",
   "description": "Le 3e élément du feu. Valeur : 59049 points.",
   "weight": 90,
-  "price": 110
+  "price": 110,
+  "action": null
  },
  {
   "id": 19,
   "name": "Magma",
   "description": "Le dernier élément du feu. Très rare ! Valeur : 177147 points.",
   "weight": 75,
-  "price": 260
+  "price": 260,
+  "action": null
  },
  {
   "id": 20,
   "name": "Glaise",
   "description": "Le premier élément de la terre. Valeur : 6561 points.",
   "weight": 95,
-  "price": 25
+  "price": 25,
+  "action": null
  },
  {
   "id": 21,
   "name": "Géole",
   "description": "Le second élément de la terre. Valeur : 19683 points.",
   "weight": 95,
-  "price": 40
+  "price": 40,
+  "action": null
  },
  {
   "id": 22,
   "name": "Ancestrasse",
   "description": "Le 3e élément de la terre. Valeur : 59049 points.",
   "weight": 90,
-  "price": 110
+  "price": 110,
+  "action": null
  },
  {
   "id": 23,
   "name": "Primoterre",
   "description": "Le 4e et dernier élément de la terre. Très rare ! Valeur : 177147 points.",
   "weight": 75,
-  "price": 260
+  "price": 260,
+  "action": null
  },
  {
   "id": 24,
   "name": "Bout de souffle",
   "description": "Le premier élément du vent. Valeur : 6561 points.",
   "weight": 95,
-  "price": 25
+  "price": 25,
+  "action": null
  },
  {
   "id": 25,
   "name": "Slamine",
   "description": "Le deuxième élément du vent. Valeur : 19683 points.",
   "weight": 95,
-  "price": 40
+  "price": 40,
+  "action": null
  },
  {
   "id": 26,
   "name": "Cyclonite",
   "description": "Le 3e élément du vent. Valeur : 59049 points.",
   "weight": 90,
-  "price": 110
+  "price": 110,
+  "action": null
  },
  {
   "id": 27,
   "name": "Coeur de vortex",
   "description": "Le dernier élément du vent. Très rare ! Valeur : 177147 points.",
   "weight": 75,
-  "price": 260
+  "price": 260,
+  "action": null
  },
  {
   "id": 28,
   "name": "Chronium",
   "description": "Element alchimique ultime, le Chronium est extrêmement rare. Il peut être brisé en 2 éléments élémentaires de rang 12. Valeur : 177147 points.",
   "weight": 70,
-  "price": 1000
+  "price": 1000,
+  "action": "kexplode"
  }
 ]

@@ -3,7 +3,7 @@ import { pickWeighted } from "../engine/rng.ts";
 import type { Mode } from "../engine/modes.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
-import { openPlaces, placeName } from "./places.ts";
+import { findPlace, openPlaces, placeName } from "./places.ts";
 import { dayNumber } from "./race.ts";
 import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
 import { seeded } from "./seeded.ts";
@@ -18,6 +18,8 @@ const REPUTATION_WON = [30, 20, 10, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2];
 export const REPUTATION_BONUS = 1.3;
 export const PRICE_FACTOR = 0.85;
 const TOP_SHOWN = 10;
+/** Data.OLD_CUP_WEEKS. */
+const OLD_WEEKS = 8;
 /** Titre « Top Ten de son école ». */
 const SCHOOL_TOP = 10;
 /** Compteurs des premiers de la semaine, pour chaque mode de jeu. */
@@ -32,11 +34,11 @@ export type Trophy = keyof typeof TROPHIES;
 const TROPHY_IDS = Object.keys(TROPHIES) as Trophy[];
 type Winners = Partial<Record<Trophy, School>>;
 
-/** Une semaine commence le dimanche à minuit, heure de Paris, comme dans le jeu d'origine. */
-const FIRST_SUNDAY = 3; // le 4 janvier 1970
-export const cupWeek = (date = new Date()) => Math.floor((dayNumber(date) - FIRST_SUNDAY) / 7);
+/** Une semaine va du lundi au dimanche, heure de Paris, comme le disent le commissaire de la coupe et le journal d'origine. */
+const FIRST_MONDAY = 4; // le 5 janvier 1970
+export const cupWeek = (date = new Date()) => Math.floor((dayNumber(date) - FIRST_MONDAY) / 7);
 /** Premier jour d'une semaine, comme « 2026-12-20 ». */
-export const weekStart = (week: number) => new Date((week * 7 + FIRST_SUNDAY) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+export const weekStart = (week: number) => new Date((week * 7 + FIRST_MONDAY) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 const dayBefore = (day: string) => new Date(Date.parse(day) - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
@@ -47,10 +49,15 @@ export const cupPlace = (week = cupWeek()) => candidates[pickWeighted(seeded(`cu
 export function cupBlocker(player: Player): string | null {
   if (player.school === "gu") return "Rejoignez une école pour participer à la coupe.";
   if (player.grade < CUP_GRADE) return `La coupe est ouverte à partir du niveau ${CUP_GRADE}.`;
-  return player.left_school_week === cupWeek() ? "Vous avez quitté votre école cette semaine : vous jouerez pour la nouvelle dès dimanche." : null;
+  return player.left_school_week === cupWeek() ? "Vous avez quitté votre école cette semaine : vous jouerez pour la nouvelle dès lundi." : null;
 }
 /** Une quête en cours sur place change la partie : elle ne compte pas pour la coupe. */
 export const isCupPlay = (player: Player, hasQuest: boolean) => !hasQuest && player.place_id === cupPlace() && cupBlocker(player) === null;
+
+/** Ce joueur pourrait participer à la coupe de la semaine, et ne l'a pas encore fait. */
+export const missedCup = async (tx: Tx, player: Player): Promise<boolean> =>
+  cupBlocker(player) === null &&
+  !(await tx.query("SELECT 1 FROM plays WHERE user_id = $1 AND cup_week = $2 AND status = 'finished' LIMIT 1", [player.user_id, cupWeek()])).rowCount;
 
 type Score = { user_id: number; username: string; school: School; score: number };
 const readScores = async (tx: Tx, week: number): Promise<Score[]> =>
@@ -93,6 +100,8 @@ export async function settleCup(tx: Tx): Promise<void> {
     "SELECT week FROM (SELECT DISTINCT cup_week AS week FROM plays WHERE cup_week < $1 UNION SELECT $1) AS weeks WHERE week NOT IN (SELECT week FROM cups) ORDER BY week",
     [last],
   );
+  // Chouettex pourra de nouveau relancer les absents.
+  await tx.query("DELETE FROM belongings WHERE item = 'cupmp'");
   for (const { week } of rows) {
     const scores = await readScores(tx, week);
     const points = standings(scores);
@@ -123,6 +132,20 @@ export async function cupPerks(tx: Tx, { school, grade }: Pick<Player, "school" 
   return new Set(TROPHY_IDS.filter((t) => winners[t] === school));
 }
 
+/** Résultats des dernières semaines, de la plus récente à la plus ancienne. */
+export async function pastCups(tx: Tx, before: string) {
+  await settleCup(tx);
+  const { rows } = await tx.query<{ week: number; place_id: string; winners: Winners }>("SELECT * FROM cups WHERE week = ANY($1) AND winners <> '{}' ORDER BY week DESC", [
+    Array.from({ length: OLD_WEEKS }, (_, i) => cupWeek(new Date(`${before}T12:00:00Z`)) - 1 - i),
+  ]);
+  return rows.map(({ week, place_id, winners }) => ({
+    /** Jour des résultats, un lundi. */
+    day: weekStart(week + 1),
+    place: placeName(place_id),
+    winners: TROPHY_IDS.map((id) => ({ trophy: TROPHIES[id].name, school: winners[id] ? SCHOOLS[winners[id]] : null })),
+  }));
+}
+
 /** La coupe telle que le journal la montre. */
 export async function describeCup(tx: Tx, player: Player) {
   const week = cupWeek();
@@ -130,8 +153,8 @@ export async function describeCup(tx: Tx, player: Player) {
   const scores = await readScores(tx, week);
   const points = standings(scores);
   return {
-    place: { id: cupPlace(week), name: placeName(cupPlace(week)) },
-    /** Dernier jour, un samedi. */
+    place: { id: cupPlace(week), name: placeName(cupPlace(week)), position: findPlace(cupPlace(week)).position },
+    /** Dernier jour, un dimanche. */
     until: dayBefore(weekStart(week + 1)),
     blocked: cupBlocker(player),
     mine: scores.find((s) => s.user_id === player.user_id)?.score ?? null,

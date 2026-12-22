@@ -10,13 +10,12 @@ type Tag = { name: string; attributes: Record<string, string>; children: Tag[]; 
 const SCHOOLS = ["gu", "ap", "jz", "gm", "sk"];
 
 /**
- * Dialogues laissés de côté. Ils ouvrent des fonctions absentes de ce remake (messagerie, journal, coupe,
- * troc), servaient à la version d'essai ou aux tests, ou doublent un bouton de l'écran du chaudron.
+ * Dialogues laissés de côté. Ils servaient à la version d'essai ou aux tests, annonçaient un numéro offert du journal,
+ * gratuit ici, ou doublent un bouton de la page.
  */
-const UNUSED = new Set([
-  "begin0-3", "callChx", "callnbrq", "callnbtp", "cupcall", "helpChx", "nbrq", "newMsg", "newsChx", "no_aparmy_reput", "nrank",
-  "qpumpkintroc", "schoolCup", "testPnj", "keeper_buy", "keeper_cant_buy", "keeper_help",
-]);
+const UNUSED = new Set(["begin0-3", "callChx", "newsChx", "no_aparmy_reput", "testPnj", "keeper_buy", "keeper_cant_buy", "keeper_help"]);
+/** Visites que le serveur d'origine déclenchait lui-même : elles attendent ici un souvenir du joueur, qu'elles effacent. */
+const TRIGGERS: Record<string, string> = { newMsg: "newmsg", helpChx: "tired" };
 
 /** Fins de dialogue où le joueur n'a pas fait ce qu'on attendait de lui : la quête n'avance pas. */
 const FAILED_ENDINGS = new Set(["mitecd:nocock", "siflec:imp"]);
@@ -153,7 +152,7 @@ export function convertStory(source: string, known: Known) {
   // --- Dialogues ---
   const link = (url: string | undefined): string | undefined => {
     if (!url || ["/act", "/user/subscribe"].includes(url)) return undefined;
-    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave", "/act/xmasGift": "photo", "/act/xmasPicts": "album", "/gf/wheel": "wheel", "/gf/friends": "sponsored", "/gf/infos": "sponsored" };
+    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave", "/act/xmasGift": "photo", "/act/xmasPicts": "album", "/gf/wheel": "wheel", "/gf/friends": "sponsored", "/gf/infos": "sponsored", "/msg": "messages", "/act/htp": "recall", "/act/do?a=helpChx": "tonic" };
     const cut = /^\/act\/do\?a=hair&c=(\d)$/.exec(url.replace("&amp;", "&"));
     if (cut) return `hair:${cut[1]}`;
     if (known[url]) return known[url];
@@ -175,6 +174,7 @@ export function convertStory(source: string, known: Known) {
       const linkIds = new Set(linkTags.map((a) => a.attributes.id));
       check(phaseIds.has("begin") && phaseIds.size === phaseTags.length && linkIds.size === linkTags.length, `dialogue invalide : ${id}`);
 
+      const trigger = TRIGGERS[id];
       const phases = Object.fromEntries(phaseTags.map(({ attributes: p, text }) => {
         for (const name of Object.keys(p)) check(DIALOG_ATTRIBUTES.has(name), `effet inconnu : ${id} ${name}`);
         const next = (p.next ?? "").split(":").filter(Boolean);
@@ -195,7 +195,7 @@ export function convertStory(source: string, known: Known) {
           questGive: items(p.qgive),
           questTake: items(p.qtake),
           effects: p.effect?.split(":").map((e) => reference(known.effects, e)!),
-          noEffects: p.noeffect?.split(":").map((e) => reference(known.effects, e)!),
+          noEffects: trigger && p.id === "begin" ? [trigger] : p.noeffect?.split(":").map((e) => reference(known.effects, e)!),
           collection: reference(known.collections, p.collection),
           noCollection: reference(known.collections, p.nocollection),
           recipe: reference(known.recipes, p.recipe),
@@ -216,8 +216,8 @@ export function convertStory(source: string, known: Known) {
         // Katarina n'a de dessin que sur la page de la roue.
         look: d.gfx || (id === "wheel" ? "kat" : ""),
         kind: folder === "dialogs/quest" ? "quest" : folder === "dialogs/cauldron" ? "cauldron" : "open",
-        condition: d.cond ?? null,
-        auto: d.auto === "1",
+        condition: trigger ? `fx(${trigger})` : d.cond ?? null,
+        auto: d.auto === "1" || trigger !== undefined,
         phases,
         links,
       };

@@ -10,7 +10,7 @@ import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
-import { trocDeals, trocPlace, type Deal } from "./troc.ts";
+import { PUMPKIN_DEAL, trocDeals, trocPlace, type Deal } from "./troc.ts";
 import { count } from "./titles.ts";
 import { addPocket, change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
 
@@ -115,6 +115,11 @@ const isHere = (m: Merchant, player: Player) => [null, player.place_id].includes
 const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
   id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null, image: null,
 });
+/** L'archive ne montre l'échange de courges que pendant la fête, à ceux qui en ont pris l'apparence. */
+const pumpkinProduct: Product = {
+  ...dealProduct(PUMPKIN_DEAL),
+  visible: parseCondition(readData<RawMerchant[]>("merchants").find((m) => m.id === TROC)!.products.find((p) => p.id === PUMPKIN_DEAL.id)!.visible!),
+};
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
 
@@ -145,7 +150,7 @@ async function openShop(tx: Tx, player: Player, id: string) {
     };
   };
   const discount = (await cupPerks(tx, player)).has("total") ? PRICE_FACTOR : 1;
-  const products = (id === TROC ? trocDeals().map(dealProduct) : merchant.products)
+  const products = (id === TROC ? [...trocDeals().map(dealProduct), pumpkinProduct] : merchant.products)
     .filter((p) => isTrue(p.visible, facts))
     .map((p) => ({ product: { ...p, gold: Math.ceil(p.gold * discount) }, ...state(p) }));
   return { merchant, products };
@@ -168,7 +173,7 @@ async function showShop(tx: Tx, player: Player, id: string) {
       id: p.id,
       item: p.item,
       image: p.image,
-      wants: p.wants && { ...p.wants, stock: items[p.wants.item] ?? 0 },
+      wants: p.wants && p.wants.map((w) => ({ ...w, stock: items[w.item] ?? 0 })),
       name: p.name,
       description: p.description,
       tokens: p.tokens,
@@ -233,7 +238,7 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
       if (left !== null && quantity > left) throw new HttpError(409, "Il n'y en a plus pour aujourd'hui. Revenez demain !");
       const cause = `shop:${id}:${product.id}`;
       await change(tx, player.user_id, { tokens: -product.tokens * quantity, gold: -product.gold * quantity }, cause);
-      if (product.wants) await change(tx, player.user_id, { [product.wants.item]: -product.wants.quantity }, cause);
+      if (product.wants) await change(tx, player.user_id, Object.fromEntries(product.wants.map((w) => [w.item, -w.quantity])), cause);
       const received = await deliver(tx, player, product, quantity, cause);
       await tx.query(
         `INSERT INTO purchases (user_id, merchant, product, day, quantity) VALUES ($1, $2, $3, (now() AT TIME ZONE 'Europe/Paris')::date, $4)

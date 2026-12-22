@@ -70,6 +70,8 @@ export type Facts = {
   /** Personnage du portrait, changé par certaines recettes. */
   family: number;
   season: string | null;
+  /** Jour de la semaine à Paris, de 0 pour dimanche à 6. */
+  weekday: number;
   /** Le Poum Noël n'a pas encore photographié cette apparence. */
   photo: boolean;
 };
@@ -99,6 +101,7 @@ const TESTS: Record<string, (facts: Facts, ...args: string[]) => boolean> = {
   // Seul le personnage (partie 0) est testé dans les données.
   hasavatar: (f, part, value) => part === "0" && f.family === Number(value),
   worldmod: (f, season) => f.season === season,
+  weekday: (f, day) => f.weekday === Number(day),
   numname: (f) => /\d$/.test(f.username),
   xmasface: (f) => f.photo,
   // Lieux jamais ouverts et version d'essai.

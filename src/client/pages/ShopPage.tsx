@@ -27,7 +27,7 @@ type Offer = {
 
 function productOffer(p: Product, shop: Shop): Offer {
   const blocked = p.owned ? "Déjà à vous." : p.locked ?? (p.left === 0 ? "Épuisé pour aujourd'hui." : null);
-  const missing = p.wants ? p.wants.quantity > p.wants.stock : p.tokens > shop.tokens || p.gold > shop.gold;
+  const missing = p.wants ? p.wants.some((w) => w.quantity > w.stock) : p.tokens > shop.tokens || p.gold > shop.gold;
   return {
     id: p.id,
     name: p.name,
@@ -120,7 +120,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
             <div className="bill">
               {offer.max > 1 && <label>Quantité : <input type="number" min={1} max={offer.max} value={wanted} onChange={(e) => setWanted(e.target.value)} /></label>}
               <span>Prix : {offer.wants
-                ? <span className="wanted">{offer.wants.quantity} × <ItemIcon id={offer.wants.item} /> (vous en avez {offer.wants.stock})</span>
+                ? offer.wants.map((w) => <span key={w.item} className="wanted">{w.quantity} × <ItemIcon id={w.item} /> (vous en avez {w.stock}) </span>)
                 : <Price tokens={offer.tokens * quantity} gold={offer.gold * quantity} />}</span>
               {offer.lot > 1 && <span>pour {offer.lot * quantity}</span>}
             </div>
@@ -152,7 +152,7 @@ function Shelf({ offers, selected, onSelect }: { offers: Offer[]; selected: stri
             <button className={o.soldOut ? "product sold-out" : "product"} title={o.name} aria-label={o.name} aria-pressed={o.id === selected} onClick={() => onSelect(o.id)}>
               {o.picture}
               {o.lot > 1 && <b>{o.lot}</b>}
-              {o.wants ? <span className="price">{o.wants.quantity} × {itemInfo(o.wants.item).name}</span> : <Price tokens={o.tokens} gold={o.gold} />}
+              {o.wants ? <span className="price">{o.wants.length > 1 ? "Des courges" : `${o.wants[0].quantity} × ${itemInfo(o.wants[0].item).name}`}</span> : <Price tokens={o.tokens} gold={o.gold} />}
               {o.stock && <small>{o.stock}</small>}
             </button>
           </li>

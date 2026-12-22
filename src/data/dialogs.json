@@ -382,6 +382,109 @@
   }
  },
  {
+  "id": "callnbrq",
+  "place": null,
+  "name": "Rappel Chouettex quetes",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(nbrq)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Vous avez un message spécial d'Altus ! Je vous le lis :",
+    "frame": "start",
+    "next": [
+     "lis"
+    ]
+   },
+   "lis": {
+    "text": "Oui c'est Altus. Dis donc, tu sembles un peu perdu avec cette quête. Tu as commencé il y a moment.",
+    "next": [
+     "how"
+    ]
+   },
+   "how": {
+    "text": "Si tu ne sais plus ce que tu dois faire, tu as ton parchemin de quête à gauche, sous ton personnage.",
+    "next": [
+     "clic"
+    ]
+   },
+   "clic": {
+    "text": "Clique sur le parchemin pour voir le récapitulatif de ta quête, il y a tous les détails.",
+    "next": [
+     "map"
+    ]
+   },
+   "map": {
+    "text": "N'oublie pas que tu peux aussi changer de lieu avec le bouton Se déplacer. Bonne chance, et reviens me voir dès que tu as finis !",
+    "noEffects": [
+     "nbrq"
+    ]
+   }
+  },
+  "links": {}
+ },
+ {
+  "id": "callnbtp",
+  "place": null,
+  "name": "Rappel Chouettex quetes",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(nbtp)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Altus m'a demandé de venir vous chercher. Suivez-moi !",
+    "frame": "start",
+    "go": "recall"
+   }
+  },
+  "links": {}
+ },
+ {
+  "id": "cupcall",
+  "place": null,
+  "name": "Rappel Coupe des écoles",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "grade(,4)+!fx(ncupmp)+!fx(cupmp)+!fx(cupdon)+weekday(4)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Vous avez un message spécial de la guilde des alchimistes !",
+    "frame": "start",
+    "next": [
+     "lis"
+    ]
+   },
+   "lis": {
+    "text": "Rouh ! Je vous le lis : Hum... brum brum.",
+    "next": [
+     "msg"
+    ]
+   },
+   "msg": {
+    "text": "Cher alchimiste, vous n'apparaissez pas sur nos listings de la coupe de écoles alors que la semaine est déjà bien avancée !",
+    "next": [
+     "msgb"
+    ]
+   },
+   "msgb": {
+    "text": "N'oubliez pas de participer à la Coupe pour la gloire de votre école (et pour gagner des bonus). Pour cela, il suffit de vous rendre sur le lieu de la Coupe, il est indiqué sur votre carte et dans le Guildian Express. Bonne chance à vous !",
+    "next": [
+     "msgc"
+    ]
+   },
+   "msgc": {
+    "text": "Rouh ! Voilà. Bonne journée.",
+    "effects": [
+     "cupmp"
+    ]
+   }
+  },
+  "links": {}
+ },
+ {
   "id": "gfCall",
   "place": null,
   "name": "info new COC",
@@ -783,6 +886,37 @@
   }
  },
  {
+  "id": "helpChx",
+  "place": null,
+  "name": "Aide Chouettex",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(tired)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Rouuh ! Tu sembles épuisé, jeune alchimiste !",
+    "frame": "start",
+    "next": [
+     "oui"
+    ],
+    "noEffects": [
+     "tired"
+    ]
+   },
+   "oui": {
+    "text": "La société Chouettex est heureuse de t'offrir cette Potion de vigueur pour te remettre d'aplomb ! N'oublie pas de passer chez Chouettex pour profiter de tous nos chouettes services ! Rouhh !",
+    "go": "tonic"
+   }
+  },
+  "links": {
+   "oui": {
+    "text": "Je suis sur les rotules ! Je ne peux pas faire un peu de plus !",
+    "to": "oui"
+   }
+  }
+ },
+ {
   "id": "kirvie",
   "place": "kirvie",
   "name": "Gardien du donjon",
@@ -1167,6 +1301,62 @@
   }
  },
  {
+  "id": "nbrq",
+  "place": "grenie",
+  "name": "Altus l'alchimiste rappel",
+  "look": "gualtus",
+  "kind": "open",
+  "condition": "fx(nblq)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Ah, te voilà ! Il y a plein de quêtes à faire et tu es parti sans en choisir une.",
+    "frame": "happy",
+    "next": [
+     "quest"
+    ]
+   },
+   "quest": {
+    "text": "Voilà la liste, choisi une quête et lance toi dans ta formation d'alchimiste ! Si tu veux la relire, viens me parler en cliquant le bouton Altus l'alchimiste à droite.",
+    "quests": "altus",
+    "noEffects": [
+     "nblq"
+    ]
+   }
+  },
+  "links": {}
+ },
+ {
+  "id": "newMsg",
+  "place": null,
+  "name": "Nouveau message !",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(newmsg)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Rrrroouhh ! Vous avez du courrier !",
+    "frame": "start",
+    "next": [
+     "ok"
+    ],
+    "noEffects": [
+     "newmsg"
+    ]
+   }
+  },
+  "links": {
+   "end": {
+    "text": "Ok, merci pour l'info."
+   },
+   "ok": {
+    "text": "Lire le message.",
+    "go": "messages"
+   }
+  }
+ },
+ {
   "id": "nowaymonster",
   "place": "jzboy",
   "name": "",
@@ -1204,6 +1394,49 @@
     "to": "trad"
    }
   }
+ },
+ {
+  "id": "nrank",
+  "place": null,
+  "name": "Nouveau rang",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(nrank)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Vous avez un message spécial de la guilde des alchimistes !",
+    "frame": "start",
+    "next": [
+     "lis"
+    ]
+   },
+   "lis": {
+    "text": "Rouh ! Je vous le lis : Hum... brum brum.",
+    "next": [
+     "msg"
+    ]
+   },
+   "msg": {
+    "text": "Félicitations vous venez de gagner un rang en transmutation, votre maîtrise des chaudrons a augmenté !",
+    "next": [
+     "msgb"
+    ]
+   },
+   "msgb": {
+    "text": "N'oubliez pas que la Guilde récompense les meilleurs transmuteurs au palais de Stime Pounk, avec des recettes et des objets exclusifs ! Votre succès vous permet d'accéder à de nouveaux articles. A bientôt au palais. Signé : La Guilde des alchimistes",
+    "next": [
+     "msgc"
+    ]
+   },
+   "msgc": {
+    "text": "Rouh ! Voilà. Bonne journée.",
+    "noEffects": [
+     "nrank"
+    ]
+   }
+  },
+  "links": {}
  },
  {
   "id": "po2",
@@ -4939,6 +5172,111 @@
   }
  },
  {
+  "id": "qpumpkintroc",
+  "place": null,
+  "name": "Parler au Troc Trotteur",
+  "look": "gutroc",
+  "kind": "open",
+  "condition": "worldmod(halow)",
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Bonjour, et bonne fête des courgesprits !",
+    "frame": "happy",
+    "next": [
+     "offera",
+     "offerb",
+     "exit"
+    ]
+   },
+   "offerb": {
+    "text": "Eh bien, je propose un troc spécial pendant la fête des courgesprits. Il y a des affaires à faire pendant cette période ! Mais attention, il est réservé aux maîtres des courges.",
+    "frame": "normal",
+    "next": [
+     "master"
+    ]
+   },
+   "master": {
+    "text": "Hum... Voilà typiquement le genre de question qu'un maître des courges n'aurait pas besoin de poser.",
+    "frame": "angry",
+    "next": [
+     "shop"
+    ]
+   },
+   "shop": {
+    "text": "Lorsque tu auras trouvé la réponse à cette question, l'offre spéciale sera visible dans ma boutique. Ne traîne pas, l'offre est valable uniquement pendant la fête des courgesprits !",
+    "frame": "happy"
+   },
+   "offera": {
+    "text": "Je propose un troc spécial pendant la fête des courgesprits, réservé aux maîtres des courges. Et tu sembles correspondre parfaitement à un véritable maître des courges, on dirait.",
+    "frame": "normal",
+    "next": [
+     "mok"
+    ]
+   },
+   "mok": {
+    "text": "Seuls les alchimistes les plus endurcis dans la collecte des courgesprits finissent avec une tête pareille ! Pas de doute, tu peux m'aider et profiter de mon offre spéciale !",
+    "frame": "happy",
+    "next": [
+     "what"
+    ]
+   },
+   "what": {
+    "text": "Je profite de la fête pour faire des stocks de courgesprits... J'échange donc aux maîtres des courges une chouette d'or contre leur stock de courges.",
+    "frame": "normal",
+    "next": [
+     "chouet"
+    ]
+   },
+   "chouet": {
+    "text": "Ah ah ! C'est que dans d'autres royaumes on fête aussi les courges ! On fait un trou dedans, on leur vide la tête et on met une bougie à l'intérieur. Je fais de l'import-export, en somme. Je profite des courges d'ici pour alimenter les traditions de là-bas.",
+    "frame": "happy",
+    "next": [
+     "argl"
+    ]
+   },
+   "argl": {
+    "text": "Pour les coeurs sensibles, je peux proposer un troc de 3 potions vertes contre une feuille menthol... Garanti sans douleur et sans intérêt.",
+    "frame": "angry"
+   }
+  },
+  "links": {
+   "exit": {
+    "text": "Au revoir."
+   },
+   "offera": {
+    "text": "Dites, j'ai vu dans le journal une histoire d'offre spéciale. Qu'est-ce que c'est ?",
+    "condition": "hasavatar(0,8)|hasavatar(0,9)|hasavatar(0,10)",
+    "to": "offera"
+   },
+   "offerb": {
+    "text": "Dites, j'ai vu dans le journal une histoire d'offre spéciale. Qu'est-ce que c'est ?",
+    "condition": "!(hasavatar(0,8)|hasavatar(0,9)|hasavatar(0,10))",
+    "to": "offerb"
+   },
+   "master": {
+    "text": "Ah ah oui, très bien. Mais euh... Comment être un maître des courges ?",
+    "to": "master"
+   },
+   "mok": {
+    "text": "Ah ? Qu'est-ce qui vous fait dire ça ?",
+    "to": "mok"
+   },
+   "what": {
+    "text": "Chouette ! Et c'est quoi cette offre, concrètement ?",
+    "to": "what"
+   },
+   "chouet": {
+    "text": "Oh, une chouette d'or ! Mais que voulez-vous faire de toutes ces courgesprits ?",
+    "to": "chouet"
+   },
+   "argl": {
+    "text": "Beuh. C'est... C'est ignoble...",
+    "to": "argl"
+   }
+  }
+ },
+ {
   "id": "qrhesus",
   "place": "jzcata",
   "name": "Rhésus",
@@ -8118,6 +8456,179 @@
    "casse": {
     "text": "Des machins casse-pieds?",
     "to": "casse"
+   }
+  }
+ },
+ {
+  "id": "schoolCup",
+  "place": null,
+  "name": "Coupe des écoles",
+  "look": "gucup",
+  "kind": "open",
+  "condition": null,
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Bienvenue sur le lieu de la Coupe des écoles. Je suis le commissaire de la Coupe. Que désires-tu ?",
+    "frame": "normal2",
+    "next": [
+     "what",
+     "part",
+     "nopart"
+    ]
+   },
+   "what": {
+    "text": "Tu ne connais pas la Coupe des écoles !? C'est la compétition alchimique la plus célèbre ! Tout le monde achète le journal pour suivre les résultats.",
+    "frame": "angry",
+    "next": [
+     "quest"
+    ]
+   },
+   "quest": {
+    "text": "Qu'est-ce que tu veux savoir ?",
+    "frame": "normal",
+    "next": [
+     "ct",
+     "ou",
+     "qd",
+     "afro",
+     "sv",
+     "gg",
+     "nopart",
+     "part"
+    ]
+   },
+   "ct": {
+    "text": "C'est simple, il suffit de jouer des alchimies ici, dans le lieu où se déroule la Coupe des écoles. Tous les alchimistes de niveau 4 ou plus peuvent participer. Leurs scores sont enregistrés automatiquement pour la Coupe, si tu n'as pas de quête en cours ici.",
+    "frame": "normal1",
+    "next": [
+     "ctb"
+    ]
+   },
+   "ctb": {
+    "text": "Ah ! Un détail important : les objets magiques sont toujours autorisés pendant la Coupe. Si tu veux être compétitif, je te conseille d'avoir quelques emplacements dans ta ceinture d'alchimiste. Et de penser à créer des objets magiques avant de jouer !",
+    "frame": "happy",
+    "next": [
+     "quest"
+    ]
+   },
+   "ou": {
+    "text": "La Coupe change de lieu chaque semaine. Tu peux voir où elle se déroule sur ta carte. Sinon, c'est indiqué dans le Guildian Express. Actuellement, c'est ici !",
+    "frame": "normal",
+    "next": [
+     "quest"
+    ]
+   },
+   "qd": {
+    "text": "La Coupe dure toujours une semaine, du lundi au dimanche. Un nouveau lieu est désigné chaque lundi par la Guilde.",
+    "frame": "normal2",
+    "next": [
+     "quest"
+    ]
+   },
+   "sv": {
+    "text": "Il y a toujours une pleine page sur la Coupe des écoles dans le Guildian Express. Tu n'as qu'à acheter le journal pour avoir toutes les infos.",
+    "frame": "angry",
+    "next": [
+     "quest"
+    ]
+   },
+   "gg": {
+    "text": "Tous les dimanches à minuit, les coupes sont remises aux meilleures écoles ! Il existe 3 coupes différentes, et à chacune d'elle correspond un avantage pour les membres de l'école, qui dure toute la semaine à venir.",
+    "frame": "normal",
+    "next": [
+     "gg2"
+    ]
+   },
+   "gg2": {
+    "text": "Il y a la Coupe des écoles qui fait gagner 1 point de déplacement supplémentaire. La Coupe des supers balèzes qui donne un bonus de réputation pour chaque partie jouée, et enfin la Coupe des gros tas de points qui donne une réduction dans toutes les boutiques du royaume !",
+    "frame": "normal2",
+    "next": [
+     "gg3"
+    ]
+   },
+   "gg3": {
+    "text": "En plus, les meilleurs alchimistes de chaque école gagnent pas mal de réputation chaque semaine.",
+    "frame": "normal3",
+    "next": [
+     "quest"
+    ]
+   },
+   "part": {
+    "text": "Il te suffit de jouer tes alchimies ici. Ton meilleur score de la semaine sera comptabilisé pour les résultats de ton école.",
+    "frame": "happy"
+   },
+   "nopart": {
+    "text": "Malheureusement, tu sembles un peu jeune pour l'instant. La Coupe des écoles est ouverte à tous les alchimistes de niveau 4 ou supérieur.",
+    "frame": "angry"
+   },
+   "afro": {
+    "text": "Mais bien sûr je suis sympa ! C'est cet uniforme de la guilde qui me donne un air méchant ! J'y peux rien moi !",
+    "frame": "angry",
+    "next": [
+     "win"
+    ]
+   },
+   "win": {
+    "text": "Quand j'ai été embauché, tous les uniformes sympas avaient déjà été pris... Il ne restait que celui-là. Je t'assure que depuis, c'est pas facile de draguer en boîte !",
+    "frame": "happy",
+    "next": [
+     "boite"
+    ]
+   },
+   "boite": {
+    "text": "Exactement ! Le bide total ! D'ailleurs, je compte lancer une pétition pour des uniformes plus faciles à assumer au quotidien. Je suis sûr que j'aurai beaucoup de signatures !",
+    "frame": "angry",
+    "next": [
+     "quest"
+    ]
+   }
+  },
+  "links": {
+   "end": {
+    "text": "Je vous laisse."
+   },
+   "what": {
+    "text": "La quoi ? La Coupe des écoles ? C'est quoi ?",
+    "to": "what"
+   },
+   "nopart": {
+    "text": "Je veux participer !",
+    "condition": "!grade(,4)",
+    "to": "nopart"
+   },
+   "part": {
+    "text": "Je veux participer !",
+    "condition": "grade(,4)",
+    "to": "part"
+   },
+   "ct": {
+    "text": "Comment on participe à la Coupe ?",
+    "to": "ct"
+   },
+   "ou": {
+    "text": "Ca se passe où ?",
+    "to": "ou"
+   },
+   "qd": {
+    "text": "La Coupe des écoles, c'est quand ?",
+    "to": "qd"
+   },
+   "afro": {
+    "text": "Vous faites flipper, mais en fait vous êtes plutôt sympa !",
+    "to": "afro"
+   },
+   "sv": {
+    "text": "Comment je peux suivre les résultats de mon école ?",
+    "to": "sv"
+   },
+   "gg": {
+    "text": "Et qu'est-ce qu 'on gagne, d'abord ?",
+    "to": "gg"
+   },
+   "boite": {
+    "text": "Ah ben j'imagine. Danser un slow avec une sorte de squelette démoniaque à cornes. Brrr...",
+    "to": "boite"
    }
   }
  },

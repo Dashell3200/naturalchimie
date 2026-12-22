@@ -49,7 +49,7 @@ export const people = readData<{ id: string; name: string; look: string; place: 
 /** L'archive ne nomme que ceux qui donnent des quêtes. Les autres portaient en titre le nom de travail du dialogue. */
 const OTHERS: [look: string, name: string][] = [
   ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],
-  ["guchx", "Chouettex"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"], ["guhair", "Oscar Surtouffe"],
+  ["guchx", "Chouettex"], ["gucup", "Commissaire de la Coupe"], ["gutroc", "Le Troc Trotteur"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"], ["guhair", "Oscar Surtouffe"],
   ["gusellagora", "La potion joyeuse"], ["jzarcheo", "Archéologue"], ["jzlesee", "Lésée Torniche"], ["jzmonster", "Monstre gardien"], ["jzmysta", "Contact louche"],
   ["jzpoumb", "Souvenirs du POUM"], ["jzrhesus", "Rhésus"], ["jzylas", "Ylasse"], ["skdaft", "Arun & Daworld"], ["kat", "Katarina"], ["sksellmedi", "Super Supérette"],
 ];

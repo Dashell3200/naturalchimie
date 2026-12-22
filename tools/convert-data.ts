@@ -42,6 +42,7 @@ const elements = load("elements.xml").elements.element.map((e: Node) => ({
   description: text(e),
   weight: int(e.weight),
   price: int(e.price),
+  action: e.action ?? null,
 }));
 elements.forEach((e: Node, i: number) => check(e.id === i, `élément ${i} manquant`));
 

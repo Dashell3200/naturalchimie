@@ -6,6 +6,7 @@ import { belongingImage, belongings } from "./belongings.ts";
 import { extraElement, goldenElements } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
+import { remindBeginner } from "./owl.ts";
 import { cupPerks, cupWeek, isCupPlay, REPUTATION_BONUS } from "./cup.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -215,6 +216,7 @@ export function registerPlays(
          WHERE (sender_id = $1 AND NOT sender_deleted) OR (recipient_id = $1 AND NOT recipient_deleted) ORDER BY m.id`,
       ),
       blocked: await one("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1"),
+      contacts: await one("SELECT username, added_at FROM contacts JOIN users ON id = contact_id WHERE user_id = $1 ORDER BY username"),
       press: await one("SELECT kind, title, body, days, status, refusal, published_on::text, created_at FROM press WHERE user_id = $1 ORDER BY id"),
       reports: await one("SELECT reason, created_at FROM reports WHERE reporter_id = $1 ORDER BY id"),
       ledger: await one("SELECT item, delta, cause, created_at FROM ledger WHERE user_id = $1 ORDER BY id"),
@@ -278,6 +280,7 @@ export function registerPlays(
     await prepareGrade(tx, userId);
     await countPlay(tx, userId, play, game, gains);
     await thankSponsor(tx, userId);
+    await remindBeginner(tx, player, (await currentQuest(tx, userId))?.quest.id ?? null);
     return tx.query<PlayRow>(
       // Une partie finie après la semaine de coupe arrive trop tard.
       `UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now(),

@@ -1,12 +1,17 @@
 import { deservesPhoto } from "./christmas.ts";
 import type { Facts } from "./conditions.ts";
+import { missedCup } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { wornFace } from "./face.ts";
+import { parisToday } from "./race.ts";
 import { readCurrentStep } from "./questSteps.ts";
 import { rankOf } from "./ranks.ts";
 import { readReputations } from "./schools.ts";
 import { currentSeason } from "./seasons.ts";
 import { readInventory, type Player } from "./wallet.ts";
+
+/** Chouettex relance les absents de la coupe le jeudi. */
+const CUP_REMINDER_DAY = 4;
 
 /** Lit tout ce que les conditions de l'archive peuvent demander sur un joueur. */
 export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
@@ -18,6 +23,9 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
     `SELECT username, (${wornFace("players")})[1] AS family FROM users JOIN players ON user_id = id WHERE id = $1`,
     id,
   );
+  const weekday = new Date(parisToday()).getUTCDay();
+  // « cupdon » : ce joueur n'a pas à être relancé pour la coupe. Vérifié seulement le jour du rappel.
+  const owned = [...belongings.rows.map((r) => r.item), ...(weekday === CUP_REMINDER_DAY && !(await missedCup(tx, player)) ? ["cupdon"] : [])];
   return {
     username: user.username,
     family: user.family,
@@ -26,12 +34,13 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
     gold: player.gold,
     tokens: player.tokens,
     reputations: await readReputations(tx, player.user_id),
-    belongings: new Set(belongings.rows.map((r) => r.item)),
+    belongings: new Set(owned),
     ranks: new Map(ranks.rows.map((r) => [r.category, rankOf(r.points).level])),
     items: await readInventory(tx, player.user_id),
     quests: new Set(quests.rows.map((r) => r.quest)),
     quest: await readCurrentStep(tx, player.user_id),
     season: currentSeason(),
+    weekday,
     photo: await deservesPhoto(tx, player),
   };
 }

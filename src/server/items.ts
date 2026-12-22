@@ -6,9 +6,9 @@ export const readData = <T>(name: string): T =>
 
 type ItemInfo = { id: string; name: string; price: number | null; inventory: boolean; cauldron: boolean; playable: boolean; action: string | null };
 
-export const elements = readData<{ id: number; name: string; weight: number; price: number }[]>("elements");
+export const elements = readData<{ id: number; name: string; weight: number; price: number; action: string | null }[]>("elements");
 const items = new Map<string, ItemInfo>(readData<ItemInfo[]>("objects").map((o) => [o.id, o]));
-for (const { id, name, price } of elements) items.set(`Elt(${id})`, { id: `Elt(${id})`, name, price, inventory: true, cauldron: true, playable: false, action: null });
+for (const { id, name, price, action } of elements) items.set(`Elt(${id})`, { id: `Elt(${id})`, name, price, inventory: true, cauldron: true, playable: false, action });
 
 export const itemInfo = (id: string): ItemInfo | undefined => items.get(id);
 export const inventoryItems = [...items.values()].filter((i) => i.inventory).map((i) => i.id);

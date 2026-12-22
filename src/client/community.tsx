@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { INKS, MAX_REASON, SMILEYS, splitSmileys } from "../community.ts";
+import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, SMILEYS, splitSmileys, STAMP } from "../community.ts";
 import { api, messageOf, type Perks } from "./api.ts";
 import { Link } from "./router.tsx";
 
@@ -66,13 +66,13 @@ export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: numb
           </select>
         </label>
       )}
-      {perks.smileys.length > 0 && (
-        <div className="smileys">
-          {perks.smileys.map((s) => (
-            <button key={s.name} type="button" onClick={() => insert(s.name)} title={`${SMILEYS[s.name]} : il vous en reste ${s.quantity}`}><Smiley id={s.name} /> ×{s.quantity}</button>
-          ))}
-        </div>
-      )}
+      <div className="smileys">
+        {Object.keys({ ...FREE_SMILEYS, ...(perks.pin && PIN_SMILEYS) }).map((id) => <button key={id} type="button" onClick={() => insert(id)} title={SMILEYS[id]}><Smiley id={id} /></button>)}
+        {perks.stamps > 0 && <button type="button" onClick={() => insert(STAMP)} title={`${SMILEYS[STAMP]} : il vous en reste ${perks.stamps}`}><Smiley id={STAMP} /> ×{perks.stamps}</button>}
+        {perks.smileys.map((s) => (
+          <button key={s.name} type="button" onClick={() => insert(s.name)} title={`${SMILEYS[s.name]} : il vous en reste ${s.quantity}`}><Smiley id={s.name} /> ×{s.quantity}</button>
+        ))}
+      </div>
     </>
   );
 }
