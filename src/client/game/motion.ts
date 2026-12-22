@@ -2,7 +2,9 @@ import type { Container } from "pixi.js";
 import { Clip } from "./swf.ts";
 
 /** Courbes de TransitionFunctions.hx. `out` joue la courbe à l'envers, comme le paramètre -1 d'origine. */
+export const cubic = (t: number) => t ** 3;
 export const quart = (t: number) => t ** 4;
+export const quint = (t: number) => t ** 5;
 export const linear = (t: number) => t;
 export const elastic = (strength: number) => (t: number) => 2 ** (10 * (t - 1)) * Math.cos((20 * (t - 1) * Math.PI * strength) / 3);
 export const bounce = (t: number) => {

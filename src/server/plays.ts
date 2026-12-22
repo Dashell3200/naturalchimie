@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
-import { replay } from "../engine/replay.ts";
+import { ACTIONS, replay } from "../engine/replay.ts";
 import { extraElement, goldenElements } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
@@ -291,7 +291,7 @@ export function registerPlays(
           type: "object",
           required: ["from", "actions"],
           additionalProperties: false,
-          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: "^[A-Xa-k1-4!]{1,500}$" } },
+          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: ACTIONS.source } },
         },
       },
     },

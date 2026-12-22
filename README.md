@@ -110,7 +110,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné le dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
 - **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
 - **Gardien des chaudrons** : il vend une recette au hasard contre un pyram.
-- **Pendulor, Turbulor, Peluchard et Patchinkrop** : leur code manque ou dépendait des réflexes. Ils suivent leur description, et Patchinkrop utilise le hasard de la partie.
+- **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles
 
