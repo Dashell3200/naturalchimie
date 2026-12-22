@@ -68,7 +68,7 @@ export function App() {
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
     if (path === "/inventaire") return <InventoryPage me={me} />;
-    if (path === "/royaume") return <KingdomPage me={me} refresh={refresh} />;
+    if (path === "/jouer") return <PlayPage me={me} refresh={refresh} />;
     if (path === "/photos") return <PhotosPage />;
     if (path === "/journal") return <JournalPage me={me} />;
     if (path === "/redaction") return <PressPage me={me} refresh={refresh} />;
@@ -84,7 +84,7 @@ export function App() {
     if (ownClass || path === "/classes") return <ClassesPage me={me} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage me={me} refresh={refresh} />;
     if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
-    return <PlayPage me={me} refresh={refresh} />;
+    return <KingdomPage key={path} me={me} refresh={refresh} showMap={path === "/royaume"} />;
   };
 
   return (

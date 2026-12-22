@@ -52,7 +52,7 @@ export function CauldronPage({ me, refresh }: { me: Me; refresh: () => Promise<v
       <div className="cauldron">
         <div>
           <h2>Vos ingrédients</h2>
-          {ingredients.length === 0 && <p>Vous n'avez aucun ingrédient. <Link href="/">Jouez une partie</Link> pour en récolter.</p>}
+          {ingredients.length === 0 && <p>Vous n'avez aucun ingrédient. <Link href="/jouer">Jouez une partie</Link> pour en récolter.</p>}
           <div className="item-grid">
             {ingredients.map((id) => {
               const left = owned[id] - (pot[id] ?? 0);

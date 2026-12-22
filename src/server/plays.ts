@@ -47,6 +47,7 @@ type PlayRow = {
 const publicPlay = (p: PlayRow) => ({
   id: p.id,
   place: placeName(p.place_id),
+  placeId: p.place_id,
   config: p.config,
   seed: p.seed,
   actions: p.actions,

@@ -1,11 +1,11 @@
 import { Application, Assets, Container, Graphics, Sprite, Texture } from "pixi.js";
-import { maxCol, pieceCells, pieceOffsets, pieceWidth, type Game, type Step } from "../../engine/game.ts";
+import { maxCol, pieceCells, pieceOffsets, pieceWidth, type Drop, type Game, type Step } from "../../engine/game.ts";
 import { HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
 import { cellItem, itemBadge, itemImage } from "../items.tsx";
 
 const SIZE = 64;
-const HEADROOM = 2.6; // lignes au-dessus de la limite, où la pièce attend
+const HEADROOM = 3.4; // lignes au-dessus de la limite, où la pièce attend
 export const BOARD_WIDTH = WIDTH * SIZE;
 export const BOARD_HEIGHT = (LIMIT + HEADROOM) * SIZE;
 
@@ -88,6 +88,14 @@ export class Board {
     if (this.#busy || choice || current.length === 1) return;
     this.#rotation = (this.#rotation + 1) % 4;
     this.#col = Math.min(this.#col, maxCol(current, this.#rotation));
+    this.#drawPiece();
+  }
+
+  /** Place la pièce d'un coup, pour la démonstration. */
+  aim({ col, rotation }: Drop) {
+    if (this.#busy) return;
+    this.#col = col;
+    this.#rotation = rotation;
     this.#drawPiece();
   }
 

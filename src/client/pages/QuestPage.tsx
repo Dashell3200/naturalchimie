@@ -25,7 +25,7 @@ export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
       <h1>Quêtes</h1>
       <p>{data.done} {data.done > 1 ? "quêtes terminées" : "quête terminée"} sur {data.total}. Vous pouvez en garder {data.max} en cours, mais une seule avance à la fois.</p>
       {error && <p role="alert" className="error">{error}</p>}
-      {data.quests.length === 0 && <p>Vous ne suivez aucune quête. Les habitants du <Link href="/royaume">royaume</Link> en proposent.</p>}
+      {data.quests.length === 0 && <p>Vous ne suivez aucune quête. Les habitants du <Link href="/">royaume</Link> en proposent.</p>}
       {data.quests.map((q) => (
         <article key={q.id} className="quest">
           <h2>{q.name}{!q.current && <small> en pause</small>}</h2>

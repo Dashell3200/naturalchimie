@@ -94,6 +94,7 @@ export type Talk = { view: DialogView | null; quest: QuestView | null };
 export type Play = {
   id: number;
   place: string;
+  placeId: string;
   config: GameConfig;
   seed: string;
   actions: string;

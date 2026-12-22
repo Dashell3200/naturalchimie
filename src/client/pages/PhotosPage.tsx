@@ -18,7 +18,7 @@ export function PhotosPage() {
           </figure>
         ))}
       </div>
-      <p><Link href="/royaume">Retour au royaume</Link></p>
+      <p><Link href="/">Retour au royaume</Link></p>
     </section>
   );
 }
