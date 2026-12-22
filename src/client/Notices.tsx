@@ -35,7 +35,7 @@ function QuestDone({ ref, notice, quest, close }: { ref: Ref<HTMLDialogElement>;
   const items = Object.keys(notice.items ?? {}).length > 0;
   return (
     <dialog ref={ref} className="quest-board quest-done" aria-label={notice.title} onCancel={(event) => { event.preventDefault(); close(); }}>
-      <div className="board">
+      <div className="quest-panel">
         <h2><img src="/skin/quest_won.webp" alt="Quête terminée :" /> {quest.name}</h2>
         <p className="about"><Inline text={notice.text} /></p>
         <h3><span>Récompenses</span></h3>

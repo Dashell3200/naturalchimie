@@ -481,9 +481,9 @@ button.product.sold-out:not(.link) { background-image: linear-gradient(#5b2420, 
 .offers article { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; background: var(--plum); }
 /* Panneau de bois des quêtes : ruban en haut, paysage en bas. */
 .quest-board { width: 640px; margin: 0 auto; color: #c2b196; }
-.board { min-height: 260px; padding: 112px 80px 122px 84px; background: url("/skin/quest_top.webp") no-repeat, url("/skin/quest_end.webp") 0 100% no-repeat, linear-gradient(#0000, #0000); position: relative; isolation: isolate; font-size: 14px; }
-.board::before { content: ""; position: absolute; z-index: -1; inset: 104px 0 109px; background: url("/skin/quest_body.webp") repeat-y; }
-.board > p { margin-bottom: 12px; }
+.quest-panel { min-height: 260px; padding: 112px 80px 122px 84px; background: url("/skin/quest_top.webp") no-repeat, url("/skin/quest_end.webp") 0 100% no-repeat, linear-gradient(#0000, #0000); position: relative; isolation: isolate; font-size: 14px; }
+.quest-panel::before { content: ""; position: absolute; z-index: -1; inset: 104px 0 109px; background: url("/skin/quest_body.webp") repeat-y; }
+.quest-panel > p { margin-bottom: 12px; }
 .roll { position: relative; width: 662px; height: 62px; margin: 0 0 4px -95px; padding: 9px 120px 0 85px; background: url("/skin/quest_scroll.webp") no-repeat; }
 .roll h2 { font-size: 20px; line-height: 23px; color: #574b32; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .roll h2::first-letter { color: inherit; font-size: inherit; }
@@ -751,8 +751,8 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .vendor > img { height: 180px; right: calc(50% - 75px); }
   .shop-links { margin: 18px 0 0; }
   .quest-board { width: auto; max-width: 640px; }
-  .board { padding: 78px 12px 80px; background-size: 100% auto; }
-  .board::before { inset: 60px 0 64px; background-size: 100% 46px; }
+  .quest-panel { padding: 78px 12px 80px; background-size: 100% auto; }
+  .quest-panel::before { inset: 60px 0 64px; background-size: 100% 46px; }
   .roll { width: auto; margin: 0 0 4px; padding: 9px 56px 0 44px; background-size: 100% 62px; }
   .roll img { right: 38px; }
   .quest-paper { width: auto; margin: -4px 8px 10px; }
