@@ -8,6 +8,7 @@ import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { itemInfo, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
+import { forumAt } from "./forum.ts";
 import { closedReason, findPlace, openPlaces } from "./places.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
@@ -41,6 +42,7 @@ async function describe(tx: Tx, before: Player) {
       rareElements: place.game.chain.map((id) => `Elt(${id})`),
       belt: place.game.belt,
       cauldron: place.cauldron,
+      forum: forumAt(place.id),
       canRest: place.rest !== null && isTrue(place.rest, facts),
       playBlocked: closedReason(place, facts),
     },

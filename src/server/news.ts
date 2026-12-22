@@ -6,6 +6,7 @@ import type { Tx } from "./db.ts";
 import { readData } from "./items.ts";
 import { findPlace, placeName } from "./places.ts";
 import { parisToday } from "./race.ts";
+import { composeEdition, readAds, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
 import { seeded } from "./seeded.ts";
@@ -48,9 +49,12 @@ export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
   app.get("/api/news", (request) =>
     asPlayer(request, async (tx, player) => {
       const day = parisToday();
+      await composeEdition(tx, day);
       const recipe = pick("recipe", day, printable);
       return {
         day,
+        article: await readFrontPage(tx, day),
+        ads: await readAds(tx, day),
         cup: await describeCup(tx, player),
         troc: { id: trocPlace(day), name: placeName(trocPlace(day)) },
         boards: await bestScores(tx),

@@ -54,6 +54,16 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 
 **Changer une quantité :** les pyrams, kubors, points d'expérience et objets passent tous par `change` (`src/server/wallet.ts`), qui écrit aussi dans la table `ledger`. La somme du journal doit toujours donner les soldes.
 
+## Modération
+
+Les modérateurs relisent les articles et les annonces, traitent les signalements, effacent des messages et retirent la parole. Ils lisent tous les forums, sauf ceux des classes, et ne voient d'un message privé que ce qu'un joueur signale. Pour en nommer un :
+
+```
+npm run moderator -- <pseudo>
+```
+
+Ajoutez `non` après le pseudo pour lui retirer ce rôle.
+
 ## Règles reconstituées
 
 Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des choix, faciles à changer :
@@ -69,6 +79,8 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Aurificateur** : il fixe un score 10 % au-dessus de la moyenne du joueur. Le battre donne 50 % de kubors en plus, et des éléments avec le bon savoir de classe. Ces deux nombres sont de ce remake.
 - **Troc Trotteur** : l'archive ne dit pas ce qu'il échange. Quatre échanges sont tirés chaque jour, entre 80 et 120 % de la valeur des éléments (`src/server/troc.ts`).
 - **Journal** : il est gratuit et change chaque jour. L'original se vendait.
+- **Forums** : celui de la Grande place, un par école et un par classe. Il faut être sur place ou avoir la Boule à papote. Une école laisse lire ceux qui ont la réputation « A bras ouverts », un seuil de ce remake (`src/server/forum.ts`).
+- **Articles et petites annonces** : les rubriques, les prix et les limites viennent de l'archive. Un article paraît par jour, dans l'ordre des accords, et huit annonces au plus se partagent la page (`src/server/press.ts`).
 - **Repos** : le dortoir rend tous les points de déplacement, sans limite.
 - **Boutiques** : le nombre maximum d'un article se compte par joueur et par jour.
 - **Quêtes** : quatre en cours au maximum, une seule avance à la fois. Une quête quotidienne se fait une fois par jour, heure de Paris. On ne quitte pas une école avec une quête en cours.
@@ -80,7 +92,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 ## Limites actuelles
 
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
-- Les articles de joueurs, les petites annonces, le coiffeur et les événements de Noël manquent.
+- L'aide du jeu, les titres, le coiffeur et les événements de Noël manquent.
 - L'échange de courges du Troc Trotteur, à Halloween, n'est pas reconstitué.
-- Les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
+- Les images des smileys sont perdues. Un dessin du jeu et une expression les remplacent (`src/community.ts`).
 - Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.

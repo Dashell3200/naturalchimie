@@ -13,10 +13,14 @@ import type { Db } from "./db.ts";
 import { registerDialogs } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { registerFaces } from "./face.ts";
+import { registerForum } from "./forum.ts";
 import { registerKingdom } from "./kingdom.ts";
 import { registerMerchants } from "./merchants.ts";
+import { registerMessages } from "./messages.ts";
+import { registerModeration } from "./moderation.ts";
 import { registerNews } from "./news.ts";
 import { registerPlays } from "./plays.ts";
+import { registerPress } from "./press.ts";
 import { registerQuests } from "./quests.ts";
 import { actingAsPlayer } from "./wallet.ts";
 
@@ -61,6 +65,10 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerClasses(app, asPlayer);
   registerClassRace(app, asPlayer);
   registerNews(app, asPlayer);
+  registerMessages(app, asPlayer);
+  registerForum(app, asPlayer);
+  registerPress(app, asPlayer);
+  registerModeration(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

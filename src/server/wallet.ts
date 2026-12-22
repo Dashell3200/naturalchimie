@@ -29,6 +29,8 @@ export type Player = {
   face: number[];
   /** Faux tant que le joueur n'a pas choisi son personnage. */
   face_chosen: boolean;
+  /** Privé de parole jusqu'à cette date par un modérateur. */
+  muted_until: Date | null;
   /** Délai après avoir quitté sa classe pendant une lutte. */
   no_class_until: Date | null;
   /** Semaine de coupe où le joueur a quitté une école. */

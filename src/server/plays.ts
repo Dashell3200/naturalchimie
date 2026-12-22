@@ -11,6 +11,8 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { readFacts } from "./facts.ts";
 import { claimGifts } from "./gifts.ts";
+import { countUnread } from "./messages.ts";
+import { isModerator } from "./moderation.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, elementsWon, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
 import { currentQuest, isDone, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
@@ -118,6 +120,8 @@ export function registerPlays(
     const play = await activePlay(db, userId);
     return {
       username: rows[0].username,
+      unread: await countUnread(db, userId),
+      moderator: await isModerator(db, userId),
       avatar: avatarOf({ ...player, face: rows[0].face }),
       faceChosen: player.face_chosen,
       tokens: player.tokens,
@@ -171,6 +175,14 @@ export function registerPlays(
       classApplication: (await one("SELECT name, refused, a.created_at FROM class_applications a LEFT JOIN classes c ON c.id = class_id WHERE user_id = $1"))[0] ?? null,
       effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
       forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
+      topicsAndPosts: await one("SELECT title AS topic, body, removed_by, posts.created_at FROM posts JOIN topics ON topics.id = topic_id WHERE user_id = $1 ORDER BY posts.id"),
+      messages: await one(
+        `SELECT s.username AS sender, r.username AS recipient, subject, body, m.created_at FROM messages m LEFT JOIN users s ON s.id = sender_id LEFT JOIN users r ON r.id = recipient_id
+         WHERE (sender_id = $1 AND NOT sender_deleted) OR (recipient_id = $1 AND NOT recipient_deleted) ORDER BY m.id`,
+      ),
+      blocked: await one("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1"),
+      press: await one("SELECT kind, title, body, days, status, refusal, published_on::text, created_at FROM press WHERE user_id = $1 ORDER BY id"),
+      reports: await one("SELECT reason, created_at FROM reports WHERE reporter_id = $1 ORDER BY id"),
       ledger: await one("SELECT item, delta, cause, created_at FROM ledger WHERE user_id = $1 ORDER BY id"),
       sessions: await one("SELECT created_at, expires_at FROM sessions WHERE user_id = $1"),
       plays: await one("SELECT place_id, actions, status, score, level, gains, started_at, ended_at FROM plays WHERE user_id = $1 ORDER BY id"),

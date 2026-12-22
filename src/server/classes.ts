@@ -22,7 +22,7 @@ export type SchoolClass = { id: number; name: string; school: School; presentati
 export type Member = { user_id: number; username: string; face: number[]; school: School; grade: number; rights: Right[]; joined_at: Date };
 export type LogKind =
   | "created" | "joined" | "left" | "fired" | "rights" | "gold" | "reputation"
-  | "given" | "completed" | "learned" | "joker" | "jokerUsed" | "action" | "ranked" | "rewards" | "awarded";
+  | "given" | "completed" | "learned" | "joker" | "jokerUsed" | "action" | "ranked" | "rewards" | "awarded" | "ad";
 /** Précisions propres à chaque sorte de ligne : objets donnés, savoir appris, rang… */
 export type LogDetails = {
   given?: Quantities; powers?: string[]; level?: number; prize?: "wheel" | "knowledge"; knowledge?: string; points?: number;

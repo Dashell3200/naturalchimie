@@ -1,20 +1,36 @@
-import { useApi, type News } from "../api.ts";
+import { useApi, type Me, type News } from "../api.ts";
+import { PlayerLink, useAct } from "../community.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
 /** Le Guildian Express : une édition par jour, la même pour tous. */
-export function JournalPage() {
-  const { data: news, error } = useApi<News>("/api/news");
+export function JournalPage({ me }: { me: Me }) {
+  const { data: news, error, reload } = useApi<News>("/api/news");
+  const { act, busy, error: actError } = useAct(reload);
   if (!news) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
-  const { cup, zoom, recipe } = news;
+  const { article, ads, cup, zoom, recipe } = news;
+  const remove = (id: number) => me.moderator && (
+    <button className="link" disabled={busy} onClick={() => confirm("Retirer ce texte du journal ?") && act("DELETE", `/api/press/${id}`)}>Retirer</button>
+  );
   return (
     <section className="page wide journal">
       <div className="masthead">
         <h1>Le Guildian Express</h1>
         <p>Édition du {longDay(news.day)}</p>
       </div>
+
+      {actError && <p role="alert">{actError}</p>}
+
+      {article && (
+        <article>
+          <p><small>{article.rubric}</small></p>
+          <h2>{article.title}</h2>
+          <p className="presentation">{article.body}</p>
+          <p><small>Par <PlayerLink name={article.author} />, le {longDay(article.publishedOn)}</small> {remove(article.id)}</p>
+        </article>
+      )}
 
       <article className="lead">
         <h2>Coupe des écoles</h2>
@@ -53,6 +69,17 @@ export function JournalPage() {
           ))}
         </article>
         <div>
+          <article>
+            <h2>Petites annonces</h2>
+            {ads.length === 0 && <p>Aucune annonce aujourd'hui.</p>}
+            {ads.map((ad) => (
+              <section key={ad.id}>
+                <p className="presentation">{ad.body}</p>
+                <p><small><PlayerLink name={ad.author} />{ad.className && `, classe ${ad.className}`}</small> {remove(ad.id)}</p>
+              </section>
+            ))}
+            <p><Link href="/redaction">Écrire un article ou une annonce</Link></p>
+          </article>
           <article>
             <h2>Le Troc Trotteur</h2>
             <p>Aujourd'hui, il s'est arrêté ici : <strong>{news.troc.name}</strong>. Il échange des éléments contre d'autres, et repart cette nuit.</p>
