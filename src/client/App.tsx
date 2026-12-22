@@ -92,8 +92,7 @@ export function App() {
   return (
     <Shell me={me ?? null} onLogout={logout}>
       {error && <p role="alert" className="error banner">{error} <button className="link" onClick={refresh}>Réessayer</button></p>}
-      {page()}
-      <Notices />
+      <Notices>{page()}</Notices>
     </Shell>
   );
 }

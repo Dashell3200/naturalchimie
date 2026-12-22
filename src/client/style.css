@@ -505,22 +505,21 @@ button.product.sold-out:not(.link) { background-image: linear-gradient(#5b2420, 
 .quest-goals .needs b { color: #d8f2fb; }
 .quest-buttons { display: flex; justify-content: flex-end; gap: 4px; }
 .quest-buttons button:not(.link) { min-height: 0; padding: 0; line-height: 0; border: 1px solid #3f3623; background: #5c4d35; }
-.quest-done { padding: 0; border: 0; background: none; max-width: 100vw; max-height: 100dvh; }
-.quest-done::backdrop { background: #1a1612e0; }
-.quest-done h2 { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; color: #ffbb13; font-size: 24px; }
-.quest-done h2::first-letter { color: inherit; font-size: inherit; }
-.quest-done .about { white-space: pre-line; }
-.quest-done .about::first-letter { all: unset; }
-.quest-done h3 { display: flex; align-items: flex-end; justify-content: center; gap: 0; margin: 14px 0; color: #ffbb13; font-size: 18px; }
-.quest-done h3 span { flex: 0 1 320px; text-align: center; border-bottom: 2px solid #b8860b; }
-.quest-done h3 span::first-letter { color: var(--cream); font-size: 125%; }
-.quest-done h3::before, .quest-done h3::after { content: ""; width: 51px; height: 27px; background: url("/skin/title_ornament.webp"); }
-.quest-done h3::before { margin: 0 -14px -13px 0; } .quest-done h3::after { margin: 0 0 -13px -14px; transform: scaleX(-1); }
-.quest-done dl { display: grid; gap: 14px; margin: 0; }
-.quest-done dl > div, .quest-done dl { grid-template-columns: 150px 1fr; column-gap: 8px; align-items: center; }
-.quest-done dl > div { display: grid; grid-column: 1 / -1; }
-.quest-done dt { text-align: right; font-weight: 700; font-size: 16px; }
-.quest-done dd { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; color: var(--cream); }
+.kept:not([hidden]) { display: contents; }
+.quest-won h2 { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; color: #ffbb13; font-size: 24px; }
+.quest-won h2::first-letter { color: inherit; font-size: inherit; }
+.quest-won .about { white-space: pre-line; }
+.quest-won .about::first-letter { all: unset; }
+.quest-won h3 { display: flex; align-items: flex-end; justify-content: center; gap: 0; margin: 14px 0; color: #ffbb13; font-size: 18px; }
+.quest-won h3 span { flex: 0 1 320px; text-align: center; border-bottom: 2px solid #b8860b; }
+.quest-won h3 span::first-letter { color: var(--cream); font-size: 125%; }
+.quest-won h3::before, .quest-won h3::after { content: ""; width: 51px; height: 27px; background: url("/skin/title_ornament.webp"); }
+.quest-won h3::before { margin: 0 -14px -13px 0; } .quest-won h3::after { margin: 0 0 -13px -14px; transform: scaleX(-1); }
+.quest-won dl { display: grid; gap: 14px; margin: 0; }
+.quest-won dl > div, .quest-won dl { grid-template-columns: 150px 1fr; column-gap: 8px; align-items: center; }
+.quest-won dl > div { display: grid; grid-column: 1 / -1; }
+.quest-won dt { text-align: right; font-weight: 700; font-size: 16px; }
+.quest-won dd { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; color: var(--cream); }
 .won-xp { color: #5fd2f5 !important; } .won-gold { color: #ffbb13 !important; }
 .reputation-bar { position: relative; width: 186px; height: 30px; padding: 2px 5px 0 28px; border: 2px solid #a99475; border-radius: 5px; background: #2a211a; }
 .reputation-bar img { position: absolute; left: 3px; top: 4px; width: 20px; }
@@ -645,7 +644,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .pause-toggle img { width: 100%; }
 .pause-sound { left: calc(162 * var(--u)); top: calc(143 * var(--u)); } .pause-music { top: calc(191.7 * var(--u)); } .pause-effects { top: calc(220.8 * var(--u)); }
 .pause-panel .pause-resume { left: calc(47 * var(--u)); top: calc(299 * var(--u)); width: calc(98 * var(--u)); height: calc(31 * var(--u)); }
-.quest-done { position: absolute; inset: 0 auto 0 0; width: calc(200 * var(--u)); overflow: hidden; }
+.quest-ask { position: absolute; inset: 0 auto 0 0; width: calc(200 * var(--u)); overflow: hidden; }
 .quest-title { position: absolute; left: calc(37.4 * var(--u)); top: calc(69.2 * var(--u)); width: calc(126 * var(--u)); animation: pop 1.2s both; }
 .fragile .quest-title { top: calc(49.2 * var(--u)); }
 .quest-window { position: absolute; left: calc(14.3 * var(--u)); top: calc(162.7 * var(--u)); width: calc(169 * var(--u)); height: calc(140 * var(--u)); background: url("/skin/game_quest1.webp") 0 0 / 100% 100%; }
@@ -787,8 +786,8 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .roll { width: auto; margin: 0 0 4px; padding: 9px 56px 0 44px; background-size: 100% 62px; }
   .roll img { right: 38px; }
   .quest-paper { width: auto; margin: -4px 8px 10px; }
-  .quest-done dl > div, .quest-done dl { grid-template-columns: 96px 1fr; }
-  .quest-done dt { font-size: 14px; }
+  .quest-won dl > div, .quest-won dl { grid-template-columns: 96px 1fr; }
+  .quest-won dt { font-size: 14px; }
   .board-links { margin: 18px 0 0; }
   .board-links button:not(.link) { width: auto; flex: 1; padding: 0 14px; background-size: 100% 100%; white-space: nowrap; }
   /* Le menu du lieu passe sous le décor, en deux colonnes. */
