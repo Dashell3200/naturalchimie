@@ -1,4 +1,5 @@
 import { useApi, type Profile } from "../api.ts";
+import { Avatar } from "../Avatar.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
 import { ReputationTable } from "../schools.tsx";
 
@@ -11,7 +12,8 @@ export function ProfilePage({ username }: { username: string }) {
   if (!profile) return <section className="page"><p>Chargement…</p></section>;
   const ranks = profile.ranks.filter((r) => r.points > 0);
   return (
-    <section className="page">
+    <section className="page profile">
+      <Avatar face={profile.avatar} frame="full" alt={`Personnage de ${profile.username}`} />
       <h1>{profile.username}</h1>
       <p>{profile.gradeName}, niveau {profile.grade}{profile.school && `, école ${profile.school}`}</p>
       <p className="hint">Alchimiste depuis le {formatDate(profile.since)}</p>

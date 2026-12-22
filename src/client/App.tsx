@@ -3,6 +3,7 @@ import { api, ApiError, messageOf, type Me } from "./api.ts";
 import { Notices } from "./Notices.tsx";
 import { Account } from "./pages/Account.tsx";
 import { CauldronPage } from "./pages/Cauldron.tsx";
+import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
 import { KingdomPage } from "./pages/KingdomPage.tsx";
@@ -48,6 +49,7 @@ export function App() {
     if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
+    if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
     if (path === "/inventaire") return <InventoryPage me={me} />;
     if (path === "/royaume") return <KingdomPage me={me} refresh={refresh} />;
     if (path === "/quete") return <QuestPage refresh={refresh} />;

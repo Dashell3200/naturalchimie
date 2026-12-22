@@ -24,6 +24,9 @@ export type Play = {
 export type Quantities = Record<string, number>;
 export type Me = {
   username: string;
+  /** À donner au composant Avatar. */
+  avatar: string;
+  faceChosen: boolean;
   tokens: number;
   dailyTokens: number;
   gold: number;
@@ -126,6 +129,7 @@ export type Shop = {
 };
 export type Profile = {
   username: string;
+  avatar: string;
   since: string;
   grade: number;
   gradeName: string;

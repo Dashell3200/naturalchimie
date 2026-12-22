@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, messageOf, useApi, type Bag, type CauldronOutcome, type Grimoire, type Me, type Quantities } from "../api.ts";
+import { Avatar } from "../Avatar.tsx";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { Link } from "../router.tsx";
 import { Conversation } from "../Talk.tsx";
@@ -78,7 +79,7 @@ export function CauldronPage({ me, refresh }: { me: Me; refresh: () => Promise<v
         </div>
       </div>
 
-      <div role="status" className="outcome">{outcome && <Outcome outcome={outcome} />}</div>
+      <div role="status" className="outcome">{outcome && <Outcome outcome={outcome} avatar={me.avatar} />}</div>
       {outcome?.success && outcome.view && !heard && <Conversation place="gucaul" start={outcome.view} username={me.username} onChange={refresh} onClose={() => setHeard(true)} />}
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -100,7 +101,7 @@ export function CauldronPage({ me, refresh }: { me: Me; refresh: () => Promise<v
   );
 }
 
-function Outcome({ outcome }: { outcome: CauldronOutcome }) {
+function Outcome({ outcome, avatar }: { outcome: CauldronOutcome; avatar: string }) {
   if (!outcome.success) return <p>Le mélange s'évapore. Ces ingrédients ne forment aucune recette.</p>;
   const { recipe, confiscated, result, rankUp, forQuest } = outcome;
   // Les pyrams et kubors gagnés sont déjà dits dans le texte.
@@ -109,6 +110,7 @@ function Outcome({ outcome }: { outcome: CauldronOutcome }) {
     <>
       <h2>{recipe}</h2>
       <div className="gain">{Object.keys(items).map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{result.text}</p></div>
+      {result.type === "face" && !confiscated && <Avatar face={avatar} frame="full" alt="Votre nouvelle apparence" />}
       {forQuest && <p><strong>Cette transmutation compte pour votre quête.</strong></p>}
       {confiscated && <p className="error">Recette interdite : le gardien des chaudrons a confisqué le résultat.</p>}
       {rankUp && <p><strong>Vous montez en rang : {rankUp.rank} ({rankUp.category})</strong></p>}

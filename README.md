@@ -44,6 +44,7 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `src/client` : interface React et affichage PixiJS.
 - `src/data` : éléments, objets, lieux, recettes et marchands convertis depuis l'archive par `npm run convert -- <Naturalchimie2/data>`.
 - `public/objects`, `public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
+- `src/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`src/server/avatarDrawing.ts`).
 - `public/scenes` : décors reconstitués depuis des captures du jeu du même dépôt. Ce que le personnage cachait est flou.
 - `public/skin` : images de l'habillage du site d'origine.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
@@ -60,6 +61,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Départ** : trois sortes d'éléments en double et la recette Chlorophyzzz.
 - **Niveaux** : trois recettes au choix à chaque passage, niveau 15 au maximum, comme le dit l'aide du jeu.
 - **Réputation** : une partie rapporte de la réputation à l'école qui tient le lieu, selon le score. Jouer chez l'école adverse en retire à la vôtre. Les paliers viennent de l'archive, les montants par partie sont dans `src/server/schools.ts`.
+- **Apparence** : le personnage se choisit une fois, parmi les choix de départ du jeu d'origine. L'uniforme suit l'école et le niveau, avec une tenue par titre, de profane à professeur.
 - **Repos** : le dortoir rend tous les points de déplacement, sans limite.
 - **Boutiques** : le nombre maximum d'un article se compte par joueur et par jour.
 - **Quêtes** : quatre en cours au maximum, une seule avance à la fois. Une quête quotidienne se fait une fois par jour, heure de Paris. On ne quitte pas une école avec une quête en cours.
@@ -73,5 +75,6 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
 - Le Troc Trotteur, le journal, la coupe, le coiffeur et les événements de Noël manquent.
 - L'aurificateur est affiché en boutique, mais pas en vente : son effet n'existe pas encore.
-- Les changements d'apparence, les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
+- Les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
+- Les métamorphoses en esprit ou en pyram gardent leurs effets, mais le joueur reste dessiné sous sa forme normale : leurs images étaient dans `avatar_misc.swf`, qui manque.
 - Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.
