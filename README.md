@@ -13,6 +13,7 @@ Tout le jeu est là : le puzzle et ses modes, le chaudron, le royaume, les écol
 Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordinateur, tant que la fenêtre reste ouverte. Inventez une adresse e-mail, elle ne sert qu'à se connecter.
 
 - L'essai donne 50 pyrams par jour au lieu de 5.
+- Le lien « Mode admin », sous votre personnage, donne déplacements, pyrams, kubors et objets sans limite. Il permet aussi de choisir son niveau, son lieu et ses réputations.
 - Le premier compte créé devient modérateur au lancement suivant.
 - Pour jouer aussi sur un téléphone relié au même Wi-Fi, lancez `Jouer.bat --reseau` depuis un terminal. Les autres appareils du réseau peuvent alors ouvrir le jeu.
 - Les comptes sont dans le dossier `naturalchimie-essai` de votre dossier personnel. Supprimez-le pour repartir de zéro.
@@ -39,6 +40,7 @@ Pour développer, lancez `npm run dev:server` et `npm run dev:client` dans deux 
 | `PUBLIC_ORIGIN` | Adresse publique du site. En `https`, le cookie de session devient `Secure` | `http://localhost:3000` |
 | `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3000` |
 | `DAILY_TOKENS` | Pyrams disponibles chaque jour | `5` |
+| `ADMIN_MODE` | `1` ouvre le mode admin à tous les joueurs. Réservé aux essais chez soi, jamais sur un site public | désactivé |
 | `SEASON` | Force une saison, par exemple `halow` pour Halloween | selon la date |
 | `LOG` | `0` pour ne rien écrire dans le terminal | activé |
 | `TRUST_PROXY` | `1` seulement derrière un proxy de confiance, pour lire la vraie adresse IP | désactivé |
@@ -67,7 +69,7 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `public/game` : écran de jeu, effets et objets de la partie, tirés de `game.swf` et `objectMc.swf` (même dépôt que `public/objects`), rangés en planches. Chaque `.json` donne, pour chaque dessin, son échelle et ses images : page, place, taille et décalage. L'affichage (`src/client/game`) reprend les positions, durées et effets du code Haxe d'origine. `modes` contient l'écran de départ et les dessins des quatre modes spéciaux (`modeViews.ts`).
 - `public/sounds` : bruitages d'origine, tirés de `fla/game/swf/sound.swf` dans l'archive de Motion Twin. Ceux que le jeu téléchargeait à part (dynamite, wombat, vent, gel, fin de partie…) n'y sont pas : ils restent muets.
 - `public/music` : musiques d'origine de Zotho LHUN. Leur licence n'est pas connue : il faut l'accord de l'auteur avant toute mise en ligne (voir `public/music/CREDITS.md`).
-- `public/skin` : images de l'habillage du site d'origine. Les plumes de `quills` viennent d'une capture de la page de passage de niveau. Le cadre du personnage (`user_*`) est tiré de `userViewer.swf`, dans l'archive de Motion Twin. Les panneaux de pause et de fin de quête (`game_*`) viennent de `game.swf`. Les autres images et celles de `public/help` viennent de pages du site d'origine enregistrées par des joueurs. Les parchemins des quêtes (`quest_scroll`), la couronne `quest_won` et la flèche `icon_quest` sont détourés de captures, faute d'original. Sont perdus : les bouchons d'éprouvette des premiers rangs, remplacés par le bouchon doré grisé, et la jauge de réputation basse, remplacée par la moyenne rougie.
+- `public/skin` : images de l'habillage du site d'origine. Les plumes de `quills` viennent d'une capture de la page de passage de niveau. Le cadre du personnage (`user_*`) est tiré de `userViewer.swf`, dans l'archive de Motion Twin. Les panneaux de pause et de fin de quête (`game_*`) viennent de `game.swf`. Les autres images et celles de `public/help` viennent de pages du site d'origine enregistrées par des joueurs. Les parchemins des quêtes (`quest_scroll`), la couronne `quest_won` et la flèche `icon_quest` sont détourés de captures, faute d'original. Les bouchons d'éprouvette et la jauge de réputation basse ont été retrouvés par un joueur.
 - `public/fonts` : [Pirata One](https://fonts.google.com/specimen/Pirata+One) (licence OFL, jointe) pour les titres du livre de recettes ; la police d'origine n'est pas libre.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
 

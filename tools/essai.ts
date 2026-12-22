@@ -95,6 +95,7 @@ if (!(await run(database.port, "postgres", "SELECT 1 FROM pg_database WHERE datn
 const url = `http://${onNetwork ? host : "localhost"}:${port}`;
 // Assez de pyrams pour essayer longtemps, sauf choix contraire.
 process.env.DAILY_TOKENS ??= "50";
+process.env.ADMIN_MODE ??= "1";
 Object.assign(process.env, { DATABASE_URL: urlOf(database.port, "naturalchimie"), HOST: host, PORT: String(port), PUBLIC_ORIGIN: url, LOG: "0" });
 const { stop } = await import("../src/server/main.ts");
 // Le premier compte créé modère, pour essayer aussi les articles et les signalements.

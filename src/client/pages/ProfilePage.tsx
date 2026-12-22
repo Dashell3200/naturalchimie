@@ -21,14 +21,15 @@ const FULL_TUBE = 299;
 
 function Tube({ rank }: { rank: Rank }) {
   const { left, liquid } = TUBES[rank.id];
-  const height = rank.points > 0 ? 12 + Math.round((164 * Math.min(rank.points, FULL_TUBE)) / FULL_TUBE) : 0;
+  // Comme à l'origine, un fond de liquide reste visible même sans point.
+  const height = 6 + Math.round((170 * Math.min(rank.points, FULL_TUBE)) / FULL_TUBE);
   const text = `${rank.category} : ${rank.rank}, ${formatNumber(rank.points)}${rank.next === null ? "" : ` / ${rank.next}`} points`;
   return (
     <li style={{ left }} title={text}>
       <span className="sr-only">{text}</span>
-      <i className={rank.next === null ? "cork mastered" : "cork"} />
-      {height > 0 && <i className="liquid" style={{ height, backgroundImage: `url("/skin/tube_${liquid}.jpg")` }} />}
-      {height > 0 && <i className="surface" style={{ bottom: height - 6, backgroundImage: `url("/skin/toptube_${liquid}.png")` }} />}
+      <i className="cork" style={{ backgroundImage: `url("/skin/bouchon_${rank.level}.gif")` }} />
+      <i className="liquid" style={{ height, backgroundImage: `url("/skin/tube_${liquid}.jpg")` }} />
+      <i className="surface" style={{ bottom: Math.max(6, height - 6), backgroundImage: `url("/skin/toptube_${liquid}.png")` }} />
     </li>
   );
 }

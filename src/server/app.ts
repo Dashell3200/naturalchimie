@@ -4,6 +4,7 @@ import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
+import { registerAdmin } from "./admin.ts";
 import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
 import { registerClassRace } from "./classRace.ts";
@@ -77,6 +78,7 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerChristmas(app, asPlayer);
   registerWheel(app, asPlayer);
   registerSponsors(app, asPlayer);
+  if (config.adminMode) registerAdmin(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

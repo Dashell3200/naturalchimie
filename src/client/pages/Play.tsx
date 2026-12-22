@@ -4,7 +4,7 @@ import { formatNumber, itemImage, itemInfo, ItemList, plural } from "../items.ts
 import { GameView } from "../game/GameView.tsx";
 import { GoalText } from "../game/goal.tsx";
 import { pendingActions } from "../game/sync.ts";
-import { Link } from "../router.tsx";
+import { justOpened, Link, navigate } from "../router.tsx";
 import { LevelUp } from "./LevelUp.tsx";
 import { ReputationGains } from "../schools.tsx";
 
@@ -15,22 +15,6 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = async (isActive = () => true) => {
-    setError("");
-    try {
-      await pendingActions(); // sinon la partie reprendrait sans les derniers coups
-      const { activePlay } = await api<Me>("GET", "/api/me");
-      if (isActive()) setPlay(activePlay);
-    } catch (e) {
-      if (isActive()) setError(messageOf(e));
-    }
-  };
-  useEffect(() => {
-    let active = true;
-    void load(() => active);
-    return () => { active = false; };
-  }, []);
-
   const start = async () => {
     setBusy(true);
     setError("");
@@ -40,10 +24,38 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
       await refresh();
     } catch (e) {
       setError(messageOf(e));
+      setPlay(null);
     } finally {
       setBusy(false);
     }
   };
+
+  /** Reprend la partie en cours. Sinon, `opening` en commence une aussitôt : recharger la page ne doit pas coûter un pyram. */
+  const load = async (opening: boolean, isActive = () => true) => {
+    setError("");
+    try {
+      await pendingActions(); // sinon la partie reprendrait sans les derniers coups
+      const { activePlay, gradeUp } = await api<Me>("GET", "/api/me");
+      if (!isActive()) return;
+      if (activePlay) return setPlay(activePlay);
+      if (opening && !gradeUp) return await start();
+      await refresh();
+      if (isActive()) setPlay(null);
+    } catch (e) {
+      if (isActive()) setError(messageOf(e));
+    }
+  };
+  useEffect(() => {
+    let active = true;
+    void load(justOpened(), () => active);
+    return () => { active = false; };
+  }, []);
+
+  // Sans partie, ni résultat, ni niveau à passer, il n'y a rien à montrer ici.
+  const isDone = play === null && !result && !me.gradeUp && !error;
+  useEffect(() => {
+    if (isDone) navigate("/", { replace: true });
+  }, [isDone]);
 
   if (play) {
     return (
@@ -58,46 +70,43 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
 
   if (play === undefined) {
     if (!error) return <p className="loading">Chargement…</p>;
-    return <p role="alert" className="error loading">{error} <button className="link" onClick={() => load()}>Réessayer</button></p>;
+    return <p role="alert" className="error loading">{error} <button className="link" onClick={() => load(false)}>Réessayer</button></p>;
   }
 
   if (me.gradeUp && !result) return <LevelUp grade={me.grade + 1} up={me.gradeUp} refresh={refresh} />;
 
-  const best = result && `Elt(${result.config.chain[result.level! - 1]})`;
+  if (!result) {
+    return (
+      <section className="lobby">
+        {error && <><p role="alert" className="error">{error}</p><Link href="/" className="primary">Retour</Link></>}
+      </section>
+    );
+  }
+  const best = `Elt(${result.config.chain[result.level! - 1]})`;
   return (
     <section className="lobby">
-      {result && best ? (
-        <>
-          <h1>{formatNumber(result.score!)} points</h1>
-          <img className="trophy" src={itemImage(best)} alt="" />
-          <p>
-            Votre meilleur élément débloqué : <strong>{itemInfo(best).name}</strong>. Le score est enregistré sur{" "}
-            <Link href={`/joueur/${me.username}`}>votre profil</Link>.
-          </p>
-          {result.questReport && <QuestResult report={result.questReport} />}
-          {result.gains && (
-            <div className="gains">
-              <h2>Votre récolte</h2>
-              <p>{result.gains.xp > 0 && `${plural(result.gains.xp, "point")} d'expérience et `}{formatNumber(result.gains.gold)} kubors</p>
-              <ItemList items={result.gains.items} />
-              {result.goldScore !== null && (
-                <p>{result.gains.golden
-                  ? `Aurification réussie : ${formatNumber(result.gains.golden.gold)} kubors et ${plural(Object.values(result.gains.golden.items).reduce((a, b) => a + b, 0), "élément")} en plus, déjà comptés ici.`
-                  : `Aurification manquée : il fallait ${formatNumber(result.goldScore)} points.`}</p>
-              )}
-              {result.isCup && <p>Ce score compte pour la <Link href="/journal">Coupe des écoles</Link>.</p>}
-              <ReputationGains gains={result.gains.reputation} />
-            </div>
+      <h1>{formatNumber(result.score!)} points</h1>
+      <img className="trophy" src={itemImage(best)} alt="" />
+      <p>
+        Votre meilleur élément débloqué : <strong>{itemInfo(best).name}</strong>. Le score est enregistré sur{" "}
+        <Link href={`/joueur/${me.username}`}>votre profil</Link>.
+      </p>
+      {result.questReport && <QuestResult report={result.questReport} />}
+      {result.gains && (
+        <div className="gains">
+          <h2>Votre récolte</h2>
+          <p>{result.gains.xp > 0 && `${plural(result.gains.xp, "point")} d'expérience et `}{formatNumber(result.gains.gold)} kubors</p>
+          <ItemList items={result.gains.items} />
+          {result.goldScore !== null && (
+            <p>{result.gains.golden
+              ? `Aurification réussie : ${formatNumber(result.gains.golden.gold)} kubors et ${plural(Object.values(result.gains.golden.items).reduce((a, b) => a + b, 0), "élément")} en plus, déjà comptés ici.`
+              : `Aurification manquée : il fallait ${formatNumber(result.goldScore)} points.`}</p>
           )}
-        </>
-      ) : (
-        <>
-          <h1>{me.place}</h1>
-          <p>Réunissez trois éléments identiques pour en créer un plus rare. La partie se termine quand un élément reste au-dessus de la ligne blanche.</p>
-        </>
+          {result.isCup && <p>Ce score compte pour la <Link href="/journal">Coupe des écoles</Link>.</p>}
+          <ReputationGains gains={result.gains.reputation} />
+        </div>
       )}
       {me.questGoal && !me.playBlocked && <GoalText title={me.questGoal.title} goal={me.questGoal.goal} />}
-      {me.isCup && !result && !me.playBlocked && <p className="notice">Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</p>}
       {me.gradeUp ? (
         <button className="primary" onClick={() => setResult(null)}>Vous passez niveau {me.grade + 1} !</button>
       ) : (
@@ -106,7 +115,6 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           {me.xpNeeded !== null && <>. <progress value={me.xp} max={me.xpNeeded} aria-label="Expérience" /> {me.xp} / {me.xpNeeded}</>}
         </p>
       )}
-      {!me.school && <p className="hint">Sans école, vous ne gagnez pas d'expérience. <Link href="/">Choisissez-en une dans le royaume</Link>.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {me.playBlocked ? (
         <>
@@ -115,7 +123,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
         </>
       ) : (
         <button className="primary" onClick={start} disabled={busy || me.tokens < 1}>
-          {result ? "Rejouer" : "Jouer"} (1 pyram)
+          Rejouer (1 pyram)
         </button>
       )}
       {!me.playBlocked && <p><Link href="/">Explorer ce lieu ou en changer</Link></p>}

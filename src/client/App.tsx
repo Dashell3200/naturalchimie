@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, messageOf, type Me } from "./api.ts";
 import { Notices } from "./Notices.tsx";
+import { AdminPage } from "./pages/AdminPage.tsx";
 import { Account } from "./pages/Account.tsx";
 import { CauldronPage } from "./pages/Cauldron.tsx";
 import { ClassesPage } from "./pages/ClassesPage.tsx";
@@ -88,6 +89,7 @@ export function App() {
     if (ownClass || path === "/classes") return <ClassesPage me={me} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage me={me} refresh={refresh} />;
     if (path === "/banque") return <BankPage me={me} />;
+    if (path === "/admin" && me.admin !== null) return <AdminPage refresh={refresh} />;
     if (path === "/roue") return <WheelPage me={me} refresh={refresh} />;
     if (path === "/filleuls") return <SponsoredPage me={me} />;
     if (path === "/grimoire") return <GrimoirePage />;

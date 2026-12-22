@@ -6,6 +6,8 @@ export type ServerConfig = {
   origin: string;
   dailyTokens: number;
   trustProxy: boolean;
+  /** Ouvre le mode admin à tous les joueurs. Pour les essais seulement. */
+  adminMode: boolean;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
@@ -21,5 +23,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
     origin,
     dailyTokens,
     trustProxy: env.TRUST_PROXY === "1",
+    adminMode: env.ADMIN_MODE === "1",
   };
 }

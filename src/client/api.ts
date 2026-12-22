@@ -138,6 +138,8 @@ export type Me = {
   /** Messages non lus. */
   unread: number;
   moderator: boolean;
+  /** null si ce serveur n'a pas de mode admin. */
+  admin: boolean | null;
   energy: number;
   maxEnergy: number;
   activePlay: Play | null;
@@ -369,6 +371,11 @@ export const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : "Une erreur est survenue. Réessayez.";
 
 /** Lit une adresse de l'API et garde la dernière réponse. */
+export type AdminView = {
+  on: boolean; grade: number; maxGrade: number; place: string; places: { id: string; name: string }[];
+  reputations: Record<School, number>; maxReputation: number;
+};
+
 export function useApi<T>(url: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");

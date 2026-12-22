@@ -541,8 +541,7 @@ button.product.sold-out:not(.link) { background-image: url("/skin/product_bg_sol
 .reputation-bar small { top: 1px; right: 5px; color: var(--cream); font-size: inherit; }
 .reputation-bar i { top: 15px; left: 32px; height: 9px; background: url("/skin/rep_bar_med.gif"); }
 .reputation-bar i.high { background-image: url("/skin/rep_bar_hi.gif"); }
-/* La jauge basse d'origine est perdue : celle-ci est la moyenne, rougie. */
-.reputation-bar i.low { filter: hue-rotate(-32deg) saturate(1.3); }
+.reputation-bar i.low { background-image: url("/skin/rep_bar_low.gif"); }
 .reputation-bar .mark { top: 14px; width: 5px; height: 11px; background: url("/skin/rep_mark.gif") no-repeat; }
 .board-links { display: flex; justify-content: space-between; gap: 12px; margin: 22px -16px 0; }
 .board-links button:not(.link) { width: 217px; height: 22px; min-height: 0; padding: 0 24px; border: 0; background: url("/skin/button_back.gif") no-repeat; color: var(--night); font-size: 12px; font-weight: 700; text-align: left; }
@@ -774,9 +773,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .tubes { top: 118px; left: 10px; width: 455px; height: 221px; margin: 0; padding: 0; list-style: none; }
 .tubes li { position: absolute; top: 0; width: 42px; height: 221px; }
 .tubes i { position: absolute; left: 4px; width: 34px; background-position: 0 100%; background-repeat: no-repeat; }
-.tubes .cork { top: 0; left: 0; width: 42px; height: 44px; background-image: url("/skin/bouchon_5.gif"); }
-/* Le bouchon doré est celui du dernier rang. Les autres sont perdus. */
-.tubes .cork:not(.mastered) { filter: grayscale(.8) brightness(.8); }
+.tubes .cork { top: 0; left: 0; width: 42px; height: 44px; }
 .tubes .liquid { bottom: 0; } .tubes .surface { height: 12px; }
 .collection { display: grid; grid-template-columns: repeat(6, 90px); min-height: 200px; margin: 0; padding: 0 40px 0 70px; background: url("/skin/collectionBg.jpg") repeat-y; list-style: none; }
 .collection li { height: 100px; padding-top: 5px; background: url("/skin/artefact_shadow.png") no-repeat; text-align: center; }

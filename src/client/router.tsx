@@ -2,8 +2,16 @@ import { useEffect, useState, type AnchorHTMLAttributes } from "react";
 
 const listeners = new Set<() => void>();
 
-export function navigate(path: string) {
-  history.pushState(null, "", path);
+/** Vrai si la page vient d'être ouverte par un lien, faux si elle est rechargée ou retrouvée par l'historique. */
+export function justOpened(): boolean {
+  const opened = history.state === "opened";
+  history.replaceState(null, "");
+  return opened;
+}
+
+/** `replace` : la page actuelle ne doit pas rester dans l'historique. */
+export function navigate(path: string, { replace = false } = {}) {
+  history[replace ? "replaceState" : "pushState"]("opened", "", path);
   scrollTo(0, 0);
   listeners.forEach((notify) => notify());
 }
