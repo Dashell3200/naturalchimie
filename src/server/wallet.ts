@@ -1,4 +1,5 @@
 import type { FastifyRequest } from "fastify";
+import { cupPerks } from "./cup.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName } from "./items.ts";
@@ -30,6 +31,8 @@ export type Player = {
   face_chosen: boolean;
   /** Délai après avoir quitté sa classe pendant une lutte. */
   no_class_until: Date | null;
+  /** Semaine de coupe où le joueur a quitté une école. */
+  left_school_week: number | null;
   /** Dernier objet transmuté, que la classe peut doubler. */
   last_brew: { item: string; quantity: number } | null;
 };
@@ -65,11 +68,12 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
   }
 }
 
-/** Trois points de déplacement par jour, comme dans l'archive, et un de plus avec les chaussettes anti ampoules. */
+/** Trois points de déplacement par jour, comme dans l'archive, un de plus avec les chaussettes anti ampoules et un avec la Coupe des écoles. */
 const DAILY_ENERGY = 3;
 export async function maxEnergy(tx: Tx, userId: number): Promise<number> {
   const { rowCount } = await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = 'morepa'", [userId]);
-  return DAILY_ENERGY + (rowCount ? 1 : 0);
+  const { rows: [player] } = await tx.query<Player>("SELECT school, grade FROM players WHERE user_id = $1", [userId]);
+  return DAILY_ENERGY + (rowCount ? 1 : 0) + ((await cupPerks(tx, player)).has("average") ? 1 : 0);
 }
 /** Rend tous ses points de déplacement au joueur, sans jamais lui en retirer. */
 export const recover = async (tx: Tx, userId: number) =>

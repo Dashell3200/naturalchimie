@@ -72,11 +72,13 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   );
 }
 
+const Wanted = ({ item, quantity }: { item: string; quantity: number }) => <span className="wanted">contre {quantity} × <ItemIcon id={item} /> {itemInfo(item).name}</span>;
+
 function ProductRow({ product: p, shop, busy, onBuy }: { product: Product; shop: Shop; busy: boolean; onBuy: (quantity: number) => void }) {
   const [wanted, setWanted] = useState(1);
   const max = Math.max(1, Math.min(p.max, p.left ?? p.max));
   const quantity = Math.min(wanted, max);
-  const canPay = p.tokens * quantity <= shop.tokens && p.gold * quantity <= shop.gold;
+  const canPay = (!p.wants || p.wants.quantity <= p.wants.stock) && p.tokens * quantity <= shop.tokens && p.gold * quantity <= shop.gold;
   const status = p.owned ? "Déjà à vous" : p.locked ?? (p.left === 0 ? "Épuisé pour aujourd'hui" : null);
   return (
     <li>
@@ -88,7 +90,13 @@ function ProductRow({ product: p, shop, busy, onBuy }: { product: Product; shop:
       </div>
       <div className="trade">
         {status ? (
-          <><span>{priceOf(p.tokens, p.gold)}</span><small>{status}</small></>
+          <><span>{p.wants ? <Wanted {...p.wants} /> : priceOf(p.tokens, p.gold)}</span><small>{status}</small></>
+        ) : p.wants ? (
+          <>
+            <span><Wanted {...p.wants} /></span>
+            <small>Vous en avez {formatNumber(p.wants.stock)}</small>
+            <button disabled={busy || !canPay} onClick={() => onBuy(1)}>Échanger</button>
+          </>
         ) : (
           <>
             {max > 1 && (

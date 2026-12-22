@@ -172,6 +172,11 @@
   "1": "gusellagora",
   "happy": "gusellagora-happy"
  },
+ "gutroc": {
+  "1": "gutroc",
+  "happy": "gutroc-happy",
+  "normal": "gutroc"
+ },
  "jzarcheo": {
   "1": "jzarcheo",
   "angry": "jzarcheo-angry",

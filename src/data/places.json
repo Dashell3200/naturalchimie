@@ -9,6 +9,7 @@
    840.3,
    344.5
   ],
+  "event": 0,
   "condition": "quest(bours)|curquest(bours)",
   "closed": [
    {
@@ -61,6 +62,7 @@
    791,
    404.1
   ],
+  "event": 0,
   "condition": "quest(bours)",
   "closed": [
    {
@@ -119,6 +121,7 @@
    771.8,
    319.1
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -154,6 +157,7 @@
    856.5,
    316.9
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -189,6 +193,7 @@
    542.4,
    432.8
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -230,6 +235,7 @@
    690.5,
    465.9
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -283,6 +289,7 @@
    889.4,
    473
   ],
+  "event": 0,
   "condition": "quest(siflex)+quest(grim)",
   "closed": [
    {
@@ -329,6 +336,7 @@
    725.9,
    592.4
   ],
+  "event": 0,
   "condition": "quest(siflex)+quest(grim)",
   "closed": [
    {
@@ -375,6 +383,7 @@
    690.5,
    409.9
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": true,
@@ -410,6 +419,7 @@
    1113.8,
    339.1
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -451,6 +461,7 @@
    1207.6,
    380.8
   ],
+  "event": 0,
   "condition": "reput(ap,-1)",
   "closed": [
    {
@@ -503,6 +514,7 @@
    1220.1,
    244.2
   ],
+  "event": 0,
   "condition": "reput(ap,-1)",
   "closed": [
    {
@@ -555,6 +567,7 @@
    1323.8,
    202.8
   ],
+  "event": 2,
   "condition": "((reput(ap,0)+(sch(gu)|sch(ap)))|reput(ap,1))+!curquest(schoo)",
   "closed": [
    {
@@ -625,6 +638,7 @@
    1433.8,
    281.9
   ],
+  "event": 0,
   "condition": "(sch(ap)+reput(ap,3))|(!sch(ap)+reput(ap,4))",
   "closed": [
    {
@@ -669,6 +683,7 @@
    1266.8,
    163.2
   ],
+  "event": 0,
   "condition": "sch(ap)+reput(ap,0)",
   "closed": [
    {
@@ -719,6 +734,7 @@
    1310.5,
    89.1
   ],
+  "event": 0,
   "condition": "sch(ap)+fx(apchl)",
   "closed": [
    {
@@ -759,6 +775,7 @@
    1389.2,
    202.9
   ],
+  "event": 3,
   "condition": "(sch(ap)+reput(ap,1))|(!sch(ap)+reput(ap,2))",
   "closed": [
    {
@@ -803,6 +820,7 @@
    1222.6,
    89.3
   ],
+  "event": 2,
   "condition": "reput(ap,1)",
   "closed": [
    {
@@ -849,6 +867,7 @@
    1447.1,
    114.5
   ],
+  "event": 0,
   "condition": "((sch(ap)+reput(ap,2))|(!sch(ap)+reput(ap,3)))",
   "closed": [
    {
@@ -893,6 +912,7 @@
    1293,
    342
   ],
+  "event": 0,
   "condition": "disable()+reput(ap,5)",
   "closed": [],
   "cauldron": false,
@@ -934,6 +954,7 @@
    1414,
    341
   ],
+  "event": 0,
   "condition": "disable()+sch(ap)+reput(ap,4)",
   "closed": [],
   "cauldron": false,
@@ -969,6 +990,7 @@
    880.5,
    605.2
   ],
+  "event": 0,
   "condition": null,
   "closed": [],
   "cauldron": false,
@@ -1016,6 +1038,7 @@
    1053.5,
    580.9
   ],
+  "event": 2,
   "condition": "reput(jz,1)",
   "closed": [
    {
@@ -1062,6 +1085,7 @@
    814,
    679
   ],
+  "event": 0,
   "condition": "reput(jz,-1)|hascollection(cpoum)",
   "closed": [
    {
@@ -1114,6 +1138,7 @@
    851.8,
    753.2
   ],
+  "event": 2,
   "condition": "(sch(jz)+reput(jz,0))|(!sch(jz)+reput(jz,1))",
   "closed": [
    {
@@ -1182,6 +1207,7 @@
    1120.8,
    754
   ],
+  "event": 0,
   "condition": "((reput(jz,2)+sch(jz))|reput(jz,3))+!curquest(schoo)+!curquest(borne,1)",
   "closed": [
    {
@@ -1234,6 +1260,7 @@
    925,
    786.9
   ],
+  "event": 3,
   "condition": "(sch(jz)+reput(jz,1))|(!sch(jz)+reput(jz,2))|hascollection(cpoum)",
   "closed": [
    {
@@ -1284,6 +1311,7 @@
    1044.6,
    812.8
   ],
+  "event": 0,
   "condition": "(sch(jz)+reput(jz,2))|(!sch(jz)+reput(jz,3))",
   "closed": [
    {
@@ -1328,6 +1356,7 @@
    782,
    797.5
   ],
+  "event": 0,
   "condition": "sch(jz)+reput(jz,0)",
   "closed": [
    {
@@ -1372,6 +1401,7 @@
    784,
    751
   ],
+  "event": 0,
   "condition": "disable()+((sch(jz)+reput(jz,3))|(!sch(jz)+reput(jz,4)))",
   "closed": [
    {
@@ -1412,6 +1442,7 @@
    683.4,
    782.4
   ],
+  "event": 3,
   "condition": "(sch(jz)+reput(jz,1))|(!sch(jz)+reput(jz,2))",
   "closed": [
    {
@@ -1462,6 +1493,7 @@
    656,
    755
   ],
+  "event": 0,
   "condition": "disable()+sch(jz)+reput(jz,4)",
   "closed": [
    {
@@ -1502,6 +1534,7 @@
    1270,
    561
   ],
+  "event": 0,
   "condition": "(sch(jz)+reput(jz,3))|(!sch(jz)+reput(jz,4))",
   "closed": [
    {
@@ -1546,6 +1579,7 @@
    566.6,
    200.1
   ],
+  "event": 0,
   "condition": "quest(siflex)+quest(grim)",
   "closed": [
    {
@@ -1598,6 +1632,7 @@
    656.8,
    131.2
   ],
+  "event": 0,
   "condition": "reput(gm,-1)",
   "closed": [
    {
@@ -1656,6 +1691,7 @@
    586.1,
    54
   ],
+  "event": 2,
   "condition": "(((sch(gm)|sch(gu))+reput(gm,0))|reput(gm,1))+!curquest(schoo)",
   "closed": [
    {
@@ -1714,6 +1750,7 @@
    515.1,
    18.1
   ],
+  "event": 0,
   "condition": "sch(gm)+reput(gm,0)",
   "closed": [
    {
@@ -1758,6 +1795,7 @@
    862.8,
    70.2
   ],
+  "event": 0,
   "condition": "((sch(gm)+reput(gm,2))|(!sch(gm)+reput(gm,3)))",
   "closed": [
    {
@@ -1808,6 +1846,7 @@
    380.1,
    143.8
   ],
+  "event": 2,
   "condition": "reput(gm,1)",
   "closed": [
    {
@@ -1860,6 +1899,7 @@
    256.3,
    184.8
   ],
+  "event": 3,
   "condition": "(sch(gm)+reput(gm,1))|(!sch(gm)+reput(gm,2))",
   "closed": [
    {
@@ -1904,6 +1944,7 @@
    330,
    42
   ],
+  "event": 0,
   "condition": "(sch(gm)+reput(gm,3))|(!sch(gm)+reput(gm,4))",
   "closed": [
    {
@@ -1948,6 +1989,7 @@
    918,
    210
   ],
+  "event": 0,
   "condition": "disable()+sch(gm)+reput(gm,4)",
   "closed": [
    {
@@ -1988,6 +2030,7 @@
    420,
    238
   ],
+  "event": 0,
   "condition": "disable()+sch(gm)+reput(gm,5)",
   "closed": [
    {
@@ -2028,6 +2071,7 @@
    461,
    585.6
   ],
+  "event": 0,
   "condition": "quest(siflex)+quest(grim)",
   "closed": [
    {
@@ -2080,6 +2124,7 @@
    393.2,
    531.7
   ],
+  "event": 0,
   "condition": "sch(sk)+(!grade(sk,8)|curquest(ska))",
   "closed": [
    {
@@ -2120,6 +2165,7 @@
    349.9,
    600.4
   ],
+  "event": 0,
   "condition": "reput(sk,-1)",
   "closed": [
    {
@@ -2172,6 +2218,7 @@
    240.1,
    624.6
   ],
+  "event": 2,
   "condition": "(((sch(sk)|sch(gu))+reput(sk,0))|reput(sk,1))+!curquest(schoo)",
   "closed": [
    {
@@ -2234,6 +2281,7 @@
    207.9,
    659.3
   ],
+  "event": 0,
   "condition": "sch(sk)+grade(sk,8)",
   "closed": [],
   "cauldron": false,
@@ -2269,6 +2317,7 @@
    162.3,
    499.8
   ],
+  "event": 2,
   "condition": "(sch(sk)+reput(sk,0))|(!sch(sk)+reput(sk,1))",
   "closed": [
    {
@@ -2319,6 +2368,7 @@
    136,
    444
   ],
+  "event": 0,
   "condition": "disable()+((sch(sk)+reput(sk,2))|(!sch(sk)+reput(sk,3)))",
   "closed": [],
   "cauldron": false,
@@ -2354,6 +2404,7 @@
    64,
    582
   ],
+  "event": 0,
   "condition": "(sch(sk)+reput(sk,2))|(!sch(sk)+reput(sk,3))",
   "closed": [
    {
@@ -2398,6 +2449,7 @@
    313,
    717.7
   ],
+  "event": 3,
   "condition": "(sch(sk)+reput(sk,1))|(!sch(sk)+reput(sk,2))",
   "closed": [
    {
@@ -2460,6 +2512,7 @@
    544,
    698
   ],
+  "event": 3,
   "condition": "(sch(sk)+reput(sk,3))|(!sch(sk)+reput(sk,4))",
   "closed": [
    {
@@ -2504,6 +2557,7 @@
    384,
    786
   ],
+  "event": 0,
   "condition": "disable()+((sch(sk)+reput(sk,3))|(!sch(sk)+reput(sk,4)))",
   "closed": [],
   "cauldron": false,
@@ -2551,6 +2605,7 @@
    405,
    798
   ],
+  "event": 0,
   "condition": "sch(sk)+grade(sk,13)",
   "closed": [],
   "cauldron": false,
@@ -2586,6 +2641,7 @@
    147,
    794
   ],
+  "event": 0,
   "condition": "disable()+sch(sk)+reput(sk,4)",
   "closed": [],
   "cauldron": false,
@@ -2621,6 +2677,7 @@
    253,
    826
   ],
+  "event": 0,
   "condition": "disable()+((sch(sk)+reput(sk,3))|(!sch(sk)+reput(sk,4)))",
   "closed": [],
   "cauldron": false,

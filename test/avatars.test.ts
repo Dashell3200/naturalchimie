@@ -6,6 +6,7 @@ import { readData } from "../src/server/items.ts";
 import { app, client, db, newPlayer } from "./server.ts";
 
 const data = readData<AvatarData>("avatar");
+const metamorphoses = readData<AvatarData>("avatarMisc");
 const plain = START_CHOICES.map(() => 0);
 const withPart = (part: number, value: number) => plain.with(part, value);
 
@@ -20,6 +21,20 @@ describe("dessin des personnages", () => {
         for (const [, id] of svg.matchAll(/url\(#(\w+)\)/g)) expect(svg).toContain(`id="${id}"`);
       }
     }
+  });
+
+  it("dessine les huit métamorphoses, avec leurs parties tirées au hasard", () => {
+    const seen = new Set<string>();
+    for (let character = 8; character < 16; character++) {
+      for (let i = 0; i < 100; i += 9) {
+        const svg = drawAvatar(metamorphoses, plain.map((_, part) => (part === 0 ? character : i)), "full");
+        expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 200 300">/);
+        expect(svg).not.toMatch(/NaN|undefined/);
+        for (const [, id] of svg.matchAll(/url\(#(\w+)\)/g)) expect(svg).toContain(`id="${id}"`);
+      }
+      seen.add(drawAvatar(metamorphoses, withPart(0, character), "portrait"));
+    }
+    expect(seen.size).toBe(8);
   });
 
   it("ne montre pas les masques", () => {
@@ -65,6 +80,23 @@ describe("API des personnages", () => {
     const zipped = await app.inject({ url, headers: { "accept-encoding": "gzip" } });
     expect(zipped.headers["content-encoding"]).toBe("gzip");
     expect(zipped.rawPayload.length).toBeLessThan(response.rawPayload.length / 2);
+  });
+
+  it("montre un joueur métamorphosé", async () => {
+    const image = async (character: number) => (await app.inject({ url: avatarUrl(withPart(0, character).join("."), "portrait") })).body;
+    expect(await image(13)).toBe(drawAvatar(metamorphoses, withPart(0, 13), "portrait"));
+    expect(await image(5)).toBe(drawAvatar(data, withPart(0, 5), "portrait"));
+  });
+
+  it("rend sa forme au joueur quand la métamorphose se termine", async () => {
+    const call = await newPlayer();
+    await db.query("UPDATE players SET face = $1", [plain]);
+    const wear = (expires: string) => db.query(`INSERT INTO player_effects (user_id, effect, expires_at, face) VALUES (1, 'apav', now() + $2::interval, $1) ON CONFLICT (user_id, effect) DO UPDATE SET expires_at = excluded.expires_at`, [withPart(0, 12), expires]);
+    const worn = async () => [(await call("GET", "/api/me")).body.avatar, (await call("GET", "/api/players/Altus")).body.avatar].map((face) => face.split(".")[0]);
+    await wear("1 hour");
+    expect(await worn()).toEqual(["12", "12"]);
+    await wear("-1 hour");
+    expect(await worn()).toEqual(["0", "0"]);
   });
 
   it("refuse une adresse mal formée", async () => {

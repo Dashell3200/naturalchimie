@@ -31,7 +31,8 @@ const FIRST_SCORE = 3000;
 const SCORE_LIMITS = [2000, 40_000];
 
 /** Ce qui vient de se passer dans une quête, à montrer au joueur. */
-export type Notice = { title: string; text: string; rewards?: string[]; items?: Quantities };
+/** Le texte peut mettre des mots **en gras**. */
+export type Notice = { title?: string; text: string; rewards?: string[]; items?: Quantities };
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
 export const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;
@@ -197,7 +198,8 @@ export async function questOffers(tx: Tx, player: Player, facts: Facts, from: st
 const giverIsHere = (player: Player, facts: Facts, quest: Quest) =>
   givingDialogs(quest.from).some((d) => (d.place ?? player.place_id) === player.place_id && isTrue(d.condition, facts));
 
-async function scoreTarget(tx: Tx, userId: number, ratio: number): Promise<number> {
+/** Score à battre, d'après les dernières parties du joueur. */
+export async function scoreTarget(tx: Tx, userId: number, ratio: number): Promise<number> {
   const { rows: [{ average }] } = await tx.query<{ average: number | null }>(
     `SELECT avg(score)::float8 AS average FROM (
        SELECT score FROM plays WHERE user_id = $1 AND status = 'finished' AND config->>'mode' IS NULL ORDER BY ended_at DESC LIMIT $2

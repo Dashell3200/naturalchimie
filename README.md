@@ -45,8 +45,9 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `src/data` : éléments, objets, lieux, recettes et marchands convertis depuis l'archive par `npm run convert -- <Naturalchimie2/data>`.
 - `public/objects`, `public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
 - `src/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`src/server/avatarDrawing.ts`).
+- `src/data/avatarMisc.json` : les métamorphoses (courgesprits, bonhomme de neige, livre, fantôme, squelette, fée), tirées de `Naturalchimie2/fla/persos/library/avatar_misc.fla` par `npm run convert:avatars-misc -- <dossier extrait>`. Ce fichier est un zip de fichiers XML, à extraire d'abord.
 - `public/scenes` : décors reconstitués depuis des captures du jeu du même dépôt. Ce que le personnage cachait est flou.
-- `public/skin` : images de l'habillage du site d'origine.
+- `public/skin` : images de l'habillage du site d'origine. Les plumes de `quills` viennent d'une capture de la page de passage de niveau.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
 
 **Changer une règle :** une partie en cours est rejouée depuis son premier coup. Un changement de règle doit donc augmenter `RULES_VERSION` et prévoir le sort des parties commencées avec l'ancienne version.
@@ -59,11 +60,15 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 
 - **Gains d'une partie** : l'expérience et les kubors suivent la racine carrée du score, plafonnés. Voir `scoreGains` dans `src/server/progress.ts`.
 - **Départ** : trois sortes d'éléments en double et la recette Chlorophyzzz.
-- **Niveaux** : trois recettes au choix à chaque passage, niveau 15 au maximum, comme le dit l'aide du jeu.
+- **Niveaux** : une recette à choisir par catégorie à chaque passage, niveau 15 au maximum, comme le dit l'aide du jeu.
 - **Réputation** : une partie rapporte de la réputation à l'école qui tient le lieu, selon le score. Jouer chez l'école adverse en retire à la vôtre. Les paliers viennent de l'archive, les montants par partie sont dans `src/server/schools.ts`.
 - **Apparence** : le personnage se choisit une fois, parmi les choix de départ du jeu d'origine. L'uniforme suit l'école et le niveau, avec une tenue par titre, de profane à professeur.
 - **Classes** : les coûts, les niveaux et le nombre de membres viennent de l'archive. Les luttes suivent le calendrier d'origine, trois semaines puis une de trêve (`src/server/race.ts`). Les savoirs, les récompenses et les points des ingrédients viennent de l'archive (`src/data/race.json`).
-- **Lutte des classes, règles reconstituées** : le code serveur d'origine manque. La taille des objectifs suit l'historique d'une vraie classe (`src/server/raceRules.ts`). Un objectif impair donne un point de savoir, un objectif pair un rouage. Chaque objectif rapporte à l'école cinq points par membre. L'aurificateur n'existe pas encore, donc son savoir reste fermé.
+- **Lutte des classes, règles reconstituées** : le code serveur d'origine manque. La taille des objectifs suit l'historique d'une vraie classe (`src/server/raceRules.ts`). Un objectif impair donne un point de savoir, un objectif pair un rouage. Chaque objectif rapporte à l'école cinq points par membre.
+- **Coupe des écoles** : le lieu change chaque dimanche à minuit, heure de Paris, et seul le meilleur score de chacun compte. Les trois trophées et leurs avantages viennent de l'aide du jeu. Les treize meilleurs reçoivent de la réputation, selon un barème de ce remake (`src/server/cup.ts`).
+- **Aurificateur** : il fixe un score 10 % au-dessus de la moyenne du joueur. Le battre donne 50 % de kubors en plus, et des éléments avec le bon savoir de classe. Ces deux nombres sont de ce remake.
+- **Troc Trotteur** : l'archive ne dit pas ce qu'il échange. Quatre échanges sont tirés chaque jour, entre 80 et 120 % de la valeur des éléments (`src/server/troc.ts`).
+- **Journal** : il est gratuit et change chaque jour. L'original se vendait.
 - **Repos** : le dortoir rend tous les points de déplacement, sans limite.
 - **Boutiques** : le nombre maximum d'un article se compte par joueur et par jour.
 - **Quêtes** : quatre en cours au maximum, une seule avance à la fois. Une quête quotidienne se fait une fois par jour, heure de Paris. On ne quitte pas une école avec une quête en cours.
@@ -75,8 +80,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 ## Limites actuelles
 
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
-- Le Troc Trotteur, le journal, la coupe, le coiffeur et les événements de Noël manquent.
-- L'aurificateur est affiché en boutique, mais pas en vente : son effet n'existe pas encore.
+- Les articles de joueurs, les petites annonces, le coiffeur et les événements de Noël manquent.
+- L'échange de courges du Troc Trotteur, à Halloween, n'est pas reconstitué.
 - Les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
-- Les métamorphoses en esprit ou en pyram gardent leurs effets, mais le joueur reste dessiné sous sa forme normale : leurs images étaient dans `avatar_misc.swf`, qui manque.
 - Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.

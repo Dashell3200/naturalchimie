@@ -1,0 +1,128 @@
+/** La Coupe des écoles : un lieu par semaine, le meilleur score de chacun, et trois trophées. */
+import { pickWeighted } from "../engine/rng.ts";
+import type { Tx } from "./db.ts";
+import { sendGift } from "./gifts.ts";
+import { openPlaces, placeName } from "./places.ts";
+import { dayNumber } from "./race.ts";
+import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
+import { seeded } from "./seeded.ts";
+import type { Player } from "./wallet.ts";
+
+// Valeurs de Data.hx et de l'aide du jeu.
+export const CUP_GRADE = 4;
+const PLACE_WEIGHTS: Record<number, number> = { 1: 12, 2: 5 };
+const EXCLUDED_PLACE = "gucaul";
+const BEST_COUNT = 5;
+const REPUTATION_WON = [30, 20, 10, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2];
+export const REPUTATION_BONUS = 1.3;
+export const PRICE_FACTOR = 0.85;
+const TOP_SHOWN = 10;
+
+export const TROPHIES = {
+  average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: "1 point de déplacement de plus" },
+  best: { name: "Coupe des supers balèzes", rule: "Somme des 5 meilleurs scores", perk: "30 % de réputation en plus à chaque partie" },
+  total: { name: "Coupe des gros tas de points", rule: "Somme de tous les scores", perk: "15 % de réduction dans les boutiques" },
+};
+export type Trophy = keyof typeof TROPHIES;
+const TROPHY_IDS = Object.keys(TROPHIES) as Trophy[];
+type Winners = Partial<Record<Trophy, School>>;
+
+/** Une semaine commence le dimanche à minuit, heure de Paris, comme dans le jeu d'origine. */
+const FIRST_SUNDAY = 3; // le 4 janvier 1970
+export const cupWeek = (date = new Date()) => Math.floor((dayNumber(date) - FIRST_SUNDAY) / 7);
+/** Premier jour d'une semaine, comme « 2026-12-20 ». */
+export const weekStart = (week: number) => new Date((week * 7 + FIRST_SUNDAY) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+const dayBefore = (day: string) => new Date(Date.parse(day) - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+const candidates = openPlaces.filter((p) => PLACE_WEIGHTS[p.event] && p.id !== EXCLUDED_PLACE);
+export const cupPlace = (week = cupWeek()) => candidates[pickWeighted(seeded(`cup:${week}`), candidates.map((p) => PLACE_WEIGHTS[p.event]))].id;
+
+/** Pourquoi ce joueur ne participe pas à la coupe cette semaine, ou null. */
+export function cupBlocker(player: Player): string | null {
+  if (player.school === "gu") return "Rejoignez une école pour participer à la coupe.";
+  if (player.grade < CUP_GRADE) return `La coupe est ouverte à partir du niveau ${CUP_GRADE}.`;
+  return player.left_school_week === cupWeek() ? "Vous avez quitté votre école cette semaine : vous jouerez pour la nouvelle dès dimanche." : null;
+}
+/** Une quête en cours sur place change la partie : elle ne compte pas pour la coupe. */
+export const isCupPlay = (player: Player, hasQuest: boolean) => !hasQuest && player.place_id === cupPlace() && cupBlocker(player) === null;
+
+type Score = { user_id: number; username: string; school: School; score: number };
+const readScores = async (tx: Tx, week: number): Promise<Score[]> =>
+  (await tx.query<Score>(
+    // Le meilleur score reste à l'école pour laquelle il a été fait.
+    `SELECT * FROM (
+       SELECT DISTINCT ON (user_id) user_id, username, cup_school AS school, score, ended_at FROM plays JOIN users u ON u.id = user_id
+       WHERE cup_week = $1 AND status = 'finished' ORDER BY user_id, score DESC, ended_at
+     ) AS best ORDER BY score DESC, ended_at`,
+    [week],
+  )).rows;
+
+const sum = (scores: Score[]) => scores.reduce((total, s) => total + s.score, 0);
+/** Points de chaque école dans les trois classements. */
+const standings = (scores: Score[]) =>
+  TRUE_SCHOOLS.map((school) => {
+    const own = scores.filter((s) => s.school === school);
+    return { school, players: own.length, average: own.length ? Math.round(sum(own) / own.length) : 0, best: sum(own.slice(0, BEST_COUNT)), total: sum(own) };
+  });
+
+/** Attribue les trophées des semaines finies, une seule fois. */
+export async function settleCup(tx: Tx): Promise<void> {
+  const last = cupWeek() - 1;
+  const isSettled = async () => (await tx.query("SELECT 1 FROM cups WHERE week = $1", [last])).rowCount;
+  if (await isSettled()) return;
+  await tx.query("SELECT pg_advisory_xact_lock(727276)");
+  if (await isSettled()) return;
+  // Une semaine sans visite n'a pas été comptée à temps.
+  const { rows } = await tx.query<{ week: number }>(
+    "SELECT week FROM (SELECT DISTINCT cup_week AS week FROM plays WHERE cup_week < $1 UNION SELECT $1) AS weeks WHERE week NOT IN (SELECT week FROM cups) ORDER BY week",
+    [last],
+  );
+  for (const { week } of rows) {
+    const scores = await readScores(tx, week);
+    const points = standings(scores);
+    const winners: Winners = {};
+    for (const trophy of TROPHY_IDS) {
+      const [first] = points.toSorted((a, b) => b[trophy] - a[trophy]);
+      if (first[trophy] > 0) winners[trophy] = first.school;
+    }
+    await tx.query("INSERT INTO cups (week, place_id, winners) VALUES ($1, $2, $3)", [week, cupPlace(week), winners]);
+    for (const [i, reputation] of REPUTATION_WON.entries()) {
+      const s = scores.at(i);
+      if (s) await sendGift(tx, [s.user_id], `cup:${week}`, { reputation: { [s.school]: reputation } });
+    }
+  }
+}
+
+const readWinners = async (tx: Tx): Promise<Winners> => {
+  await settleCup(tx);
+  return (await tx.query<{ winners: Winners }>("SELECT winners FROM cups WHERE week = $1", [cupWeek() - 1])).rows[0].winners;
+};
+/** Avantages dont profite ce joueur grâce à la coupe de la semaine dernière. */
+export async function cupPerks(tx: Tx, { school, grade }: Pick<Player, "school" | "grade">): Promise<Set<Trophy>> {
+  if (school === "gu" || grade < CUP_GRADE) return new Set();
+  const winners = await readWinners(tx);
+  return new Set(TROPHY_IDS.filter((t) => winners[t] === school));
+}
+
+/** La coupe telle que le journal la montre. */
+export async function describeCup(tx: Tx, player: Player) {
+  const week = cupWeek();
+  const winners = await readWinners(tx);
+  const scores = await readScores(tx, week);
+  const points = standings(scores);
+  return {
+    place: { id: cupPlace(week), name: placeName(cupPlace(week)) },
+    /** Dernier jour, un samedi. */
+    until: dayBefore(weekStart(week + 1)),
+    blocked: cupBlocker(player),
+    mine: scores.find((s) => s.user_id === player.user_id)?.score ?? null,
+    trophies: TROPHY_IDS.map((id) => ({
+      id,
+      ...TROPHIES[id],
+      holder: winners[id] ? SCHOOLS[winners[id]] : null,
+      schools: points.toSorted((a, b) => b[id] - a[id]).map((p) => ({ school: p.school, name: SCHOOLS[p.school], points: p[id] })),
+    })),
+    top: scores.slice(0, TOP_SHOWN).map(({ username, school, score }) => ({ username, school, score })),
+  };
+}

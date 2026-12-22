@@ -14,6 +14,10 @@ type Child = {
   view?: true;
   /** Teinte fixe : facteurs puis décalages, pour rouge, vert, bleu et opacité. */
   tint?: number[];
+  /** Image fixe, quel que soit le choix du joueur. */
+  frame?: number;
+  /** Mode de fusion avec ce qui est dessous. */
+  blend?: string;
   /** Ce calque découpe les suivants. */
   masks?: number;
 };
@@ -55,7 +59,7 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
 
   const imageOf = (child: Child): Child[] | undefined => {
     const images = data.clips[child.id];
-    return images?.[child.part === undefined ? 0 : (face[child.part] ?? 0) % images.length];
+    return images?.[child.frame ?? (child.part === undefined ? 0 : (face[child.part] ?? 0) % images.length)];
   };
   const tintFor = (child: Child, tint: number[]) => {
     if (child.color === undefined) return child.tint ? chain(tint, child.tint) : tint;
@@ -106,7 +110,9 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
       const own = tintFor(child, tint);
       const shape = data.shapes[child.id];
       const inside = shape ? shape.map((p) => paint(p, own)).join("") : draw(imageOf(child) ?? [], here, own);
-      if (inside) out += child.at ? `<g transform="${matrixText(child.at)}">${inside}</g>` : inside;
+      const place = child.at ? ` transform="${matrixText(child.at)}"` : "";
+      const fusion = child.blend ? ` style="mix-blend-mode:${child.blend}"` : "";
+      if (inside) out += place || fusion ? `<g${place}${fusion}>${inside}</g>` : inside;
     }
     return out;
   };

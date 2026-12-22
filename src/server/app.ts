@@ -15,6 +15,7 @@ import { HttpError } from "./errors.ts";
 import { registerFaces } from "./face.ts";
 import { registerKingdom } from "./kingdom.ts";
 import { registerMerchants } from "./merchants.ts";
+import { registerNews } from "./news.ts";
 import { registerPlays } from "./plays.ts";
 import { registerQuests } from "./quests.ts";
 import { actingAsPlayer } from "./wallet.ts";
@@ -59,6 +60,7 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerFaces(app, asPlayer);
   registerClasses(app, asPlayer);
   registerClassRace(app, asPlayer);
+  registerNews(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

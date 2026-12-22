@@ -2,6 +2,7 @@ import type { Tx } from "./db.ts";
 import type { GameState } from "../engine/game.ts";
 import { elements, isQuestObject, itemInfo } from "./items.ts";
 import { findPlace, rewardFactors } from "./places.ts";
+import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { drawRecipes, pickIndex, type RecipeFilter } from "./recipes.ts";
 import { playReputation, type Reputations } from "./schools.ts";
 import { change, type Player, type Quantities } from "./wallet.ts";
@@ -19,10 +20,11 @@ const GRADES = [
   "Alchimiste certifié", "Alchimiste certifié 2e niveau", "Alchimiste certifié 3e niveau", "Alchimiste certifié 4e niveau", "Alchimiste certifié 5e niveau",
   "Professeur", "Professeur des écoles", "Professeur 1er cycle",
 ];
-const GRADE_CHOICES = 3;
 /** Un esprit d'école donne un élément de plus par partie. */
 export const SPIRIT_EFFECTS = ["apav", "gmav", "jzav", "skav"];
 
+/** Nombre d'éléments gagnés à chaque partie. */
+export const elementsWon = (grade: number) => ELEMENTS_WON[grade];
 export const gradeName = (grade: number) => GRADES[grade];
 /** Expérience à réunir pour passer au niveau suivant, ou null au dernier niveau. */
 export const xpNeeded = (grade: number): number | null => XP_FOR_GRADE[grade + 1] ?? null;
@@ -37,19 +39,20 @@ export function scoreGains(score: number): { xp: number; gold: number } {
   return { xp: Math.max(1, Math.round(AVERAGE_XP * factor)), gold: Math.max(5, Math.round(AVERAGE_GOLD * factor)) };
 }
 
-export type Gains = { xp: number; gold: number; items: Quantities; reputation: Partial<Reputations> };
+/** `golden` : la part gagnée en battant le score de l'aurificateur. */
+export type Gains = { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Partial<Reputations> };
 
 /** Objets de quête que le joueur a fabriqués lui-même avec une bouteille : il les garde. */
 export const HOMEMADE = ["QuestObj(geminishregular)", "QuestObj(milk)", "QuestObj(menthol)"];
 
 /** Tire les gains d'une partie : des éléments débloqués pendant la partie, et les objets mis de côté, sauf ceux que la quête a pris. */
-export function drawGains(state: GameState, forQuest: Quantities, player: Player, placeId: string, bonusElements: number): Gains {
+export function drawGains(state: GameState, forQuest: Quantities, player: Player, placeId: string, bonusElements: number, cup: { counts: boolean; bonus: number } = { counts: false, bonus: 1 }): Gains {
   const factors = rewardFactors(placeId);
   const unlocked = state.config.chain.slice(0, state.best);
   const weights = unlocked.map((id) => Math.round(elements[id].weight * (factors[`Elt(${id})`] ?? 1)));
   const items: Quantities = {};
   const add = (item: string, quantity: number) => (items[item] = (items[item] ?? 0) + quantity);
-  for (let i = 0; i < ELEMENTS_WON[player.grade] + bonusElements; i++) add(`Elt(${unlocked[pickIndex(weights)]})`, 1);
+  for (let i = 0; i < elementsWon(player.grade) + bonusElements; i++) add(`Elt(${unlocked[pickIndex(weights)]})`, 1);
   const collected = state.config.goal?.type === "collect" ? forQuest : {};
   for (const [item, quantity] of Object.entries(state.rewards)) {
     const left = quantity - (collected[item] ?? 0);
@@ -57,8 +60,9 @@ export function drawGains(state: GameState, forQuest: Quantities, player: Player
   }
   const { xp, gold } = scoreGains(state.score);
   const { school } = player;
+  // Une partie de coupe se joue toujours pour son école.
   // « Pour gagner de l'expérience, il faut aussi appartenir à une école d'alchimie », dit l'aide du jeu.
-  return { xp: school === "gu" ? 0 : xp, gold, items, reputation: playReputation(school, findPlace(placeId).school, scoreFactor(state.score)) };
+  return { xp: school === "gu" ? 0 : xp, gold, items, reputation: playReputation(school, cup.counts ? school : findPlace(placeId).school, scoreFactor(state.score) * cup.bonus) };
 }
 
 export const knownRecipes = async (tx: Tx, userId: number) =>
@@ -74,8 +78,10 @@ export async function prepareGrade(tx: Tx, userId: number): Promise<void> {
   const { rows: [player] } = await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [userId]);
   const needed = xpNeeded(player.grade);
   if (needed === null || player.xp < needed || player.grade_choice) return;
-  const options = await drawUnknownRecipes(tx, player, GRADE_CHOICES);
-  await tx.query("UPDATE players SET grade_choice = $2 WHERE user_id = $1", [userId, options.map((r) => r.id)]);
+  // Une recette par catégorie, comme sur la page d'origine.
+  const options: string[] = [];
+  for (const category of RECIPE_CATEGORIES) options.push(...(await drawUnknownRecipes(tx, player, 1, { category })).map((r) => r.id));
+  await tx.query("UPDATE players SET grade_choice = $2 WHERE user_id = $1", [userId, options]);
 }
 
 export const learnRecipe = (tx: Tx, userId: number, recipe: string) =>

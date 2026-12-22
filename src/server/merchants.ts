@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { cupPerks, PRICE_FACTOR } from "./cup.ts";
 import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readFacts } from "./facts.ts";
 import type { Tx } from "./db.ts";
@@ -7,11 +8,12 @@ import { HttpError } from "./errors.ts";
 import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { recipeById } from "./recipes.ts";
+import { trocDeals, trocPlace, type Deal } from "./troc.ts";
 import { change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
 
 type RawProduct = {
   id: string;
-  type: "art" | "recipe" | "col" | "fx" | "special";
+  type: "art" | "recipe" | "col" | "fx" | "special" | "troc";
   tokens: number;
   gold: number;
   quantity: number;
@@ -46,12 +48,10 @@ const SPECIALS: Record<string, { name: string; description: string; category?: s
 const MAX_POCKETS = 4;
 /** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
-/** Article affiché mais pas encore en vente : son effet dépend de l'aurification. */
-const NO_EFFECT_YET = new Set(["apa"]);
-/** Le journal attend son étape. */
+/** Le journal de ce remake est gratuit : personne ne le vend. */
 const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
-/** Le troc change de lieu chaque jour : il attend son étape. */
-const LATER = ["troc"];
+/** Il change de lieu et d'échanges chaque jour. */
+const TROC = "troc";
 
 const belongingInfo = new Map(
   [...readData<{ id: string; name: string; description: string }[]>("collections"), ...readData<{ id: string; name: string; description: string }[]>("teleporters")].map((b) => [b.id, b]),
@@ -70,7 +70,6 @@ function sellableItems(source: string): { item: string; lot: number }[] {
 }
 
 export const merchants = readData<RawMerchant[]>("merchants")
-  .filter((m) => !LATER.includes(m.id))
   .map((m) => ({
     ...m,
     condition: m.condition ? parseCondition(m.condition) : null,
@@ -79,10 +78,12 @@ export const merchants = readData<RawMerchant[]>("merchants")
       if (!price) throw new Error(`objet sans prix chez ${m.id} : ${item}`);
       return { item, lot, gold: Math.max(1, Math.trunc(price * m.sell.ratio)) };
     }),
-    products: m.products.filter(isSoldNow).map((p) => ({
+    products: m.products.filter((p) => isSoldNow(p) && p.type !== "troc").map((p) => ({
       ...p,
+      wants: null as Deal["wants"] | null,
       condition: p.condition ? parseCondition(p.condition) : null,
       visible: p.visible ? parseCondition(p.visible) : null,
+      item: p.type === "art" ? p.id : null,
       ...describeProduct(m.id, p),
     })),
   }));
@@ -105,7 +106,13 @@ function describeProduct(merchant: string, p: RawProduct): { name: string; descr
   return { name: itemName(p.id), description: "", belonging: null };
 }
 
-const isHere = (m: Merchant, player: Player) => m.place === null || m.place === player.place_id;
+/** null pour Chouettex, qui livre partout. */
+const placeOf = (m: Merchant) => (m.id === TROC ? trocPlace() : m.place);
+const isHere = (m: Merchant, player: Player) => [null, player.place_id].includes(placeOf(m));
+/** Échange du jour, présenté comme un article gratuit qu'on paie en éléments. */
+const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
+  id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null,
+});
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
 
@@ -131,11 +138,14 @@ async function openShop(tx: Tx, player: Player, id: string) {
     const today = bought.rows.find((r) => r.product === p.id)?.quantity ?? 0;
     return {
       owned: (p.type === "recipe" && recipes.has(p.id)) || (p.belonging !== null && facts.belongings.has(p.belonging)),
-      locked: NO_EFFECT_YET.has(p.id) && p.type !== "recipe" ? "Bientôt en vente : son effet n'existe pas encore." : lockedReason(p.condition, facts),
+      locked: lockedReason(p.condition, facts),
       left: p.perDay === null ? null : Math.max(0, p.perDay - today),
     };
   };
-  const products = merchant.products.filter((p) => isTrue(p.visible, facts)).map((p) => ({ product: p, ...state(p) }));
+  const discount = (await cupPerks(tx, player)).has("total") ? PRICE_FACTOR : 1;
+  const products = (id === TROC ? trocDeals().map(dealProduct) : merchant.products)
+    .filter((p) => isTrue(p.visible, facts))
+    .map((p) => ({ product: { ...p, gold: Math.ceil(p.gold * discount) }, ...state(p) }));
   return { merchant, products };
 }
 
@@ -148,13 +158,14 @@ async function showShop(tx: Tx, player: Player, id: string) {
     name: merchant.name,
     intro: merchant.intro,
     // Chouettex sert partout : on le reçoit là où l'on se trouve.
-    place: merchant.place ?? player.place_id,
+    place: placeOf(merchant) ?? player.place_id,
     face: faceOf(merchant.look),
     tokens,
     gold,
     products: products.map(({ product: p, ...state }) => ({
       id: p.id,
-      item: p.type === "art" ? p.id : null,
+      item: p.item,
+      wants: p.wants && { ...p.wants, stock: items[p.wants.item] ?? 0 },
       name: p.name,
       description: p.description,
       tokens: p.tokens,
@@ -187,7 +198,7 @@ async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cau
     await learnRecipe(tx, player.user_id, recipe.id);
     return `Recette : ${recipe.name}`;
   }
-  await change(tx, player.user_id, { [p.id]: p.quantity * quantity }, cause);
+  await change(tx, player.user_id, { [p.item!]: p.quantity * quantity }, cause);
   return `${p.quantity * quantity} × ${p.name}`;
 }
 
@@ -222,6 +233,7 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
       if (left !== null && quantity > left) throw new HttpError(409, "Il n'y en a plus pour aujourd'hui. Revenez demain !");
       const cause = `shop:${id}:${product.id}`;
       await change(tx, player.user_id, { tokens: -product.tokens * quantity, gold: -product.gold * quantity }, cause);
+      if (product.wants) await change(tx, player.user_id, { [product.wants.item]: -product.wants.quantity }, cause);
       const received = await deliver(tx, player, product, quantity, cause);
       await tx.query(
         `INSERT INTO purchases (user_id, merchant, product, day, quantity) VALUES ($1, $2, $3, (now() AT TIME ZONE 'Europe/Paris')::date, $4)
