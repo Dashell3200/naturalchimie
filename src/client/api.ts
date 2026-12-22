@@ -327,6 +327,10 @@ export type Profile = {
   recent: { id: number; place: string; score: number; bestElement: number; endedAt: string }[];
 };
 
+export type Prize = "pyram1" | "pyram3" | "pyram5" | "slot" | "pa" | "recipe" | "elt_earth" | "elt_water" | "elt_fire" | "elt_wind";
+export type Spin = { prize: Prize; text: string; items: Quantities; hat: boolean; owls: number };
+export type Sponsored = { steps: number[]; friends: { username: string; avatar: string; gradeName: string; games: number }[] };
+
 export class ApiError extends Error {
   /** 0 quand le serveur n'a pas pu être joint. */
   readonly status: number;

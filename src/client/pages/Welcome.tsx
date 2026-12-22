@@ -129,6 +129,13 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
         <input name="password" type="password" required minLength={isNew ? 10 : undefined} maxLength={200} autoComplete={isNew ? "new-password" : "current-password"} />
         {isNew && <small>10 caractères au minimum.</small>}
       </label>
+      {isNew && (
+        <label>
+          Votre parrain
+          <input name="sponsor" maxLength={20} autoComplete="off" />
+          <small>Facultatif : le pseudo du joueur qui vous a fait découvrir le jeu.</small>
+        </label>
+      )}
       {error && <p role="alert" className="error">{error}</p>}
       <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
       <p className="form-links">

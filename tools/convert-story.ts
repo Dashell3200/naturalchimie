@@ -11,11 +11,11 @@ const SCHOOLS = ["gu", "ap", "jz", "gm", "sk"];
 
 /**
  * Dialogues laissés de côté. Ils ouvrent des fonctions absentes de ce remake (messagerie, journal, coupe,
- * parrainage, troc), servaient à la version d'essai ou aux tests, ou doublent un bouton de l'écran du chaudron.
+ * troc), servaient à la version d'essai ou aux tests, ou doublent un bouton de l'écran du chaudron.
  */
 const UNUSED = new Set([
-  "begin0-3", "callChx", "callnbrq", "callnbtp", "cupcall", "gfCall", "godFather", "helpChx", "nbrq", "newMsg", "newsChx", "no_aparmy_reput", "nrank",
-  "qpumpkintroc", "schoolCup", "testPnj", "wheel", "keeper_buy", "keeper_cant_buy", "keeper_help",
+  "begin0-3", "callChx", "callnbrq", "callnbtp", "cupcall", "helpChx", "nbrq", "newMsg", "newsChx", "no_aparmy_reput", "nrank",
+  "qpumpkintroc", "schoolCup", "testPnj", "keeper_buy", "keeper_cant_buy", "keeper_help",
 ]);
 
 /** Fins de dialogue où le joueur n'a pas fait ce qu'on attendait de lui : la quête n'avance pas. */
@@ -40,6 +40,7 @@ function readTags(file: string): Tag[] {
 const clean = (source: string) =>
   source
     .replace(/%\w+%/g, "")
+    .replaceAll('d"or', "d'or")
     .replace(/[|*]/g, " ")
     .replace(/[{}[\]]/g, "")
     .replace(/\s+/g, " ")
@@ -152,7 +153,7 @@ export function convertStory(source: string, known: Known) {
   // --- Dialogues ---
   const link = (url: string | undefined): string | undefined => {
     if (!url || ["/act", "/user/subscribe"].includes(url)) return undefined;
-    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave", "/act/xmasGift": "photo", "/act/xmasPicts": "album" };
+    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave", "/act/xmasGift": "photo", "/act/xmasPicts": "album", "/gf/wheel": "wheel", "/gf/friends": "sponsored", "/gf/infos": "sponsored" };
     const cut = /^\/act\/do\?a=hair&c=(\d)$/.exec(url.replace("&amp;", "&"));
     if (cut) return `hair:${cut[1]}`;
     if (known[url]) return known[url];
@@ -212,7 +213,8 @@ export function convertStory(source: string, known: Known) {
         id,
         place: place(d.place) ?? null,
         name: clean(d.name),
-        look: d.gfx ?? "",
+        // Katarina n'a de dessin que sur la page de la roue.
+        look: d.gfx || (id === "wheel" ? "kat" : ""),
         kind: folder === "dialogs/quest" ? "quest" : folder === "dialogs/cauldron" ? "cauldron" : "open",
         condition: d.cond ?? null,
         auto: d.auto === "1",

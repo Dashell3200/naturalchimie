@@ -382,6 +382,99 @@
   }
  },
  {
+  "id": "gfCall",
+  "place": null,
+  "name": "info new COC",
+  "look": "guchx",
+  "kind": "open",
+  "condition": "fx(gfcall)",
+  "auto": true,
+  "phases": {
+   "begin": {
+    "text": "Colis spécial de Chouettex !",
+    "frame": "start",
+    "next": [
+     "lis"
+    ]
+   },
+   "lis": {
+    "text": "Grâce à vos filleuls, je vous livre de nouvelles Chouettes d'or ! Elles sont visibles dans votre inventaire.",
+    "next": [
+     "msg"
+    ]
+   },
+   "msg": {
+    "text": "Rendez-vous au siège de Chouettex pour les utiliser et gagner des surprises à la chouette roue de la chance !",
+    "next": [
+     "msgc"
+    ]
+   },
+   "msgc": {
+    "text": "Rouh ! Voilà. Bonne journée.",
+    "noEffects": [
+     "gfcall"
+    ]
+   }
+  },
+  "links": {}
+ },
+ {
+  "id": "godFather",
+  "place": "chouet",
+  "name": "Parrainage et roue de la chance",
+  "look": "guchxemp",
+  "kind": "open",
+  "condition": null,
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Bonjour ! Vous vous intéressez au parrainage ? Vous aimez les surprises ?",
+    "next": [
+     "oui",
+     "wheel",
+     "friends",
+     "bof"
+    ]
+   },
+   "bof": {
+    "text": "Ah ! Mais le parrainage est un très bon moyen de se faire des amis : le jeu devient un sujet de discussion idéal pour aborder des inconnus ! Je ferais un essai si j'étais vous.",
+    "frame": "happy"
+   },
+   "wheel": {
+    "text": "Mais bien sûr, la chouette roue de la chance vous attend !",
+    "frame": "happy",
+    "go": "wheel"
+   },
+   "friends": {
+    "text": "Pas de problème, je vous sors le listing immédiatement !",
+    "frame": "happy",
+    "go": "sponsored"
+   },
+   "oui": {
+    "text": "C'est très simple, vous allez voir.",
+    "go": "sponsored"
+   }
+  },
+  "links": {
+   "oui": {
+    "text": "Oui, j'aimerais savoir comment parrainer.",
+    "to": "oui"
+   },
+   "wheel": {
+    "text": "J'ai une Chouette d'Or Chouettex ! Je viens tourner la roue.",
+    "to": "wheel"
+   },
+   "friends": {
+    "text": "Je voudrais voir la liste de mes filleuls.",
+    "to": "friends"
+   },
+   "bof": {
+    "text": "Bof, j'ai pas d'amis d'façon...",
+    "to": "bof"
+   }
+  }
+ },
+ {
   "id": "gucall",
   "place": null,
   "name": "Appel Guilde rang 4",
@@ -8201,6 +8294,70 @@
   }
  },
  {
+  "id": "wheel",
+  "place": null,
+  "name": "Katarina",
+  "look": "kat",
+  "kind": "open",
+  "condition": null,
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Oui ? Que voulez-vous savoir ?",
+    "frame": "normal",
+    "next": [
+     "kat",
+     "act"
+    ]
+   },
+   "kat": {
+    "text": "C'est MOI, Katarina la plantureuse ! Qu'est-ce que c'est que cet alchimiste qui ne me reconnaît pas ?",
+    "frame": "happy",
+    "next": [
+     "katb"
+    ]
+   },
+   "katb": {
+    "text": "Je suis la somptueuse, la plantureuse Katarina ! La plus belle Chouette du Royaume ! L'escadron d'élite Chouettex à moi toute seule !",
+    "frame": "normal",
+    "next": [
+     "oula"
+    ]
+   },
+   "oula": {
+    "text": "Mpppff. Bon. Ca ira pour cette fois."
+   },
+   "act": {
+    "text": "C'est très simple. Il te suffit d'appuyer sur le gros bouton rouge pour lancer la roue. Il faut une chouette d'or pour y avoir droit.",
+    "frame": "happy",
+    "next": [
+     "parr"
+    ]
+   },
+   "parr": {
+    "text": "Evidemment, si tu n'as pas de Chouette d'or je ne peux pas te laisser tourner la roue de la chance. Va parler du parrainage à l'accueil de Chouettex, ils t'expliqueront tout.",
+    "frame": "normal"
+   }
+  },
+  "links": {
+   "end": {
+    "text": "Au revoir."
+   },
+   "kat": {
+    "text": "Ben ? Elle est où la plantureuse Katarina ?",
+    "to": "kat"
+   },
+   "act": {
+    "text": "Dites, comment j'actionne la roue ?",
+    "to": "act"
+   },
+   "oula": {
+    "text": "Oulala pardon... Je savais pas, madame euh... plantureuse.",
+    "to": "oula"
+   }
+  }
+ },
+ {
   "id": "xmas",
   "place": "apvos",
   "name": "La cabane du Poum-Noël",
@@ -12092,7 +12249,7 @@
     ]
    },
    "go": {
-    "text": "Prend cette pépite et la recette Zangraguette et file à la salle des chaudrons. Quand tu auras ta Pépite d\"or piégée, va voir l'archéologue... Et ne reviens pas ici sans cette petite brossette !",
+    "text": "Prend cette pépite et la recette Zangraguette et file à la salle des chaudrons. Quand tu auras ta Pépite d'or piégée, va voir l'archéologue... Et ne reviens pas ici sans cette petite brossette !",
     "frame": "normal",
     "give": {
      "Elt(11)": 1

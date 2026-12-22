@@ -662,6 +662,24 @@
   ]
  },
  {
+  "id": "gfcas",
+  "name": "Casquettes Chouettex récupérées",
+  "titles": [
+   {
+    "at": 1,
+    "name": "Chouette parrain"
+   },
+   {
+    "at": 10,
+    "name": "Ras la casquette !"
+   },
+   {
+    "at": 100,
+    "name": "Supporter officiel Chouettex"
+   }
+  ]
+ },
+ {
   "id": "hair",
   "name": "Visite chez Surtouffe",
   "titles": [

@@ -16,13 +16,12 @@ import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, ty
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, type School } from "./schools.ts";
 import { count } from "./titles.ts";
-import { addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import { addPocket, addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 /** Souvenir laissé par Altus tant que le joueur n'a pas choisi son école. */
 export const CHOOSING_SCHOOL = "chsch";
 /** Data.QUEST_MAX : une quête suivie et trois en pause. */
 const MAX_QUESTS = 4;
-const MAX_POCKETS = 4;
 /** Quêtes encore fermées montrées dans la liste d'un personnage. */
 const LOCKED_SHOWN = 2;
 
@@ -150,9 +149,9 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
         break;
       }
       case "pocket": {
-        const { rowCount } = await tx.query("UPDATE players SET belt_size = belt_size + 1 WHERE user_id = $1 AND belt_size < $2", [userId, MAX_POCKETS]);
+        const isAdded = await addPocket(tx, userId);
         await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'slotq') ON CONFLICT DO NOTHING", [userId]);
-        if (rowCount) rewards.push("Une poche de ceinture de plus");
+        if (isAdded) rewards.push("Une poche de ceinture de plus");
       }
     }
   }

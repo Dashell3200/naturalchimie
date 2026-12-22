@@ -956,3 +956,33 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .speech { font-size: 11px; }
   .goal .item-icon, .wanted .item-icon { width: 28px; }
 }
+
+/* La Chouette Roue de la Chance : les dessins d'origine se superposent dans une scène de 500 sur 300. */
+.wheel-stage { position: relative; isolation: isolate; aspect-ratio: 5 / 3; width: 100%; overflow: hidden; background: var(--night); }
+.wheel-stage > img { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-stage > .wheel-decor { object-fit: cover; }
+.wheel-stage > .overlay { mix-blend-mode: overlay; opacity: 0.55; }
+.wheel-stage > .overlay.shade { opacity: 0.28; }
+.wheel-stage > .wing { transform-origin: 85.7% 20%; }
+.wheel-stage > .wheel-button { position: absolute; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: url("/wheel/button1.webp") 0 0 / 100% 100%; }
+.wheel-stage > .wheel-button:hover:enabled { background-image: url("/wheel/button3.webp"); }
+.wheel-stage > .wheel-button:active:enabled, .wheel-stage > .wheel-button:disabled { background-image: url("/wheel/button2.webp"); opacity: 1; }
+.wheel-stock { position: absolute; color: #fff; text-shadow: 0 1px 2px #000; }
+.wheel-stock .item-icon { width: 100%; height: 100%; }
+.wheel-stock .item-icon img { width: 100%; height: 100%; }
+.wheel-stock b { position: absolute; right: -4px; bottom: -4px; }
+.wheel-scene { position: relative; }
+.wheel-scene > .bubble { position: absolute; left: 0; bottom: 0; max-width: 72%; }
+@media (max-width: 640px) {
+  .wheel-scene > .bubble { position: static; width: auto; max-width: none; margin: 8px 6px 0; }
+  .wheel-scene > .bubble::after { content: none; }
+}
+.bubble strong { color: inherit; }
+.wheel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
+.sponsored { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sponsored li { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: var(--plum); }
+.sponsored li > div { display: grid; margin-right: auto; }
+.sponsored li > :first-child { width: 48px; height: 48px; }
+.sponsored .owls { flex: none; }
+.sponsored .owls img { width: 32px; height: 32px; }
+.sponsored .owls .missing { filter: grayscale(1); opacity: 0.35; }

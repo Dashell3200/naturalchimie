@@ -1,13 +1,13 @@
 /** Convertit l'aide du jeu (help.xml) et les titres (goals.xml). */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const attribute = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
 const elements = (source: string, name: string) => [...source.matchAll(new RegExp(`<${name}\\b([^>]*)>([\\s\\S]*?)</${name}>`, "g"))].map(([, head, body]) => ({ head, body }));
 const read = (source: string, file: string) => readFileSync(join(source, file), "utf8").replace(/<!--[\s\S]*?-->/g, "");
 
-/** Titres qui demandent une fonction absente du remake : version d'essai, salon de 2010, parrainage et manifestation. */
-const LOST_TITLES = ["tbeta", "fjv", "gfcas", "amanif"];
+/** Titres qui demandent une fonction absente du remake : version d'essai, salon de 2010 et manifestation. */
+const LOST_TITLES = ["tbeta", "fjv", "amanif"];
 
 export const convertTitles = (source: string) =>
   elements(read(source, "goals.xml"), "goal").flatMap(({ head, body }) => {
@@ -20,7 +20,7 @@ export const convertTitles = (source: string) =>
 const PAGES: Record<string, string> = { "/act/bag": "/inventaire", "/sct": "/classes" };
 const SECTION_FIXES: Record<string, string> = { zone: "zones", caul: "cauldron", exp: "level" };
 
-/** Passages sur la banque, le support ou le parrainage, qui n'existent pas ici : « section:titre ». */
+/** Passages sur la banque ou le support, qui n'existent pas ici : « section:titre ». */
 const DROPPED = new Set(["bank:Obtenir des pyrams", "faq:La Foire aux Questions"]);
 const DROPPED_SECTIONS = new Set(["support"]);
 /** Phrases d'origine qui ne décrivent plus ce remake, et ce qui les remplace. */
@@ -33,7 +33,6 @@ const FIXES: [string, string][] = [
   ["\nSi vous avez beaucoup de bazar, utilisez **les flèches droite et gauche ou les touches fléchées du clavier** pour faire défiler votre inventaire.", ""],
   ["\n\nPour tout savoir, vous pouvez consulter le Guide pour monter sa réputation efficacement.", ""],
   ["Chaque jour, vous disposez d'**un pyram gratuit** pour jouer une partie.", "Chaque jour, vous retrouvez **des pyrams gratuits**. Un pyram permet de jouer une partie."],
-  ["Faire découvrir le jeu à vos amis grâce au **parrainage** peut aussi vous faire gagner des pyrams ! Pour en savoir plus rendez-vous chez **Chouettex**, où on vous expliquera tout.", ""],
   ["pour la somme de 400.", "pour la somme de 400 kubors."],
   ["Cette action coûte 1500.", "Cette action coûte 1500 kubors."],
   ["Il exites 5 factions", "Il existe 5 factions"],
@@ -73,13 +72,18 @@ export function convertHelp(source: string) {
     }
     return text;
   };
+  /** Certaines illustrations citées par l'archive n'ont pas été retrouvées. */
+  const illustration = (head: string) => {
+    const image = `/help/${attribute(head, "img").toLowerCase()}`;
+    return existsSync(join(import.meta.dirname, "../public", image)) ? image : undefined;
+  };
   const help = elements(xml, "h").flatMap(({ head, body }) => {
     const id = attribute(head, "id");
     if (!sections.has(id)) return [];
     const blocks = elements(body, "b").flatMap((b) => {
       const title = attribute(b.head, "title").trim();
       const text = (part: string) => elements(b.body, "t").filter((t) => attribute(t.head, "id") === part).map((t) => rich(t.body)).join("\n\n");
-      return DROPPED.has(`${id}:${title}`) ? [] : [{ title, text: text("desc"), tip: text("tip") || undefined }];
+      return DROPPED.has(`${id}:${title}`) ? [] : [{ title, image: illustration(b.head), text: text("desc"), tip: text("tip") || undefined }];
     });
     return [{ id, title: attribute(head, "title"), blocks }];
   });
