@@ -35,3 +35,6 @@ export function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>
     />
   );
 }
+
+/** Flèche du bas de page, qui ramène au lieu où se trouve le joueur. */
+export const BackToGame = () => <Link href="/" className="back-to-game">Retour en jeu</Link>;

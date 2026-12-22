@@ -11,18 +11,19 @@ import { composeEdition, readAds, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
 import { christmasBallPlace, currentSeason } from "./seasons.ts";
+import type { School } from "./schools.ts";
 import { seeded } from "./seeded.ts";
 import { trocPlace } from "./troc.ts";
 import type { AsPlayer } from "./wallet.ts";
 
 const SCORES_SHOWN = 5;
-/** Lieu de chaque mode de jeu, et jeu ordinaire partout ailleurs. */
-const BOARDS: { mode: Mode | null; place: string | null }[] = [
-  { mode: null, place: null },
-  { mode: "ice", place: "apcol" },
-  { mode: "dig", place: "jzcata" },
-  { mode: "wind", place: "skobs" },
-  { mode: "mission", place: "gmclim" },
+/** Chaque mode de jeu, sous son nom de l'époque, et le lieu où il se joue. */
+const BOARDS: { mode: Mode | null; name: string; place: string | null }[] = [
+  { mode: null, name: "Normal", place: null },
+  { mode: "ice", name: "Ice Attack", place: "apcol" },
+  { mode: "dig", name: "Tais-toi et creuse", place: "jzcata" },
+  { mode: "wind", name: "Vents stellaires", place: "skobs" },
+  { mode: "mission", name: "Mission", place: "gmclim" },
 ];
 const zooms = readData<{ id: string; title: string; item: string; text: string }[]>("zooms");
 /** Les recettes réservées à une quête ou à un événement ne paraissent pas dans le journal. */
@@ -31,19 +32,20 @@ const pick = <T>(rubric: string, day: string, from: T[]): T => from[seeded(`${ru
 
 async function bestScores(tx: Tx) {
   // Une quête peut changer la partie : ses scores ne se comparent pas aux autres.
-  const { rows } = await tx.query<{ mode: Mode | null; username: string; score: number }>(
-    `SELECT mode, username, score FROM (
+  const { rows } = await tx.query<{ mode: Mode | null; username: string; school: School; score: number }>(
+    `SELECT mode, username, school, score FROM (
        SELECT mode, user_id, score, row_number() OVER (PARTITION BY mode ORDER BY score DESC, ended_at) AS position FROM (
          SELECT DISTINCT ON (config->>'mode', user_id) config->>'mode' AS mode, user_id, score, ended_at FROM plays
          WHERE status = 'finished' AND quest IS NULL AND ended_at >= $1::date::timestamp AT TIME ZONE 'Europe/Paris'
          ORDER BY config->>'mode', user_id, score DESC, ended_at
        ) AS best
-     ) AS ranked JOIN users ON users.id = user_id WHERE position <= $2 ORDER BY position`,
+     ) AS ranked JOIN users ON users.id = ranked.user_id JOIN players ON players.user_id = ranked.user_id WHERE position <= $2 ORDER BY position`,
     [weekStart(cupWeek()), SCORES_SHOWN],
   );
-  return BOARDS.map(({ mode, place }) => ({
+  return BOARDS.map(({ mode, name, place }) => ({
+    name,
     place: place && findPlace(place).name,
-    scores: rows.filter((r) => r.mode === mode).map(({ username, score }) => ({ username, score })),
+    scores: rows.filter((r) => r.mode === mode).map(({ username, school, score }) => ({ username, school, score })),
   }));
 }
 

@@ -1,6 +1,6 @@
 import { useApi, type Photo } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
-import { Link } from "../router.tsx";
+import { BackToGame } from "../router.tsx";
 
 /** L'album de Noël : une photo par apparence et par année. */
 export function PhotosPage() {
@@ -18,7 +18,7 @@ export function PhotosPage() {
           </figure>
         ))}
       </div>
-      <p><Link href="/">Retour au royaume</Link></p>
+      <BackToGame />
     </section>
   );
 }

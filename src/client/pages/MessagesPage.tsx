@@ -8,8 +8,8 @@ import { Link, navigate } from "../router.tsx";
 export function MessagesPage({ tab, to, refresh }: { tab: string; to: string; refresh: () => Promise<void> }) {
   const isSent = tab === "envoyes";
   return (
-    <section className="page">
-      <h1>Messages</h1>
+    <section className="page owl-desk mailbox">
+      <h1 className="sr-only">Messages</h1>
       <nav className="tabs" aria-label="Vos messages">
         <Link href="/messages" aria-current={tab === "" ? "page" : undefined}>Reçus</Link>
         <Link href="/messages/envoyes" aria-current={isSent ? "page" : undefined}>Envoyés</Link>

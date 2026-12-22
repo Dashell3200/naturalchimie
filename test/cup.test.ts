@@ -190,7 +190,7 @@ describe("journal et réputation", () => {
     await scored("Bella", 8000, { at: new Date("2027-01-08T12:00:00Z"), week: null });
     await scored("Bella", 300, { mode: "ice", week: null });
     const { boards, day, zoom, recipe } = await news(call);
-    expect(boards.map((b: any) => b.scores)).toEqual([[{ username: "Altus", score: 900 }, { username: "Bella", score: 700 }], [{ username: "Bella", score: 300 }], [], [], []]);
+    expect(boards.map((b: any) => b.scores)).toEqual([[{ username: "Altus", school: "ap", score: 900 }, { username: "Bella", school: "gm", score: 700 }], [{ username: "Bella", school: "gm", score: 300 }], [], [], []]);
     expect(day).toBe("2027-01-13");
     expect([zoom.text, recipe.name, recipe.category].every(Boolean)).toBe(true);
   });
