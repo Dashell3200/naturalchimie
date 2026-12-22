@@ -2,9 +2,23 @@
 
 Remake non commercial, pour navigateur, de Naturalchimie 2 (Motion Twin, 2010).
 
-Étape 3 sur 5 : le royaume, les écoles, les boutiques, 177 quêtes, les dialogues et les quatre modes de jeu spéciaux s'ajoutent aux comptes, au puzzle, à l'inventaire, au chaudron et au grimoire. Le site reprend l'habillage d'origine. Le serveur rejoue chaque partie pour calculer le score et les gains.
+Tout le jeu est là : le puzzle et ses modes, le chaudron, le royaume, les écoles, 177 quêtes, les classes et leur lutte, la coupe, le journal, les forums, les titres et les fêtes. Le site reprend l'habillage d'origine. Le serveur rejoue chaque partie pour calculer le score et les gains.
 
-## Lancer le jeu
+## Essayer le jeu chez soi
+
+1. Installez [Node.js 24](https://nodejs.org/fr/download), version « LTS ».
+2. Téléchargez le projet : bouton « Code », puis « Download ZIP ». Extrayez tout le dossier.
+3. Double-cliquez sur `Jouer.bat` (Windows) ou `Jouer.command` (Mac, Linux). La première fois, l'installation prend quelques minutes, puis le navigateur s'ouvre.
+
+Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordinateur, tant que la fenêtre reste ouverte. Inventez une adresse e-mail, elle ne sert qu'à se connecter.
+
+- L'essai donne 50 pyrams par jour au lieu de 5.
+- Le premier compte créé devient modérateur au lancement suivant.
+- Pour jouer aussi sur un téléphone relié au même Wi-Fi, lancez `Jouer.bat --reseau` depuis un terminal. Les autres appareils du réseau peuvent alors ouvrir le jeu.
+- Les comptes sont dans le dossier `naturalchimie-essai` de votre dossier personnel. Supprimez-le pour repartir de zéro.
+- Un Mac peut refuser `Jouer.command` parce qu'il vient d'Internet : autorisez-le dans Réglages Système, « Confidentialité et sécurité ».
+
+## Installer sur un serveur
 
 Il faut Node.js 22.18 ou plus récent (24 conseillé) et PostgreSQL 16 ou plus récent.
 
@@ -26,6 +40,7 @@ Pour développer, lancez `npm run dev:server` et `npm run dev:client` dans deux 
 | `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3000` |
 | `DAILY_TOKENS` | Pyrams disponibles chaque jour | `5` |
 | `SEASON` | Force une saison, par exemple `halow` pour Halloween | selon la date |
+| `LOG` | `0` pour ne rien écrire dans le terminal | activé |
 | `TRUST_PROXY` | `1` seulement derrière un proxy de confiance, pour lire la vraie adresse IP | désactivé |
 
 ## Tests
