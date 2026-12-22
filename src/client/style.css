@@ -65,9 +65,8 @@ aside { width: 200px; font-size: .85rem; }
 .shield .inventory { top: 7px; left: 8px; background-image: url("/skin/sub_menu_inventory.png"); }
 .shield .base { top: 0; left: 69px; background-image: url("/skin/sub_menu_base.png"); }
 .shield .grim { top: 7px; left: 128px; background-image: url("/skin/sub_menu_grim.png"); }
-.shield .cauldron-link { top: 62px; left: 20px; background: url("/elements/0.png") no-repeat 50% 0 / 44px; }
-.shield .class-link { top: 62px; left: 128px; background-image: url("/skin/sub_menu_school.png"); }
-.shield .forum-link { top: 64px; left: 74px; background-image: url("/skin/sub_menu_fo.png"); }
+.shield .class-link { top: 62px; left: 97px; background-image: url("/skin/sub_menu_school.png"); }
+.shield .forum-link { top: 62px; left: 37px; background-image: url("/skin/sub_menu_fo.png"); }
 .account { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 0 16px 16px; }
 .unread { font-weight: 700; }
 
