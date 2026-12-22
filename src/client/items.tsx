@@ -55,3 +55,10 @@ export function ItemList({ items: list }: { items: Record<string, number> }) {
 
 export const formatNumber = (n: number) => n.toLocaleString("fr-FR");
 export const plural = (n: number, word: string) => `${formatNumber(n)} ${word}${n > 1 ? "s" : ""}`;
+
+/** Ingrédients utilisables au chaudron : l'inventaire, et ce que la quête suivie prête à sa recette. */
+export function ownedIngredients(bag: { items: Record<string, number>; questIngredients: Record<string, number> }): Record<string, number> {
+  const owned = { ...bag.items };
+  for (const [id, n] of Object.entries(bag.questIngredients)) owned[id] = (owned[id] ?? 0) + n;
+  return owned;
+}

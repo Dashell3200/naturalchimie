@@ -6,7 +6,7 @@ import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
 import { questBonus } from "./classRace.ts";
 import { drawDailyQuest } from "./dailyQuests.ts";
 import type { Tx } from "./db.ts";
-import { dialogById, giverPlace, givingDialogs, goalPlace } from "./dialogData.ts";
+import { dialogById, giverName, giverPlace, givingDialogs, goalPlace } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { itemName } from "./items.ts";
@@ -14,7 +14,7 @@ import { placeName, type PlayChanges } from "./places.ts";
 import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./progress.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
-import { changeReputation, SCHOOLS } from "./schools.ts";
+import { changeReputation, readReputations, reputationList, type School } from "./schools.ts";
 import { count } from "./titles.ts";
 import { addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
@@ -33,7 +33,11 @@ const SCORE_LIMITS = [2000, 40_000];
 
 /** Ce qui vient de se passer dans une quête, à montrer au joueur. */
 /** Le texte peut mettre des mots **en gras**. */
-export type Notice = { title?: string; text: string; rewards?: string[]; items?: Quantities };
+export type Notice = {
+  title?: string; text: string; rewards?: string[]; items?: Quantities;
+  /** Fin d'une quête : ses gains chiffrés sont montrés à part. */
+  quest?: { name: string; xp: number; gold: number; reputations: { school: School; name: string; gained: number; rankName: string; percent: number }[] };
+};
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
 export const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;
@@ -118,15 +122,17 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   await count(tx, userId, { quest: 1 });
   const items: Quantities = {};
   const rewards: string[] = [];
+  const gains = { xp: 0, gold: 0 };
+  const schools: Partial<Record<School, number>> = {};
   for (const reward of story.rewards) {
     switch (reward.type) {
       case "xp": case "gold":
         await change(tx, userId, { [reward.type]: reward.amount }, cause);
-        rewards.push(reward.type === "gold" ? `${reward.amount} kubors` : `${reward.amount} points d'expérience`);
+        gains[reward.type] += reward.amount;
         break;
       case "reputation":
         await changeReputation(tx, userId, { [reward.school]: reward.amount }, cause);
-        rewards.push(`${reward.amount} points de réputation : ${SCHOOLS[reward.school]}`);
+        schools[reward.school] = (schools[reward.school] ?? 0) + reward.amount;
         break;
       case "items":
         await change(tx, userId, reward.items, cause);
@@ -162,7 +168,9 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   );
   await followNext(tx, userId);
   await prepareGrade(tx, userId);
-  return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items };
+  const standing = reputationList(await readReputations(tx, userId));
+  const reputations = standing.flatMap(({ id, name, rankName, percent }) => (schools[id] ? [{ school: id, name, gained: schools[id], rankName, percent }] : []));
+  return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
 }
 
 /** Quand plus aucune quête n'est suivie, reprend la plus ancienne. */
@@ -320,6 +328,9 @@ export async function finishDialog(tx: Tx, userId: number, active: ActiveQuest, 
 
 // --- Ce que voit le joueur ---
 
+const goalTitle = ({ story }: ActiveQuest, goal: QuestStory["goals"][number]) =>
+  goal.title ?? (goal.type === "talk" ? `Parler à ${dialogById.get(goal.dialog)!.person ?? "la personne qui vous attend"}` : goal.type === "use" ? goal.action : story.name);
+
 function describeGoal(active: ActiveQuest, index: number, player: Player, facts: Facts) {
   const { progress } = active;
   const goal = active.story.goals[index];
@@ -335,9 +346,9 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
   return {
     index,
     done,
-    title: goal.title ?? (goal.type === "talk" ? `Parler à ${dialogById.get(goal.dialog)!.person ?? "la personne qui vous attend"}` : goal.type === "use" ? goal.action : active.story.name),
+    title: goalTitle(active, goal),
     place: place && !goal.secret ? { id: place, name: placeName(place) } : null,
-    needs: done ? [] : needs.map((n) => ({ ...n, have: Math.min(n.have, n.want) })),
+    needs: needs.map((n) => ({ ...n, have: done ? n.want : Math.min(n.have, n.want) })),
     together: goal.type === "create" && goal.together === true,
     gold,
     score: goal.type === "score" ? progress.scores[index] : null,
@@ -349,6 +360,13 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
   };
 }
 
+/** Ce qu'il reste à faire tout de suite, en une phrase par étape. */
+export function nextSteps(active: ActiveQuest): string[] {
+  if (!isDone(active)) return openIn(active).map(({ goal }) => goalTitle(active, goal));
+  const place = endPlace(active);
+  return place ? [`Retourner valider la quête à : ${placeName(place)}`] : [];
+}
+
 export function describeQuest(active: ActiveQuest, player: Player, facts: Facts) {
   const { quest, story, progress, current } = active;
   const open = openGoals(story.goals, progress.done);
@@ -357,6 +375,7 @@ export function describeQuest(active: ActiveQuest, player: Player, facts: Facts)
   return {
     id: quest.id,
     name: story.name,
+    giver: giverName(quest.from),
     text: story.begin.text,
     current,
     canAbandon: !quest.locked,
@@ -412,6 +431,14 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
       const { quest } = await find(tx, player, request.body.quest);
       await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND current", [player.user_id]);
       await tx.query("UPDATE player_quests SET current = true WHERE user_id = $1 AND quest = $2", [player.user_id, quest.id]);
+      return list(tx, player);
+    }),
+  );
+
+  app.post<{ Body: { quest: string } }>("/api/quests/pause", byQuest, (request) =>
+    asPlayer(request, async (tx, player) => {
+      const { quest } = await find(tx, player, request.body.quest);
+      await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND quest = $2", [player.user_id, quest.id]);
       return list(tx, player);
     }),
   );

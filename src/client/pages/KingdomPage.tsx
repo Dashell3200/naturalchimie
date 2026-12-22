@@ -2,22 +2,23 @@ import { useState, type ReactNode } from "react";
 import { api, messageOf, useApi, type Kingdom, type Me } from "../api.ts";
 import { formatNumber, ItemIcon, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
-import { QuestGoals } from "../quests.tsx";
 import { Energy } from "../Shell.tsx";
 import { Scene } from "../Stage.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 
+const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
+
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
-type ActionProps = { icon: string; children: ReactNode; play?: boolean; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
+type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
 
 /** Bouton en forme de flèche du menu de droite. */
-function Action({ icon, children, play = false, title, disabled = false, ...target }: ActionProps) {
-  const className = `action${play ? " play" : ""}`;
+function Action({ icon, children, kind, title, disabled = false, ...target }: ActionProps) {
+  const className = `action${kind ? ` ${kind}` : ""}`;
   const content = <><img src={`/skin/icon_${icon}.png`} alt="" /><span>{children}</span></>;
   return "href" in target && !disabled
-    ? <Link href={target.href} className={className}>{content}</Link>
+    ? <Link href={target.href} className={className} title={title}>{content}</Link>
     : <button className={className} title={title} disabled={disabled} onClick={"onClick" in target ? target.onClick : undefined}>{content}</button>;
 }
 
@@ -98,13 +99,6 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         )}
         <p className={`about school-${school}`}>{place.description}</p>
 
-        {quest && (
-          <>
-            <h2>Votre quête : {quest.name}</h2>
-            <QuestGoals quest={quest} busy={busy} act={actOnQuest} />
-          </>
-        )}
-
         {kingdom.enrolments.length > 0 && (
           <>
             <h2>{kingdom.enrolments.length > 1 ? "Portes ouvertes des écoles" : "Inscriptions"}</h2>
@@ -131,13 +125,22 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           <p className={place.belt ? "magic allowed" : "magic"} title={place.belt ? "Les objets de votre ceinture sont autorisés ici." : "Les objets de votre ceinture sont interdits ici."}>
             objets magiques <i aria-hidden="true" /><span className="sr-only">{place.belt ? "autorisés" : "interdits"}</span>
           </p>
-          <p className="plate-name"><img src={`/smileys/${school}.gif`} alt="" /> <span>{place.name}<small>{place.region}, {place.ground}</small></span></p>
+          <p className="plate-name"><img src={`/smileys/${school}.gif`} alt="" /> <span title={`${place.region}, ${place.ground}`}>{place.name}</span></p>
         </div>
-        {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici">{place.rareElements.map((id) => <ItemIcon key={id} id={id} />)}</p>}
+        {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici">{place.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}</p>}
         <ul>
-          <li><Action icon="play" play href="/jouer" disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay && <small>{place.playBlocked}</small>}</li>
+          <li><Action icon="play" kind="play" href="/jouer" disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay && <small>{place.playBlocked}</small>}</li>
+          <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
+          {!place.playBlocked && <li><Action icon="rank" href="/journal" title="Les meilleurs scores de la semaine sont dans le journal.">Classement</Action></li>}
           {talk.people.map((p) => (
             <li key={p.id} className={p.forQuest ? "for-quest" : undefined}><Action icon="talk" disabled={talk.busy || talk.start !== null} onClick={() => talk.open(p.id)}>{p.name}{p.forQuest && " (quête)"}</Action></li>
+          ))}
+          {quest?.end?.here && <li><Action icon="quest" kind="quest" title={QUEST_TIP} disabled={busy} onClick={() => actOnQuest("/api/quests/finish", { quest: quest.id })}>Valider la quête</Action></li>}
+          {quest?.goals.map((g) => g.action && (
+            <li key={g.index}>
+              <Action icon="quest" kind="quest" title={QUEST_TIP} disabled={busy || !g.action.possible} onClick={() => actOnQuest("/api/quests/act", { quest: quest.id, goal: g.index })}>{g.action.label}</Action>
+              {!g.action.possible && <small>Il vous manque de quoi le faire : <Link href="/quete">voir la quête</Link>.</small>}
+            </li>
           ))}
           {place.cauldron && <li><Action icon="recipe" href="/chaudron">Aller au chaudron</Action></li>}
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
@@ -146,7 +149,6 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           {kingdom.teleporters.map((t) => (
             <li key={t.id}><Action icon="up" title={t.description} disabled={busy || t.readyAt !== null} onClick={() => act("/api/teleport", { teleporter: t.id })}>{t.name}</Action>{t.readyAt && <small>Prêt à {formatTime(t.readyAt)}</small>}</li>
           ))}
-          <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
         </ul>
       </nav>
     </section>

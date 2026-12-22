@@ -135,7 +135,7 @@ export type Me = {
   isCup: boolean;
   /** Étape de la quête suivie qui se joue ici, ou null. */
   questGoal: { title: string; goal: Goal } | null;
-  quest: { name: string; ready: boolean } | null;
+  quest: { name: string; ready: boolean; steps: string[] } | null;
   /** Messages non lus. */
   unread: number;
   moderator: boolean;
@@ -154,10 +154,14 @@ export type Rank = { id: string; category: string; level: number; rank: string; 
 export type KnownRecipe = {
   id: string;
   name: string;
+  /** École dont vient la recette. */
+  school: string;
   category: string;
   description: string;
   flavor: string;
   needs: { item: string; quantity: number }[];
+  /** Objet créé, ou null pour un effet sur le joueur. */
+  result: { item: string; quantity: number } | null;
   uses: number;
   forbidden: boolean;
   /** Prêtée le temps d'une étape de quête. */
@@ -168,7 +172,7 @@ export type Grimoire = { total: number; cauldronHere: boolean; keeperAwayUntil: 
 export type CauldronOutcome =
   | { success: false }
   | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };
-export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null };
+export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null; percent: number };
 export type MapPlace = { id: string; name: string; school: string; position: [number, number]; links: string[]; closed: boolean };
 export type Kingdom = {
   energy: number;
@@ -180,7 +184,8 @@ export type Kingdom = {
     /** À qui appartient le lieu, par exemple « terrain d'Audepint ». */
     ground: string;
     region: string;
-    rareElements: string[];
+    /** null pour un élément que le joueur n'a pas encore découvert ici. */
+    rareElements: (string | null)[];
     belt: boolean;
     cauldron: boolean;
     /** Forum qui se trouve ici, ou null. */

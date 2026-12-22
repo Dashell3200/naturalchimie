@@ -282,11 +282,27 @@ describe("quêtes", () => {
     await expectBalancedLedger();
   });
 
+  it("annonce la prochaine étape, puis les gains à la validation", async () => {
+    const call = await player();
+    await start("skd"); // « A boire et à manger »
+    expect((await call("GET", "/api/me")).body.quest.steps).toEqual(["Créer 8 Rosées à l'oasis Bogdan. Chaque élément présent à la fin d'une partie sera collecté."]);
+    expect((await call("GET", "/api/quests")).body.quests[0].giver).toBe("Professeur Edora Fili");
+    await db.query("UPDATE player_quests SET progress = jsonb_set(progress, '{done}', '[0, 1, 2, 3]') WHERE quest = 'skd'");
+    expect((await call("GET", "/api/me")).body.quest).toMatchObject({ ready: true, steps: ["Retourner valider la quête à : Medina Shaka Shaka"] });
+    await put({ place_id: "skmedi" });
+    const [notice] = (await ok(call, "/api/quests/finish", { quest: "skd" })).notices;
+    expect(notice).toMatchObject({ rewards: [], quest: { name: "A boire et à manger", xp: 12, gold: 130, reputations: [{ school: "sk", gained: 10 }] } });
+  });
+
   it("met les quêtes en pause, en limite le nombre et permet d'abandonner", async () => {
     const call = await player();
     for (const quest of ["poumj", "mitec", "skatd"]) await start(quest);
     expect((await call("GET", "/api/quests")).body.quests.map((q: any) => [q.id, q.current])).toEqual([["poumj", true], ["mitec", false], ["skatd", false]]);
     expect((await ok(call, "/api/quests/follow", { quest: "mitec" })).quests[0].id).toBe("mitec");
+    await ok(call, "/api/quests/pause", { quest: "mitec" });
+    expect(await current()).toBeUndefined();
+    expect((await call("GET", "/api/me")).body.quest).toBeNull();
+    await ok(call, "/api/quests/follow", { quest: "mitec" });
     await ok(call, "/api/quests/abandon", { quest: "mitec" });
     expect((await current()).quest).toBe("poumj"); // la plus ancienne reprend
     await start("schoo");

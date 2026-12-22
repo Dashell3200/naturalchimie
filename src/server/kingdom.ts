@@ -22,6 +22,8 @@ const teleporters = readData<{ id: string; name: string; description: string }[]
 /** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: "gucaul", tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
+/** Les quatre derniers éléments de la chaîne changent selon le lieu. */
+const RARE_FROM = 8;
 
 async function describe(tx: Tx, before: Player) {
   const { active, notices } = await settleQuest(tx, before);
@@ -32,6 +34,7 @@ async function describe(tx: Tx, before: Player) {
     "SELECT item, used_at + make_interval(hours => $2) AS ready_at FROM belongings WHERE user_id = $1 AND item LIKE 'tp%'",
     [player.user_id, TELEPORT_HOURS],
   );
+  const { rows: best } = await tx.query<{ level: number }>("SELECT coalesce(max(level), 0) AS level FROM plays WHERE user_id = $1 AND place_id = $2 AND status = 'finished'", [player.user_id, place.id]);
   return {
     energy: player.energy,
     maxEnergy: await maxEnergy(tx, player.user_id),
@@ -41,7 +44,8 @@ async function describe(tx: Tx, before: Player) {
       description: place.description,
       ground: `terrain ${ofSchool(place.school)}`,
       region: regions[place.region].name,
-      rareElements: place.game.chain.map((id) => `Elt(${id})`),
+      /** null tant que le joueur n'a pas découvert l'élément en jouant ici. */
+      rareElements: place.game.chain.map((id, i) => (best[0].level > RARE_FROM + i ? `Elt(${id})` : null)),
       belt: place.game.belt,
       cauldron: place.cauldron,
       forum: forumAt(place.id),
