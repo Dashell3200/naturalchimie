@@ -207,6 +207,8 @@ export type Product = {
   id: string;
   /** Objet d'inventaire, ou null pour une recette, une collection ou une poche. */
   item: string | null;
+  /** Dessin de l'article quand ce n'est pas un objet. */
+  image: string | null;
   name: string;
   description: string;
   tokens: number;
