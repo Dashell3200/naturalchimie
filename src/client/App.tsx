@@ -8,11 +8,13 @@ import { ClassPage } from "./pages/ClassPage.tsx";
 import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
 import { ForumPage, ForumsPage, TopicPage } from "./pages/ForumPage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
+import { HelpPage } from "./pages/HelpPage.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
 import { JournalPage } from "./pages/JournalPage.tsx";
 import { KingdomPage } from "./pages/KingdomPage.tsx";
 import { MessagesPage } from "./pages/MessagesPage.tsx";
 import { ModerationPage } from "./pages/ModerationPage.tsx";
+import { PhotosPage } from "./pages/PhotosPage.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { PressPage } from "./pages/PressPage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
@@ -51,6 +53,7 @@ export function App() {
   };
 
   const profile = /^\/joueur\/([^/]+)$/.exec(path);
+  const help = /^\/aide(?:\/(\w+))?$/.exec(path);
   const shop = /^\/boutique\/(\w+)$/.exec(path);
   const publicClass = /^\/classes\/(\d+)$/.exec(path);
   const ownClass = /^\/classe(?:\/(\w+))?$/.exec(path);
@@ -58,13 +61,15 @@ export function App() {
   const topic = /^\/discussion\/(\d+)$/.exec(path);
   const messages = /^\/messages(?:\/(\w+)(?:\/([^/]+))?)?$/.exec(path);
   const page = () => {
-    if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} me={me ?? null} />;
+    if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} me={me ?? null} refresh={refresh} />;
+    if (help) return <HelpPage id={help[1] ?? "game"} />;
     if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
     if (path === "/inventaire") return <InventoryPage me={me} />;
     if (path === "/royaume") return <KingdomPage me={me} refresh={refresh} />;
+    if (path === "/photos") return <PhotosPage />;
     if (path === "/journal") return <JournalPage me={me} />;
     if (path === "/redaction") return <PressPage me={me} refresh={refresh} />;
     if (path === "/forum") return <ForumsPage />;

@@ -20,6 +20,7 @@ import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
+import { count, readTitles, reach, titleName } from "./titles.ts";
 import { addQuantities, change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
@@ -61,7 +62,7 @@ const publicPlay = (p: PlayRow) => ({
 const activePlay = async (db: Db | Tx, userId: number) =>
   (await db.query<PlayRow>("SELECT * FROM plays WHERE user_id = $1 AND status = 'active'", [userId])).rows[0];
 
-const count = (items: (string | null)[]): Quantities => {
+const tally = (items: (string | null)[]): Quantities => {
   const quantities: Quantities = {};
   for (const item of items) if (item) quantities[item] = (quantities[item] ?? 0) + 1;
   return quantities;
@@ -73,13 +74,39 @@ async function takeBelt(tx: Tx, player: Player, changes: PlayChanges[], isCup: b
   if (!isCup && !beltAllowed(player.place_id, changes)) return [];
   const stock = await readInventory(tx, player.user_id);
   const taken = (await readBelt(tx, player)).filter((item): item is string => item !== null && (stock[item] = (stock[item] ?? 0) - 1) >= 0);
-  await change(tx, player.user_id, negate(count(taken)), cause);
+  await change(tx, player.user_id, negate(tally(taken)), cause);
   return taken;
 }
 
 const returnBelt = async (tx: Tx, userId: number, play: PlayRow, game: Game) => {
-  if (!play.config.lentBelt) await change(tx, userId, count(game.state.belt), `belt:${play.id}`);
+  if (!play.config.lentBelt) await change(tx, userId, tally(game.state.belt), `belt:${play.id}`);
 };
+
+/** Compteurs de titres : objets magiques sortis de la ceinture et éléments rapportés. */
+const OBJECT_COUNTERS: Record<string, string> = {
+  Dynamit: "adyn", "Grenade(0)": "agren", "Grenade(1)": "agren", "Grenade(2)": "agrte", MentorHand: "apick", Patchinko: "apick",
+  Dollyxir: "adolly", RazKroll: "araz", Wombat: "awomb", Skater: "apelu", Slide: "aslid",
+};
+const GAIN_COUNTERS: Record<string, string> = {
+  "Elt(11)": "eor", "Elt(15)": "eabys", "Elt(19)": "emag", "Elt(23)": "eprim", "Elt(27)": "evort", Pumpkin: "pumpk", NowelBall: "xmbn",
+};
+const kindOf = (item: string) => item.replace(/\(.*/, "");
+async function countPlay(tx: Tx, userId: number, play: PlayRow, { state }: Game, gains: Gains) {
+  const counts: Quantities = { skat: state.broken.skats, block: state.broken.blocks };
+  const add = (counter: string | undefined, n: number) => counter && (counts[counter] = (counts[counter] ?? 0) + n);
+  for (const item of play.config.lentBelt ? [] : play.config.belt.filter((_, i) => state.belt[i] === null)) {
+    add("obj", 1);
+    add(OBJECT_COUNTERS[item] ?? OBJECT_COUNTERS[kindOf(item)], 1);
+  }
+  for (const [item, n] of Object.entries(gains.items)) add(GAIN_COUNTERS[item] ?? GAIN_COUNTERS[kindOf(item)], n);
+  await count(tx, userId, counts);
+  if (state.best < state.config.chain.length) return;
+  const { rows: [{ places }] } = await tx.query<{ places: number }>(
+    "SELECT count(DISTINCT place_id)::int AS places FROM (SELECT place_id FROM plays WHERE user_id = $1 AND status = 'finished' AND level = $2 UNION SELECT $3) AS revealed",
+    [userId, state.config.chain.length, play.place_id],
+  );
+  await reach(tx, userId, "chaine", places);
+}
 
 /** Une quête peut prêter sa propre ceinture, ou décider si celle du joueur est permise. */
 const beltAllowed = (place: string, changes: PlayChanges[]) =>
@@ -161,7 +188,7 @@ export function registerPlays(
     reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
     return {
       account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],
-      player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face FROM players WHERE user_id = $1"))[0],
+      player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face, title FROM players WHERE user_id = $1"))[0],
       inventory: await one("SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item"),
       belt: await one("SELECT position, item FROM belt_slots WHERE user_id = $1 ORDER BY position"),
       recipes: await one("SELECT recipe, known, uses FROM player_recipes WHERE user_id = $1 ORDER BY recipe"),
@@ -173,6 +200,9 @@ export function registerPlays(
       purchases: await one("SELECT merchant, product, day, quantity FROM purchases WHERE user_id = $1 ORDER BY day"),
       schoolClass: (await one("SELECT name, rights, joined_at FROM class_members JOIN classes ON id = class_id WHERE user_id = $1"))[0] ?? null,
       classApplication: (await one("SELECT name, refused, a.created_at FROM class_applications a LEFT JOIN classes c ON c.id = class_id WHERE user_id = $1"))[0] ?? null,
+      counters: await one("SELECT counter, value FROM counters WHERE user_id = $1 ORDER BY counter"),
+      visitedPlaces: await one("SELECT place_id FROM visited_places WHERE user_id = $1 ORDER BY place_id"),
+      photos: await one("SELECT taken_at, won_on::text FROM christmas_photos WHERE user_id = $1 ORDER BY id"),
       effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
       forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
       topicsAndPosts: await one("SELECT title AS topic, body, removed_by, posts.created_at FROM posts JOIN topics ON topics.id = topic_id WHERE user_id = $1 ORDER BY posts.id"),
@@ -241,6 +271,7 @@ export function registerPlays(
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
     await prepareGrade(tx, userId);
+    await countPlay(tx, userId, play, game, gains);
     return tx.query<PlayRow>(
       // Une partie finie après la semaine de coupe arrive trop tard.
       `UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now(),
@@ -304,13 +335,13 @@ export function registerPlays(
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[] }>(
-      `SELECT id, username, created_at, grade, school, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
+    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[]; title: string | null }>(
+      `SELECT id, username, created_at, grade, school, title, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],
     );
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
-    const [ranks, stats, recent, schoolClass] = await Promise.all([
+    const [ranks, stats, recent, schoolClass, goals] = await Promise.all([
       db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
       db.query<{ games: number; best: number | null }>(
         "SELECT count(*) AS games, max(score) AS best FROM plays WHERE user_id = $1 AND status = 'finished'",
@@ -321,6 +352,7 @@ export function registerPlays(
         [user.id],
       ),
       classOf(db, user.id),
+      readTitles(db, user.id),
     ]);
     return {
       username: user.username,
@@ -328,6 +360,8 @@ export function registerPlays(
       since: user.created_at,
       grade: user.grade,
       gradeName: gradeName(user.grade),
+      title: user.title && { id: user.title, name: titleName(user.title)! },
+      goals,
       school: user.school === "gu" ? null : SCHOOLS[user.school],
       schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),

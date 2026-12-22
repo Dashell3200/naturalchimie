@@ -11,6 +11,7 @@ import { CHOOSING_SCHOOL } from "./quests.ts";
 import {
   changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationRank, SCHOOLS, welcomeReputation, type School,
 } from "./schools.ts";
+import { count } from "./titles.ts";
 import { change, requireNoPlay, type Player } from "./wallet.ts";
 
 /** Le gardien du donjon s'occupe des départs. */
@@ -63,5 +64,6 @@ export async function leaveSchool(tx: Tx, player: Player): Promise<void> {
   await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);
   await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1, left_school_week = $2 WHERE user_id = $1", [user_id, cupWeek()]);
   await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'qitsch') ON CONFLICT DO NOTHING", [user_id]);
+  await count(tx, user_id, { schang: 1 });
 }
 

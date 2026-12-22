@@ -9,6 +9,7 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { SCHOOLS, type School } from "./schools.ts";
+import { count } from "./titles.ts";
 import { change, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -341,6 +342,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
       await change(tx, player.user_id, { gold: -gold }, `class:gift:${id}`);
       await tx.query("UPDATE classes SET gold = gold + $2 WHERE id = $1", [id, gold]);
       await log(tx, id, player, "gold", { gold });
+      await count(tx, player.user_id, { rdonk: gold });
     });
     return reply.code(204).send();
   });

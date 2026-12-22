@@ -227,8 +227,8 @@ textarea { width: 100%; font: inherit; padding: 8px; color: var(--cream); backgr
 .cauldron > div { display: grid; gap: 8px; align-content: start; }
 .pot { padding: 12px; background: #1c2b25; border: 1px solid #45705c; justify-items: start; }
 .pot .item-grid { width: 100%; min-height: 72px; }
-.outcome:not(:empty) { display: grid; gap: 8px; padding: 12px 14px; background: var(--plum-light); border: 1px solid var(--line); }
-.gain { display: flex; align-items: center; gap: 12px; }
+.outcome:not(:empty) { display: grid; gap: 8px; justify-self: stretch; padding: 12px 14px; background: var(--plum-light); border: 1px solid var(--line); }
+.gain, .gain.outcome { display: flex; align-items: center; gap: 12px; }
 .recipes { list-style: none; margin: 0; padding: 0; }
 .recipes > li { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
 .recipes.detailed > li { grid-template-columns: 1fr; padding: 14px 0; }
@@ -427,6 +427,25 @@ input[type="checkbox"] { padding: 0; }
 .unknown { color: var(--muted); font-weight: 700; }
 .controls { display: none; }
 .game-foot { grid-column: 1 / -1; width: 0; min-width: 100%; /* le texte ne doit pas élargir la grille */ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; }
+
+.profile .title { color: var(--cream); font-size: 1.15rem; font-weight: 700; }
+.goals { list-style: none; margin: 0; padding: 0; }
+.goals li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 0; border-top: 1px solid var(--line); }
+.goals li > span:last-child { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+
+.help nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 20px; }
+.help nav h2 { font-size: 1rem; }
+.help nav ul { list-style: none; margin: 0; padding: 0; }
+.help [aria-current] { font-weight: 700; text-decoration: none; }
+.help article, .help article > section { display: grid; gap: 10px; }
+.help article ul { margin: 0; padding-left: 1.2em; }
+
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.album figure { margin: 0; }
+.photo { position: relative; max-width: 220px; overflow: hidden; border: 6px solid #fff; }
+.photo .avatar { width: 100%; border: 0; }
+/* Le Poum Noël se penche dans le cadre. */
+.photo > img:last-child { position: absolute; right: -6%; bottom: 0; width: 125%; max-width: none; }
 
 @media (hover: none), (max-width: 1019px) {
   .controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

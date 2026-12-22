@@ -9,6 +9,7 @@ import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { recipeById } from "./recipes.ts";
 import { trocDeals, trocPlace, type Deal } from "./troc.ts";
+import { count } from "./titles.ts";
 import { change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
 
 type RawProduct = {
@@ -253,6 +254,7 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
       if (!offer) throw new HttpError(409, "Ce marchand ne reprend pas cet objet.");
       const gold = offer.gold * quantity;
       await change(tx, player.user_id, { [item]: -offer.lot * quantity, gold }, `sell:${id}`);
+      await count(tx, player.user_id, { ksell: gold });
       return { received: `${gold} kubor${gold > 1 ? "s" : ""}`, shop: await showShop(tx, player, id) };
     }),
   );

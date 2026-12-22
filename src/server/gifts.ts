@@ -4,14 +4,25 @@ import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import type { Notice } from "./quests.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, rankName, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { count, describeTitle } from "./titles.ts";
 import { addQuantities, change, type Player, type Quantities } from "./wallet.ts";
 
-/** `rank` annonce seulement un nouveau rang de réputation. */
-export type Gift = { rank?: number; items?: Quantities; reputation?: Partial<Reputations>; recipe?: string; randomRecipe?: { minWeight: number; maxWeight: number } };
+/** `rank` et `title` annoncent seulement un nouveau rang de réputation ou un nouveau titre. */
+export type Gift = {
+  rank?: number;
+  /** Titre gagné, comme « quest:15 ». */
+  title?: string;
+  /** À ajouter aux compteurs des titres. */
+  counts?: Record<string, number>;
+  /** Joueur qui a lancé une boule de neige. */
+  thrower?: string;
+  items?: Quantities; reputation?: Partial<Reputations>; recipe?: string; randomRecipe?: { minWeight: number; maxWeight: number };
+};
 
 /** Annonce faite au joueur, selon le début de la cause : « class:award » vient de la classe. */
 const ANNOUNCEMENTS: Record<string, { title: string; text: string }> = {
   class: { title: "Lutte des classes", text: "Votre classe vous fait gagner ceci. L'historique de la classe donne les détails." },
+  photo: { title: "La photo de Noël du jour !", text: "Votre photo souvenir a été tirée au sort et fait la une du journal ! Le Guildian Express vous félicite de ce magnifique coup de pot." },
   cup: { title: "Coupe des écoles", text: "Votre score de la semaine dernière compte parmi les meilleurs de la coupe. Toute votre école en parle !" },
 };
 
@@ -34,7 +45,14 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
     const gifts = rows.filter((r) => r.cause.startsWith(`${kind}:`));
     if (gifts.length > 0) notices.push({ ...announcement, ...(await receive(tx, player, gifts)) });
   }
-  return notices;
+  for (const { gift: { thrower } } of rows) {
+    if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour 24 heures.` });
+  }
+  for (const { gift: { title } } of rows) if (title) notices.push({ text: describeTitle(title) });
+  const counts = rows.flatMap(({ gift }) => (gift.counts ? [gift.counts] : []));
+  for (const amounts of counts) await count(tx, player.user_id, amounts);
+  // Un compteur peut faire gagner un titre, annoncé tout de suite.
+  return counts.length ? [...notices, ...(await claimGifts(tx, player))] : notices;
 }
 
 async function receive(tx: Tx, player: Player, gifts: { cause: string; gift: Gift }[]) {

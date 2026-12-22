@@ -49,7 +49,7 @@ export const people = readData<{ id: string; name: string; look: string; place: 
 /** L'archive ne nomme que ceux qui donnent des quêtes. Les autres portaient en titre le nom de travail du dialogue. */
 const OTHERS: [look: string, name: string][] = [
   ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],
-  ["guchx", "Chouettex"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"],
+  ["guchx", "Chouettex"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"], ["guhair", "Oscar Surtouffe"],
   ["gusellagora", "La potion joyeuse"], ["jzarcheo", "Archéologue"], ["jzlesee", "Lésée Torniche"], ["jzmonster", "Monstre gardien"], ["jzmysta", "Contact louche"],
   ["jzpoumb", "Souvenirs du POUM"], ["jzrhesus", "Rhésus"], ["jzylas", "Ylasse"], ["skdaft", "Arun & Daworld"], ["sksellmedi", "Super Supérette"],
 ];
@@ -67,7 +67,8 @@ export function faceOf(look: string, frame = "1"): string | null {
 export const dialogs = readData<RawDialog[]>("dialogs").map((d) => ({
   ...d,
   condition: d.condition ? parseCondition(d.condition) : null,
-  person: personByLook.get(d.look) ?? null,
+  // Le responsable du POUM joue aussi le Poum Noël.
+  person: d.id === "xmas" ? "Le Poum Noël" : personByLook.get(d.look) ?? null,
   links: Object.fromEntries(Object.entries(d.links).map(([id, link]) => [id, { ...link, condition: link.condition ? parseCondition(link.condition) : null }])),
 }));
 export type Dialog = (typeof dialogs)[number];

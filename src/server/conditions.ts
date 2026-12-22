@@ -70,6 +70,8 @@ export type Facts = {
   /** Personnage du portrait, changé par certaines recettes. */
   family: number;
   season: string | null;
+  /** Le Poum Noël n'a pas encore photographié cette apparence. */
+  photo: boolean;
 };
 
 const isReputed = (f: Facts, school: string, rank: string) => reputationRank(f.reputations[school as School]) >= Number(rank);
@@ -98,11 +100,11 @@ const TESTS: Record<string, (facts: Facts, ...args: string[]) => boolean> = {
   hasavatar: (f, part, value) => part === "0" && f.family === Number(value),
   worldmod: (f, season) => f.season === season,
   numname: (f) => /\d$/.test(f.username),
-  // Lieux jamais ouverts, version d'essai et cadeaux de Noël.
+  xmasface: (f) => f.photo,
+  // Lieux jamais ouverts et version d'essai.
   disable: never,
   demo: never,
   beta: never,
-  xmasface: never,
 };
 
 export function isTrue(condition: Condition | null, facts: Facts): boolean {
@@ -138,7 +140,7 @@ export function explain(condition: Condition | null, facts: Facts): string | nul
     case "quest": return `avoir terminé la quête « ${questName(args[0])} »`;
     case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
     case "hascollection": return `posséder : ${collectionNames.get(args[0]) ?? args[0]}`;
-    case "worldmod": return "attendre la fête d'Halloween, du 25 octobre au 7 novembre";
+    case "worldmod": return args[0] === "xmas" ? "attendre Noël, du 1er décembre au 4 janvier" : "attendre la fête d'Halloween, du 25 octobre au 7 novembre";
     default: return null;
   }
 }

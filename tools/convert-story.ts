@@ -11,11 +11,11 @@ const SCHOOLS = ["gu", "ap", "jz", "gm", "sk"];
 
 /**
  * Dialogues laissés de côté. Ils ouvrent des fonctions absentes de ce remake (messagerie, journal, coupe,
- * coiffeur, parrainage, troc, Noël), servaient à la version d'essai ou aux tests, ou doublent un bouton de l'écran du chaudron.
+ * parrainage, troc), servaient à la version d'essai ou aux tests, ou doublent un bouton de l'écran du chaudron.
  */
 const UNUSED = new Set([
-  "begin0-3", "callChx", "callnbrq", "callnbtp", "cupcall", "gfCall", "godFather", "hair", "helpChx", "nbrq", "newMsg", "newsChx", "no_aparmy_reput", "nrank",
-  "qpumpkintroc", "schoolCup", "testPnj", "wheel", "xmas", "keeper_buy", "keeper_cant_buy", "keeper_help",
+  "begin0-3", "callChx", "callnbrq", "callnbtp", "cupcall", "gfCall", "godFather", "helpChx", "nbrq", "newMsg", "newsChx", "no_aparmy_reput", "nrank",
+  "qpumpkintroc", "schoolCup", "testPnj", "wheel", "keeper_buy", "keeper_cant_buy", "keeper_help",
 ]);
 
 /** Fins de dialogue où le joueur n'a pas fait ce qu'on attendait de lui : la quête n'avance pas. */
@@ -152,7 +152,9 @@ export function convertStory(source: string, known: Known) {
   // --- Dialogues ---
   const link = (url: string | undefined): string | undefined => {
     if (!url || ["/act", "/user/subscribe"].includes(url)) return undefined;
-    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave" };
+    const known: Record<string, string> = { "/act/play": "play", "/act/quest/info": "quest", "/user/account": "profile", "/user/quitSchool": "leave", "/act/xmasGift": "photo", "/act/xmasPicts": "album" };
+    const cut = /^\/act\/do\?a=hair&c=(\d)$/.exec(url.replace("&amp;", "&"));
+    if (cut) return `hair:${cut[1]}`;
     if (known[url]) return known[url];
     const [, action, argument] = /^\/(act\?did|act\/gosub\?to|act\/discover\?to|user\/subSchool\?s)=(\w+)$/.exec(url) ?? [];
     check(action, `adresse inconnue : ${url}`);

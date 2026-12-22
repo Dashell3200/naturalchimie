@@ -243,7 +243,12 @@ export type News = {
   boards: { place: string | null; scores: { username: string; score: number }[] }[];
   zoom: { title: string; item: string; text: string };
   recipe: { name: string; category: string; description: string; flavor: string };
+  /** Photo de Noël tirée au sort ce jour-là. */
+  photo: { username: string; avatar: string; tokens: number; snowballs: number } | null;
+  /** Lieu où sont cachées les boules de Noël, pendant la fête. */
+  balls: string | null;
 };
+export type Photo = { id: number; avatar: string; year: number; at: string; won: boolean };
 export type Perks = { colors: string[]; smileys: { name: string; quantity: number }[] };
 export type ForumList = { id: string; name: string; description: string; blocked: string | null; topics: number; lastAt: string | null }[];
 export type ForumTopics = {
@@ -298,6 +303,9 @@ export type Profile = {
   since: string;
   grade: number;
   gradeName: string;
+  /** Titre choisi par le joueur. */
+  title: { id: string; name: string } | null;
+  goals: { name: string; value: number; won: { id: string; name: string }[]; next: number | null }[];
   ranks: Rank[];
   school: string | null;
   schoolClass: { id: number; name: string } | null;

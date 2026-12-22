@@ -1,6 +1,7 @@
 /** Le Guildian Express : la coupe, les meilleurs scores de la semaine et les rubriques du jour. */
 import type { FastifyInstance } from "fastify";
 import type { Mode } from "../engine/modes.ts";
+import { readPhoto } from "./christmas.ts";
 import { cupWeek, describeCup, weekStart } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { readData } from "./items.ts";
@@ -9,6 +10,7 @@ import { parisToday } from "./race.ts";
 import { composeEdition, readAds, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
+import { christmasBallPlace, currentSeason } from "./seasons.ts";
 import { seeded } from "./seeded.ts";
 import { trocPlace } from "./troc.ts";
 import type { AsPlayer } from "./wallet.ts";
@@ -55,6 +57,8 @@ export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
         day,
         article: await readFrontPage(tx, day),
         ads: await readAds(tx, day),
+        photo: await readPhoto(tx, day),
+        balls: currentSeason() === "xmas" ? placeName(christmasBallPlace(day)) : null,
         cup: await describeCup(tx, player),
         troc: { id: trocPlace(day), name: placeName(trocPlace(day)) },
         boards: await bestScores(tx),

@@ -290,7 +290,8 @@ describe("lutte des classes", () => {
     const count = (secret: boolean) => prizes.filter((p: any) => p.isRecipe && recipeById.get(p.item.slice(7, -1))!.sources.some((s) => s.way === (secret ? "secretrace" : "race"))).reduce((sum: number, p: any) => sum + p.quantity, 0);
     expect(count(true) + count(false)).toBeGreaterThanOrEqual(15);
     const before = (await me(boss)).tokens;
-    expect((await me(calls[4])).notices).toEqual([]);
+    // Arrivé trop tard pour les récompenses, il garde le titre de la meilleure classe.
+    expect((await me(calls[4])).notices).toMatchObject([{ text: expect.stringContaining("meilleure classe de la lutte") }]);
     const bella = await me(calls[1]);
     expect(bella.notices[0]).toMatchObject({ items: { "Surprise(0)": 1, "Surprise(1)": 1 }, rewards: expect.arrayContaining(["6 pyrams"]) });
     expect(before).toBeGreaterThanOrEqual(6);

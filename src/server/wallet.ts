@@ -4,10 +4,12 @@ import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName } from "./items.ts";
 import type { School } from "./schools.ts";
+import { count, reach } from "./titles.ts";
 
 /** Monnaies et expérience, rangées dans `players` ; le reste est dans `inventory_items`. */
 const CURRENCIES = { gold: "kubors", tokens: "pyrams", xp: "points d'expérience" };
 type Currency = keyof typeof CURRENCIES;
+const CHRONIUM = "Elt(28)";
 const isCurrency = (item: string): item is Currency => Object.hasOwn(CURRENCIES, item);
 
 export type Quantities = Record<string, number>;
@@ -29,6 +31,8 @@ export type Player = {
   face: number[];
   /** Faux tant que le joueur n'a pas choisi son personnage. */
   face_chosen: boolean;
+  /** Titre affiché, comme « quest:15 ». */
+  title: string | null;
   /** Privé de parole jusqu'à cette date par un modérateur. */
   muted_until: Date | null;
   /** Délai après avoir quitté sa classe pendant une lutte. */
@@ -52,7 +56,8 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
 
     let done;
     if (isCurrency(item)) {
-      done = await tx.query(`UPDATE players SET ${item} = ${item} + $2 WHERE user_id = $1 AND ${item} + $2 >= 0`, [userId, delta]);
+      done = await tx.query<{ gold: number }>(`UPDATE players SET ${item} = ${item} + $2 WHERE user_id = $1 AND ${item} + $2 >= 0 RETURNING gold`, [userId, delta]);
+      if (item === "gold" && delta > 0) await reach(tx, userId, "kubor", done.rows[0].gold);
     } else if (delta > 0) {
       done = await tx.query(
         `INSERT INTO inventory_items (user_id, item, quantity) VALUES ($1, $2, $3)
@@ -66,6 +71,7 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
       );
     }
     if (!done.rowCount) throw new HttpError(409, `Vous n'avez pas assez de ${isCurrency(item) ? CURRENCIES[item] : `« ${itemName(item)} »`}.`);
+    if (item === CHRONIUM && delta > 0) await count(tx, userId, { echro: delta });
     await tx.query("INSERT INTO ledger (user_id, item, delta, cause) VALUES ($1, $2, $3, $4)", [userId, item, delta, cause]);
   }
 }
@@ -126,6 +132,9 @@ export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
 export async function goTo(tx: Tx, player: Player, place: string): Promise<void> {
   await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
   await tx.query("UPDATE players SET place_id = $2 WHERE user_id = $1", [player.user_id, place]);
+  await tx.query("INSERT INTO visited_places (user_id, place_id) VALUES ($1, $2), ($1, $3) ON CONFLICT DO NOTHING", [player.user_id, player.place_id, place]);
+  const { rows: [{ visited }] } = await tx.query<{ visited: number }>("SELECT count(*)::int AS visited FROM visited_places WHERE user_id = $1", [player.user_id]);
+  await reach(tx, player.user_id, "zone", visited);
 }
 /** Relit le joueur après un changement, dans la même transaction. */
 export const reread = async (tx: Tx, player: Player): Promise<Player> => (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [player.user_id])).rows[0];

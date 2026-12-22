@@ -1,3 +1,4 @@
+import { deservesPhoto } from "./christmas.ts";
 import type { Facts } from "./conditions.ts";
 import type { Tx } from "./db.ts";
 import { wornFace } from "./face.ts";
@@ -31,5 +32,6 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
     quests: new Set(quests.rows.map((r) => r.quest)),
     quest: await readCurrentStep(tx, player.user_id),
     season: currentSeason(),
+    photo: await deservesPhoto(tx, player),
   };
 }

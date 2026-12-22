@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { listenNotices, type Notice } from "./api.ts";
 import { ItemList } from "./items.tsx";
+import { Inline } from "./Markup.tsx";
 
 /** Annonce une par une les étapes franchies et les récompenses. */
 export function Notices() {
@@ -19,7 +20,7 @@ export function Notices() {
   return (
     <dialog ref={dialog} className="popup" aria-label={notice.title ?? "Annonce"} onCancel={(event) => { event.preventDefault(); next(); }}>
       {notice.title && <h2>{notice.title}</h2>}
-      <p>{notice.text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
+      <p><Inline text={notice.text} /></p>
       {notice.rewards && notice.rewards.length > 0 && <ul>{notice.rewards.map((r) => <li key={r}>{r}</li>)}</ul>}
       {notice.items && Object.keys(notice.items).length > 0 && <ItemList items={notice.items} />}
       <button onClick={next} autoFocus>Continuer</button>

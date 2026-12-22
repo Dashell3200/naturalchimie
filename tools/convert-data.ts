@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { convertRace } from "./convert-race.ts";
+import { convertHelp, convertTitles } from "./convert-guide.ts";
 import { convertStory } from "./convert-story.ts";
 
 const source = process.argv[2];
@@ -190,11 +191,14 @@ const zooms = load("guildian.xml").guildian.g.flatMap((g: Node) => {
   return element ? [{ id: g.id, title: g.title, item: `Elt(${element})`, text: plain(g) }] : [];
 });
 
+writeFileSync(join(outDir, "help.json"), JSON.stringify(convertHelp(source), null, 1) + "\n");
+const titles = convertTitles(source);
+
 const race = convertRace({ load, plain, int, check, items: new Set([...objectIds, ...elements.map((e: Node) => `Elt(${e.id})`)]) });
 writeFileSync(join(outDir, "race.json"), JSON.stringify(race, null, 1) + "\n");
 console.log(`savoirs : ${race.knowledges.length}, récompenses : ${race.wheels.length}`);
 
-for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms })) {
+for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms, titles })) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }
