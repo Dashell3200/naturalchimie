@@ -2,7 +2,7 @@ import elements from "../data/elements.json" with { type: "json" };
 import objects from "../data/objects.json" with { type: "json" };
 import type { Cell } from "../engine/grid.ts";
 
-type Item = { id: string; name: string; description: string; help: string | null; cauldron: boolean; playable: boolean };
+type Item = { id: string; name: string; description: string; help: string | null; cauldron: boolean; playable: boolean; action?: string | null };
 const items = new Map<string, Item>([
   ...elements.map((e): [string, Item] => {
     const id = `Elt(${e.id})`;

@@ -6,7 +6,10 @@ import { encodeChoice, encodeDrop, encodeUse } from "../src/engine/replay.ts";
 import { brew } from "../src/server/alchemy.ts";
 import { buildApp } from "../src/server/app.ts";
 import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
+import { places } from "../src/server/places.ts";
 import { matchRecipe, recipes, type Recipe } from "../src/server/recipes.ts";
+import { changeReputation } from "../src/server/schools.ts";
+import { openSurprise } from "../src/server/surprises.ts";
 import { change, lockPlayer, type Quantities } from "../src/server/wallet.ts";
 
 const adminUrl = process.env.TEST_DATABASE_URL;
@@ -39,8 +42,9 @@ beforeEach(async () => {
   await db.query("TRUNCATE users RESTART IDENTITY CASCADE");
   await app?.close();
   // Une application neuve remet aussi à zéro les limites de tentatives.
-  app = await buildApp(db, { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false });
+  app = await restart();
 });
+const restart = () => buildApp(db, { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false });
 
 type Method = "GET" | "POST" | "DELETE";
 function client() {
@@ -53,12 +57,14 @@ function client() {
   };
 }
 const password = "un mot de passe long";
-async function player(username = "Altus") {
+async function newPlayer(username = "Altus") {
   const call = client();
   const { status } = await call("POST", "/api/auth/register", { username, email: `${username}@example.org`, password });
   expect(status).toBe(201);
   return call;
 }
+
+const player = newPlayer;
 
 /** Joue une partie complète comme le ferait le navigateur. */
 function finishedGame(play: any, use = false) {
@@ -91,11 +97,16 @@ async function expectBalancedLedger() {
       UNION ALL SELECT user_id, 'gold', gold FROM players
       UNION ALL SELECT user_id, 'tokens', tokens FROM players
       UNION ALL SELECT user_id, 'xp', xp FROM players
+      UNION ALL SELECT user_id, 'reputation:' || school, points FROM reputations
     ), logged AS (SELECT user_id, item, sum(delta) AS total FROM ledger GROUP BY user_id, item)
     SELECT * FROM owned FULL JOIN logged USING (user_id, item) WHERE coalesce(quantity, 0) <> coalesce(total, 0)`);
   expect(rows).toEqual([]);
 }
 const give = (items: Quantities) => transaction(db, (tx) => change(tx, 1, items, "test"));
+
+/** Place le joueur 1 où le test en a besoin. */
+const put = (values: { place_id?: string; school?: string; grade?: number; energy?: number }) =>
+  Promise.all(Object.entries(values).map(([column, value]) => db.query(`UPDATE players SET ${column} = $1 WHERE user_id = 1`, [value])));
 
 describe("comptes", () => {
   it("inscrit, déconnecte et reconnecte un joueur", async () => {
@@ -253,6 +264,7 @@ describe("parties", () => {
 describe("gains", () => {
   it("donne les gains une seule fois, même si la fin est envoyée trois fois à la fois", async () => {
     const call = await player();
+    await put({ school: "ap" });
     const { body: play } = await call("POST", "/api/plays");
     const { actions } = finishedGame(play);
     const send = () => call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions });
@@ -260,7 +272,10 @@ describe("gains", () => {
     const { gains } = answers[0].body;
     for (const a of answers) expect(a.body.gains).toEqual(gains);
     const { body: me } = await call("GET", "/api/me");
+    expect(gains.xp).toBeGreaterThan(0);
     expect(me).toMatchObject({ gold: gains.gold, xp: gains.xp });
+    const { rows } = await db.query("SELECT school, points FROM reputations");
+    expect(rows).toEqual([{ school: "gu", points: gains.reputation.gu }]);
     const won = Object.values<number>(gains.items).reduce((a, b) => a + b, 0);
     expect(won).toBeGreaterThanOrEqual(6); // 6 éléments au premier niveau, plus les trouvailles
     const { items } = (await call("GET", "/api/inventory")).body;
@@ -280,6 +295,7 @@ describe("gains", () => {
   it("propose trois recettes au passage de niveau et n'en donne qu'une", async () => {
     const call = await player();
     expect((await call("POST", "/api/grade", { recipe: null })).status).toBe(409);
+    await put({ school: "ap" });
     await give({ xp: 79 });
     const { body: play } = await call("POST", "/api/plays");
     await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: finishedGame(play).actions });
@@ -315,6 +331,11 @@ describe("ceinture", () => {
   it("consomme l'objet utilisé et rend celui qui ne sert pas", async () => {
     const call = await player();
     await give({ Alchimoth: 2 });
+    expect((await call("POST", "/api/plays")).body.config.belt).toEqual([]); // interdite à la Grande Place
+    await call("POST", "/api/plays/1/abandon");
+    await db.query("UPDATE players SET tokens = 2");
+    await db.query("DELETE FROM ledger WHERE item = 'tokens' AND cause LIKE 'play:%'");
+    await put({ place_id: "scroad" });
     await call("POST", "/api/belt", { position: 0, item: "Alchimoth" });
     const stock = async () => (await call("GET", "/api/inventory")).body.items.Alchimoth;
 
@@ -334,6 +355,17 @@ describe("ceinture", () => {
 
 describe("chaudron", () => {
   const cauldron = (call: any, ingredients: Quantities) => call("POST", "/api/cauldron", { ingredients });
+  const player = async () => {
+    const call = await newPlayer();
+    await put({ place_id: "gucaul" });
+    return call;
+  };
+
+  it("n'existe que dans la salle des chaudrons", async () => {
+    const call = await newPlayer();
+    expect((await cauldron(call, { "Elt(0)": 2 })).status).toBe(409);
+    expect((await call("GET", "/api/inventory")).body.items["Elt(0)"]).toBe(2);
+  });
 
   it("ne laisse aucune variable de l'archive dans les descriptions", () => {
     expect(recipes.filter((r) => /::/.test(r.description + r.flavor + r.name)).map((r) => r.id)).toEqual([]);
@@ -456,6 +488,230 @@ describe("chaudron", () => {
         expect(await brew(tx, await lockPlayer(tx, userId, 0), short, () => 1)).toEqual({ success: false });
       });
     }
+    await expectBalancedLedger();
+  });
+});
+
+describe("royaume", () => {
+  const readKingdom = async (call: any) => (await call("GET", "/api/kingdom")).body;
+  const reputation = async (school: string, points: number) =>
+    transaction(db, (tx) => changeReputation(tx, 1, { [school]: points }, "test"));
+
+  it("fait payer les déplacements et bloque un joueur épuisé", async () => {
+    const call = await player();
+    expect(await readKingdom(call)).toMatchObject({ energy: 3, maxEnergy: 3, place: { id: "agoraa", cauldron: false } });
+    expect((await call("POST", "/api/move", { to: "gucaul" })).status).toBe(409); // pas de chemin direct
+    expect((await call("POST", "/api/move", { to: "kirvie" })).body).toMatchObject({ energy: 2, place: { id: "kirvie" } });
+    expect((await call("POST", "/api/move", { to: "gucaul" })).body).toMatchObject({ energy: 2, place: { cauldron: true } });
+    await put({ place_id: "agoraa", energy: 0 });
+    expect((await call("POST", "/api/move", { to: "kirvie" })).status).toBe(409);
+    await db.query("UPDATE players SET tokens_refilled_on = tokens_refilled_on - 1");
+    expect((await readKingdom(call)).energy).toBe(3);
+  });
+
+  it("n'accepte qu'un déplacement avec un seul point, même pour deux clics", async () => {
+    const call = await player();
+    await put({ energy: 1 });
+    const answers = await Promise.all([1, 2].map(() => call("POST", "/api/move", { to: "kirvie" })));
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
+  });
+
+  it("ne laisse pas voyager pendant une partie", async () => {
+    const call = await player();
+    await call("POST", "/api/plays");
+    expect((await call("POST", "/api/move", { to: "kirvie" })).status).toBe(409);
+    expect((await call("POST", "/api/school/join", { school: "ap" })).status).toBe(409);
+  });
+
+  it("ferme les lieux selon la réputation", async () => {
+    const call = await player();
+    await put({ place_id: "scroad" });
+    await reputation("ap", -100);
+    const refused = await call("POST", "/api/move", { to: "apvos" });
+    expect(refused).toMatchObject({ status: 409, body: { error: expect.stringContaining("Condescendant") } });
+    await reputation("ap", 100);
+    expect((await call("POST", "/api/move", { to: "apvos" })).status).toBe(200);
+  });
+
+  it("inscrit un nouveau aux portes ouvertes, une seule fois", async () => {
+    const call = await player();
+    expect((await readKingdom(call)).enrolments).toHaveLength(4);
+    const answers = await Promise.all([1, 2].map(() => call("POST", "/api/school/join", { school: "jz" })));
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
+    expect((await call("GET", "/api/me")).body.school).toBe("Jeezara");
+    const { place, reputations } = await readKingdom(call);
+    expect(place.id).toBe("jzdoor");
+    expect(Object.fromEntries(reputations.map((r: any) => [r.id, r.points]))).toEqual({ gu: 0, ap: 30, jz: 60, gm: 30, sk: -40 });
+    await expectBalancedLedger();
+  });
+
+  it("fait payer le départ, puis exige d'aller sur place et d'être accepté", async () => {
+    const call = await player();
+    await call("POST", "/api/school/join", { school: "ap" });
+    expect((await call("POST", "/api/school/leave")).status).toBe(409); // pas au Donjon K
+    await put({ place_id: "kirvie" });
+    expect((await call("POST", "/api/school/leave")).status).toBe(409); // pas assez de kubors
+    expect((await readKingdom(call)).leaving).toEqual({ school: "Audepint", cost: 900 });
+    await give({ gold: 1000 });
+    expect((await call("POST", "/api/school/leave")).status).toBe(200);
+    expect((await call("GET", "/api/me")).body).toMatchObject({ gold: 100, school: null });
+    expect((await readKingdom(call)).reputations.find((r: any) => r.id === "ap").points).toBe(51);
+    await put({ place_id: "agoraa" });
+    expect((await call("POST", "/api/school/join", { school: "jz" })).status).toBe(409);
+    await put({ place_id: "gmsch" });
+    expect((await call("POST", "/api/school/join", { school: "gm" })).status).toBe(409); // -40 chez l'adversaire
+    await put({ place_id: "jzdoor" });
+    expect((await call("POST", "/api/school/join", { school: "jz" })).status).toBe(200);
+    expect((await readKingdom(call)).reputations.find((r: any) => r.id === "jz").points).toBe(30);
+    await expectBalancedLedger();
+  });
+
+  it("ne donne pas d'expérience sans école, mais de la réputation", async () => {
+    const call = await player();
+    const { body: play } = await call("POST", "/api/plays");
+    const { body } = await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: finishedGame(play).actions });
+    expect(body.gains).toMatchObject({ xp: 0, reputation: { gu: 2 } });
+    expect((await call("GET", "/api/players/altus")).body).toMatchObject({ school: null, reputations: [{ id: "gu", points: 2, rankName: "Neutre" }, {}, {}, {}, {}] });
+  });
+
+  it("refuse de jouer dans un lieu fermé ou dont le mode manque", async () => {
+    const call = await player();
+    await put({ place_id: "apcol" });
+    expect((await call("POST", "/api/plays")).status).toBe(409);
+    await reputation("ap", 5000);
+    expect((await call("POST", "/api/plays")).body.error).toContain("mode de jeu");
+  });
+
+  it("joue dans tous les lieux au mode normal", async () => {
+    const call = await player();
+    for (const { id, game } of places) {
+      await db.query("UPDATE players SET place_id = $1, tokens = 1, school = 'ap', grade = 15", [id]);
+      const { status, body } = await call("POST", "/api/plays");
+      if (status === 201) {
+        expect(body.config.chain.slice(8)).toEqual(game.chain);
+        expect(finishedGame(body).actions.length).toBeGreaterThan(0);
+        await call("POST", `/api/plays/${body.id}/abandon`);
+      } else expect(status).toBe(409);
+    }
+  });
+
+  it("repose au dortoir et avec une potion de vigueur", async () => {
+    const call = await player();
+    expect((await call("POST", "/api/rest")).status).toBe(409);
+    await give({ Pa: 1, Stamp: 1 });
+    expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(409); // en pleine forme
+    expect((await call("POST", "/api/items/use", { item: "Stamp" })).status).toBe(422);
+    await put({ energy: 0 });
+    expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(200);
+    expect((await readKingdom(call)).energy).toBe(3);
+    expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(409);
+    await put({ energy: 1, school: "gm", place_id: "gmhome" });
+    expect((await call("POST", "/api/rest")).body.energy).toBe(3);
+    await expectBalancedLedger();
+  });
+
+  it("limite un téléporteur à une fois toutes les 4 heures", async () => {
+    const call = await player();
+    const teleport = async () => (await call("POST", "/api/teleport", { teleporter: "tpgu" })).status;
+    expect(await teleport()).toBe(409);
+    await db.query("INSERT INTO belongings (user_id, item) VALUES (1, 'tpgu')");
+    expect(await teleport()).toBe(200);
+    expect(await readKingdom(call)).toMatchObject({ energy: 3, place: { id: "gucaul" }, teleporters: [{ id: "tpgu", readyAt: expect.any(String) }] });
+    expect(await teleport()).toBe(409);
+    await db.query("UPDATE belongings SET used_at = now() - interval '4 hours'");
+    expect(await teleport()).toBe(200);
+  });
+});
+
+describe("boutiques", () => {
+  const buy = (call: any, shop: string, product: string, quantity = 1) => call("POST", `/api/shops/${shop}/buy`, { product, quantity });
+
+  it("vend, limite les achats du jour et refuse un joueur trop pauvre", async () => {
+    const call = await player();
+    expect((await call("GET", "/api/shops/chxd")).status).toBe(404); // ailleurs
+    expect((await buy(call, "ago", "Elt(10)")).status).toBe(409);
+    await give({ gold: 5000 });
+    const answers = await Promise.all([1, 2, 3].map(() => buy(call, "ago", "Elt(10)")));
+    expect(answers.map((a) => a.status).sort()).toEqual([200, 409, 409]);
+    expect((await call("GET", "/api/inventory")).body.items["Elt(10)"]).toBe(1);
+    expect((await buy(call, "chx", "Pa", 11)).status).toBe(422);
+    expect((await buy(call, "chx", "Pa", 10)).body.shop.gold).toBe(5000 - 950 - 1500);
+    await db.query("UPDATE purchases SET day = day - 1");
+    expect((await buy(call, "ago", "Elt(10)")).status).toBe(200);
+    await expectBalancedLedger();
+  });
+
+  it("reprend des lots au prix du marchand", async () => {
+    const call = await player();
+    await give({ "Elt(0)": 8 });
+    const { body: shop } = await call("GET", "/api/shops/ago");
+    const { lot, gold } = shop.buys.find((b: any) => b.item === "Elt(0)");
+    expect(lot).toBe(5);
+    const { body } = await call("POST", "/api/shops/ago/sell", { item: "Elt(0)", quantity: 2 });
+    expect(body.shop.gold).toBe(gold * 2);
+    expect((await call("POST", "/api/shops/ago/sell", { item: "Elt(0)", quantity: 1 })).status).toBe(409);
+    await expectBalancedLedger();
+  });
+
+  it("ne vend une recette ou une poche qu'une fois", async () => {
+    const call = await player();
+    await put({ grade: 3 });
+    await give({ gold: 50_000, tokens: 10 });
+    expect((await buy(call, "ago", "apa")).status).toBe(409); // son effet n'existe pas encore
+    for (const product of ["cpa", "SlotA"]) {
+      expect((await buy(call, "ago", product)).status).toBe(200);
+      expect((await buy(call, "ago", product)).status).toBe(409);
+    }
+    expect((await call("GET", "/api/inventory")).body.belt).toHaveLength(2);
+    expect((await call("GET", "/api/grimoire")).body.recipes.map((r: any) => r.id)).toContain("cpa");
+    await expectBalancedLedger();
+  });
+
+  it("réserve les articles des écoles et dit ce qui manque", async () => {
+    const call = await player();
+    await put({ place_id: "aphall" });
+    expect((await call("GET", "/api/shops/schap")).status).toBe(409);
+    await put({ school: "ap" });
+    await give({ tokens: 5 });
+    const { body } = await call("GET", "/api/shops/schap");
+    expect(body.products.find((p: any) => p.id === "scad").locked).toContain("niveau 2");
+    expect((await buy(call, "schap", "scad")).status).toBe(409);
+    await put({ grade: 2 });
+    await transaction(db, (tx) => changeReputation(tx, 1, { ap: 60 }, "test"));
+    expect((await buy(call, "schap", "scad")).status).toBe(200);
+  });
+
+  it("chaque boutique s'ouvre et chaque article non spécial peut être livré", async () => {
+    const call = await player();
+    await db.query("UPDATE players SET school = 'ap', grade = 15");
+    for (const school of ["gu", "ap", "jz", "gm", "sk"]) await transaction(db, (tx) => changeReputation(tx, 1, { [school]: 20_000 }, "test"));
+    await db.query("INSERT INTO recipe_ranks (user_id, category, points) SELECT 1, c, 300 FROM unnest(ARRAY['elem','morph','stupid','cloth','object']) AS c");
+    await give({ gold: 5_000_000, tokens: 500 });
+    let sold = 0;
+    for (const place of places) {
+      await put({ place_id: place.id });
+      for (const { id, closed } of (await call("GET", "/api/kingdom")).body.shops) {
+        expect(closed).toBeNull();
+        for (const product of (await call("GET", `/api/shops/${id}`)).body.products) {
+          if (product.locked || product.owned || product.left === 0) continue;
+          const { status, body } = await buy(call, id, product.id);
+          expect([place.id, id, product.id, status, body.error]).toEqual([place.id, id, product.id, 200, undefined]);
+          sold++;
+        }
+        if (id === "chx") await db.query("DELETE FROM purchases");
+      }
+      app = await restart();
+    }
+    expect(sold).toBeGreaterThan(80);
+    await expectBalancedLedger();
+  });
+
+  it("ouvre des caisses surprises sans jamais échouer", async () => {
+    await player();
+    await transaction(db, async (tx) => {
+      const me = await lockPlayer(tx, 1, 2);
+      for (let i = 0; i < 1500; i++) expect((await openSurprise(tx, me, i % 2)).text).toBeTruthy();
+    });
     await expectBalancedLedger();
   });
 });

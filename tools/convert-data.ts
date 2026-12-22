@@ -17,7 +17,7 @@ const parser = new XMLParser({
   textNodeName: "text",
   parseAttributeValue: false,
   parseTagValue: false,
-  isArray: (name) => ["element", "place", "move", "recipe", "disp", "o"].includes(name),
+  isArray: (name, _path, _isLeaf, isAttribute) => !isAttribute && ["element", "place", "move", "recipe", "disp", "o", "noway", "extraaction", "m", "obj"].includes(name),
 });
 const load = (file: string): Node => parser.parse(readFileSync(join(source, file), "utf8"));
 const text = (node: unknown) =>
@@ -28,7 +28,7 @@ const int = (value: string) => {
   return n;
 };
 /** Retire les balises de mise en forme du jeu d'origine, comme [g]gras[/g]. */
-const plain = (node: unknown) => text(node).replace(/\[\/?\w+\]/g, "").replace(/\s+/g, " ");
+const plain = (node: unknown) => text(node).replace(/\[\/?[a-z]{1,2}\]/g, "").replace(/(éputation )\[([^\]]*)\]/g, "$1« $2 »").replace(/\[([^\]]*)\]/g, "$1").replace(/\s+/g, " ");
 const check = (ok: unknown, message: string) => {
   if (!ok) throw new Error(message);
 };
@@ -50,7 +50,13 @@ const places = load("map.xml").map.place.map((p: Node) => {
     name: p.name,
     region: int(p.region),
     school: p.align,
-    description: text(p.desc),
+    description: plain(p.desc),
+    position: p.inf.split(":").map(Number),
+    condition: text(p.pre) || null,
+    // Raisons affichées quand le lieu est fermé, dans l'ordre où il faut les essayer.
+    closed: (p.noway ?? []).map((n: Node) => ({ condition: n.cond ?? null, text: plain(n) || null })),
+    cauldron: p.cauldron?.forced === "1",
+    rest: (p.extraaction ?? []).filter((a: Node) => a.aid === "rest").map((a: Node) => a.cond)[0] ?? null,
     game: {
       mode: p.game.mode ?? "dft",
       chain,
@@ -58,12 +64,14 @@ const places = load("map.xml").map.place.map((p: Node) => {
       weightFactors: p.game.modWeight ?? null,
       belt: p.game.obj === "1",
     },
-    moves: (p.move ?? []).map((m: Node) => ({ to: m.to, cost: int(m.pa ?? "1"), condition: m.cond ?? null })),
+    moves: (p.move ?? []).map((m: Node) => ({ to: m.to, cost: int(m.pa ?? "1"), condition: m.cond ?? null, visible: m.hidden ?? null })),
   };
 });
 const placeIds = new Set(places.map((p: Node) => p.id));
 check(placeIds.size === places.length, "lieu en double");
 for (const p of places) for (const m of p.moves) check(placeIds.has(m.to), `chemin inconnu : ${p.id} vers ${m.to}`);
+
+const regions = load("regions.xml").region.region.map((r: Node) => ({ id: int(r.iid), school: r.id, name: r.name }));
 
 const objects = load("artefacts.xml").objects.o.flatMap((o: Node) => {
   const base = {
@@ -118,7 +126,51 @@ for (const r of recipes) {
   }
 }
 
-for (const [name, rows] of Object.entries({ elements, objects, places, recipes })) {
+const collections = load("collection.xml").collection.o.map((o: Node) => ({ id: o.id, name: o.name, description: plain(o) }));
+const teleporters = load("effects.xml").effects.e
+  .filter((e: Node) => /^tp(gu|ap|jz|gm|sk)$/.test(e.id))
+  .map((e: Node) => ({ id: e.id, name: e.name, description: plain(e) }));
+
+const recipeIds = new Set(recipes.map((r: Node) => r.id));
+const belongings = new Set([...collections, ...teleporters].map((c: Node) => c.id));
+const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
+  const products = (m.obj ?? []).map((o: Node) => {
+    const known = {
+      art: objectIds.has(o.o) || /^Elt\(\d+\)$/.test(o.o),
+      recipe: recipeIds.has(o.o),
+      col: belongings.has(o.o),
+      fx: belongings.has(o.o),
+      special: true,
+      troc: true,
+    }[o.type as string];
+    check(known, `article inconnu chez ${m.id} : ${o.type} ${o.o}`);
+    const [tokens, gold] = o.cost.split(":").map(int);
+    return {
+      id: o.o,
+      type: o.type,
+      tokens,
+      gold,
+      quantity: int(o.qty ?? "1"),
+      max: int(o.max ?? "1000"),
+      // Nombre vendu chaque jour, ou null si l'article est toujours disponible.
+      perDay: o.disp === "a" ? null : int(o.disp ?? "1"),
+      condition: o.cond ?? null,
+      visible: o.hideCond ?? null,
+    };
+  });
+  if (m.place) check(placeIds.has(m.place), `boutique dans un lieu inconnu : ${m.id}`);
+  return {
+    id: m.id,
+    name: m.fullName ?? m.name,
+    intro: plain(m.intro).replaceAll("|", "").trim(),
+    place: m.place || null,
+    condition: m.cond ?? null,
+    sell: { ratio: Number(m.sell?.ratio ?? "1"), products: m.sell?.products ?? "" },
+    products,
+  };
+});
+
+for (const [name, rows] of Object.entries({ elements, objects, places, regions, recipes, collections, teleporters, merchants })) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }

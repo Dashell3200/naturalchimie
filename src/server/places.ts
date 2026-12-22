@@ -1,21 +1,36 @@
 import type { GameConfig, PieceKind } from "../engine/game.ts";
+import { isTrue, parseCondition, type Facts } from "./conditions.ts";
 import { readData } from "./items.ts";
+import type { School } from "./schools.ts";
 
-type Place = {
+type RawPlace = {
   id: string;
   name: string;
+  region: number;
+  school: School;
+  description: string;
+  position: [number, number];
+  condition: string | null;
+  closed: { condition: string | null; text: string | null }[];
+  cauldron: boolean;
+  rest: string | null;
+  moves: { to: string; cost: number; condition: string | null; visible: string | null }[];
   game: { mode: string; chain: number[]; artefacts: string; weightFactors: string | null; belt: boolean };
 };
-const byId = new Map(readData<Place[]>("places").map((p) => [p.id, p]));
+
+const optional = (source: string | null) => (source ? parseCondition(source) : null);
+export const places = readData<RawPlace[]>("places").map((p) => ({
+  ...p,
+  condition: optional(p.condition),
+  closed: p.closed.map((c) => ({ ...c, condition: optional(c.condition) })),
+  rest: optional(p.rest),
+  moves: p.moves.map((m) => ({ ...m, condition: optional(m.condition), visible: optional(m.visible) })),
+}));
+export type Place = (typeof places)[number];
+const byId = new Map(places.map((p) => [p.id, p]));
 
 /** À augmenter à chaque changement de règle : une partie se rejoue avec la version qui l'a créée. */
 export const RULES_VERSION = 2;
-
-/**
- * Seuls huit lieux autorisent la ceinture, et tous demandent de voyager.
- * À passer à false avec la carte (étape 4), pour suivre l'autorisation de chaque lieu.
- */
-const BELT_EVERYWHERE = true;
 
 // Valeurs de Data.hx et Game.hx dans l'archive.
 const COMMON_CHAIN = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -37,14 +52,24 @@ export function parsePieces(source: string): PieceKind[] {
   });
 }
 
-function findPlace(id: string): Place {
+export function findPlace(id: string): Place {
   const place = byId.get(id);
   if (!place) throw new Error(`lieu inconnu : ${id}`);
   return place;
 }
 
 export const placeName = (id: string) => byId.get(id)?.name ?? id;
-export const allowsBelt = (id: string) => BELT_EVERYWHERE || findPlace(id).game.belt;
+export const allowsBelt = (id: string) => findPlace(id).game.belt;
+
+/** Dit pourquoi le lieu est fermé au joueur, ou null s'il peut entrer. */
+export function closedReason(place: Place, facts: Facts): string | null {
+  if (isTrue(place.condition, facts)) return null;
+  return place.closed.find((c) => c.text && isTrue(c.condition, facts))?.text ?? "Ce lieu est fermé.";
+}
+
+/** Dit pourquoi on ne peut pas jouer dans ce lieu, ou null si on peut. */
+export const playBlocker = (place: Place, facts: Facts) =>
+  closedReason(place, facts) ?? (place.game.mode === "dft" ? null : "Ce lieu a un mode de jeu spécial, qui n'est pas encore construit.");
 
 /** Éléments gagnés plus souvent dans ce lieu : « Elt(3):2 » double les chances de l'élément 3. */
 export const rewardFactors = (id: string): Record<string, number> =>

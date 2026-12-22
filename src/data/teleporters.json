@@ -1,0 +1,27 @@
+[
+ {
+  "id": "tpgu",
+  "name": "Téléporteur : vers la salle des chaudrons",
+  "description": "Se rendre instantanément à la salle des chaudrons. Utilisable toutes les 4 heures."
+ },
+ {
+  "id": "tpap",
+  "name": "Téléporteur : manoir Audepint",
+  "description": "Se rendre instantanément dans le hall du manoir Audepint. Utilisable toutes les 4 heures."
+ },
+ {
+  "id": "tpjz",
+  "name": "Téléporteur : dortoirs du boyau",
+  "description": "Se rendre instantanément dans les dortoirs du boyau Jeezara. Utilisable toutes les 4 heures."
+ },
+ {
+  "id": "tpgm",
+  "name": "Téléporteur : école Gemini",
+  "description": "Se rendre instantanément à l'école Didi-Wan Gémini. Utilisable toutes les 4 heures."
+ },
+ {
+  "id": "tpsk",
+  "name": "Téléporteur : école Shari",
+  "description": "Se rendre instantanément à l'école communale Shari. Utilisable toutes les 4 heures."
+ }
+]

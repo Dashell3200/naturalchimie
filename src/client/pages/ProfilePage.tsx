@@ -1,5 +1,6 @@
 import { useApi, type Profile } from "../api.ts";
 import { formatNumber, ItemIcon } from "../items.tsx";
+import { ReputationTable } from "../schools.tsx";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -12,7 +13,7 @@ export function ProfilePage({ username }: { username: string }) {
   return (
     <section className="panel page">
       <h1>{profile.username}</h1>
-      <p>{profile.gradeName}, niveau {profile.grade}</p>
+      <p>{profile.gradeName}, niveau {profile.grade}{profile.school && `, école ${profile.school}`}</p>
       <p className="hint">Alchimiste depuis le {formatDate(profile.since)}</p>
       <dl className="stats">
         <div><dt>Meilleur score</dt><dd>{profile.best === null ? "Aucun" : formatNumber(profile.best)}</dd></div>
@@ -26,6 +27,8 @@ export function ProfilePage({ username }: { username: string }) {
           </dl>
         </>
       )}
+      <h2>Réputation</h2>
+      <ReputationTable reputations={profile.reputations} />
       <h2>Dernières parties</h2>
       {profile.recent.length === 0 ? (
         <p>Aucune partie terminée pour l'instant.</p>

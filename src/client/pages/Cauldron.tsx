@@ -38,6 +38,7 @@ export function CauldronPage({ refresh }: { refresh: () => Promise<void> }) {
   return (
     <section className="panel page wide">
       <h1>Chaudron</h1>
+      {grimoire && !grimoire.cauldronHere && <p className="notice">Il n'y a pas de chaudron ici. Allez à la Salle des chaudrons, à côté du Donjon K, pour transmuter. <Link href="/royaume">Ouvrir la carte</Link></p>}
       <p>Jetez les ingrédients d'une recette, ou tentez un mélange au hasard. Les ingrédients sont perdus même si rien ne se passe.</p>
 
       <div className="cauldron">
@@ -65,7 +66,7 @@ export function CauldronPage({ refresh }: { refresh: () => Promise<void> }) {
               </button>
             ))}
           </div>
-          <button className="primary" disabled={empty || busy} onClick={brew}>Transmuter</button>
+          <button className="primary" disabled={empty || busy || !grimoire?.cauldronHere} onClick={brew}>Transmuter</button>
           {!empty && <button className="link" disabled={busy} onClick={() => setPot({})}>Vider</button>}
         </div>
       </div>

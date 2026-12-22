@@ -1,0 +1,1790 @@
+[
+ {
+  "id": "chx",
+  "name": "Chouettex, service immédiat",
+  "intro": "Chouettex à votre service ! N'importe où dans le royaume, le commerce le plus proche de vous !",
+  "place": null,
+  "condition": "hascollection(siflex)",
+  "sell": {
+   "ratio": 0.7,
+   "products": "default;Elt(12);Elt(13);Elt(16);Elt(17);Elt(20);Elt(21);Elt(24);Elt(25)"
+  },
+  "products": [
+   {
+    "id": "Pa",
+    "type": "art",
+    "tokens": 0,
+    "gold": 150,
+    "quantity": 1,
+    "max": 10,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Stamp",
+    "type": "art",
+    "tokens": 0,
+    "gold": 30,
+    "quantity": 10,
+    "max": 10,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "RandomRecipe",
+    "type": "special",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "chxpin",
+    "type": "col",
+    "tokens": 0,
+    "gold": 4000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(chxpin)",
+    "visible": null
+   },
+   {
+    "id": "NewsPaper",
+    "type": "special",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "apa",
+    "type": "col",
+    "tokens": 0,
+    "gold": 7000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(apa)",
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "chxd",
+  "name": "Boutique Discount Chouettex",
+  "intro": "La vente à emporter Chouettex ! Des prix réduits pour tous !",
+  "place": "chouet",
+  "condition": null,
+  "sell": {
+   "ratio": 0.9,
+   "products": "default;Elt(12);Elt(13);Elt(16);Elt(17);Elt(20);Elt(21);Elt(24);Elt(25)"
+  },
+  "products": [
+   {
+    "id": "Pa",
+    "type": "art",
+    "tokens": 0,
+    "gold": 109,
+    "quantity": 1,
+    "max": 100,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Stamp",
+    "type": "art",
+    "tokens": 0,
+    "gold": 19,
+    "quantity": 10,
+    "max": 10,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "RandomRecipe",
+    "type": "special",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "apa",
+    "type": "col",
+    "tokens": 0,
+    "gold": 4499,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(apa)",
+    "visible": null
+   },
+   {
+    "id": "aacc",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 799,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "inva",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 199,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "invc",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 199,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "chxpin",
+    "type": "col",
+    "tokens": 0,
+    "gold": 2999,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(chxpin)",
+    "visible": null
+   },
+   {
+    "id": "bgb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 399,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "ago",
+  "name": "Boutique de la potion joyeuse",
+  "intro": "Approchez ! Les meilleurs articles de la capitale au meilleur prix ! La potion joyeuse ! La boutique qu'il vous faut !",
+  "place": "agoraa",
+  "condition": null,
+  "sell": {
+   "ratio": 1,
+   "products": "allElements;Delorean(0);Delorean(1);Dynamit(1)"
+  },
+  "products": [
+   {
+    "id": "apa",
+    "type": "col",
+    "tokens": 0,
+    "gold": 4500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(apa)",
+    "visible": null
+   },
+   {
+    "id": "Dynamit(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 1400,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "SlotA",
+    "type": "special",
+    "tokens": 0,
+    "gold": 7300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": "grade(,3)+!fx(slotb)",
+    "visible": null
+   },
+   {
+    "id": "cpa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 150,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "govoid",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Pa",
+    "type": "art",
+    "tokens": 0,
+    "gold": 135,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "RandomCloth",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(gu,1)",
+    "visible": null
+   },
+   {
+    "id": "Dollyxir(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 3600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Stamp",
+    "type": "art",
+    "tokens": 0,
+    "gold": 30,
+    "quantity": 10,
+    "max": 10,
+    "perDay": null,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(10)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 950,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(12)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 450,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(16)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 450,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(20)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 450,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(24)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 450,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "vos",
+  "name": "Boutique de la pépite dorée",
+  "intro": "Des articles alchimiques de qualité, depuis 1355.",
+  "place": "apvos",
+  "condition": null,
+  "sell": {
+   "ratio": 1,
+   "products": "allElements;PearGrain(1);Jeseleet(0);Jeseleet(1)"
+  },
+  "products": [
+   {
+    "id": "Elt(9)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 700,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(24)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 580,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(25)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "dynh",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 900,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "desjau",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(11)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 1600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "invb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 150,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Protoplop(1)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 400,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Jeseleet(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 450,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Delorean(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "ecolor",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 750,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "zig",
+  "name": "Boutique de souvenirs du POUM",
+  "intro": "Soutenez le POUM ! Achetez un souvenir de la Ziggourat d'or, le plus beau site historique du royaume !",
+  "place": "jzzig",
+  "condition": null,
+  "sell": {
+   "ratio": 1,
+   "products": "default;Catz;Empty;Pa;Elt(16);Elt(17);QuestObj(chocapic);Detartrage;Wombat"
+  },
+  "products": [
+   {
+    "id": "Surprise(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 500,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Elt(18)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 1100,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "spoum",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "cpoum",
+    "type": "col",
+    "tokens": 0,
+    "gold": 2500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "!hascollection(cpoum)",
+    "visible": null
+   },
+   {
+    "id": "abomb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 790,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "desvio",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "bpatco",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 400,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "schap",
+  "name": "Boutique du manoir",
+  "intro": "Vous désirez quelque chose ?",
+  "place": "aphall",
+  "condition": "sch(ap)|reput(ap,1)",
+  "sell": {
+   "ratio": 1.37,
+   "products": "Elt(12);Elt(13);Elt(14);Elt(15)"
+  },
+  "products": [
+   {
+    "id": "sfive",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "grade(ap,1)|reput(ap,1)",
+    "visible": null
+   },
+   {
+    "id": "RandomElem",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(ap,1)",
+    "visible": null
+   },
+   {
+    "id": "scad",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,2,1)|reput(ap,2)",
+    "visible": "sch(ap)|reput(ap,0)"
+   },
+   {
+    "id": "acmisc",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,3,2)|reput(ap,2)",
+    "visible": "sch(ap)|reput(ap,1)"
+   },
+   {
+    "id": "cskin",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,5,2)|reput(ap,3)",
+    "visible": "sch(ap)|reput(ap,1)"
+   },
+   {
+    "id": "scac",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,6,2)|reput(ap,4)",
+    "visible": "sch(ap)|reput(ap,2)"
+   },
+   {
+    "id": "tpap",
+    "type": "fx",
+    "tokens": 0,
+    "gold": 12000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,7,3)",
+    "visible": "sch(ap)|reput(ap,2)"
+   },
+   {
+    "id": "ssixt",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,7,2)",
+    "visible": "sch(ap)|reput(ap,2)"
+   },
+   {
+    "id": "desjok",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,8,3)",
+    "visible": "sch(ap)|reput(ap,2)"
+   },
+   {
+    "id": "adpat",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,9,3)",
+    "visible": "grade(ap,4)"
+   },
+   {
+    "id": "scaf",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,10,4)",
+    "visible": "grade(ap,4)"
+   },
+   {
+    "id": "bgold",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1200,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,11,4)",
+    "visible": "grade(ap,4)"
+   },
+   {
+    "id": "scae",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(ap,12,5)",
+    "visible": "grade(ap,4)"
+   }
+  ]
+ },
+ {
+  "id": "schjz",
+  "name": "Boutique du boyau",
+  "intro": "Mmmh ? C'est pour quoi ?",
+  "place": "jzboy",
+  "condition": "sch(jz)|reput(jz,1)",
+  "sell": {
+   "ratio": 1.37,
+   "products": "Elt(24);Elt(25);Elt(26);Elt(27)"
+  },
+  "products": [
+   {
+    "id": "ssix",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "grade(jz,1)|reput(jz,1)",
+    "visible": null
+   },
+   {
+    "id": "RandomMorph",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(jz,1)",
+    "visible": null
+   },
+   {
+    "id": "doplop",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,2,1)|reput(jz,2)",
+    "visible": "sch(jz)|reput(jz,0)"
+   },
+   {
+    "id": "fmouth",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,3,2)|reput(jz,2)",
+    "visible": "sch(jz)|reput(jz,1)"
+   },
+   {
+    "id": "redux",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,5,2)|reput(jz,3)",
+    "visible": "sch(jz)|reput(jz,1)"
+   },
+   {
+    "id": "cgrena",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,6,2)|reput(jz,4)",
+    "visible": "sch(jz)|reput(jz,2)"
+   },
+   {
+    "id": "tpjz",
+    "type": "fx",
+    "tokens": 0,
+    "gold": 12000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,7,3)",
+    "visible": "sch(jz)|reput(jz,2)"
+   },
+   {
+    "id": "selev",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,7,2)",
+    "visible": "sch(jz)|reput(jz,2)"
+   },
+   {
+    "id": "scaa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,8,3)",
+    "visible": "sch(jz)|reput(jz,2)"
+   },
+   {
+    "id": "dskin",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,9,3)",
+    "visible": "grade(jz,4)"
+   },
+   {
+    "id": "dahand",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,10,4)",
+    "visible": "grade(jz,4)"
+   },
+   {
+    "id": "asurge",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1200,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,11,4)",
+    "visible": "grade(jz,4)"
+   },
+   {
+    "id": "bdolly",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1200,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(jz,12,4)",
+    "visible": "grade(jz,4)"
+   }
+  ]
+ },
+ {
+  "id": "schgm",
+  "name": "Boutique officielle Gemini",
+  "intro": "Bienvenue !",
+  "place": "gmsch",
+  "condition": "sch(gm)|reput(gm,1)",
+  "sell": {
+   "ratio": 1.37,
+   "products": "Elt(16);Elt(17);Elt(18);Elt(19)"
+  },
+  "products": [
+   {
+    "id": "sseven",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "grade(gm,1)|reput(gm,1)",
+    "visible": null
+   },
+   {
+    "id": "RandomStupid",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(gm,1)",
+    "visible": null
+   },
+   {
+    "id": "aeyeco",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,2,1)|reput(gm,2)",
+    "visible": "sch(gm)|reput(gm,0)"
+   },
+   {
+    "id": "scaj",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,3,2)|reput(gm,2)",
+    "visible": "sch(gm)|reput(gm,1)"
+   },
+   {
+    "id": "bpa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,5,2)|reput(gm,3)",
+    "visible": "sch(gm)|reput(gm,1)"
+   },
+   {
+    "id": "pearb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,6,2)|reput(gm,4)",
+    "visible": "sch(gm)|reput(gm,2)"
+   },
+   {
+    "id": "scas",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,6,2)|reput(gm,4)",
+    "visible": "sch(gm)|reput(gm,2)"
+   },
+   {
+    "id": "tpgm",
+    "type": "fx",
+    "tokens": 0,
+    "gold": 12000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,7,3)",
+    "visible": "sch(gm)|reput(gm,2)"
+   },
+   {
+    "id": "stwelv",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,7,2)",
+    "visible": "sch(gm)|reput(gm,2)"
+   },
+   {
+    "id": "coliq",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,8,3)",
+    "visible": "sch(gm)|reput(gm,2)"
+   },
+   {
+    "id": "scah",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,9,3)",
+    "visible": "grade(gm,4)"
+   },
+   {
+    "id": "pearc",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,10,4)",
+    "visible": "grade(gm,4)"
+   },
+   {
+    "id": "scag",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1200,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,11,4)",
+    "visible": "grade(gm,4)"
+   },
+   {
+    "id": "scai",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(gm,12,4)",
+    "visible": "grade(gm,4)"
+   }
+  ]
+ },
+ {
+  "id": "schska",
+  "name": "Boutique communale",
+  "intro": "Bienvenue à la boutique Shang-Kah !",
+  "place": "sktupu",
+  "condition": "sch(sk)|reput(sk,1)",
+  "sell": {
+   "ratio": 1.37,
+   "products": "Elt(20);Elt(21);Elt(22);Elt(23)"
+  },
+  "products": [
+   {
+    "id": "seight",
+    "type": "recipe",
+    "tokens": 0,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "grade(sk,1)|reput(sk,1)",
+    "visible": null
+   },
+   {
+    "id": "RandomObject",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(sk,1)",
+    "visible": null
+   },
+   {
+    "id": "babot",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,2,1)|reput(sk,2)",
+    "visible": "sch(sk)|reput(sk,0)"
+   },
+   {
+    "id": "scab",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,3,2)|reput(sk,2)",
+    "visible": "sch(sk)|reput(sk,1)"
+   },
+   {
+    "id": "cdyn",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,5,2)|reput(sk,3)",
+    "visible": "sch(sk)|reput(sk,1)"
+   },
+   {
+    "id": "amisco",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,6,2)|reput(sk,4)",
+    "visible": "sch(sk)|reput(sk,2)"
+   }
+  ]
+ },
+ {
+  "id": "schskb",
+  "name": "Boutique communale",
+  "intro": "Bienvenue à la boutique Shang-Kah !",
+  "place": "skshar",
+  "condition": "sch(sk)|reput(sk,1)",
+  "sell": {
+   "ratio": 1.37,
+   "products": "Elt(20);Elt(21);Elt(22);Elt(23)"
+  },
+  "products": [
+   {
+    "id": "RandomObject",
+    "type": "special",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "reput(sk,1)",
+    "visible": null
+   },
+   {
+    "id": "tpsk",
+    "type": "fx",
+    "tokens": 0,
+    "gold": 12000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,7,3)",
+    "visible": "sch(sk)|reput(sk,2)"
+   },
+   {
+    "id": "sthen",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,7,2)",
+    "visible": "sch(sk)|reput(sk,2)"
+   },
+   {
+    "id": "patchi",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,8,3)",
+    "visible": "sch(sk)|reput(sk,2)"
+   },
+   {
+    "id": "bwomb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,9,3)",
+    "visible": "grade(sk,4)"
+   },
+   {
+    "id": "btejer",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,10,4)",
+    "visible": "grade(sk,4)"
+   },
+   {
+    "id": "ccotco",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1200,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,10,4)",
+    "visible": "grade(sk,4)"
+   },
+   {
+    "id": "btoken",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "fsch(sk,10,4)",
+    "visible": "grade(sk,4)"
+   }
+  ]
+ },
+ {
+  "id": "schsup",
+  "name": "Super Supérette de la médina",
+  "intro": "Bienvenue à la Super Supérette de la Médina ! La seule boutique à ouverture continue du désert de Sharrukin !",
+  "place": "skmedi",
+  "condition": null,
+  "sell": {
+   "ratio": 1,
+   "products": "allElements;Protoplop(0);Protoplop(1)"
+  },
+  "products": [
+   {
+    "id": "Pa",
+    "type": "art",
+    "tokens": 0,
+    "gold": 75,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Empty",
+    "type": "art",
+    "tokens": 0,
+    "gold": 260,
+    "quantity": 10,
+    "max": 20,
+    "perDay": null,
+    "condition": "grade(,4)",
+    "visible": null
+   },
+   {
+    "id": "Grenade(1)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 850,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Surprise(0)",
+    "type": "art",
+    "tokens": 0,
+    "gold": 500,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "Detartrage",
+    "type": "art",
+    "tokens": 0,
+    "gold": 400,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "invd",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 250,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "dsize",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 4000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "etinca",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 800,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "desver",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "piston",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 2900,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "rank",
+  "name": "Récompenses des transmuteurs",
+  "intro": "Bienvenue ! La Guilde aime récompenser comme il se doit les plus grands alchimistes du royaume. Tous mes articles sont exclusifs et de première qualité !",
+  "place": "stimpk",
+  "condition": null,
+  "sell": {
+   "ratio": 1.15,
+   "products": "allElements"
+  },
+  "products": [
+   {
+    "id": "sone",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 70,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(cloth,1)",
+    "visible": null
+   },
+   {
+    "id": "sthree",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 70,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(morph,1)",
+    "visible": null
+   },
+   {
+    "id": "snine",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 70,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(object,1)",
+    "visible": null
+   },
+   {
+    "id": "sten",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 70,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(stupid,1)",
+    "visible": null
+   },
+   {
+    "id": "stwo",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 70,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(elem,1)",
+    "visible": null
+   },
+   {
+    "id": "cbotco",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(cloth,2)",
+    "visible": null
+   },
+   {
+    "id": "ghairc",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(morph,2)",
+    "visible": null
+   },
+   {
+    "id": "cbomb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(object,2)",
+    "visible": null
+   },
+   {
+    "id": "agold",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(stupid,2)",
+    "visible": null
+   },
+   {
+    "id": "terrb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 300,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(elem,2)",
+    "visible": null
+   },
+   {
+    "id": "acpat",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 600,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(cloth,3)",
+    "visible": null
+   },
+   {
+    "id": "bskin",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 900,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(morph,3)",
+    "visible": null
+   },
+   {
+    "id": "dynvb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 950,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(object,3)",
+    "visible": null
+   },
+   {
+    "id": "pyrit",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 950,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(stupid,3)",
+    "visible": null
+   },
+   {
+    "id": "surpa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 950,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(elem,3)",
+    "visible": null
+   },
+   {
+    "id": "cunico",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1340,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(cloth,4)",
+    "visible": "rank(cloth,1)"
+   },
+   {
+    "id": "sexa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 2400,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(morph,4)",
+    "visible": "rank(stupid,1)"
+   },
+   {
+    "id": "adalto",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 2130,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(object,4)",
+    "visible": "rank(object,1)"
+   },
+   {
+    "id": "atoken",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 2400,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(stupid,4)",
+    "visible": "rank(stupid,1)"
+   },
+   {
+    "id": "tchroa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1840,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(elem,4)",
+    "visible": "rank(elem,1)"
+   },
+   {
+    "id": "unifa",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 16000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(cloth,5)",
+    "visible": "rank(cloth,2)"
+   },
+   {
+    "id": "perso",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 30000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(morph,5)",
+    "visible": "rank(morph,2)"
+   },
+   {
+    "id": "SlotB",
+    "type": "special",
+    "tokens": 0,
+    "gold": 35000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(object,5)+!fx(slotrk)",
+    "visible": "rank(object,2)"
+   },
+   {
+    "id": "Pa",
+    "type": "special",
+    "tokens": 0,
+    "gold": 20000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(stupid,5)+!hascollection(morepa)",
+    "visible": "rank(stupid,2)"
+   },
+   {
+    "id": "surpb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 21000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "rank(elem,5)",
+    "visible": "rank(elem,2)"
+   }
+  ]
+ },
+ {
+  "id": "halom",
+  "name": "Boutique de la fête des Courgesprits",
+  "intro": "Articles exclusifs pour les alchimistes qui apportent leur aide à la fête des Courgesprits. La boutique est ouverte pendant toute la durée de la fête des Courgesprits.",
+  "place": "enfagu",
+  "condition": "worldmod(halow)",
+  "sell": {
+   "ratio": 1,
+   "products": "Pumpkin(0);Pumpkin(1);Pumpkin(2)"
+  },
+  "products": [
+   {
+    "id": "pkina",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "quest(pka)",
+    "visible": null
+   },
+   {
+    "id": "pkinb",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "quest(pkb)",
+    "visible": null
+   },
+   {
+    "id": "pkinc",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 1500,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "quest(pkc)",
+    "visible": null
+   },
+   {
+    "id": "pkind",
+    "type": "recipe",
+    "tokens": 1,
+    "gold": 4000,
+    "quantity": 1,
+    "max": 1,
+    "perDay": null,
+    "condition": "quest(pkd)",
+    "visible": null
+   },
+   {
+    "id": "Pa",
+    "type": "art",
+    "tokens": 0,
+    "gold": 70,
+    "quantity": 1,
+    "max": 2,
+    "perDay": 2,
+    "condition": null,
+    "visible": null
+   }
+  ]
+ },
+ {
+  "id": "troc",
+  "name": "Le Troc Trotteur",
+  "intro": "Bienvenue, je suis le Troc trotteur ! Je propose mes échanges d'éléments à tous les alchimistes du royaume. Décide-toi vite car je me déplace tous les jours. Si tu veux me suivre, ma destination du jour est toujours indiquée dans le journal. J'espère que tu trouveras ton bonheur dans ce que je propose aujourd'hui !",
+  "place": null,
+  "condition": null,
+  "sell": {
+   "ratio": 1.15,
+   "products": "allElements"
+  },
+  "products": [
+   {
+    "id": "troca",
+    "type": "troc",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "trocb",
+    "type": "troc",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "trocc",
+    "type": "troc",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "trocd",
+    "type": "troc",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": null
+   },
+   {
+    "id": "trocpk",
+    "type": "troc",
+    "tokens": 0,
+    "gold": 0,
+    "quantity": 1,
+    "max": 1,
+    "perDay": 1,
+    "condition": null,
+    "visible": "worldmod(halow)+quest(pkd)+(hasavatar(0,8)|hasavatar(0,9)|hasavatar(0,10))"
+   }
+  ]
+ }
+]

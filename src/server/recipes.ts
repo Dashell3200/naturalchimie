@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { readData } from "./items.ts";
+import type { School } from "./schools.ts";
 import type { Quantities } from "./wallet.ts";
 
 type Way = "random" | "school" | "black" | "quest" | "race" | "secretrace";
@@ -135,14 +136,20 @@ export function findRecipe(ingredients: Quantities, isKnown: (id: string) => boo
 }
 
 /** Interdite au joueur : par la Guilde, ou parce qu'elle appartient à une autre école. */
-export const isForbidden = (recipe: Recipe, school: string | null) =>
+export const isForbidden = (recipe: Recipe, school: School) =>
   recipe.forbidden || (recipe.school !== "gu" && recipe.school !== school);
 
-/** Tire des recettes distribuées au hasard, sans doublon, parmi celles que le joueur n'a pas. */
-export function drawRecipes(count: number, isKnown: (id: string) => boolean, school: string | null): Recipe[] {
+export type RecipeFilter = { category?: string; minWeight?: number; maxWeight?: number };
+
+/**
+ * Tire des recettes distribuées au hasard, sans doublon, parmi celles que le joueur n'a pas.
+ * Comme Recipe.getRandomRecipe, le tirage peut donner une recette interdite.
+ */
+export function drawRecipes(count: number, isKnown: (id: string) => boolean, filter: RecipeFilter = {}): Recipe[] {
+  const { category, minWeight = 1, maxWeight = Infinity } = filter;
   const pool = recipes.flatMap((recipe) => {
     const weight = recipe.sources.find((s) => s.way === "random")?.weight ?? 0;
-    return weight > 0 && !isKnown(recipe.id) && !isForbidden(recipe, school) ? [{ recipe, weight }] : [];
+    return weight >= minWeight && weight <= maxWeight && !isKnown(recipe.id) && (!category || recipe.category === category) ? [{ recipe, weight }] : [];
   });
   const drawn: Recipe[] = [];
   while (drawn.length < count && pool.length) {

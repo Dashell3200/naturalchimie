@@ -1,13 +1,14 @@
 import { randomInt } from "node:crypto";
-import type { FastifyInstance, FastifyRequest } from "fastify";
-import type { ServerConfig } from "./config.ts";
-import { transaction, type Db, type Tx } from "./db.ts";
+import type { FastifyInstance } from "fastify";
+import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
 import { elements, itemInfo, itemName } from "./items.ts";
-import { categoryName, drawUnknownRecipes, learnRecipe, prepareGrade, rankChance, rankList, rankOf, xpNeeded } from "./progress.ts";
+import { findPlace } from "./places.ts";
+import { drawUnknownRecipes, learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
+import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
-import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
+import { change, readBelt, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 const HOUR_MS = 3_600_000;
 const SPIRIT_HOURS: Record<string, number> = { pkav: 120, apav: 720, gmav: 720, jzav: 720, skav: 720 };
@@ -45,7 +46,7 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
 
   const { recipe, joker } = found;
   const keeperHere = !player.keeper_away_until || player.keeper_away_until <= new Date();
-  const confiscated = keeperHere && isForbidden(recipe, null);
+  const confiscated = keeperHere && isForbidden(recipe, player.school);
   const result = await applyResult(tx, player, recipe, joker, confiscated);
   await tx.query(
     `INSERT INTO player_recipes (user_id, recipe, uses) VALUES ($1, $2, 1)
@@ -136,12 +137,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
   }
 }
 
-export function registerAlchemy(app: FastifyInstance, db: Db, config: ServerConfig, requireUser: (request: FastifyRequest) => Promise<number>) {
-  /** Exécute une action dans une transaction, avec le joueur verrouillé. */
-  const asPlayer = async <T>(request: FastifyRequest, run: (tx: Tx, player: Player) => Promise<T>) => {
-    const userId = await requireUser(request);
-    return transaction(db, async (tx) => run(tx, await lockPlayer(tx, userId, config.dailyTokens)));
-  };
+export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   const itemSchema = { type: "string", maxLength: 40 };
 
   const bag = async (tx: Tx, player: Player) => ({ items: await readInventory(tx, player.user_id), belt: await readBelt(tx, player) });
@@ -183,13 +179,14 @@ export function registerAlchemy(app: FastifyInstance, db: Db, config: ServerConf
       const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [player.user_id]);
       return {
         total: recipes.length,
+        cauldronHere: findPlace(player.place_id).cauldron,
         keeperAwayUntil: player.keeper_away_until && player.keeper_away_until > new Date() ? player.keeper_away_until : null,
         ranks: rankList(ranks.rows),
         recipes: mine.rows
           .map(({ recipe: id, uses }) => {
             const recipe = recipeById.get(id)!;
             const { name, category, description, flavor, needs } = recipe;
-            return { id, name, category: categoryName(category), description, flavor, needs, uses, forbidden: isForbidden(recipe, null), rankChance: rankChance(uses) };
+            return { id, name, category: categoryName(category), description, flavor, needs, uses, forbidden: isForbidden(recipe, player.school), rankChance: rankChance(uses) };
           })
           .sort((a, b) => a.name.localeCompare(b.name, "fr")),
       };
@@ -223,11 +220,12 @@ export function registerAlchemy(app: FastifyInstance, db: Db, config: ServerConf
           const info = itemInfo(item);
           if (!info?.cauldron || !info.inventory) throw new HttpError(422, "Cet objet ne va pas dans le chaudron.");
         }
+        if (!findPlace(player.place_id).cauldron) throw new HttpError(409, "Il n'y a pas de chaudron ici. Allez à la salle des chaudrons, au Donjon K.");
         return brew(tx, player, ingredients);
       }),
   );
 
-  /** Le gardien des chaudrons vend une recette au hasard contre un pyram. */
+  /** Les gardiens des chaudrons vendent une recette au hasard contre un pyram. Chouettex la livre partout au même prix. */
   app.post("/api/recipes/random", (request) =>
     asPlayer(request, async (tx, player) => {
       const [recipe] = await drawUnknownRecipes(tx, player, 1);
