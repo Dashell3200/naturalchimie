@@ -3,6 +3,8 @@ export const HEIGHT = 11;
 /** Une pièce posée à cette hauteur ou plus haut termine la partie. */
 export const LIMIT = 7;
 export const CHAIN_LENGTH = 12;
+/** Les huit premiers éléments sont les mêmes partout et connus de tous : seuls les quatre derniers se découvrent. */
+export const KNOWN_CHAIN = 8;
 
 export const EMPTY = -1;
 /** Vide (-1), position 0 à 11 dans la chaîne du lieu, ou objet noté comme dans l'archive : « Dynamit(1) ». */

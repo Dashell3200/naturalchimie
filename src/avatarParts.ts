@@ -9,5 +9,6 @@ export const START_CHOICES = [6, 4, 0, 0, 4, 0, 0, 3, 3, 4, 4, 2, 2, 2, 0, 0, 8,
 export const isStartFace = (face: number[]) =>
   face.length === START_CHOICES.length && face.every((value, i) => Number.isInteger(value) && value >= 0 && value < Math.max(1, START_CHOICES[i]));
 
-export type Frame = "portrait" | "full";
+/** `figure` : le personnage entier, sans décor, comme sur la carte. */
+export type Frame = "portrait" | "full" | "figure";
 export const avatarUrl = (face: string, frame: Frame) => `/api/avatars/${frame}/${face}`;

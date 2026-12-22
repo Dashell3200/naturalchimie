@@ -45,6 +45,17 @@ const elements = load("elements.xml").elements.element.map((e: Node) => ({
 }));
 elements.forEach((e: Node, i: number) => check(e.id === i, `élément ${i} manquant`));
 
+/** Tracé du chemin sur la carte, dans le sens de la marche, ou null s'il n'est pas dessiné. */
+const road = (from: Node, move: Node): [number, number][] | null => {
+  if (!move.road?.trim()) return null;
+  const points = move.road.trim().split(",").map((point: string) => point.split(":").slice(0, 2).map(parseFloat)) as [number, number][];
+  if (points.length < 2) return null; // chemins jamais finis de l'archive
+  check(points.flat().every(Number.isFinite), `tracé illisible : ${from.id} vers ${move.to}`);
+  const [x, y] = from.inf.split(":").map(Number);
+  const distance = (p: [number, number]) => Math.hypot(p[0] - x, p[1] - y);
+  return distance(points[0]) <= distance(points.at(-1)!) ? points : points.reverse();
+};
+
 const places = load("map.xml").map.place.map((p: Node) => {
   const chain = p.game.chain.split(";").map(int);
   check(chain.length === 4 && chain.every((id: number) => elements[id]), `chaîne invalide : ${p.id}`);
@@ -72,7 +83,7 @@ const places = load("map.xml").map.place.map((p: Node) => {
       belt: p.game.obj === "1",
       music: p.music ?? "gu1",
     },
-    moves: (p.move ?? []).map((m: Node) => ({ to: m.to, cost: int(m.pa ?? "1"), condition: m.cond ?? null, visible: m.hidden ?? null })),
+    moves: (p.move ?? []).map((m: Node) => ({ to: m.to, road: road(p, m), cost: int(m.pa ?? "1"), condition: m.cond ?? null, visible: m.hidden ?? null })),
   };
 });
 const placeIds = new Set<string>(places.map((p: Node) => p.id));

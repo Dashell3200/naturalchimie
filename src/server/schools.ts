@@ -37,6 +37,11 @@ export const reputationList = (reputations: Reputations) =>
     return { id, name: SCHOOLS[id], points: reputations[id], rank, rankName: rankName(rank), next, percent };
   });
 
+/** Écoles touchées par des gains, avec le rang qu'elles accordent désormais au joueur. */
+export const reputationGains = (reputations: Reputations, gains: Partial<Reputations>) =>
+  reputationList(reputations).flatMap(({ id, name, rank, rankName, percent }) => (gains[id] ? [{ school: id, name, gained: gains[id], rank, rankName, percent }] : []));
+export type ReputationGain = ReturnType<typeof reputationGains>[number];
+
 /** Réputation gagnée ou perdue après une partie dans un lieu tenu par `place`. */
 export function playReputation(school: School, place: School, factor: number): Partial<Reputations> {
   const opponent = OPPONENTS[school];

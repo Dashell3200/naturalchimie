@@ -59,9 +59,7 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
       </div>
       <div className="followed">
         <Link href="/quete" className="scroll"><span>{me.quest ? me.quest.name : "[aucune quête]"}</span></Link>
-        <div className="quest-tip">
-          {me.quest ? me.quest.steps.map((step) => <p key={step}>{step}</p>) : <p>Les habitants du royaume ont des quêtes à proposer.</p>}
-        </div>
+        {me.quest && <div className="quest-tip">{me.quest.steps.map((step) => <p key={step}>{step}</p>)}</div>}
       </div>
       <nav className="shield" aria-label="Vos pages">
         <Link href="/inventaire" className="inventory" title="Inventaire"><span>Inventaire</span></Link>

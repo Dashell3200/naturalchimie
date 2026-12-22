@@ -68,7 +68,7 @@ export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
       schema: {
         params: {
           type: "object",
-          properties: { frame: { enum: ["portrait", "full"] }, face: { type: "string", pattern: "^\\d{1,4}(\\.\\d{1,4}){26}$" } },
+          properties: { frame: { enum: ["portrait", "full", "figure"] }, face: { type: "string", pattern: "^\\d{1,4}(\\.\\d{1,4}){26}$" } },
         },
       },
     },

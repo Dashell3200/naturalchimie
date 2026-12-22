@@ -4,7 +4,7 @@ import { elements, isQuestObject, itemInfo } from "./items.ts";
 import { findPlace, rewardFactors } from "./places.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { drawRecipes, pickIndex, type RecipeFilter } from "./recipes.ts";
-import { playReputation, type Reputations } from "./schools.ts";
+import { playReputation, type ReputationGain, type Reputations } from "./schools.ts";
 import { reach } from "./titles.ts";
 import { change, type Player, type Quantities } from "./wallet.ts";
 
@@ -41,7 +41,7 @@ export function scoreGains(score: number): { xp: number; gold: number } {
 }
 
 /** `golden` : la part gagnée en battant le score de l'aurificateur. */
-export type Gains = { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Partial<Reputations> };
+export type Gains = { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Partial<Reputations>; standing?: ReputationGain[] };
 
 /** Objets de quête que le joueur a fabriqués lui-même avec une bouteille : il les garde. */
 export const HOMEMADE = ["QuestObj(geminishregular)", "QuestObj(milk)", "QuestObj(menthol)"];

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import help from "../src/data/help.json" with { type: "json" };
+import mapShapes from "../src/data/mapShapes.json" with { type: "json" };
 import { itemImage } from "../src/client/items.tsx";
 import { belongingImage, belongings } from "../src/server/belongings.ts";
 import { dialogs, faceOf } from "../src/server/dialogData.ts";
@@ -23,6 +24,18 @@ describe("images", () => {
     const { sprites } = JSON.parse(readFileSync("public/game/items.json", "utf8")) as { sprites: Record<string, unknown> };
     const cells = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker");
     expect([...cells, "Neutral", "NowelBall", ...elements.map((e) => `Elt(${e.id})`)].filter((id) => !sprites[id])).toEqual([]);
+  });
+
+  it("a le contour de chaque lieu ouvert et les dessins de la carte", () => {
+    const outlines: Record<string, string> = mapShapes.places;
+    expect(openPlaces.map((p) => p.id).filter((id) => !/^M[-.\d]/.test(outlines[id] ?? ""))).toEqual([]);
+    // Un nombre mal lu enverrait le trait très loin du lieu.
+    expect(Object.entries(outlines).filter(([, d]) => d.match(/-?[\d.]+/g)!.some((n) => Math.abs(Number(n)) > 100)).map(([id]) => id)).toEqual([]);
+    expect(missing(["quest.svg", "cup.svg", "pa.webp", "leaves.webp", "tired.webp", ...readData<{ id: string }[]>("teleporters").map((t) => `${t.id}.webp`)].map((f) => `/map/${f}`))).toEqual([]);
+  });
+
+  it("a les chiffres d'origine des récompenses", () => {
+    expect(missing(["xp", "kubor", "element"].flatMap((kind) => Array.from({ length: 10 }, (_, n) => `/font/${kind}/${n}.png`)))).toEqual([]);
   });
 
   it("a le décor de chaque lieu ouvert et l'image de chaque smiley", () => {

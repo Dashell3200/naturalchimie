@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listenNotices, type Notice } from "./api.ts";
-import { formatNumber, ItemList } from "./items.tsx";
+import { ItemList } from "./items.tsx";
 import { Inline } from "./Markup.tsx";
 import { navigate, usePath } from "./router.tsx";
-import { ReputationBar } from "./schools.tsx";
+import { Won, WonItems } from "./Digits.tsx";
+import { ReputationGains } from "./schools.tsx";
 
 const holds = new Set<(held: boolean) => void>();
 /** Une partie retient les annonces jusqu'à la fin de sa dernière animation. */
@@ -73,18 +74,10 @@ function QuestDone({ notice, quest, close }: { notice: Notice; quest: NonNullabl
         <p className="about"><Inline text={notice.text} /></p>
         <h3><span>Récompenses</span></h3>
         <dl>
-          {quest.xp > 0 && <><dt>Expérience :</dt><dd className="won-xp">{formatNumber(quest.xp)}</dd></>}
-          {quest.gold > 0 && <><dt>Kubors :</dt><dd className="won-gold">{formatNumber(quest.gold)} <img src="/skin/kubor.gif" alt="" /></dd></>}
-          {quest.reputations.map((r) => (
-            <div key={r.school}>
-              <dt>Réputation :</dt>
-              <dd>
-                <ReputationBar {...r} />
-                <b>{r.gained > 0 && "+"}{r.gained}</b>
-              </dd>
-            </div>
-          ))}
-          {items && <><dt>Objets :</dt><dd><ItemList items={notice.items!} /></dd></>}
+          {quest.xp > 0 && <><dt>Expérience :</dt><dd><Won kind="xp" value={quest.xp} /></dd></>}
+          {quest.gold > 0 && <><dt>Kubors :</dt><dd><Won kind="kubor" value={quest.gold} /></dd></>}
+          <ReputationGains gains={quest.reputations} />
+          {items && <><dt>Objets :</dt><dd><WonItems items={notice.items!} /></dd></>}
           {notice.rewards?.map((r) => <div key={r}><dt>À vous :</dt><dd>{r}</dd></div>)}
         </dl>
         <p className="board-links">

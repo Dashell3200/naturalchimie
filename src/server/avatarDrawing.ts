@@ -117,10 +117,12 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
     return out;
   };
 
-  const body = draw(data.clips[data.root][0], IDENTITY, NO_TINT);
+  const body = draw(data.clips[data.root][0].filter((c) => frame !== "figure" || c.part !== BACKGROUND), IDENTITY, NO_TINT);
   const box = frame === "portrait" && view ? view : FULL;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(box as number[]).map(round).join(" ")}"><defs>${defs.join("")}</defs>${body}</svg>`;
 }
 
+/** Calque du décor, derrière le personnage. */
+const BACKGROUND = 5;
 /** Scène du visionneur d'origine. */
 const FULL = [0, 0, 200, 300];

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CHAIN_LENGTH } from "../../engine/grid.ts";
+import { CHAIN_LENGTH, KNOWN_CHAIN } from "../../engine/grid.ts";
 import { replay } from "../../engine/replay.ts";
 import { gathered } from "../../engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
@@ -168,7 +168,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       <ol className="chain" aria-label="Chaîne alchimique">
         {chain.map((id, i) => (
           <li key={id}>
-            {i < view.level ? <ItemIcon id={`Elt(${id})`} /> : <span className="item-icon"><img src="/elements/unknown.png" alt={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`} /></span>}
+            {i < Math.max(view.level, KNOWN_CHAIN) ? <ItemIcon id={`Elt(${id})`} /> : <span className="item-icon"><img src="/elements/unknown.png" alt={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`} /></span>}
           </li>
         ))}
       </ol>

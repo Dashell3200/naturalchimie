@@ -14,7 +14,7 @@ import { placeName, type PlayChanges } from "./places.ts";
 import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./progress.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
-import { changeReputation, readReputations, reputationList, type School } from "./schools.ts";
+import { changeReputation, readReputations, reputationGains, type ReputationGain, type School } from "./schools.ts";
 import { count } from "./titles.ts";
 import { addPocket, addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
@@ -35,7 +35,7 @@ const SCORE_LIMITS = [2000, 40_000];
 export type Notice = {
   title?: string; text: string; rewards?: string[]; items?: Quantities;
   /** Fin d'une quête : ses gains chiffrés sont montrés à part. */
-  quest?: { name: string; xp: number; gold: number; reputations: { school: School; name: string; gained: number; rank: number; rankName: string; percent: number }[] };
+  quest?: { name: string; xp: number; gold: number; reputations: ReputationGain[] };
 };
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
@@ -176,8 +176,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   );
   await followNext(tx, userId);
   await prepareGrade(tx, userId);
-  const standing = reputationList(await readReputations(tx, userId));
-  const reputations = standing.flatMap(({ id, name, rank, rankName, percent }) => (schools[id] ? [{ school: id, name, gained: schools[id], rank, rankName, percent }] : []));
+  const reputations = reputationGains(await readReputations(tx, userId), schools);
   return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
 }
 
@@ -407,8 +406,6 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
     const facts = await readFacts(tx, player);
     return {
       quests: (await readQuests(tx, player.user_id)).map((q) => describeQuest(q, player, facts)),
-      done: facts.quests.size,
-      total: quests.length,
       max: MAX_QUESTS,
       notices: [...notices, ...settled.notices],
     };
