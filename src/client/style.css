@@ -167,8 +167,8 @@ button.play-button:hover:enabled { padding: 6px 0 0; color: #614e4a; }
 .owl-desk > .shop-tabs { margin-left: 26px; } .owl-desk > .shelf { margin-left: 0; }
 .mailbox { padding: 88px 16px 0; }
 .mailbox .tabs { border: solid #7f7870; border-width: 0 0 1px; background: #302a26; }
-.mailbox .tabs a { padding: 2px 14px; border: 0; background: none; color: #a59d94; font-size: 18px; }
-.mailbox .tabs a:is(:hover, [aria-current]) { color: #e6d7c8; text-decoration: none; }
+.mailbox .tabs a { margin-left: 10px; padding: 2px 14px 2px 11px; border: 0; background: url("/skin/puce_cex.gif") no-repeat 0 50%; color: #a59d94; font-size: 18px; }
+.mailbox .tabs a:is(:hover, [aria-current]) { background: url("/skin/puce_cex_2.gif") no-repeat 2px 50%; color: #e6d7c8; text-decoration: none; }
 .mailbox .topics { padding: 0; border: 1px solid #59534e; background: #292624; }
 .mailbox .topics li { padding: 6px 10px; border-color: #59534e; } .mailbox .topics li:hover { background: #3f3c39; }
 .mailbox .topics .unread { border-left: 10px solid #e6d7c8; }
@@ -353,6 +353,8 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .school-gm { --school: #dfe665; }
 .school-sk { --school: #ef6a45; }
 .school-mark { margin-right: .3em; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--school); }
+.school-mark:is(.school-ap, .school-gm, .school-jz, .school-sk) { width: 10px; height: 10px; border-radius: 0; background: url("/skin/puce_AP.gif") no-repeat; }
+.school-mark.school-gm { background-image: url("/skin/puce_GM.gif"); } .school-mark.school-jz { background-image: url("/skin/puce_JZ.gif"); } .school-mark.school-sk { background-image: url("/skin/puce_SK.gif"); }
 .notice { padding: 10px 14px; background: var(--plum-light); border: 1px solid var(--line); }
 
 .here { display: grid; gap: 14px; align-content: start; }
@@ -852,8 +854,8 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .tip { display: none; position: absolute; z-index: 10; top: 100%; left: 0; width: 200px; padding-top: 13px; background: url("/skin/tooltip_arrow.png") no-repeat; color: #b39a7f; font-size: 12px; line-height: 13px; font-weight: 400; letter-spacing: 0; text-align: left; }
 .tip > div { padding-bottom: 11px; background: url("/skin/tooltip_foot.png") 0 100% no-repeat; }
 .tip > div > * { margin: 0; padding: 3px 10px; background: url("/skin/tooltip_body.png") repeat-y; color: inherit; }
-.tip ul { padding-left: 28px; list-style: disc url("/skin/puce_JZ.png"); }
-.tip .high { list-style-image: url("/skin/puce_GM.gif"); } .tip .low { list-style-image: url("/skin/puce_SK.png"); }
+.tip ul { padding-left: 28px; list-style: disc url("/skin/puce_SK.gif"); }
+.tip .high { list-style-image: url("/skin/puce_GM.gif"); } .tip .low { list-style-image: url("/skin/puce_red.png"); }
 .tip strong { color: var(--cream); font-style: italic; }
 :is(.tipped:hover, .tipped:focus-visible) > .tip { display: block; }
 .plate-reputations > .tipped { position: relative; }
