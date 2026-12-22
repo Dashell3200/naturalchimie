@@ -635,7 +635,12 @@ export class Board {
     for (const combo of [1, 2]) this.#spirit?.cheer(combo);
     this.#options.sound?.end();
     this.#shake = 0;
-    await this.#help.fall((duration, update, sleep) => this.#animate(duration, update, out(bounce), sleep));
+    let hit = false;
+    await this.#help.fall((duration, update, sleep) => this.#animate(duration, (k) => {
+      update(k);
+      // Les bruitages d'origine de la fin (« shake » et « interface_endgame ») sont perdus : le choc d'une pièce les remplace.
+      if (!hit && k > 0.98) { hit = true; this.#options.sound?.play("chute_choc"); }
+    }, out(bounce), sleep));
     if (!this.#destroyed) await this.#gather();
     if (!this.#destroyed) this.#settle();
   }

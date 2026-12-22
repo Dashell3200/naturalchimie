@@ -10,7 +10,7 @@ describe("mode admin", () => {
     expect((await call("POST", "/api/admin", { on: true })).status).toBe(204);
     const kingdom = (await call("GET", "/api/kingdom")).body;
     expect(kingdom.energy).toBe(99);
-    expect((await call("POST", "/api/move", { to: kingdom.moves.find((m: any) => !m.blocked).id })).status).toBe(200);
+    expect((await call("POST", "/api/move", { to: kingdom.ways.find((m: any) => !m.blocked).id })).status).toBe(200);
     expect((await call("GET", "/api/me")).body).toMatchObject({ admin: true, energy: 99, tokens: 99, gold: 50_000 });
     const { rows } = await db.query("SELECT quantity FROM inventory_items WHERE item = 'Elt(27)'");
     expect(rows).toEqual([{ quantity: 99 }]);

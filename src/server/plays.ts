@@ -19,7 +19,7 @@ import { drawGains, elementsWon, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeed
 import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
-import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
+import { changeReputation, readReputations, reputationGains, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
 import { count, readTitles, reach, titleName } from "./titles.ts";
 import { thankSponsor } from "./sponsors.ts";
@@ -274,6 +274,7 @@ export function registerPlays(
     await returnBelt(tx, userId, play, game);
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
+    gains.standing = reputationGains(await readReputations(tx, userId), gains.reputation);
     await prepareGrade(tx, userId);
     await countPlay(tx, userId, play, game, gains);
     await thankSponsor(tx, userId);

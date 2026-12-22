@@ -1,15 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { api, messageOf, useApi, type Kingdom, type Me } from "../api.ts";
-import { formatNumber, ItemIcon, plural } from "../items.tsx";
+import { formatNumber, ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
-import { Energy } from "../Shell.tsx";
 import { Scene } from "../Stage.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
-
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
 
@@ -41,8 +38,14 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
     }
     setBusy(false);
   };
-  const move = async (to: string) => {
+  /** `drink` : boit d'abord une potion de vigueur. */
+  const move = async (to: string, drink: boolean) => {
     setMoving(false);
+    try {
+      if (drink) await api("POST", "/api/items/use", { item: "Pa" });
+    } catch (e) {
+      return setError(messageOf(e));
+    }
     await act("/api/move", { to });
   };
   const leave = () => {
@@ -73,27 +76,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         {talk.start ? (
           <Conversation start={talk.start} place={place.id} username={me.username} onChange={async () => { await Promise.all([reload(), refresh()]); }} onClose={talk.close} />
         ) : moving ? (
-          <>
-            <KingdomMap kingdom={kingdom} busy={busy} onMove={move} />
-            <div className="ways">
-              <h2>Où aller ?</h2>
-              <p>
-                <Energy me={kingdom} />{" "}
-                {plural(energy, "point")} de déplacement sur {maxEnergy}
-              </p>
-              <ul>
-                {kingdom.moves.map((m) => (
-                  <li key={m.id}>
-                    <button disabled={busy || m.blocked !== null || m.cost > energy} onClick={() => move(m.id)}>
-                      {m.name} <small>{m.cost === 0 ? "sans fatigue" : plural(m.cost, "point")}</small>
-                    </button>
-                    {m.blocked && <small>{m.blocked}</small>}
-                  </li>
-                ))}
-              </ul>
-              {energy === 0 && <p className="hint">Vous êtes fatigué. Reposez-vous au dortoir de votre école, buvez une potion de vigueur ou revenez demain.</p>}
-            </div>
-          </>
+          <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
         ) : (
           <Scene place={place.id} />
         )}
@@ -146,9 +129,6 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
           {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>Discuter sur le forum</Action></li>}
           {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</Action></li>}
-          {kingdom.teleporters.map((t) => (
-            <li key={t.id}><Action icon="up" title={t.description} disabled={busy || t.readyAt !== null} onClick={() => act("/api/teleport", { teleporter: t.id })}>{t.name}</Action>{t.readyAt && <small>Prêt à {formatTime(t.readyAt)}</small>}</li>
-          ))}
         </ul>
       </nav>
     </section>

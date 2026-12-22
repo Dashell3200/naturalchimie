@@ -2,7 +2,6 @@ import { useState } from "react";
 import { api, messageOf, useApi, type QuestList, type QuestView } from "../api.ts";
 import { ItemList } from "../items.tsx";
 import { QuestGoals } from "../quests.tsx";
-import { Link } from "../router.tsx";
 
 export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data, setData, error, setError } = useApi<QuestList>("/api/quests");
@@ -29,7 +28,6 @@ export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
     <section className="quest-board">
       <h1 className="sr-only">Quêtes</h1>
       <div className="quest-panel">
-        <p>{data.done} {data.done > 1 ? "quêtes terminées" : "quête terminée"} sur {data.total}. Une seule quête avance à la fois.</p>
         {error && <p role="alert" className="error">{error}</p>}
         {data.quests.map((q) => {
           const shown = q.current || open === q.id;
@@ -65,7 +63,6 @@ export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
             <p>Disponible pour une quête supplémentaire</p>
           </div>
         ))}
-        {data.quests.length === 0 && <p>Les habitants du <Link href="/">royaume</Link> ont des quêtes à proposer.</p>}
       </div>
     </section>
   );

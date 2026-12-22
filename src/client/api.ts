@@ -4,6 +4,7 @@ import type { Goal } from "../engine/goals.ts";
 import type { Right } from "../classRights.ts";
 import type { School } from "../schoolNames.ts";
 import type { LogDetails, LogKind } from "../server/classes.ts";
+import type { Way } from "../server/kingdom.ts";
 import type { DialogView } from "../server/dialogs.ts";
 import type { Notice, PlayReport, QuestView } from "../server/quests.ts";
 
@@ -87,8 +88,8 @@ export type OwnClass = {
   log: ClassLogLine[];
 };
 
-export type { DialogView, Notice, QuestView };
-export type QuestList = { quests: QuestView[]; done: number; total: number; max: number };
+export type { DialogView, Notice, QuestView, Way };
+export type QuestList = { quests: QuestView[]; max: number };
 export type Talk = { view: DialogView | null; quest: QuestView | null };
 
 export type Play = {
@@ -101,7 +102,7 @@ export type Play = {
   status: "active" | "finished" | "abandoned";
   score: number | null;
   level: number | null;
-  gains: { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Record<string, number> } | null;
+  gains: { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; standing?: ReputationGain[] } | null;
   /** Partie comptée pour la Coupe des écoles. */
   isCup: boolean;
   /** Score à battre donné par l'aurificateur, ou null. */
@@ -173,8 +174,9 @@ export type Grimoire = { total: number; cauldronHere: boolean; ranks: Rank[]; re
 export type CauldronOutcome =
   | { success: false }
   | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };
+export type ReputationGain = { school: string; name: string; gained: number; rank: number; rankName: string; percent: number };
 export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null; percent: number };
-export type MapPlace = { id: string; name: string; school: string; position: [number, number]; links: string[]; closed: boolean };
+export type MapPlace = { id: string; name: string; school: School; position: [number, number]; belt: boolean; rareElements: (string | null)[] };
 export type Kingdom = {
   energy: number;
   maxEnergy: number;
@@ -194,7 +196,10 @@ export type Kingdom = {
     canRest: boolean;
     playBlocked: string | null;
   };
-  moves: { id: string; name: string; cost: number; blocked: string | null }[];
+  ways: Way[];
+  cupPlace: string;
+  potions: number;
+  canCallChouettex: boolean;
   map: MapPlace[];
   shops: { id: string; name: string; closed: string | null }[];
   enrolments: { id: string; name: string; blocked: string | null }[];

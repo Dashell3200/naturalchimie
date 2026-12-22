@@ -400,13 +400,28 @@ describe("royaume", () => {
   it("fait payer les déplacements et bloque un joueur épuisé", async () => {
     const call = await player();
     expect(await readKingdom(call)).toMatchObject({ energy: 3, maxEnergy: 3, place: { id: "agoraa", cauldron: false } });
-    expect((await call("POST", "/api/move", { to: "gucaul" })).status).toBe(409); // pas de chemin direct
     expect((await call("POST", "/api/move", { to: "kirvie" })).body).toMatchObject({ energy: 2, place: { id: "kirvie" } });
     expect((await call("POST", "/api/move", { to: "gucaul" })).body).toMatchObject({ energy: 2, place: { cauldron: true } });
     await put({ place_id: "agoraa", energy: 0 });
     expect((await call("POST", "/api/move", { to: "kirvie" })).status).toBe(409);
     await db.query("UPDATE players SET tokens_refilled_on = tokens_refilled_on - 1");
     expect((await readKingdom(call)).energy).toBe(3);
+  });
+
+  it("traverse plusieurs lieux d'un coup, au prix de tout le trajet", async () => {
+    const call = await player();
+    const { ways } = await readKingdom(call);
+    expect(ways.find((w: any) => w.id === "gucaul")).toMatchObject({ from: "kirvie", cost: 1, blocked: null });
+    const far = ways.find((w: any) => !w.blocked && w.cost === 2);
+    expect((await call("POST", "/api/move", { to: far.id })).body).toMatchObject({ energy: 1, place: { id: far.id } });
+    await put({ place_id: "agoraa", energy: 1 });
+    expect((await call("POST", "/api/move", { to: far.id })).status).toBe(409);
+    expect((await call("POST", "/api/move", { to: "nulle part" })).status).toBe(409);
+    expect(await readKingdom(call)).toMatchObject({ energy: 1, place: { id: "agoraa" } });
+    // Un lieu fermé se voit, mais on ne passe pas au travers.
+    const closed = ways.filter((w: any) => w.blocked).map((w: any) => w.id);
+    expect(closed.length).toBeGreaterThan(0);
+    expect(ways.filter((w: any) => closed.includes(w.from))).toEqual([]);
   });
 
   it("n'accepte qu'un déplacement avec un seul point, même pour deux clics", async () => {

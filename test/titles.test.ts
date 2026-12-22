@@ -75,7 +75,7 @@ describe("Titres", () => {
   it("compte la fortune, les déplacements et les recettes connues", async () => {
     await give({ gold: 6000 });
     await give({ gold: -5000 });
-    const [target] = (await altus("GET", "/api/kingdom")).body.moves;
+    const target = (await altus("GET", "/api/kingdom")).body.ways.find((w: any) => !w.blocked);
     expect((await altus("POST", "/api/move", { to: target.id })).status).toBeLessThan(300);
     expect(await counters()).toMatchObject({ kubor: expect.any(Number), zone: 2 });
     expect((await counters()).kubor).toBeGreaterThanOrEqual(6000);

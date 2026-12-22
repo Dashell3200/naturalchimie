@@ -1,7 +1,9 @@
 import type { FastifyInstance } from "fastify";
+import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
 import { openChristmasBall, openGift } from "./christmas.ts";
-import { isTrue } from "./conditions.ts";
+import { isTrue, type Facts } from "./conditions.ts";
+import { cupPlace } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { availableDialogs, describeDialog } from "./dialogs.ts";
 import { enrolments, joinSchool, leaveSchool, leavingOffer } from "./enrolment.ts";
@@ -10,7 +12,7 @@ import { readFacts } from "./facts.ts";
 import { itemInfo, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
-import { closedReason, findPlace, openPlaces } from "./places.ts";
+import { closedReason, findPlace, openPlaces, type Place } from "./places.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
@@ -22,8 +24,37 @@ const teleporters = readData<{ id: string; name: string; description: string }[]
 /** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: "gucaul", tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
-/** Les quatre derniers éléments de la chaîne changent selon le lieu. */
-const RARE_FROM = 8;
+
+export type Way = {
+  id: string; name: string;
+  /** Points de déplacement depuis le lieu actuel, étapes comprises. */
+  cost: number;
+  blocked: string | null;
+  /** Étape précédente du trajet : le lieu actuel pour un voisin. */
+  from: string;
+  /** Chemin dessiné depuis l'étape précédente. */
+  road: [number, number][] | null;
+};
+/** Trajets les moins fatigants vers tous les lieux qu'on peut atteindre à pied. Un lieu fermé est montré, sans qu'on puisse le traverser. */
+function findWays(start: Place, facts: Facts): Way[] {
+  const ways = new Map<string, Way>();
+  const done = new Set<string>();
+  for (let here: { id: string; cost: number } | undefined = { id: start.id, cost: 0 }; here; ) {
+    const { id: from, cost } = here;
+    done.add(from);
+    for (const move of findPlace(from).moves) {
+      if (done.has(move.to) || !isTrue(move.visible, facts)) continue;
+      const target = findPlace(move.to);
+      const known = ways.get(move.to);
+      if (known && !known.blocked && known.cost <= cost + move.cost) continue;
+      const blocked = closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : "Ce chemin est fermé.");
+      if (known && blocked) continue;
+      ways.set(move.to, { id: move.to, name: target.name, cost: cost + move.cost, blocked, from, road: move.road });
+    }
+    here = [...ways.values()].filter((w) => !w.blocked && !done.has(w.id)).sort((a, b) => a.cost - b.cost)[0];
+  }
+  return [...ways.values()];
+}
 
 async function describe(tx: Tx, before: Player) {
   const { active, notices } = await settleQuest(tx, before);
@@ -34,7 +65,9 @@ async function describe(tx: Tx, before: Player) {
     "SELECT item, used_at + make_interval(hours => $2) AS ready_at FROM belongings WHERE user_id = $1 AND item LIKE 'tp%'",
     [player.user_id, TELEPORT_HOURS],
   );
-  const { rows: best } = await tx.query<{ level: number }>("SELECT coalesce(max(level), 0) AS level FROM plays WHERE user_id = $1 AND place_id = $2 AND status = 'finished'", [player.user_id, place.id]);
+  const { rows: best } = await tx.query<{ place_id: string; level: number }>("SELECT place_id, max(level) AS level FROM plays WHERE user_id = $1 AND status = 'finished' GROUP BY place_id", [player.user_id]);
+  /** null tant que le joueur n'a pas découvert l'élément en jouant là. */
+  const rareElements = ({ id, game }: Place) => game.chain.map((element, i) => ((best.find((b) => b.place_id === id)?.level ?? 0) > KNOWN_CHAIN + i ? `Elt(${element})` : null));
   return {
     energy: player.energy,
     maxEnergy: await maxEnergy(tx, player.user_id),
@@ -44,18 +77,19 @@ async function describe(tx: Tx, before: Player) {
       description: place.description,
       ground: `terrain ${ofSchool(place.school)}`,
       region: regions[place.region].name,
-      /** null tant que le joueur n'a pas découvert l'élément en jouant ici. */
-      rareElements: place.game.chain.map((id, i) => (best[0].level > RARE_FROM + i ? `Elt(${id})` : null)),
+      rareElements: rareElements(place),
       belt: place.game.belt,
       cauldron: place.cauldron,
       forum: forumAt(place.id),
       canRest: place.rest !== null && isTrue(place.rest, facts),
       playBlocked: closedReason(place, facts),
     },
-    moves: place.moves
-      .filter((m) => isTrue(m.visible, facts))
-      .map((m) => ({ id: m.to, name: findPlace(m.to).name, cost: m.cost, blocked: closedReason(findPlace(m.to), facts) })),
-    map: openPlaces.map((p) => ({ id: p.id, name: p.name, school: p.school, position: p.position, links: p.moves.map((m) => m.to), closed: closedReason(p, facts) !== null })),
+    ways: findWays(place, facts),
+    map: openPlaces.map((p) => ({ id: p.id, name: p.name, school: p.school, position: p.position, belt: p.game.belt, rareElements: rareElements(p) })),
+    cupPlace: cupPlace(),
+    /** De quoi repartir quand on est fatigué : potions de vigueur, et sifflet pour appeler Chouettex. */
+    potions: facts.items.Pa ?? 0,
+    canCallChouettex: facts.belongings.has("siflex"),
     shops: listShops(player, facts),
     enrolments: enrolments(player, facts),
     leaving: leavingOffer(player),
@@ -82,14 +116,12 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
     asPlayer(request, async (tx, player) => {
       await requireNoPlay(tx, player);
       const facts = await readFacts(tx, player);
-      const move = findPlace(player.place_id).moves.find((m) => m.to === request.body.to && isTrue(m.visible, facts));
-      if (!move) throw new HttpError(409, "Aucun chemin n'y mène directement.");
-      const target = findPlace(move.to);
-      const reason = closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : "Ce chemin est fermé.");
-      if (reason) throw new HttpError(409, reason);
-      const { rowCount } = await tx.query("UPDATE players SET energy = energy - $2 WHERE user_id = $1 AND energy >= $2", [player.user_id, move.cost]);
+      const way = findWays(findPlace(player.place_id), facts).find((w) => w.id === request.body.to);
+      if (!way) throw new HttpError(409, "Aucun chemin n'y mène.");
+      if (way.blocked) throw new HttpError(409, way.blocked);
+      const { rowCount } = await tx.query("UPDATE players SET energy = energy - $2 WHERE user_id = $1 AND energy >= $2", [player.user_id, way.cost]);
       if (!rowCount) throw new HttpError(409, "Vous êtes trop fatigué pour bouger. Reposez-vous, buvez une potion de vigueur ou revenez demain.");
-      await goTo(tx, player, target.id);
+      await goTo(tx, player, way.id);
       return after(tx, player);
     }),
   );

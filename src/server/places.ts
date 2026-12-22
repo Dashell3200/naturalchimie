@@ -18,7 +18,7 @@ type RawPlace = {
   closed: { condition: string | null; text: string | null }[];
   cauldron: boolean;
   rest: string | null;
-  moves: { to: string; cost: number; condition: string | null; visible: string | null }[];
+  moves: { to: string; road: [number, number][] | null; cost: number; condition: string | null; visible: string | null }[];
   game: { mode: string; chain: number[]; artefacts: string; weightFactors: string | null; belt: boolean };
 };
 

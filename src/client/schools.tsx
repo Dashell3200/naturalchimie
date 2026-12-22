@@ -1,14 +1,5 @@
-import type { Reputation } from "./api.ts";
-import { ofSchool, type School } from "../schoolNames.ts";
+import type { Reputation, ReputationGain } from "./api.ts";
 import { formatNumber } from "./items.tsx";
-
-const signed = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
-
-/** « Réputation : +4 auprès d'Audepint » après une partie. */
-export function ReputationGains({ gains }: { gains: Record<string, number> }) {
-  const parts = Object.entries(gains).map(([school, points]) => `${signed(points)} auprès ${ofSchool(school as School)}`);
-  return parts.length ? <p>Réputation : {parts.join(", ")}</p> : null;
-}
 
 const BAR_WIDTH = 148;
 const BAR_LEFT = 30;
@@ -28,3 +19,11 @@ export function ReputationBar({ school, name, rank, rankName, percent, points, n
     </span>
   );
 }
+
+/** Réputation gagnée ou perdue, une ligne par école, dans une liste de récompenses. */
+export const ReputationGains = ({ gains }: { gains: ReputationGain[] }) => gains.map((r) => (
+  <div key={r.school}>
+    <dt>Réputation :</dt>
+    <dd><ReputationBar {...r} /> <b>{r.gained > 0 && "+"}{r.gained}</b></dd>
+  </div>
+));
