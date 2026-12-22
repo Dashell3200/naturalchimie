@@ -2,6 +2,7 @@
 import type { FastifyInstance } from "fastify";
 import { takePhoto } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
+import { cupPlace } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { dialogById, dialogs, faceOf, type Dialog } from "./dialogData.ts";
 import { canVisitSchools, joinSchool } from "./enrolment.ts";
@@ -9,10 +10,12 @@ import { cutHair } from "./hairdresser.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { keeperOnDuty } from "./keeper.ts";
+import { acceptTonic, followToAltus } from "./owl.ts";
 import { placeName } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest, type Notice } from "./quests.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
+import { trocPlace } from "./troc.ts";
 import { addQuantities, change, goTo, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 import { WHEEL_PLACE } from "./wheel.ts";
 
@@ -25,12 +28,14 @@ const OPENING = "";
 const CONTINUE = "continue";
 const LEAVE = "end";
 /** Pages où un dialogue peut mener. */
-const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored"];
+const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored", "messages"];
+/** Personnages qui changent de lieu avec le calendrier. */
+const TRAVELLERS: Record<string, () => string> = { schoolCup: cupPlace, qpumpkintroc: trocPlace };
 
 /** Personnages à qui parler ici. Les dialogues attendus par la quête suivie passent en premier. */
 export function availableDialogs(player: Player, facts: Facts, active: ActiveQuest | null): { dialog: Dialog; forQuest: boolean }[] {
   const expected = expectedDialogs(active, player.place_id);
-  const open = dialogs.filter((d) => d.kind === "open" && (d.place === player.place_id || (d.place === null && d.auto)) && isTrue(d.condition, facts));
+  const open = dialogs.filter((d) => d.kind === "open" && (d.id in TRAVELLERS ? TRAVELLERS[d.id]() === player.place_id : d.place === player.place_id || (d.place === null && d.auto)) && isTrue(d.condition, facts));
   const onDuty = keeperOnDuty(player, facts.quest?.id ?? null);
   const keeper = onDuty && dialogById.get(KEEPER_DIALOGS[onDuty.id])!;
   return [...expected.map((dialog) => ({ dialog, forQuest: true })), ...[...open, ...(keeper ? [keeper] : [])].map((dialog) => ({ dialog, forQuest: false }))];
@@ -64,7 +69,7 @@ export type DialogView = {
 function choicesOf(dialog: Dialog, phase: string, facts: Facts): Choice[] {
   if (phase === OPENING) return ["begin", LEAVE].filter((id) => dialog.links[id]).map((id) => ({ id, text: dialog.links[id].text }));
   const { next = [], go } = dialog.phases[phase];
-  if (go?.startsWith("dialog:")) return [{ id: CONTINUE, text: "Continuer" }];
+  if (go?.startsWith("dialog:") || go === "recall") return [{ id: CONTINUE, text: "Continuer" }];
   const choices = next.flatMap((id) => {
     const link = dialog.links[id];
     return !link ? [{ id, text: "Continuer" }] : isTrue(link.condition, facts) ? [{ id, text: link.text }] : [];
@@ -90,7 +95,7 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   if (phase.reputation) await changeReputation(tx, user_id, { [phase.reputation.school]: phase.reputation.amount }, cause);
   if (phase.go?.startsWith("join:")) await joinSchool(tx, player, phase.go.slice(5));
   if (phase.go?.startsWith("hair:")) await cutHair(tx, player, Number(phase.go.slice(5)));
-  const photo = phase.go === "photo" ? await takePhoto(tx, player) : {};
+  const photo = phase.go === "photo" ? await takePhoto(tx, player) : phase.go === "tonic" ? await acceptTonic(tx, player) : {};
   return addQuantities(addQuantities(phase.give ?? {}, phase.questGive ?? {}), photo);
 }
 
@@ -179,6 +184,10 @@ export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
       const link = dialog.links[choice];
       const go = choice === CONTINUE ? dialog.phases[row.phase].go! : link?.go;
       if (go?.startsWith("dialog:")) return answer(tx, player, await enter(tx, player, dialogById.get(go.slice(7))!, "begin", active));
+      if (go === "recall") {
+        await followToAltus(tx, player);
+        return answer(tx, player, null);
+      }
       if (link && !link.to) {
         await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
         const text = go?.startsWith("enrol:") ? await visitSchool(tx, player, go.slice(6)) : null;

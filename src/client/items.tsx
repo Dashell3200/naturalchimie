@@ -6,7 +6,7 @@ type Item = { id: string; name: string; description: string; help: string | null
 const items = new Map<string, Item>([
   ...elements.map((e): [string, Item] => {
     const id = `Elt(${e.id})`;
-    return [id, { id, name: e.name, description: e.description, help: null, cauldron: true, playable: false }];
+    return [id, { id, name: e.name, description: e.description, help: null, cauldron: true, playable: false, action: e.action }];
   }),
   ...objects.map((o): [string, Item] => [o.id, o]),
 ]);

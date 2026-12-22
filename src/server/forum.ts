@@ -1,6 +1,6 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
 import type { FastifyInstance } from "fastify";
-import { MAX_POST, MAX_TOPIC_TITLE, splitSmileys } from "../community.ts";
+import { FREE_SMILEYS, MAX_POST, MAX_SMILEYS, MAX_TOPIC_TITLE, PIN_SMILEYS, splitSmileys, STAMP } from "../community.ts";
 import { classOf } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -10,7 +10,7 @@ import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
 import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
 import { count, titleName } from "./titles.ts";
-import type { AsPlayer, Player } from "./wallet.ts";
+import { change, type AsPlayer, type Player } from "./wallet.ts";
 
 const TOPICS_PER_PAGE = 20;
 const POSTS_PER_PAGE = 15;
@@ -19,6 +19,8 @@ const MAX_POSTS_PER_HOUR = 40;
 const FRIEND_RANK = 3;
 /** La Boule à papote ouvre les forums de partout. */
 const ANYWHERE = "papote";
+const PIN = "chxpin";
+const owns = async (tx: Tx, player: Player, item: string) => Boolean((await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, item])).rowCount);
 
 type Forum = { id: string; name: string; description: string; place: string | null; school?: School };
 // Lieux et descriptions de forumgroup.xml et de l'aide du jeu.
@@ -34,10 +36,9 @@ export const forumAt = (place: string) => FORUMS.find((f) => f.place === place)?
 
 type Visitor = { moderator: boolean; anywhere: boolean; schoolClass: { id: number; name: string } | null; reputations: Reputations };
 async function visit(tx: Tx, player: Player): Promise<Visitor> {
-  const { rowCount } = await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, ANYWHERE]);
   return {
     moderator: await isModerator(tx, player.user_id),
-    anywhere: Boolean(rowCount),
+    anywhere: await owns(tx, player, ANYWHERE),
     schoolClass: await classOf(tx, player.user_id),
     reputations: await readReputations(tx, player.user_id),
   };
@@ -83,11 +84,24 @@ async function findPost(tx: Tx, player: Player, id: number) {
   return { post, ...(await findTopic(tx, player, post.topic_id)) };
 }
 
-/** Dépense les smileys spéciaux d'un texte. */
+/** Vérifie les smileys d'un texte et dépense ceux qui sont comptés. */
 export async function spendSmileys(tx: Tx, player: Player, text: string): Promise<void> {
   const smileys = new Map<string, number>();
-  for (const name of splitSmileys(text).filter((_, i) => i % 2)) smileys.set(name, (smileys.get(name) ?? 0) + 1);
+  const written = splitSmileys(text).filter((_, i) => i % 2);
+  if (written.length > MAX_SMILEYS) throw new HttpError(422, "Votre message est apparenté à du flood et n'a donc pas été envoyé. Merci d'utiliser moins d'icônes.");
+  for (const name of written) smileys.set(name, (smileys.get(name) ?? 0) + 1);
   for (const [name, quantity] of smileys) {
+    if (name in FREE_SMILEYS) continue;
+    if (name in PIN_SMILEYS) {
+      if (!(await owns(tx, player, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
+      continue;
+    }
+    if (name === STAMP) {
+      const { rows: [stock] } = await tx.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = $1 AND item = 'Stamp'", [player.user_id]);
+      if ((stock?.quantity ?? 0) < quantity) throw new HttpError(409, "Impossible d'envoyer le message, vous n'avez pas de Chouette Timbre à coller dessus.");
+      await change(tx, player.user_id, { Stamp: -quantity }, "stamp");
+      continue;
+    }
     const { rowCount } = await tx.query("UPDATE forum_perks SET quantity = quantity - $3 WHERE user_id = $1 AND kind = 'smiley' AND name = $2 AND quantity >= $3", [player.user_id, name, quantity]);
     if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
   }
@@ -108,16 +122,23 @@ async function write(tx: Tx, player: Player, topicId: number, body: string, colo
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);
 }
 
-const readPerks = async (tx: Tx, player: Player) => {
+export const readPerks = async (tx: Tx, player: Player) => {
   const { rows } = await tx.query<{ kind: string; name: string; quantity: number }>(
     "SELECT kind, name, quantity FROM forum_perks WHERE user_id = $1 AND (quantity > 0 OR expires_at > now()) ORDER BY name",
     [player.user_id],
   );
+  const { rows: [stamps] } = await tx.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = $1 AND item = 'Stamp'", [player.user_id]);
   return {
+    pin: await owns(tx, player, PIN),
+    stamps: stamps?.quantity ?? 0,
     colors: rows.filter((r) => r.kind === "color").map((r) => r.name),
     smileys: rows.filter((r) => r.kind === "smiley").map(({ name, quantity }) => ({ name, quantity })),
   };
 };
+
+/** Une discussion est lue si elle l'a été depuis son dernier message, seule ou avec tout le forum. `user` : numéro du paramètre. */
+const READS = (user: number) => `LEFT JOIN topic_reads tr ON tr.topic_id = t.id AND tr.user_id = $${user} LEFT JOIN forum_reads fr ON fr.forum = t.forum AND fr.user_id = $${user}`;
+const UNREAD = "last_post_at > coalesce(greatest(tr.read_at, fr.read_at), '-infinity')";
 
 export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
   const id = { type: "integer", minimum: 1 } as const;
@@ -127,13 +148,14 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
   app.get("/api/forums", (request) =>
     asPlayer(request, async (tx, player) => {
       const visitor = await visit(tx, player);
-      const { rows } = await tx.query<{ forum: string; topics: string; last: Date }>(
-        "SELECT forum, count(*) AS topics, max(last_post_at) AS last FROM topics WHERE class_id IS NULL OR class_id = $1 GROUP BY forum",
-        [visitor.schoolClass?.id ?? null],
+      const { rows } = await tx.query<{ forum: string; topics: string; unread: string; last: Date }>(
+        `SELECT t.forum, count(*) AS topics, count(*) FILTER (WHERE ${UNREAD}) AS unread, max(last_post_at) AS last FROM topics t ${READS(2)}
+         WHERE class_id IS NULL OR class_id = $1 GROUP BY t.forum`,
+        [visitor.schoolClass?.id ?? null, player.user_id],
       );
       return FORUMS.filter((f) => f.id !== "class" || visitor.schoolClass).map((f) => {
         const about = rows.find((r) => r.forum === f.id);
-        return { id: f.id, name: f.id === "class" ? `${f.name} : ${visitor.schoolClass!.name}` : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), lastAt: about?.last ?? null };
+        return { id: f.id, name: f.id === "class" ? `${f.name} : ${visitor.schoolClass!.name}` : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), unread: Number(about?.unread ?? 0), lastAt: about?.last ?? null };
       });
     }),
   );
@@ -142,18 +164,18 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     asPlayer(request, async (tx, player) => {
       const { forum, access, classId } = await enter(tx, player, request.params.forum);
       const at = request.query.page ?? 1;
-      const { rows } = await tx.query<Topic & { author: string | null; posts: string; last_post_at: Date; last_author: string | null; total: string }>(
-        `SELECT t.*, author.username AS author, stats.posts, last.username AS last_author, count(*) OVER () AS total FROM topics t
+      const { rows } = await tx.query<Topic & { author: string | null; posts: string; last_post_at: Date; last_author: string | null; unread: boolean; total: string }>(
+        `SELECT t.*, ${UNREAD} AS unread, author.username AS author, stats.posts, last.username AS last_author, count(*) OVER () AS total FROM topics t
          CROSS JOIN LATERAL (SELECT count(*) AS posts, min(id) AS first, max(id) AS last FROM posts WHERE topic_id = t.id) AS stats
          LEFT JOIN posts fp ON fp.id = stats.first LEFT JOIN users author ON author.id = fp.user_id
-         LEFT JOIN posts lp ON lp.id = stats.last LEFT JOIN users last ON last.id = lp.user_id
-         WHERE forum = $1 AND class_id IS NOT DISTINCT FROM $2 ORDER BY pinned DESC, last_post_at DESC, t.id DESC LIMIT $3 OFFSET $4`,
-        [forum.id, classId, TOPICS_PER_PAGE, (at - 1) * TOPICS_PER_PAGE],
+         LEFT JOIN posts lp ON lp.id = stats.last LEFT JOIN users last ON last.id = lp.user_id ${READS(5)}
+         WHERE t.forum = $1 AND class_id IS NOT DISTINCT FROM $2 ORDER BY pinned DESC, last_post_at DESC, t.id DESC LIMIT $3 OFFSET $4`,
+        [forum.id, classId, TOPICS_PER_PAGE, (at - 1) * TOPICS_PER_PAGE, player.user_id],
       );
       return {
         id: forum.id, name: forum.name, description: forum.description, writeBlocked: access.write, perks: await readPerks(tx, player),
         page: at, pages: Math.max(1, Math.ceil(Number(rows[0]?.total ?? 0) / TOPICS_PER_PAGE)),
-        topics: rows.map((t) => ({ id: t.id, title: t.title, pinned: t.pinned, locked: t.locked, author: t.author, answers: Number(t.posts) - 1, lastAuthor: t.last_author, lastAt: t.last_post_at })),
+        topics: rows.map((t) => ({ id: t.id, title: t.title, pinned: t.pinned, locked: t.locked, unread: t.unread, author: t.author, answers: Number(t.posts) - 1, lastAuthor: t.last_author, lastAt: t.last_post_at })),
       };
     }),
   );
@@ -173,6 +195,16 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     },
   );
 
+  app.post<{ Params: { forum: string } }>("/api/forums/:forum/read", async (request, reply) => {
+    await asPlayer(request, async (tx, player) => {
+      const { forum } = await enter(tx, player, request.params.forum);
+      await tx.query("INSERT INTO forum_reads (user_id, forum) VALUES ($1, $2) ON CONFLICT (user_id, forum) DO UPDATE SET read_at = now()", [player.user_id, forum.id]);
+    });
+    return reply.code(204).send();
+  });
+
+  app.get("/api/perks", (request) => asPlayer(request, readPerks));
+
   /** Sans page demandée, on arrive aux messages les plus récents. */
   app.get<{ Params: { id: number }; Querystring: { page?: number } }>("/api/topics/:id", { schema: { params: { type: "object", properties: { id } }, querystring: page } }, (request) =>
     asPlayer(request, async (tx, player) => {
@@ -185,6 +217,7 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
          FROM posts LEFT JOIN users u ON u.id = posts.user_id LEFT JOIN players p ON p.user_id = posts.user_id WHERE topic_id = $1 ORDER BY posts.id LIMIT $2 OFFSET $3`,
         [topic.id, POSTS_PER_PAGE, (at - 1) * POSTS_PER_PAGE],
       );
+      await tx.query("INSERT INTO topic_reads (user_id, topic_id) VALUES ($1, $2) ON CONFLICT (user_id, topic_id) DO UPDATE SET read_at = now()", [player.user_id, topic.id]);
       return {
         id: topic.id, title: topic.title, pinned: topic.pinned, locked: topic.locked, forum: { id: forum.id, name: forum.name }, page: at, pages,
         moderator: visitor.moderator, writeBlocked: access.write ?? (topic.locked && !visitor.moderator ? "Cette discussion est fermée." : null), perks: await readPerks(tx, player),

@@ -9,7 +9,7 @@ const ORIGINAL_END = Date.UTC(2022, 0, 22) / DAY_MS;
 /** Tout bascule à minuit et demi, heure de Paris. */
 const SWITCH_MS = 30 * 60 * 1000;
 
-const parisDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
+export const parisDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
 /** Jour de Paris, comme « 2026-12-22 ». */
 export const parisToday = () => parisDate.format(new Date());
 /** Numéro du jour de Paris, compté depuis 1970. */
@@ -24,6 +24,9 @@ function switchOn(day: number): Date {
 }
 /** Début d'une lutte. */
 export const raceStart = (season: number) => switchOn(ORIGINAL_END + (season - 1) * CYCLE_DAYS + PAUSE_DAYS);
+
+/** Fin d'une lutte, au début de la trêve. */
+export const raceEnd = (season: number) => switchOn(ORIGINAL_END + season * CYCLE_DAYS);
 
 export type RaceTime = {
   /** Numéro de la lutte en cours, ou de celle qui vient de finir. */

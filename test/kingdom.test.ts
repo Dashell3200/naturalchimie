@@ -5,7 +5,7 @@ import { gradeName, xpNeeded } from "../src/server/progress.ts";
 import { leavingCost, leavingLoss, playReputation, rankName, reputationRank, welcomeReputation } from "../src/server/schools.ts";
 
 const facts = (changes: Partial<Facts> = {}): Facts => ({
-  username: "Zora", school: "gu", grade: 0, gold: 0, tokens: 5, items: {}, quests: new Set(), quest: null, family: 0, season: null, photo: false, reputations: { gu: 0, ap: 0, jz: 0, gm: 0, sk: 0 }, belongings: new Set(), ranks: new Map(), ...changes,
+  username: "Zora", school: "gu", grade: 0, gold: 0, tokens: 5, items: {}, quests: new Set(), quest: null, family: 0, season: null, weekday: 0, photo: false, reputations: { gu: 0, ap: 0, jz: 0, gm: 0, sk: 0 }, belongings: new Set(), ranks: new Map(), ...changes,
 });
 const check = (source: string, changes: Partial<Facts> = {}) => isTrue(parseCondition(source), facts(changes));
 

@@ -8,7 +8,7 @@ import { HttpError } from "./errors.ts";
 import { sendGift, type Gift } from "./gifts.ts";
 import { itemInfo, itemName } from "./items.ts";
 import { knownRecipes } from "./progress.ts";
-import { parisToday, raceAt, raceStart } from "./race.ts";
+import { parisToday, raceAt, raceStart, parisDate, raceEnd } from "./race.ts";
 import {
   acceptsPayment, contribute, describeKnowledge, drawObjective, EXTRA_WHEELS, gradeWon, isAccepted, isComplete, JOKER_COST_PER_MEMBER, knowledgeBlocker, knowledgeById,
   LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, wheelRewards, type Learned, type Need, type WheelReward,
@@ -125,6 +125,13 @@ export async function settleRaces(tx: Tx): Promise<void> {
     }
     await tx.query("INSERT INTO races (season, school_ranks) VALUES ($1, $2)", [season, Object.fromEntries(schools.map((s) => [s.school, s.rank]))]);
   }
+}
+
+/** Classes victorieuses des dernières luttes, avec le jour de leur victoire. */
+export async function raceVictories(tx: Tx, before: string) {
+  await settleRaces(tx);
+  const { rows } = await tx.query<{ id: number; name: string; season: number }>("SELECT id, name, season FROM class_races JOIN classes ON id = class_id WHERE rank = 1 ORDER BY season DESC LIMIT 5");
+  return rows.map(({ id, name, season }) => ({ id, name, day: parisDate.format(raceEnd(season)) })).filter((v) => v.day <= before);
 }
 
 // --- Lutte en cours ---

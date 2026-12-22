@@ -60,7 +60,7 @@ export function App() {
   const shop = /^\/boutique\/(\w+)$/.exec(path);
   const publicClass = /^\/classes\/(\d+)$/.exec(path);
   const ownClass = /^\/classe(?:\/(\w+))?$/.exec(path);
-  const journal = /^\/journal(?:\/(\w+))?$/.exec(path);
+  const journal = /^\/journal(?:\/(\w+)(?:\/([\w-]+))?)?$/.exec(path);
   const forum = /^\/forum\/(\w+)$/.exec(path);
   const topic = /^\/discussion\/(\d+)$/.exec(path);
   const messages = /^\/messages(?:\/(\w+)(?:\/([^/]+))?)?$/.exec(path);
@@ -74,7 +74,7 @@ export function App() {
     if (path === "/inventaire") return <InventoryPage />;
     if (path === "/jouer") return <PlayPage me={me} refresh={refresh} />;
     if (path === "/photos") return <PhotosPage />;
-    if (journal) return <JournalPage me={me} tab={journal[1] ?? ""} />;
+    if (journal) return <JournalPage key={journal[1] === "classement" ? path : ""} me={me} tab={journal[1] ?? "une"} detail={journal[2] ?? ""} />;
     if (path === "/redaction") return <PressPage me={me} refresh={refresh} />;
     if (path === "/forum") return <ForumsPage />;
     if (forum) return <ForumPage key={forum[1]} id={forum[1]} />;

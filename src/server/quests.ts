@@ -8,6 +8,7 @@ import { drawDailyQuest } from "./dailyQuests.ts";
 import type { Tx } from "./db.ts";
 import { dialogById, giverName, giverPlace, givingDialogs, goalPlace } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
+import { questMoved } from "./owl.ts";
 import { readFacts } from "./facts.ts";
 import { itemName } from "./items.ts";
 import { placeName, type PlayChanges } from "./places.ts";
@@ -168,6 +169,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
     const bonus = await questBonus(tx, player);
     if (bonus) add(items, { [bonus]: 1 });
   }
+  await questMoved(tx, userId);
   await tx.query("DELETE FROM player_quests WHERE user_id = $1 AND quest = $2", [userId, quest.id]);
   await tx.query(
     `INSERT INTO quests_done (user_id, quest, last_day) VALUES ($1, $2, (now() AT TIME ZONE 'Europe/Paris')::date)
@@ -233,6 +235,7 @@ async function startQuest(tx: Tx, player: Player, quest: Quest, story: QuestStor
   add(progress.bag, story.begin.give);
   for (const [i, goal] of story.goals.entries()) if (goal.type === "score") progress.scores[i] = await scoreTarget(tx, user_id, goal.ratio);
   if (story.begin.noEffect) await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [user_id, story.begin.noEffect]);
+  await questMoved(tx, user_id);
   await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND current", [user_id]);
   await tx.query("INSERT INTO player_quests (user_id, quest, current, progress) VALUES ($1, $2, true, $3)", [user_id, quest.id, progress]);
 }

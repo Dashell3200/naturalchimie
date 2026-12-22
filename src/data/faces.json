@@ -298,5 +298,14 @@
   "angry": "sksellmedi-angry",
   "happy": "sksellmedi-happy",
   "normal": "sksellmedi-normal"
+ },
+ "gucup": {
+  "1": "gucup",
+  "normal": "gucup",
+  "normal1": "gucup-normal1",
+  "normal2": "gucup-normal2",
+  "normal3": "gucup-normal1",
+  "happy": "gucup-happy",
+  "angry": "gucup-angry"
  }
 }

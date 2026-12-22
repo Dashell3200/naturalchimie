@@ -18,7 +18,13 @@ const DEALS = [
 const MAX_WANTED = 15;
 const CHRONIUM = 28;
 
-export type Deal = { id: string; item: string; quantity: number; wants: { item: string; quantity: number } };
+export type Deal = { id: string; item: string; quantity: number; wants: { item: string; quantity: number }[] };
+/**
+ * Pendant la fête des courgesprits, une chouette d'or contre un stock de courges, pour les maîtres des courges.
+ * Ses dialogues le disent, sans donner la taille du stock : elle est de ce remake.
+ */
+export const PUMPKIN_DEAL: Deal = { id: "trocpk", item: "GodFather", quantity: 1, wants: [0, 1, 2].map((kind) => ({ item: `Pumpkin(${kind})`, quantity: 20 })) };
+
 export function trocDeals(day = parisToday()): Deal[] {
   const rng = seeded(`deals:${day}`);
   const pool = elements.filter((e) => e.id !== CHRONIUM).map((e) => ({ item: `Elt(${e.id})`, price: e.price, rank: rankOfElement(`Elt(${e.id})`)! }));
@@ -31,6 +37,6 @@ export function trocDeals(day = parisToday()): Deal[] {
       .map((e) => ({ ...e, quantity: Math.max(1, Math.round(value / e.price)) }))
       .filter((e) => e.item !== offer.item && e.quantity <= MAX_WANTED && e.price < value * 1.5);
     const want = wanted[rng.next(wanted.length)];
-    return { id, item: offer.item, quantity, wants: { item: want.item, quantity: want.quantity } };
+    return { id, item: offer.item, quantity, wants: [{ item: want.item, quantity: want.quantity }] };
   });
 }

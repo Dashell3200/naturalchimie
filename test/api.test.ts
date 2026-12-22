@@ -632,7 +632,7 @@ describe("boutiques", () => {
         expect(closed).toBeNull();
         for (const product of (await call("GET", `/api/shops/${id}`)).body.products) {
           if (product.locked || product.owned || product.left === 0) continue;
-          if (product.wants) await give({ [product.wants.item]: product.wants.quantity });
+          for (const want of product.wants ?? []) await give({ [want.item]: want.quantity });
           const { status, body } = await buy(call, id, product.id);
           expect([place.id, id, product.id, status, body.error]).toEqual([place.id, id, product.id, 200, undefined]);
           sold++;

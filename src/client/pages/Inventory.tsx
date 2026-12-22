@@ -4,7 +4,7 @@ import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
-const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer" };
+const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer", kexplode: "Briser en 2 éléments rares" };
 
 export function InventoryPage() {
   const { data: bag, setData: setBag, error, setError, reload } = useApi<Bag>("/api/inventory");

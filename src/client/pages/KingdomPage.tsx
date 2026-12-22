@@ -7,6 +7,8 @@ import { Conversation, useTalk } from "../Talk.tsx";
 import { CauldronRoom } from "./CauldronRoom.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 
+/** On y écrit pour le journal, et on y retrouve ses anciens numéros. */
+const NEWSPAPER_PLACE = "guexpr";
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
@@ -115,7 +117,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         <ul>
           <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : "Une partie coûte un pyram."} disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small>Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</small>}</li>
           <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
-          {!place.playBlocked && <li><Action icon="rank" href="/journal/classement" title="Les meilleurs scores de la semaine sont dans le journal.">Classement</Action></li>}
+          {!place.playBlocked && <li><Action icon="rank" href={`/journal/classement/${place.id}`} title="Voir le classement du lieu">Classement</Action></li>}
           {talk.people.map((p) => (
             <li key={p.id} className={p.forQuest ? "for-quest" : undefined}><Action icon="talk" disabled={talk.busy || talk.start !== null} onClick={() => talk.open(p.id)}>{p.name}{p.forQuest && " (quête)"}</Action></li>
           ))}
@@ -128,6 +130,8 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           ))}
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
           {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>Discuter sur le forum</Action></li>}
+          {place.id === NEWSPAPER_PLACE && <li><Action icon="talk" href="/redaction">Articles et petites annonces</Action></li>}
+          {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">Archives du journal</Action></li>}
           {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</Action></li>}
         </ul>
       </nav>

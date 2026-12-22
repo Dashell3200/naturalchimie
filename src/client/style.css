@@ -615,7 +615,11 @@ button.validate:disabled { color: #6f6464; background: #87908f; }
 input, select { font: inherit; color: var(--cream); background: var(--night); border: 1px solid var(--muted); padding: 7px 10px; max-width: 100%; }
 input[type="checkbox"] { padding: 0; }
 .writer .ink { display: block; }
-.smileys { display: flex; flex-wrap: wrap; gap: 6px; }
+.smileys { display: flex; flex-wrap: wrap; gap: 4px; }
+.smileys button { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 3px 5px; }
+.fresh { margin-left: 8px; font-size: 12px; font-weight: 400; }
+.contacts li > div { display: flex; align-items: center; gap: 8px; }
+.contacts img { width: 36px; height: 36px; object-fit: cover; }
 .smiley { vertical-align: -4px; }
 
 /* Le Guildian Express, aux mesures de guildian_bg.jpg. */
@@ -624,7 +628,7 @@ input[type="checkbox"] { padding: 0; }
 .express-head > * { position: absolute; }
 .express-head nav { left: 20px; bottom: 3px; line-height: 14px; }
 .edition { right: 135px; bottom: 25px; font-size: 12px; }
-.express-cup { top: 5px; right: 22px; display: grid; gap: 8px; width: 112px; color: #eed998; font-size: 11px; line-height: 13px; text-align: center; }
+.express-cup { top: 5px; right: 22px; display: grid; gap: 2px; justify-items: center; width: 112px; color: #eed998; font-size: 11px; line-height: 13px; text-align: center; }
 .express-cup b { padding: 2px 0 0 23px; font-size: 9px; line-height: 12px; }
 .express a { color: #eed998; }
 .express a:hover { color: #fff; }
@@ -662,6 +666,30 @@ input[type="checkbox"] { padding: 0; }
 .express-wide > .ranking { width: 330px; margin-left: 15px; }
 .express .trophies .glory, .ranking .glory { gap: 2px; }
 .express-foot { padding: 30px 0 14px; font-size: 10px; text-align: center; }
+.mini-map { width: 88px; height: 70px; background: #1a1612; }
+.express-cup a { max-width: 118px; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.mini-map path { fill: none; stroke: #fcf89c; stroke-width: 1.5; filter: drop-shadow(0 0 2px #fcf89c); }
+.old-edition { padding: 6px 20px 0; }
+.old-editions { columns: 2; margin: 6px 0; padding-left: 18px; } .old-editions li { padding: 2px 0; } .old-editions li::first-letter { text-transform: uppercase; }
+.past-cups { width: 100%; margin-top: 4px; border-collapse: collapse; font-size: 12px; text-align: left; } .past-cups :is(th, td) { padding: 3px 6px; border-bottom: 1px solid #423d3566; }
+.express-race { padding: 10px 20px; color: #2c2118; } .express-race h2 { height: auto; }
+/* Classements, aux mesures de la page d'origine. */
+.scores-page { padding: 8px 0 20px; }
+.scores-page > :is(h2, p) { margin: 0 20px 8px; }
+.score-form { display: flex; justify-content: space-between; gap: 10px; margin: 0 14px 0 20px; padding: 2px 6px; border: solid #423d35; border-width: 0 3px; background: #423d35; color: #e6cfb8; font-size: 12px; }
+.score-form :is(input, select) { width: auto; max-width: 190px; height: 20px; min-height: 0; padding: 0 4px; font-size: 12px; } .score-form input { width: 130px; }
+.score-tabs { display: grid; grid-template-columns: 150px minmax(0, 510px); margin: 10px 14px 0 20px; }
+.score-tabs button { border: 0; border-radius: 0; background: #423d35; color: #e6cfb8; font: inherit; text-align: left; text-shadow: none; box-shadow: none; }
+.score-tabs button:is([aria-pressed="true"], :hover:enabled) { background: #eed998; color: #423d35; }
+.periods { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; padding-right: 10px; } .periods button { padding: 3px 10px 2px; }
+.groups { display: grid; gap: 5px; align-content: start; padding: 5px 0 0 20px; } .groups button { padding: 1px 1px 2px 10px; border-radius: 6px 0 0 6px; }
+.score-table { min-height: 140px; border: 3px solid #423d35; background: #423d35; color: #e6cfb8; } .score-table > p { padding: 10px; }
+.score-table table { width: 100%; border-collapse: collapse; }
+.score-table th { padding: 2px 6px; background: #eed998; color: #423d35; font-size: 13px; text-align: left; border-bottom: 3px solid #423d35; }
+.score-table td { padding: 3px 6px; } .score-table tbody tr { background: #211b1a; } .score-table tbody tr:nth-child(odd) { background: #302826; } .score-table tbody tr:hover { background: #4d403d; } .score-table tbody .mine { background: #3e5762; }
+.score-table :is(th, td):first-child { width: 58px; text-align: right; } .score-table :is(th, td):nth-child(n + 3) { text-align: right; }
+.score-table .score-digits { display: inline-block; }
+.score-pager { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 4px; } .score-pager button { min-height: 0; padding: 0 8px 2px; font-size: 18px; } .score-pager button:disabled { opacity: .4; } .score-pager span { padding: 0 10px; }
 .back-to-game { display: block; width: 217px; height: 22px; margin: 14px auto; padding-left: 36px; background: url("/skin/button_back2map.gif") no-repeat; color: var(--night); font-size: 12px; line-height: 21px; font-weight: 700; text-decoration: none; }
 .back-to-game:hover { color: #5c2a0a; }
 
@@ -791,7 +819,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .plate-school img { vertical-align: middle; }
 .plate-words { top: 51px; left: 245px; width: 240px; height: 35px; color: #b3ae98; font-size: 10px; line-height: 11px; overflow: hidden; overflow-wrap: anywhere; }
 .plate-words .link { font-size: inherit; }
-.plate-write { top: 8px; right: 12px; width: 170px; font-size: 12px; line-height: 14px; text-align: right; } .plate-write a { color: #4a1c08; }
+.plate-write { top: 8px; right: 12px; width: 170px; font-size: 12px; line-height: 14px; text-align: right; } .plate-write :is(a, button) { min-height: 0; padding: 0; color: #4a1c08; font-size: inherit; line-height: inherit; }
 .plate-reputations { top: 107px; left: 505px; display: grid; gap: 3px; }
 .tubes { top: 118px; left: 10px; width: 455px; height: 221px; margin: 0; padding: 0; list-style: none; }
 .tubes li { position: absolute; top: 0; width: 42px; height: 221px; }
@@ -885,6 +913,8 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .express-page, .express-wide { padding: 0 8px; }
   .express article { padding: 0; } .express h2 { height: auto; white-space: normal; }
   .express .trophies, .rankings { padding: 0; } .express-wide > .ranking { width: auto; margin: 0; }
+  .score-form { flex-direction: column; margin: 0 8px; padding: 6px; } .score-tabs { grid-template-columns: minmax(0, 1fr); margin: 10px 8px 0; } .groups { grid-auto-flow: column; justify-content: start; padding: 0; } .groups button { padding: 3px 8px; border-radius: 6px 6px 0 0; }
+  .score-table :is(th, td):last-child { display: none; } .old-editions { columns: 1; }
   .express-cup { display: none; } .edition { right: 10px; }
   .express-head { height: auto; padding-top: 124px; margin-bottom: 14px; }
   .express-head nav { position: static; padding: 8px; background: #423d35; line-height: 24px; }
@@ -916,7 +946,7 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .user-plate > * { position: relative; inset: auto; width: auto; height: auto; text-align: left; }
   .user-plate > :not(.plate-level, h1) { grid-column: 1 / -1; }
   .plate-words, .plate-class { font-size: 13px; line-height: 16px; }
-  .plate-write { font-size: 14px; } .plate-write a { color: #ff8a4f; }
+  .plate-write { font-size: 14px; } .plate-write :is(a, button) { color: #ff8a4f; }
   .tubes { zoom: .78; width: 460px; height: 278px; background: url("/skin/userInfo_bg.gif") -8px -111px no-repeat; }
   .tubes li { top: 7px; margin-left: 2px; }
   .plate-reputations { grid-template-columns: repeat(auto-fill, 187px); justify-content: center; gap: 6px; padding: 10px 6px; border-radius: 8px; background: #a88d72; }

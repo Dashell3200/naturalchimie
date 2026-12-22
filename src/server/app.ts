@@ -21,6 +21,7 @@ import { registerMerchants } from "./merchants.ts";
 import { registerMessages } from "./messages.ts";
 import { registerModeration } from "./moderation.ts";
 import { registerNews } from "./news.ts";
+import { registerRankings } from "./rankings.ts";
 import { registerPlays } from "./plays.ts";
 import { registerPress } from "./press.ts";
 import { registerQuests } from "./quests.ts";
@@ -70,6 +71,7 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerClasses(app, asPlayer);
   registerClassRace(app, asPlayer);
   registerNews(app, asPlayer);
+  registerRankings(app, asPlayer);
   registerMessages(app, asPlayer);
   registerForum(app, asPlayer);
   registerPress(app, asPlayer);

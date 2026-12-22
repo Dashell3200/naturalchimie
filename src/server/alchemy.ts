@@ -113,6 +113,8 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
     if (rankOf(points).level > rankOf(points - 1).level) {
       const { category, rank } = rankList([{ category: recipe.category, points }]).find((r) => r.id === recipe.category)!;
       rankUp = { category, rank };
+      // Chouettex viendra l'annoncer au nom de la Guilde.
+      await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'nrank') ON CONFLICT DO NOTHING", [userId]);
     }
   }
   return { success: true, recipe: recipe.name, recipeId: recipe.id, category: recipe.category, wasKnown: lent.includes(recipe.id) || (mine.get(recipe.id)?.known ?? false), confiscated, result: { type: recipe.result.type, ...result, detail: detailOf(recipe.result) }, rankPoint, rankUp, forQuest: step !== null, saved };
