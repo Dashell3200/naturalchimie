@@ -43,6 +43,8 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `src/server` : API, comptes, sessions et parties.
 - `src/client` : interface React et affichage PixiJS.
 - `src/data` : éléments, objets, lieux, recettes et marchands convertis depuis l'archive par `npm run convert -- <Naturalchimie2/data>`.
+- `public/objects`, `public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
+- `public/scenes` : décors reconstitués depuis des captures du jeu du même dépôt. Ce que le personnage cachait est flou.
 - `public/skin` : images de l'habillage du site d'origine.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
 
@@ -72,4 +74,5 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - Le Troc Trotteur, le journal, la coupe, le coiffeur et les événements de Noël manquent.
 - L'aurificateur est affiché en boutique, mais pas en vente : son effet n'existe pas encore.
 - Les changements d'apparence, les smileys et les couleurs de forum sont enregistrés, mais pas encore visibles.
-- Les icônes des objets (`public/objects`) sont des dessins refaits pour ce remake , sauf trois. Les originaux, retrouvés par Eternaltwin, restent à intégrer.
+- Quatre personnages de l'école Shang-Kah n'ont pas de dessin : leur fichier manque.
+- Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.

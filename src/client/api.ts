@@ -117,6 +117,8 @@ export type Shop = {
   id: string;
   name: string;
   intro: string;
+  place: string;
+  face: string | null;
   tokens: number;
   gold: number;
   products: Product[];

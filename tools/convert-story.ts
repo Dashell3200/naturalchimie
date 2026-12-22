@@ -182,6 +182,7 @@ export function convertStory(source: string, known: Known) {
         return [p.id, {
           text: clean(text),
           narration: p.off !== undefined || p.frame === "hide" || undefined,
+          frame: p.frame === "hide" ? undefined : p.frame,
           next: next.length ? next : undefined,
           failed: FAILED_ENDINGS.has(`${id}:${p.id}`) || undefined,
           quests: p.quest,

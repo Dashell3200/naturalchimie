@@ -2,7 +2,7 @@
 import type { FastifyInstance } from "fastify";
 import { isTrue, type Facts } from "./conditions.ts";
 import type { Tx } from "./db.ts";
-import { dialogById, dialogs, type Dialog } from "./dialogData.ts";
+import { dialogById, dialogs, faceOf, type Dialog } from "./dialogData.ts";
 import { canVisitSchools, joinSchool } from "./enrolment.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
@@ -52,6 +52,8 @@ export type DialogView = {
   person: string;
   text: string;
   narration: boolean;
+  /** Dessin de celui qui parle. */
+  face: string | null;
   choices: Choice[];
   /** Page à ouvrir ensuite : jouer, quête ou profil. */
   go: string | null;
@@ -114,6 +116,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     person: dialog.person ?? dialog.name,
     text: phase?.text.replaceAll("::user::", facts.username) ?? "",
     narration: phase?.narration ?? false,
+    face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
     go: phase?.go && ["play", "quest", "profile"].includes(phase.go) ? phase.go : null,
     items,

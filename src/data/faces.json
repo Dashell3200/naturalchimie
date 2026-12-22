@@ -1,0 +1,257 @@
+{
+ "apeliot": {
+  "1": "apeliot",
+  "angry": "apeliot-angry",
+  "angry1": "apeliot-angry1",
+  "angry2": "apeliot-angry2",
+  "happy": "apeliot-happy",
+  "happy1": "apeliot-happy1",
+  "happy2": "apeliot-happy2",
+  "normal": "apeliot",
+  "normal1": "apeliot-normal1",
+  "normal2": "apeliot-normal2"
+ },
+ "aplink": {
+  "1": "aplink",
+  "angry": "aplink-angry",
+  "bangry": "aplink-bangry",
+  "bhappy": "aplink-bhappy",
+  "bnormal": "aplink-bnormal",
+  "happy": "aplink-happy"
+ },
+ "apmajor": {
+  "1": "apmajor",
+  "angry": "apmajor-angry",
+  "happy": "apmajor-happy",
+  "normal": "apmajor"
+ },
+ "approf": {
+  "1": "approf",
+  "angry": "approf-angry",
+  "happy": "approf-happy",
+  "normal": "approf"
+ },
+ "apsellfbg": {
+  "1": "apsellfbg",
+  "angry": "apsellfbg-angry",
+  "happy": "apsellfbg-happy",
+  "sellfbg": "apsellfbg"
+ },
+ "apshop": {
+  "1": "apshop"
+ },
+ "apsnow": {
+  "1": "apsnow",
+  "normal": "apsnow"
+ },
+ "cadkeeper2": {
+  "1": "cadkeeper2",
+  "angry": "cadkeeper2-angry"
+ },
+ "cadkeeper3": {
+  "1": "cadkeeper3",
+  "angry": "cadkeeper3-angry",
+  "happy": "cadkeeper3-happy",
+  "normal": "cadkeeper3-happy"
+ },
+ "gmbhv": {
+  "1": "gmbhv",
+  "angry": "gmbhv-angry",
+  "bnormal": "gmbhv-bnormal",
+  "happy": "gmbhv-happy",
+  "normal": "gmbhv"
+ },
+ "gmchoc": {
+  "1": "gmchoc",
+  "angry": "gmchoc-angry",
+  "happy": "gmchoc-happy",
+  "normal": "gmchoc"
+ },
+ "gmexterm": {
+  "1": "gmexterm",
+  "angry": "gmexterm-angry",
+  "bangry": "gmexterm",
+  "bhappy": "gmexterm-bhappy",
+  "bnormal": "gmexterm",
+  "happy": "gmexterm-happy"
+ },
+ "gmjard": {
+  "1": "gmjard",
+  "angry": "gmjard-angry",
+  "happy": "gmjard-happy",
+  "normal": "gmjard"
+ },
+ "gmpriscille": {
+  "closeup1": "gmpriscille-closeup1",
+  "closeup2": "gmpriscille-closeup2",
+  "closeup3": "gmpriscille-closeup3"
+ },
+ "gmprof": {
+  "1": "gmprof",
+  "angry": "gmprof-angry",
+  "happy": "gmprof-happy",
+  "normal": "gmprof"
+ },
+ "gualtus": {
+  "1": "gualtus",
+  "angry": "gualtus-angry",
+  "happy": "gualtus-happy",
+  "normal": "gualtus"
+ },
+ "gubafaa": {
+  "1": "gubafaa",
+  "angry": "gubafaa-angry",
+  "happy": "gubafaa-happy",
+  "normal": "gubafaa"
+ },
+ "gubafab": {
+  "1": "gubafab",
+  "angry": "gubafab-angry",
+  "happy": "gubafab-happy",
+  "normal": "gubafab"
+ },
+ "gubiactol": {
+  "1": "gubiactol",
+  "angry": "gubiactol-angry",
+  "happy": "gubiactol-happy",
+  "normal": "gubiactol"
+ },
+ "guchx": {
+  "1": "guchx",
+  "normal": "guchx",
+  "start": "guchx"
+ },
+ "guchxemp": {
+  "1": "guchxemp",
+  "angry": "guchxemp-angry",
+  "happy": "guchxemp-happy"
+ },
+ "gucourgea": {
+  "1": "gucourgea",
+  "angry": "gucourgea-angry",
+  "happy": "gucourgea-happy",
+  "normal": "gucourgea"
+ },
+ "gudkeeper": {
+  "1": "gudkeeper",
+  "angry": "gudkeeper-angry",
+  "happy": "gudkeeper-happy",
+  "normal": "gudkeeper"
+ },
+ "gujoura": {
+  "1": "gujoura",
+  "gastro": "gujoura-gastro",
+  "normal": "gujoura"
+ },
+ "gumite": {
+  "1": "gumite",
+  "angry": "gumite-angry",
+  "happy": "gumite-happy",
+  "normal": "gumite"
+ },
+ "guoporg": {
+  "1": "guoporg",
+  "angry": "guoporg-angry",
+  "happy": "guoporg-happy",
+  "normal": "guoporg"
+ },
+ "gurabbit": {
+  "1": "gurabbit",
+  "angry": "gurabbit-angry",
+  "crazy1": "gurabbit-crazy1",
+  "happy": "gurabbit-angry",
+  "normal": "gurabbit",
+  "sad": "gurabbit-angry"
+ },
+ "gurat": {
+  "1": "gurat",
+  "angry": "gurat",
+  "normal": "gurat"
+ },
+ "gusellagora": {
+  "1": "gusellagora",
+  "happy": "gusellagora-happy"
+ },
+ "jzarcheo": {
+  "1": "jzarcheo",
+  "angry": "jzarcheo-angry",
+  "happy": "jzarcheo-angry",
+  "normal": "jzarcheo"
+ },
+ "jzborgne": {
+  "1": "jzborgne",
+  "angry": "jzborgne-angry",
+  "happy": "jzborgne-happy",
+  "normal": "jzborgne-angry",
+  "normal2": "jzborgne-normal2",
+  "normal3": "jzborgne-happy",
+  "normal4": "jzborgne-angry",
+  "normal5": "jzborgne-normal5"
+ },
+ "jzlesee": {
+  "1": "jzlesee",
+  "angry": "jzlesee",
+  "normal": "jzlesee"
+ },
+ "jzmonster": {
+  "1": "jzmonster",
+  "angry": "jzmonster-angry",
+  "happy": "jzmonster-happy",
+  "normal": "jzmonster"
+ },
+ "jzmysta": {
+  "1": "jzmysta"
+ },
+ "jzpouma": {
+  "1": "jzpouma",
+  "angry": "jzpouma-angry",
+  "happy": "jzpouma-happy"
+ },
+ "jzpoumb": {
+  "1": "jzpoumb",
+  "angry": "jzpoumb-angry",
+  "happy": "jzpoumb-happy"
+ },
+ "jzprof": {
+  "1": "jzprof",
+  "angry": "jzprof-angry",
+  "angy": "jzprof-angry",
+  "back": "jzprof-back",
+  "happy": "jzprof-happy",
+  "normal": "jzprof"
+ },
+ "jzpromo": {
+  "1": "jzpromo",
+  "angry": "jzpromo-angry",
+  "happy": "jzpromo-happy",
+  "normal": "jzpromo"
+ },
+ "jzrhesus": {
+  "1": "jzrhesus",
+  "angry": "jzrhesus-angry",
+  "happy": "jzrhesus-happy"
+ },
+ "jzylas": {
+  "1": "jzylas",
+  "angry": "jzylas-angry",
+  "happy": "jzylas",
+  "normal": "jzylas"
+ },
+ "jzylasse": {
+  "1": "jzylasse",
+  "angry": "jzylasse-angry",
+  "angry2": "jzylasse-angry2",
+  "happu2": "jzylasse-happu2",
+  "happy": "jzylasse-happy",
+  "happy2": "jzylasse-happu2",
+  "normal": "jzylasse",
+  "normal2": "jzylasse-normal2"
+ },
+ "skprofa": {
+  "1": "skprofa",
+  "angry": "skprofa-angry",
+  "disp": "skprofa",
+  "happy": "skprofa-happy",
+  "normal": "skprofa"
+ }
+}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, messageOf, useApi, type Product, type Shop } from "../api.ts";
 import { formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
+import { Stage } from "../Stage.tsx";
 
 const priceOf = (tokens: number, gold: number) =>
   [tokens && plural(tokens, "pyram"), gold && plural(gold, "kubor")].filter(Boolean).join(" et ") || "Gratuit";
@@ -34,7 +35,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
     <section className="page wide">
       <p><Link href="/royaume">Retour au royaume</Link></p>
       <h1>{shop.name}</h1>
-      <p>{shop.intro}</p>
+      <Stage place={shop.place} face={shop.face}><p>{shop.intro}</p></Stage>
       <div className="receipt" role="status">
         <strong>{plural(shop.tokens, "pyram")}, {plural(shop.gold, "kubor")}</strong> {message}
       </div>

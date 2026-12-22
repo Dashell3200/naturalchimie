@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readFacts } from "./facts.ts";
 import type { Tx } from "./db.ts";
+import { faceOf } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
@@ -23,6 +24,8 @@ type RawMerchant = {
   id: string;
   name: string;
   intro: string;
+  /** Nom du dessin du marchand dans l'archive. */
+  look: string;
   place: string | null;
   condition: string | null;
   sell: { ratio: number; products: string };
@@ -66,7 +69,7 @@ function sellableItems(source: string): { item: string; lot: number }[] {
   });
 }
 
-const merchants = readData<RawMerchant[]>("merchants")
+export const merchants = readData<RawMerchant[]>("merchants")
   .filter((m) => !LATER.includes(m.id))
   .map((m) => ({
     ...m,
@@ -144,6 +147,9 @@ async function showShop(tx: Tx, player: Player, id: string) {
     id: merchant.id,
     name: merchant.name,
     intro: merchant.intro,
+    // Chouettex sert partout : on le reçoit là où l'on se trouve.
+    place: merchant.place ?? player.place_id,
+    face: faceOf(merchant.look),
     tokens,
     gold,
     products: products.map(({ product: p, ...state }) => ({
