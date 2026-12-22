@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Kingdom, MapPlace } from "../api.ts";
 
 const WIDTH = 1500;
-const HEIGHT = 860;
+const HEIGHT = 900;
 const NEAR_WIDTH = 500;
 const NEAR_HEIGHT = 340;
 const LETTER = 9; // largeur moyenne d'une lettre du nom d'un lieu
@@ -18,7 +18,7 @@ function labelPosition(place: MapPlace, all: MapPlace[], size: number): [number,
   return options.reduce((best, option) => (hidden(option) < hidden(best) ? option : best));
 }
 
-/** Carte dessinée d'après les positions de l'archive : on touche un lieu voisin pour s'y rendre. */
+/** Carte peinte et positions d'origine : on touche un lieu voisin pour s'y rendre. */
 export function KingdomMap({ kingdom, busy, onMove }: { kingdom: Kingdom; busy: boolean; onMove: (to: string) => void }) {
   const [whole, setWhole] = useState(false);
   const byId = new Map(kingdom.map.map((p) => [p.id, p]));
@@ -35,6 +35,8 @@ export function KingdomMap({ kingdom, busy, onMove }: { kingdom: Kingdom; busy: 
     }),
   );
   const size = whole ? 2 : 1;
+  const { quest } = kingdom;
+  const targets = new Set(quest ? (quest.end ? [quest.end.place?.id] : quest.goals.filter((g) => !g.done).map((g) => g.place?.id)) : []);
 
   const node = (p: MapPlace) => {
     const move = kingdom.moves.find((m) => m.id === p.id);
@@ -47,10 +49,11 @@ export function KingdomMap({ kingdom, busy, onMove }: { kingdom: Kingdom; busy: 
         className={`place school-${p.school}${p.closed ? " closed" : ""}${current ? " current" : ""}${move ? " near" : ""}`}
         onClick={canGo ? () => onMove(p.id) : undefined}
       >
-        <title>{p.name}{p.closed ? " (fermé pour vous)" : ""}</title>
+        <title>{p.name}{p.closed ? " (fermé pour vous)" : ""}{targets.has(p.id) ? " (votre quête)" : ""}</title>
         {move && <circle className="touch" r={26} />}
         {current && <circle className="halo" r={16 * size} />}
         <circle className="dot" r={(current || move ? 9 : 6) * size} />
+        {targets.has(p.id) && <path className="target" transform={`translate(0 ${-14 * size}) scale(${size})`} d="M0 0 L-8 -14 A9.5 9.5 0 1 1 8 -14 Z" />}
       </g>
     );
   };
@@ -59,10 +62,12 @@ export function KingdomMap({ kingdom, busy, onMove }: { kingdom: Kingdom; busy: 
     <div className="map">
       {/* La liste des chemins, juste à côté, donne les mêmes déplacements au clavier. */}
       <svg viewBox={view} role="img" aria-label={`Carte du royaume. Vous êtes ici : ${here.name}`}>
+        <image href="/skin/map.jpg" width="1500" height="900" />
         {links.map(([a, b]) => (
           <line key={`${a.id} ${b.id}`} x1={a.position[0]} y1={a.position[1]} x2={b.position[0]} y2={b.position[1]} strokeWidth={2 * size} />
         ))}
-        {kingdom.map.filter((p) => p !== here).map(node)}
+        {kingdom.map.filter((p) => p !== here && !targets.has(p.id)).map(node)}
+        {kingdom.map.filter((p) => p !== here && targets.has(p.id)).map(node)}
         {node(here)}
         {(whole ? [here] : kingdom.map.filter((p) => p === here || kingdom.moves.some((m) => m.id === p.id))).map((p) => {
           const [labelX, labelY] = labelPosition(p, kingdom.map, size);

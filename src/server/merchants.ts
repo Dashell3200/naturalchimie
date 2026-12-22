@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import { explain, isTrue, parseCondition, readFacts, type Condition, type Facts } from "./conditions.ts";
+import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
+import { readFacts } from "./facts.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName, readData } from "./items.ts";
@@ -42,12 +43,12 @@ const SPECIALS: Record<string, { name: string; description: string; category?: s
 const MAX_POCKETS = 4;
 /** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
+/** Article affiché mais pas encore en vente : son effet dépend de l'aurification. */
+const NO_EFFECT_YET = new Set(["apa"]);
 /** Le journal attend son étape. */
-/** Articles affichés mais pas encore en vente : leur effet dépend de l'aurification ou du forum. */
-const NO_EFFECT_YET = new Set(["apa", "chxpin"]);
 const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
-/** Le troc change de lieu chaque jour, et la boutique des Courgesprits dépend d'une fête : ils attendent leur étape. */
-const LATER = ["troc", "halom"];
+/** Le troc change de lieu chaque jour : il attend son étape. */
+const LATER = ["troc"];
 
 const belongingInfo = new Map(
   [...readData<{ id: string; name: string; description: string }[]>("collections"), ...readData<{ id: string; name: string; description: string }[]>("teleporters")].map((b) => [b.id, b]),

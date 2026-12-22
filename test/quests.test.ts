@@ -1,0 +1,324 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Game, maxCol } from "../src/engine/game.ts";
+import type { Goal } from "../src/engine/goals.ts";
+import { transaction } from "../src/server/db.ts";
+import { dialogById, giverPlace, goalPlace } from "../src/server/dialogData.ts";
+import { isQuestObject } from "../src/server/items.ts";
+import { openPlaces } from "../src/server/places.ts";
+import { HOMEMADE } from "../src/server/progress.ts";
+import { recordPlay } from "../src/server/quests.ts";
+import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../src/server/questSteps.ts";
+import { occupied } from "../src/engine/grid.ts";
+import { encodeDrop, replay } from "../src/engine/replay.ts";
+import { recipeById, recipes } from "../src/server/recipes.ts";
+import { changeReputation, SCHOOLS } from "../src/server/schools.ts";
+import type { Quantities } from "../src/server/wallet.ts";
+import { db, expectBalancedLedger, give, newPlayer, player, put, restart, type Call } from "./server.ts";
+
+const ok = async (call: Call, url: string, payload?: object) => {
+  const { status, body } = await call("POST", url, payload);
+  if (status >= 300) throw new Error(`${url} ${JSON.stringify(payload)} : ${status} ${body?.error}`);
+  return body;
+};
+
+/** Le test va plus vite que la limite de requêtes : une application neuve la remet à zéro. */
+const unlimited = (call: Call): Call => async (...args) => {
+  const reply = await call(...args);
+  if (reply.status !== 429) return reply;
+  await restart();
+  return call(...args);
+};
+
+/** Réponses déjà essayées. `blowUp` change le choix définitif de la quête « skatg », qui ouvre deux suites différentes. */
+type Tried = { times: Map<string, number>; blowUp: boolean };
+
+/** Répond au personnage en essayant d'abord les réponses jamais choisies. */
+async function talk(call: Call, dialog: string, { times, blowUp }: Tried) {
+  const last = blowUp && dialog === "skatga";
+  let reply = await ok(call, "/api/talk", { dialog });
+  while (reply.view?.choices.length) {
+    const { choices, text } = reply.view;
+    const key = (id: string) => `${reply.view.dialog}/${text}/${id}`;
+    const count = (id: string) => times.get(key(id)) ?? 0;
+    const choice = choices.reduce((a: any, b: any) => (count(b.id) < count(a.id) || (last && count(b.id) === count(a.id)) ? b : a));
+    times.set(key(choice.id), count(choice.id) + 1);
+    reply = await ok(call, "/api/talk/answer", { choice: choice.id });
+  }
+  return reply;
+}
+
+const kingdom = async (call: Call) => {
+  const { status, body } = await call("GET", "/api/kingdom");
+  if (status !== 200) throw new Error(`royaume : ${status} ${body?.error}`);
+  return body;
+};
+const current = async () => (await db.query<{ quest: string; progress: Progress }>("SELECT quest, progress FROM player_quests WHERE user_id = 1 AND current")).rows[0];
+const isDone = async (quest: string) => (await db.query("SELECT 1 FROM quests_done WHERE user_id = 1 AND quest = $1", [quest])).rowCount === 1;
+
+const elementOf = (id: string) => Number(/^Elt\((\d+)\)$/.exec(id)?.[1]);
+/** Lieu où au moins un élément demandé peut être créé, ou tous s'ils vont ensemble. */
+function creatingPlace(goal: QuestGoal & { type: "create" }, made: Quantities = {}) {
+  const wanted = Object.keys(goal.items).filter((id) => (made[id] ?? 0) < goal.items[id]).map(elementOf);
+  const available = (chain: number[]) => (e: number) => e < 8 || chain.includes(e);
+  const place = openPlaces.find(({ game: { chain } }) => (goal.together ? wanted.every(available(chain)) : wanted.some(available(chain))));
+  if (!place) throw new Error(`aucun lieu ne permet de créer ${wanted}`);
+  return place.id;
+}
+
+/** État de fin de partie qui remplit l'objectif, sans jouer tous les coups. */
+function winningState(config: any, seed: string, goal: Goal) {
+  const { state } = new Game(config, seed);
+  switch (goal.type) {
+    case "score": state.score = goal.score; break;
+    case "chain": state.best = goal.index + 1; break;
+    case "collect": state.rewards = { ...goal.items }; break;
+    case "create": {
+      const cells = Object.entries(goal.items).flatMap(([id, n]) => (config.chain.includes(elementOf(id)) ? Array(n).fill(config.chain.indexOf(elementOf(id))) : []));
+      if (!cells.length || cells.length > 42) throw new Error(`objectif impossible : ${JSON.stringify(goal)}`);
+      cells.forEach((cell, i) => { state.grid[Math.floor(i / 7) % state.grid.length][i % 7] = cell; });
+    }
+  }
+  return state;
+}
+
+async function brewRecipe(call: Call, id: string, progress: Progress) {
+  const recipe = recipeById.get(id)!;
+  await put({ place_id: "gucaul" });
+  const needs = Object.fromEntries(recipe.needs.map((n) => [n.item, n.quantity]));
+  const bought = Object.fromEntries(Object.entries(needs).filter(([item]) => !progress.bag[item]));
+  if (Object.keys(bought).some((item) => isQuestObject(item) && !HOMEMADE.includes(item))) throw new Error(`${id} : objet de quête introuvable, ${JSON.stringify(bought)}`);
+  await give(bought);
+  const outcome = await ok(call, "/api/cauldron", { ingredients: needs });
+  expect(outcome).toMatchObject({ success: true, recipeId: id, forQuest: true });
+}
+const learn = (recipe: string) =>
+  db.query("INSERT INTO player_recipes (user_id, recipe, known) VALUES (1, $1, true) ON CONFLICT (user_id, recipe) DO UPDATE SET known = true", [recipe]);
+
+async function doGoal(call: Call, quest: string, index: number, goal: QuestGoal, progress: Progress, tried: Tried) {
+  if (isPlayGoal(goal)) {
+    const place = goal.place ?? (quest === "first" ? "grenie" : goal.type === "create" ? creatingPlace(goal, progress.counts[index]) : "agoraa");
+    if (!openPlaces.some((p) => p.id === place)) throw new Error(`${quest} : lieu fermé ${place}`);
+    await put({ place_id: place });
+    await give({ tokens: 1 });
+    const play = await ok(call, "/api/plays");
+    expect(play.config.goal?.type).toBe(goal.type);
+    await transaction(db, (tx) => recordPlay(tx, 1, quest, index, winningState(play.config, play.seed, play.config.goal)));
+    await ok(call, `/api/plays/${play.id}/abandon`);
+    return;
+  }
+  switch (goal.type) {
+    case "talk":
+      await put({ place_id: goalPlace(goal)! });
+      if (goal.dialog === "poumjc") await call("POST", "/api/shops/chx/buy", { product: "chxpin", quantity: 1 });
+      for (const phase of Object.values(dialogById.get(goal.dialog)!.phases)) await give(phase.take ?? {});
+      await talk(call, goal.dialog, tried);
+      return;
+    case "effect": // obtenu en parlant à quelqu'un d'autre : voir « explore »
+      return explore(call, tried);
+    case "cauldron":
+      if (!goal.lent) await learn(goal.recipe);
+      return brewRecipe(call, goal.recipe, progress);
+    case "transmute": {
+      const wanted = Object.keys(goal.items);
+      const recipe = recipes.find((r) => r.result.type === "add" && wanted.includes(r.result.item) && !r.needs.some((n) => n.item.startsWith("QuestObj(")))!;
+      await learn(recipe.id);
+      return brewRecipe(call, recipe.id, progress);
+    }
+    case "use":
+      await give({ ...goal.items, gold: goal.gold ?? 0 });
+    // eslint-disable-next-line no-fallthrough
+    case "message":
+      if (goal.place) await put({ place_id: goal.place });
+      await ok(call, "/api/quests/act", { quest, goal: index });
+  }
+}
+
+async function finish(call: Call, quest: string, tried: Tried) {
+  let stuck = 0;
+  for (let steps = 0; !(await isDone(quest)); steps++) {
+    await call("GET", "/api/quests");
+    const active = await current();
+    if (!active) continue;
+    const { goals, end } = active.progress.story ?? questById.get(quest)!;
+    const [index] = openGoals(goals, active.progress.done);
+    if (index === undefined) {
+      await put({ place_id: end.place ?? giverPlace(questById.get(quest)!.from) });
+      if (!end.auto) await ok(call, "/api/quests/finish", { quest });
+      continue;
+    }
+    await doGoal(call, quest, index, goals[index], active.progress, tried);
+    const after = await current();
+    stuck = after && JSON.stringify(after.progress.done) === JSON.stringify(active.progress.done) ? stuck + 1 : 0;
+    if (stuck > 25 || steps > 200) throw new Error(`${quest} : bloquée à l'étape ${index} ${JSON.stringify(goals[index])}`);
+  }
+}
+
+/** Fait le tour du royaume et parle à tout le monde. */
+async function explore(call: Call, tried: Tried) {
+  for (const { id } of openPlaces) {
+    await put({ place_id: id });
+    for (const { id: dialog, forQuest } of (await kingdom(call)).people) {
+      if (!forQuest && (await kingdom(call)).people.some((p: any) => p.id === dialog)) await talk(call, dialog, tried);
+      await put({ place_id: id });
+    }
+  }
+}
+
+describe("quêtes", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("les 177 quêtes peuvent être terminées", { timeout: 600_000 }, async () => {
+    const finished = new Set<string>();
+    const errors = new Map<string, string>();
+    vi.stubEnv("SEASON", "halow");
+    for (const school of ["ap", "jz", "gm", "sk"]) {
+      await db.query("TRUNCATE users RESTART IDENTITY CASCADE");
+      const call = unlimited(await player());
+      const tried: Tried = { times: new Map(), blowUp: school === "jz" };
+      let explored = false;
+      await put({ school, grade: 15 });
+      await db.query("INSERT INTO recipe_ranks (user_id, category, points) SELECT 1, c, 300 FROM unnest(ARRAY['elem','morph','stupid','cloth','object']) AS c");
+      await give({ gold: 1_000_000 });
+      for (const s of Object.keys(SCHOOLS)) await transaction(db, (tx) => changeReputation(tx, 1, { [s]: 20_000 }, "test"));
+      for (let found = true; found; ) {
+        found = false;
+        for (const quest of quests) {
+          if (await isDone(quest.id) || errors.has(quest.id)) continue;
+          await put({ place_id: giverPlace(quest.from) });
+          if ((await call("POST", "/api/quests/accept", { quest: quest.id })).status !== 200) continue;
+          found = true;
+          try {
+            await finish(call, quest.id, tried);
+            finished.add(quest.id);
+          } catch (error) {
+            errors.set(quest.id, (error as Error).message);
+            await db.query("DELETE FROM player_quests; DELETE FROM conversations; DELETE FROM plays WHERE status = 'active'");
+          }
+        }
+        if (!found && !explored) {
+          found = explored = true;
+          await explore(call, tried);
+          await explore(call, tried);
+        }
+      }
+      await expectBalancedLedger();
+    }
+    // Le prologue a son propre test : il se joue une seule fois, avant d'avoir une école.
+    const prologue = ["first", "bours", "grim", "siflex", "schoo"];
+    const missing = quests.filter((q) => !finished.has(q.id) && !prologue.includes(q.id)).map((q) => q.id);
+    expect({ missing, errors: Object.fromEntries(errors) }).toEqual({ missing: [], errors: {} });
+  });
+
+  /** Joue le prologue comme un vrai joueur : lieux ouverts, kubors et recettes viennent tous de l'histoire. */
+  async function playPrologue(call: Call, tried: Tried) {
+    const story: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      for (const { id, auto, forQuest } of (await kingdom(call)).people) if (auto && !forQuest) await talk(call, id, tried);
+      const active = await current();
+      if (active && story.at(-1) !== active.quest) story.push(active.quest);
+      if (!active && (await isDone("grim")) && (await isDone("siflex")) && (await isDone("schoo"))) return story;
+      if (active) await finish(call, active.quest, tried);
+      else {
+        const next = ["bours", "grim", "siflex", "schoo"].find((q) => !story.includes(q))!;
+        await put({ place_id: "grenie" });
+        for (const { id, auto } of (await kingdom(call)).people) if (auto) await talk(call, id, tried);
+        const { status, body } = await call("POST", "/api/quests/accept", { quest: next });
+        if (status !== 200 && i > 50) throw new Error(`${next} : ${body.error}`);
+        if (status === 200 && next === "schoo") {
+          await put({ place_id: "grenie" });
+          for (let n = 0; n < 5 && (await kingdom(call)).quest.goals.length < 2; n++) await talk(call, "schooa", tried);
+          await put({ place_id: "agoraa" });
+          expect((await kingdom(call)).quest.goals.at(-1).title).toContain("portes ouvertes");
+          // Le téléporteur du dialogue mène au bureau de l'école choisie, où quelqu'un inscrit les nouveaux.
+          for (let n = 0; n < 60 && (await kingdom(call)).place.id !== "gmsch"; n++) {
+            await put({ place_id: "agoraa" });
+            await talk(call, "portesOuvertes", tried);
+          }
+          for (let n = 0; n < 4 && !(await isDone("schoo")); n++) {
+            if ((await kingdom(call)).people.some((p: any) => p.id === "schsubgm")) await talk(call, "schsubgm", tried);
+          }
+        }
+      }
+    }
+    throw new Error(`prologue bloqué : ${story}`);
+  }
+
+  it("commence par le prologue, jusqu'à l'inscription dans une école", async () => {
+    const call = unlimited(await newPlayer());
+    expect(await kingdom(call)).toMatchObject({ place: { id: "grenie" }, quest: { id: "first" }, people: [{ auto: true }, {}] });
+    const story = await playPrologue(call, { times: new Map(), blowUp: false });
+    expect(story[0]).toBe("first");
+    expect((await call("GET", "/api/players/altus")).body.school).toBe("Gemini");
+  });
+
+  const start = (quest: string, progress: Partial<Progress> = {}) =>
+    db.query("INSERT INTO player_quests (user_id, quest, current, progress) VALUES (1, $1, NOT EXISTS (SELECT 1 FROM player_quests WHERE current), $2)", [
+      quest, { done: [], bag: {}, counts: {}, scores: {}, heard: {}, ...progress },
+    ]);
+
+  it("s'arrête dès que l'objectif est atteint, et compte la partie une seule fois", async () => {
+    const call = await newPlayer();
+    await db.query("INSERT INTO belongings (user_id, item) VALUES (1, 'goplay')");
+    const play = await ok(call, "/api/plays");
+    expect(play.config).toMatchObject({ goal: { type: "create", items: { "Elt(5)": 1 } }, belt: [] });
+    expect((await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: "!" })).status).toBe(422);
+    // Tirage fixé, puis à chaque tour le coup qui rapporte le plus et laisse le moins de pièces.
+    const seed = "0".repeat(32);
+    await db.query("UPDATE plays SET seed = $1", [seed]);
+    let actions = "";
+    let game = replay(play.config, seed, actions);
+    while (!game.canStop && !game.state.over) {
+      const { current } = game.state;
+      const tries = [0, 1, 2, 3].flatMap((rotation) => Array.from({ length: maxCol(current, rotation) + 1 }, (_, col) => actions + encodeDrop({ rotation, col })));
+      const worth = (g: Game) => g.state.score - 40 * occupied(g.state.grid).length - (g.state.over ? 1e6 : 0);
+      [actions, game] = tries.map((all) => [all, replay(play.config, seed, all)] as const).reduce((x, y) => (worth(y[1]) > worth(x[1]) ? y : x));
+    }
+    expect(game.canStop).toBe(true);
+    const url = `/api/plays/${play.id}/actions`;
+    const answers = await Promise.all([1, 2].map(() => call("POST", url, { from: 0, actions: `${actions}!` })));
+    for (const { body } of answers) expect(body).toMatchObject({ status: "finished", questReport: { done: true, items: { "Elt(5)": 1 } } });
+    await kingdom(call);
+    expect(await isDone("first")).toBe(true);
+    await expectBalancedLedger();
+  });
+
+  it("met les quêtes en pause, en limite le nombre et permet d'abandonner", async () => {
+    const call = await player();
+    for (const quest of ["poumj", "mitec", "skatd"]) await start(quest);
+    expect((await call("GET", "/api/quests")).body.quests.map((q: any) => [q.id, q.current])).toEqual([["poumj", true], ["mitec", false], ["skatd", false]]);
+    expect((await ok(call, "/api/quests/follow", { quest: "mitec" })).quests[0].id).toBe("mitec");
+    await ok(call, "/api/quests/abandon", { quest: "mitec" });
+    expect((await current()).quest).toBe("poumj"); // la plus ancienne reprend
+    await start("schoo");
+    expect((await call("POST", "/api/quests/abandon", { quest: "schoo" })).status).toBe(409);
+    await start("bafaf");
+    await put({ place_id: giverPlace("altus") });
+    expect((await call("POST", "/api/quests/accept", { quest: "schoo" })).status).toBe(409);
+    expect((await call("POST", "/api/quests/finish", { quest: "poumj" })).status).toBe(409);
+    expect((await call("POST", "/api/quests/act", { quest: "poumj", goal: 2 })).status).toBe(409);
+  });
+
+  it("ne laisse pas perdre un objet de quête dans un mauvais mélange", async () => {
+    const call = await player();
+    await put({ place_id: "gucaul" });
+    const index = questById.get("lapc")!.goals.findIndex((g) => g.type === "cauldron" && g.recipe === "qcontc");
+    await start("lapc", { done: [...Array(index).keys()], bag: { "QuestObj(milk)": 5 } });
+    await give({ "Elt(0)": 1, "Elt(5)": 2, "Elt(10)": 8, "Elt(14)": 6, "Elt(18)": 6 });
+    expect((await call("POST", "/api/cauldron", { ingredients: { "Elt(0)": 1, "QuestObj(milk)": 1 } })).status).toBe(409);
+    expect((await current()).progress.bag).toEqual({ "QuestObj(milk)": 5 });
+    await brewRecipe(call, "qcontc", (await current()).progress);
+    expect((await current()).progress.bag).toEqual({ MentorHand: 20 }); // hors de l'inventaire
+    expect((await call("GET", "/api/inventory")).body.items.MentorHand).toBeUndefined();
+    await expectBalancedLedger();
+  });
+
+  it("ne donne qu'une fois les effets d'une réplique, et refuse les réponses inventées", async () => {
+    const call = await newPlayer();
+    expect((await call("POST", "/api/talk/answer", { choice: "enfa" })).status).toBe(409);
+    await ok(call, "/api/talk", { dialog: "begin0" });
+    expect((await call("POST", "/api/talk/answer", { choice: "super" })).status).toBe(409);
+    expect((await ok(call, "/api/talk/answer", { choice: "enfa" })).view.text).toContain("grenier");
+    await db.query("UPDATE players SET place_id = 'agoraa'");
+    expect((await call("POST", "/api/talk", { dialog: "begin0" })).status).toBe(409);
+  });
+});

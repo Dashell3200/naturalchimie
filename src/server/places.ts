@@ -1,5 +1,8 @@
 import type { GameConfig, PieceKind } from "../engine/game.ts";
-import { isTrue, parseCondition, type Facts } from "./conditions.ts";
+import type { Goal } from "../engine/goals.ts";
+import type { Placed } from "../engine/grid.ts";
+import type { Mode } from "../engine/modes.ts";
+import { isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readData } from "./items.ts";
 import type { School } from "./schools.ts";
 
@@ -28,6 +31,16 @@ export const places = readData<RawPlace[]>("places").map((p) => ({
 }));
 export type Place = (typeof places)[number];
 const byId = new Map(places.map((p) => [p.id, p]));
+
+/** Les portes ouvertes envoient les nouveaux depuis la Grande Place, sans fatigue. */
+export const OPEN_DAYS_PLACE = "agoraa";
+/** Lieux qu'on peut un jour atteindre à pied. L'archive en contient d'autres, restés fermés à tous. */
+export const openPlaces = (() => {
+  const reached = new Set([OPEN_DAYS_PLACE]);
+  const isClosedForever = (c: Condition | null) => c !== null && "test" in c && c.test === "disable";
+  for (const id of reached) for (const m of byId.get(id)!.moves) if (!isClosedForever(m.condition)) reached.add(m.to);
+  return places.filter((p) => reached.has(p.id));
+})();
 
 /** À augmenter à chaque changement de règle : une partie se rejoue avec la version qui l'a créée. */
 export const RULES_VERSION = 2;
@@ -67,10 +80,6 @@ export function closedReason(place: Place, facts: Facts): string | null {
   return place.closed.find((c) => c.text && isTrue(c.condition, facts))?.text ?? "Ce lieu est fermé.";
 }
 
-/** Dit pourquoi on ne peut pas jouer dans ce lieu, ou null si on peut. */
-export const playBlocker = (place: Place, facts: Facts) =>
-  closedReason(place, facts) ?? (place.game.mode === "dft" ? null : "Ce lieu a un mode de jeu spécial, qui n'est pas encore construit.");
-
 /** Éléments gagnés plus souvent dans ce lieu : « Elt(3):2 » double les chances de l'élément 3. */
 export const rewardFactors = (id: string): Record<string, number> =>
   Object.fromEntries((findPlace(id).game.weightFactors ?? "").split(";").filter(Boolean).map((f) => {
@@ -78,8 +87,40 @@ export const rewardFactors = (id: string): Record<string, number> =>
     return [f.slice(0, i), Number(f.slice(i + 1))];
   }));
 
-export function gameConfig(placeId: string, belt: string[]): GameConfig {
-  const { mode, chain, artefacts } = findPlace(placeId).game;
-  if (mode !== "dft") throw new Error(`mode non pris en charge : ${mode}`);
-  return { chain: [...COMMON_CHAIN, ...chain], weights: CHAIN_WEIGHTS, pieces: parsePieces(artefacts), belt };
+/** Changements apportés à une partie par une quête ou par une fête. */
+export type PlayChanges = {
+  pieces?: string;
+  /** `all` remplace toutes les pièces du lieu, `default` seulement les groupes d'éléments. Sinon, elles s'ajoutent. */
+  replaces?: "all" | "default";
+  belt?: boolean;
+  lentBelt?: string[];
+  grid?: Placed[];
+};
+
+function changedPieces(pieces: PieceKind[], { pieces: source, replaces }: PlayChanges): PieceKind[] {
+  if (!source) return pieces;
+  const added = parsePieces(source);
+  if (replaces === "all") return added;
+  return [...(replaces === "default" ? pieces.filter((p) => "object" in p) : pieces), ...added];
 }
+
+const MODES: Record<string, Mode | undefined> = { dft: undefined, ice: "ice", wind: "wind", dig: "dig", mission: "mission" };
+
+export function gameConfig(placeId: string, belt: string[], changes: PlayChanges[] = [], goal?: Goal): GameConfig {
+  const { mode, chain, artefacts } = findPlace(placeId).game;
+  const last = <K extends keyof PlayChanges>(key: K) => changes.findLast((c) => c[key] !== undefined)?.[key];
+  const lentBelt = last("lentBelt");
+  // Les champs absents le restent : une partie ordinaire garde la même configuration qu'avant.
+  return JSON.parse(JSON.stringify({
+    chain: [...COMMON_CHAIN, ...chain],
+    weights: CHAIN_WEIGHTS,
+    pieces: changes.reduce(changedPieces, parsePieces(artefacts)),
+    belt: lentBelt ?? belt,
+    lentBelt: lentBelt && true,
+    mode: MODES[mode],
+    grid: last("grid"),
+    goal,
+  }));
+}
+
+for (const p of places) if (!(p.game.mode in MODES)) throw new Error(`mode inconnu : ${p.game.mode}`);

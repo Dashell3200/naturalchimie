@@ -1,112 +1,12 @@
-import type { FastifyInstance } from "fastify";
-import pg from "pg";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { Game, maxCol } from "../src/engine/game.ts";
-import { encodeChoice, encodeDrop, encodeUse } from "../src/engine/replay.ts";
+import { describe, expect, it, vi } from "vitest";
 import { brew } from "../src/server/alchemy.ts";
-import { buildApp } from "../src/server/app.ts";
-import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
-import { places } from "../src/server/places.ts";
+import { transaction } from "../src/server/db.ts";
+import { openPlaces, places } from "../src/server/places.ts";
 import { matchRecipe, recipes, type Recipe } from "../src/server/recipes.ts";
 import { changeReputation } from "../src/server/schools.ts";
 import { openSurprise } from "../src/server/surprises.ts";
 import { change, lockPlayer, type Quantities } from "../src/server/wallet.ts";
-
-const adminUrl = process.env.TEST_DATABASE_URL;
-if (!adminUrl) throw new Error("TEST_DATABASE_URL est obligatoire pour les tests du serveur.");
-
-const dbName = `naturalchimie_test_${process.pid}`;
-const testUrl = Object.assign(new URL(adminUrl), { pathname: `/${dbName}` }).href;
-const origin = "http://localhost:3000";
-let db: Db;
-let app: FastifyInstance;
-
-async function admin(sql: string) {
-  const client = new pg.Client({ connectionString: adminUrl });
-  await client.connect();
-  await client.query(sql);
-  await client.end();
-}
-
-beforeAll(async () => {
-  await admin(`CREATE DATABASE ${dbName}`);
-  db = connect(testUrl);
-  await migrate(db);
-  await migrate(db); // une seconde migration ne doit rien faire
-});
-afterAll(async () => {
-  await db.end();
-  await admin(`DROP DATABASE ${dbName}`);
-});
-beforeEach(async () => {
-  await db.query("TRUNCATE users RESTART IDENTITY CASCADE");
-  await app?.close();
-  // Une application neuve remet aussi à zéro les limites de tentatives.
-  app = await restart();
-});
-const restart = () => buildApp(db, { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false });
-
-type Method = "GET" | "POST" | "DELETE";
-function client() {
-  let cookie = "";
-  return async (method: Method, url: string, payload?: object, headers = {}) => {
-    const response = await app.inject({ method, url, payload, headers: { origin, cookie, ...headers } });
-    const set = response.cookies[0];
-    if (set) cookie = `${set.name}=${set.value}`;
-    return { status: response.statusCode, body: response.body ? response.json() : null, cookie: set };
-  };
-}
-const password = "un mot de passe long";
-async function newPlayer(username = "Altus") {
-  const call = client();
-  const { status } = await call("POST", "/api/auth/register", { username, email: `${username}@example.org`, password });
-  expect(status).toBe(201);
-  return call;
-}
-
-const player = newPlayer;
-
-/** Joue une partie complète comme le ferait le navigateur. */
-function finishedGame(play: any, use = false) {
-  const game = new Game(play.config, play.seed);
-  let actions = "";
-  if (use) {
-    game.use(0);
-    actions += encodeUse(0);
-  }
-  for (let i = 0; !game.state.over; i++) {
-    const { choice, current } = game.state;
-    if (choice) {
-      game.choose(choice.options[0]);
-      actions += encodeChoice(choice.options[0]);
-      continue;
-    }
-    const rotation = current.length === 1 ? 0 : (i * 3) % 4;
-    const drop = { rotation, col: (i * 5) % (maxCol(current, rotation) + 1) };
-    game.drop(drop);
-    actions += encodeDrop(drop);
-  }
-  return { actions, score: game.state.score, level: game.state.level };
-}
-
-/** La somme du journal doit toujours redonner ce que possède le joueur. */
-async function expectBalancedLedger() {
-  const { rows } = await db.query(`
-    WITH owned AS (
-      SELECT user_id, item, quantity FROM inventory_items
-      UNION ALL SELECT user_id, 'gold', gold FROM players
-      UNION ALL SELECT user_id, 'tokens', tokens FROM players
-      UNION ALL SELECT user_id, 'xp', xp FROM players
-      UNION ALL SELECT user_id, 'reputation:' || school, points FROM reputations
-    ), logged AS (SELECT user_id, item, sum(delta) AS total FROM ledger GROUP BY user_id, item)
-    SELECT * FROM owned FULL JOIN logged USING (user_id, item) WHERE coalesce(quantity, 0) <> coalesce(total, 0)`);
-  expect(rows).toEqual([]);
-}
-const give = (items: Quantities) => transaction(db, (tx) => change(tx, 1, items, "test"));
-
-/** Place le joueur 1 où le test en a besoin. */
-const put = (values: { place_id?: string; school?: string; grade?: number; energy?: number }) =>
-  Promise.all(Object.entries(values).map(([column, value]) => db.query(`UPDATE players SET ${column} = $1 WHERE user_id = 1`, [value])));
+import { client, db, expectBalancedLedger, finishedGame, give, password, player as newPlayer, player, put, restart } from "./server.ts";
 
 describe("comptes", () => {
   it("inscrit, déconnecte et reconnecte un joueur", async () => {
@@ -574,17 +474,17 @@ describe("royaume", () => {
     expect((await call("GET", "/api/players/altus")).body).toMatchObject({ school: null, reputations: [{ id: "gu", points: 2, rankName: "Neutre" }, {}, {}, {}, {}] });
   });
 
-  it("refuse de jouer dans un lieu fermé ou dont le mode manque", async () => {
+  it("refuse de jouer dans un lieu fermé, puis applique son mode", async () => {
     const call = await player();
     await put({ place_id: "apcol" });
     expect((await call("POST", "/api/plays")).status).toBe(409);
     await reputation("ap", 5000);
-    expect((await call("POST", "/api/plays")).body.error).toContain("mode de jeu");
+    expect((await call("POST", "/api/plays")).body.config.mode).toBe("ice");
   });
 
-  it("joue dans tous les lieux au mode normal", async () => {
+  it("joue dans tous les lieux ouverts", async () => {
     const call = await player();
-    for (const { id, game } of places) {
+    for (const { id, game } of openPlaces) {
       await db.query("UPDATE players SET place_id = $1, tokens = 1, school = 'ap', grade = 15", [id]);
       const { status, body } = await call("POST", "/api/plays");
       if (status === 201) {
@@ -682,6 +582,7 @@ describe("boutiques", () => {
   });
 
   it("chaque boutique s'ouvre et chaque article non spécial peut être livré", async () => {
+    vi.stubEnv("SEASON", "halow"); // la boutique d'Halloween est fermée le reste de l'année
     const call = await player();
     await db.query("UPDATE players SET school = 'ap', grade = 15");
     for (const school of ["gu", "ap", "jz", "gm", "sk"]) await transaction(db, (tx) => changeReputation(tx, 1, { [school]: 20_000 }, "test"));
@@ -700,10 +601,11 @@ describe("boutiques", () => {
         }
         if (id === "chx") await db.query("DELETE FROM purchases");
       }
-      app = await restart();
+      await restart();
     }
     expect(sold).toBeGreaterThan(80);
     await expectBalancedLedger();
+    vi.unstubAllEnvs();
   });
 
   it("ouvre des caisses surprises sans jamais échouer", async () => {

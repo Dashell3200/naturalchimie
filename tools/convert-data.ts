@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { XMLParser } from "fast-xml-parser";
+import { convertStory } from "./convert-story.ts";
 
 const source = process.argv[2];
 if (!source) throw new Error("Indiquez le dossier Naturalchimie2/data de l'archive.");
@@ -67,7 +68,7 @@ const places = load("map.xml").map.place.map((p: Node) => {
     moves: (p.move ?? []).map((m: Node) => ({ to: m.to, cost: int(m.pa ?? "1"), condition: m.cond ?? null, visible: m.hidden ?? null })),
   };
 });
-const placeIds = new Set(places.map((p: Node) => p.id));
+const placeIds = new Set<string>(places.map((p: Node) => p.id));
 check(placeIds.size === places.length, "lieu en double");
 for (const p of places) for (const m of p.moves) check(placeIds.has(m.to), `chemin inconnu : ${p.id} vers ${m.to}`);
 
@@ -97,7 +98,7 @@ const objects = load("artefacts.xml").objects.o.flatMap((o: Node) => {
     description: base.description.replace("::element::", e.name),
   }));
 });
-const objectIds = new Set(objects.map((o: Node) => o.id));
+const objectIds = new Set<string>(objects.map((o: Node) => o.id));
 check(objectIds.size === objects.length, "objet en double");
 
 const recipes = load("recipes.xml").recipes.recipe.map((r: Node) => ({
@@ -127,11 +128,12 @@ for (const r of recipes) {
 }
 
 const collections = load("collection.xml").collection.o.map((o: Node) => ({ id: o.id, name: o.name, description: plain(o) }));
-const teleporters = load("effects.xml").effects.e
+const effects = load("effects.xml").effects.e;
+const teleporters = effects
   .filter((e: Node) => /^tp(gu|ap|jz|gm|sk)$/.test(e.id))
   .map((e: Node) => ({ id: e.id, name: e.name, description: plain(e) }));
 
-const recipeIds = new Set(recipes.map((r: Node) => r.id));
+const recipeIds = new Set<string>(recipes.map((r: Node) => r.id));
 const belongings = new Set([...collections, ...teleporters].map((c: Node) => c.id));
 const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
   const products = (m.obj ?? []).map((o: Node) => {
@@ -170,7 +172,15 @@ const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
   };
 });
 
-for (const [name, rows] of Object.entries({ elements, objects, places, regions, recipes, collections, teleporters, merchants })) {
+const { dailyTexts, seasons, people, quests, dialogs } = convertStory(source, {
+  items: objectIds,
+  places: placeIds,
+  recipes: recipeIds,
+  collections: new Set<string>(collections.map((c: Node) => c.id)),
+  effects: new Set<string>(effects.map((e: Node) => e.id)),
+});
+
+for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants })) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }

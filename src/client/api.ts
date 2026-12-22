@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameConfig } from "../engine/game.ts";
+import type { Goal } from "../engine/goals.ts";
+import type { DialogView } from "../server/dialogs.ts";
+import type { Notice, PlayReport, QuestView } from "../server/quests.ts";
+
+export type { DialogView, Notice, QuestView };
+export type QuestList = { quests: QuestView[]; done: number; total: number; max: number };
+export type Talk = { view: DialogView | null; quest: QuestView | null };
 
 export type Play = {
   id: number;
@@ -11,6 +18,8 @@ export type Play = {
   score: number | null;
   level: number | null;
   gains: { xp: number; gold: number; items: Quantities; reputation: Record<string, number> } | null;
+  /** Ce que la partie a apporté à la quête suivie. */
+  questReport: PlayReport | null;
 };
 export type Quantities = Record<string, number>;
 export type Me = {
@@ -29,9 +38,20 @@ export type Me = {
   /** Pourquoi on ne peut pas jouer ici, ou null. */
   playBlocked: string | null;
   beltAllowed: boolean;
+  /** Étape de la quête suivie qui se joue ici, ou null. */
+  questGoal: { title: string; goal: Goal } | null;
+  quest: { name: string; ready: boolean } | null;
+  energy: number;
+  maxEnergy: number;
   activePlay: Play | null;
 };
-export type Bag = { items: Quantities; belt: (string | null)[] };
+export type Bag = {
+  items: Quantities;
+  belt: (string | null)[];
+  /** Objets mis de côté pour la quête suivie, et ceux que sa recette peut consommer. */
+  quest: Quantities;
+  questIngredients: Quantities;
+};
 export type Rank = { id: string; category: string; level: number; rank: string; points: number; next: number | null };
 export type KnownRecipe = {
   id: string;
@@ -42,12 +62,14 @@ export type KnownRecipe = {
   needs: { item: string; quantity: number }[];
   uses: number;
   forbidden: boolean;
+  /** Prêtée le temps d'une étape de quête. */
+  lent: boolean;
   rankChance: number;
 };
 export type Grimoire = { total: number; cauldronHere: boolean; keeperAwayUntil: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
 export type CauldronOutcome =
   | { success: false }
-  | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null };
+  | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };
 export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null };
 export type MapPlace = { id: string; name: string; school: string; position: [number, number]; links: string[]; closed: boolean };
 export type Kingdom = {
@@ -71,6 +93,8 @@ export type Kingdom = {
   shops: { id: string; name: string; closed: string | null }[];
   enrolments: { id: string; name: string; blocked: string | null }[];
   leaving: { school: string; cost: number } | null;
+  people: { id: string; name: string; forQuest: boolean; auto: boolean }[];
+  quest: QuestView | null;
   reputations: Reputation[];
   teleporters: { id: string; name: string; description: string; readyAt: string | null }[];
 };
@@ -120,6 +144,14 @@ export class ApiError extends Error {
   }
 }
 
+type NoticeListener = (notices: Notice[]) => void;
+const noticeListeners = new Set<NoticeListener>();
+/** Le serveur n'annonce chaque événement qu'une fois, dans la réponse de n'importe quelle action. */
+export function listenNotices(listener: NoticeListener): () => void {
+  noticeListeners.add(listener);
+  return () => void noticeListeners.delete(listener);
+}
+
 export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, body?: object): Promise<T> {
   let response: Response;
   try {
@@ -134,6 +166,7 @@ export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, bod
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) throw new ApiError(response.status, data?.error ?? "Une erreur est survenue. Réessayez.");
+  if (data?.notices?.length) noticeListeners.forEach((listener) => listener(data.notices));
   return data as T;
 }
 

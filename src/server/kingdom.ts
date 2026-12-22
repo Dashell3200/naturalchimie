@@ -1,56 +1,28 @@
 import type { FastifyInstance } from "fastify";
 import { ofSchool } from "../schoolNames.ts";
-import { isTrue, readFacts, type Condition, type Facts } from "./conditions.ts";
+import { isTrue } from "./conditions.ts";
 import type { Tx } from "./db.ts";
+import { availableDialogs, describeDialog } from "./dialogs.ts";
+import { enrolments, joinSchool, leaveSchool, leavingOffer } from "./enrolment.ts";
 import { HttpError } from "./errors.ts";
+import { readFacts } from "./facts.ts";
 import { itemInfo, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
-import { closedReason, findPlace, places, playBlocker } from "./places.ts";
-import {
-  changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationList, reputationRank, SCHOOLS, welcomeReputation, type School,
-} from "./schools.ts";
+import { closedReason, findPlace, openPlaces } from "./places.ts";
+import { describeQuest, settleQuest } from "./quests.ts";
+import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
-import { change, maxEnergy, recover, type AsPlayer, type Player } from "./wallet.ts";
+import { change, goTo, maxEnergy, recover, requireNoPlay, reread, type AsPlayer, type Player } from "./wallet.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
 const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");
 /** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: "gucaul", tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
-/** Les portes ouvertes envoient les nouveaux depuis la Grande Place, sans fatigue. */
-const OPEN_DAYS_PLACE = "agoraa";
-/** Le gardien du donjon s'occupe des départs. */
-const LEAVING_PLACE = "kirvie";
 
-/** Lieux qu'on peut un jour atteindre à pied. L'archive en contient d'autres, restés fermés à tous. */
-const openPlaces = (() => {
-  const reached = new Set([OPEN_DAYS_PLACE]);
-  const isClosedForever = (c: Condition | null) => c !== null && "test" in c && c.test === "disable";
-  for (const id of reached) for (const m of findPlace(id).moves) if (!isClosedForever(m.condition)) reached.add(m.to);
-  return places.filter((p) => reached.has(p.id));
-})();
-
-const requireNoPlay = async (tx: Tx, player: Player) => {
-  const { rowCount } = await tx.query("SELECT 1 FROM plays WHERE user_id = $1 AND status = 'active'", [player.user_id]);
-  if (rowCount) throw new HttpError(409, "Terminez d'abord votre partie en cours.");
-};
-const goTo = (tx: Tx, player: Player, place: string) => tx.query("UPDATE players SET place_id = $2 WHERE user_id = $1", [player.user_id, place]);
-
-const isNewcomer = (player: Player) => player.school === "gu" && player.schools_left === 0;
-
-/** Écoles proposées ici : celle du lieu, ou toutes aux portes ouvertes pour un premier choix. */
-function enrolments(player: Player, facts: Facts) {
-  if (player.school !== "gu") return [];
-  return (Object.entries(ENROLMENT_PLACES) as [School, string][])
-    .filter(([, place]) => place === player.place_id || (isNewcomer(player) && player.place_id === OPEN_DAYS_PLACE))
-    .map(([id]) => ({
-      id,
-      name: SCHOOLS[id],
-      blocked: reputationRank(facts.reputations[id]) >= 0 ? null : `Il vous faut au moins la réputation « Neutre » auprès ${ofSchool(id)}.`,
-    }));
-}
-
-async function describe(tx: Tx, player: Player) {
+async function describe(tx: Tx, before: Player) {
+  const { active, notices } = await settleQuest(tx, before);
+  const player = await reread(tx, before); // une quête terminée a pu donner des kubors
   const facts = await readFacts(tx, player);
   const place = findPlace(player.place_id);
   const { rows } = await tx.query<{ item: string; ready_at: Date | null }>(
@@ -70,7 +42,7 @@ async function describe(tx: Tx, player: Player) {
       belt: place.game.belt,
       cauldron: place.cauldron,
       canRest: place.rest !== null && isTrue(place.rest, facts),
-      playBlocked: playBlocker(place, facts),
+      playBlocked: closedReason(place, facts),
     },
     moves: place.moves
       .filter((m) => isTrue(m.visible, facts))
@@ -78,7 +50,10 @@ async function describe(tx: Tx, player: Player) {
     map: openPlaces.map((p) => ({ id: p.id, name: p.name, school: p.school, position: p.position, links: p.moves.map((m) => m.to), closed: closedReason(p, facts) !== null })),
     shops: listShops(player, facts),
     enrolments: enrolments(player, facts),
-    leaving: player.place_id === LEAVING_PLACE && player.school !== "gu" ? { school: SCHOOLS[player.school], cost: leavingCost(player.schools_left) } : null,
+    leaving: leavingOffer(player),
+    people: availableDialogs(player, facts, active).map(describeDialog),
+    quest: active && describeQuest(active, player, facts),
+    notices,
     reputations: reputationList(facts.reputations),
     teleporters: teleporters
       .filter((t) => facts.belongings.has(t.id))
@@ -91,8 +66,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
     schema: { body: { type: "object", required: [name], additionalProperties: false, properties: { [name]: { type: "string", maxLength: 40 } } } },
   });
   /** Renvoie le royaume tel qu'il est après l'action. */
-  const after = async (tx: Tx, player: Player) =>
-    describe(tx, (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [player.user_id])).rows[0]);
+  const after = async (tx: Tx, player: Player) => describe(tx, await reread(tx, player));
 
   app.get("/api/kingdom", (request) => asPlayer(request, describe));
 
@@ -141,27 +115,14 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
 
   app.post<{ Body: { school: string } }>("/api/school/join", body("school"), (request) =>
     asPlayer(request, async (tx, player) => {
-      await requireNoPlay(tx, player);
-      const { school } = request.body;
-      const offer = enrolments(player, await readFacts(tx, player)).find((e) => e.id === school);
-      if (!isSchool(school) || !offer) throw new HttpError(409, "Vous ne pouvez pas vous inscrire à cette école ici.");
-      if (offer.blocked) throw new HttpError(409, offer.blocked);
-      await tx.query("UPDATE players SET school = $2, place_id = $3 WHERE user_id = $1", [player.user_id, school, ENROLMENT_PLACES[school]]);
-      if (isNewcomer(player)) await changeReputation(tx, player.user_id, welcomeReputation(school), `join:${school}`);
+      await joinSchool(tx, player, request.body.school);
       return after(tx, player);
     }),
   );
 
   app.post("/api/school/leave", (request) =>
     asPlayer(request, async (tx, player) => {
-      await requireNoPlay(tx, player);
-      const { school, user_id } = player;
-      if (school === "gu") throw new HttpError(409, "Vous n'avez pas d'école.");
-      if (player.place_id !== LEAVING_PLACE) throw new HttpError(409, "Pour quitter votre école, parlez au gardien du Donjon K.");
-      const points = (await readReputations(tx, user_id))[school];
-      await change(tx, user_id, { gold: -leavingCost(player.schools_left) }, `leave:${school}`);
-      await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);
-      await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1 WHERE user_id = $1", [user_id]);
+      await leaveSchool(tx, player);
       return after(tx, player);
     }),
   );
@@ -189,4 +150,4 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
 }
 
 // Une erreur dans les données doit arrêter le serveur au démarrage.
-for (const place of [...Object.values(TELEPORT_TARGETS), ...Object.values(ENROLMENT_PLACES), OPEN_DAYS_PLACE, LEAVING_PLACE]) findPlace(place);
+for (const place of [...Object.values(TELEPORT_TARGETS), ...Object.values(ENROLMENT_PLACES)]) findPlace(place);

@@ -1,0 +1,61 @@
+[
+ {
+  "id": "halow",
+  "name": "Fête des courgesprits",
+  "mods": [
+   {
+    "school": "gu",
+    "place": null,
+    "play": {
+     "pieces": "Elts(2,null):3000;Elts(2,Pumpkin(0)):640;Elts(2,Pumpkin(1)):640;Elts(2,Pumpkin(2)):640;Pumpkin(0):70;Pumpkin(1):70;Pumpkin(2):70",
+     "replaces": "default"
+    }
+   },
+   {
+    "school": "ap",
+    "place": null,
+    "play": {
+     "pieces": "Elts(2,null):3200;Elts(2,Pumpkin(0)):1100;Elts(2,Pumpkin(1)):400;Pumpkin(0):90;Pumpkin(1):30",
+     "replaces": "default"
+    }
+   },
+   {
+    "school": "gm",
+    "place": null,
+    "play": {
+     "pieces": "Elts(2,null):3200;Elts(2,Pumpkin(0)):1100;Elts(2,Pumpkin(2)):400;Pumpkin(0):90;Pumpkin(2):30",
+     "replaces": "default"
+    }
+   },
+   {
+    "school": "sk",
+    "place": null,
+    "play": {
+     "pieces": "Elts(2,null):3200;Elts(2,Pumpkin(1)):1100;Elts(2,Pumpkin(2)):400;Pumpkin(1):90;Pumpkin(2):30",
+     "replaces": "default"
+    }
+   },
+   {
+    "school": "jz",
+    "place": null,
+    "play": {
+     "pieces": "Elts(2,null):3200;Elts(2,Pumpkin(2)):1100;Elts(2,Pumpkin(0)):400;Pumpkin(2):90;Pumpkin(0):30",
+     "replaces": "default"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xmas",
+  "name": "La cabane du Poum-Noël",
+  "mods": [
+   {
+    "school": null,
+    "place": "dayRand",
+    "play": {
+     "pieces": "NowelBall:13"
+    }
+   }
+  ]
+ }
+]

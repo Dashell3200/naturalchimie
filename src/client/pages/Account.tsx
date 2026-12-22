@@ -17,7 +17,7 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
   };
 
   return (
-    <section className="panel page">
+    <section className="page">
       <h1>Mon compte</h1>
       <h2>Mes données</h2>
       <p><a href="/api/me/export" download>Télécharger mes données</a> (fichier JSON)</p>

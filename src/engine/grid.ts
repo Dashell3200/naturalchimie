@@ -16,7 +16,7 @@ export const isElement = (cell: Cell): cell is number => typeof cell === "number
 
 /** « Dynamit(1) » donne { kind: "Dynamit", arg: "1" }. */
 export function parseObject(id: string): { kind: string; arg: string } {
-  const [, kind, arg = ""] = /^(\w+)(?:\((\w+)\))?$/.exec(id) ?? [];
+  const [, kind, arg = ""] = /^(\w+)(?:\((.+)\))?$/.exec(id) ?? [];
   if (!kind) throw new Error(`objet invalide : ${id}`);
   return { kind, arg };
 }
@@ -59,9 +59,13 @@ export function applyGravity(grid: Grid): Fall[] {
   return falls;
 }
 
-/** La case la plus basse, puis la plus à gauche, reçoit le résultat d'une transmutation. */
-export const lowestLeft = (cells: Pos[]): Pos =>
-  cells.reduce((t, p) => (p.y < t.y || (p.y === t.y && p.x < t.x) ? p : t));
+export type Corner = "bottomLeft" | "bottomRight" | "topLeft" | "topRight";
+/** La case qui reçoit le résultat d'une transmutation : la plus basse, puis la plus à gauche, sauf quand le vent en décide autrement. */
+export function targetCell(cells: Pos[], corner: Corner = "bottomLeft"): Pos {
+  const up = corner.startsWith("top") ? -1 : 1;
+  const right = corner.endsWith("Right") ? -1 : 1;
+  return cells.reduce((t, p) => ((p.y - t.y) * up < 0 || (p.y === t.y && (p.x - t.x) * right < 0) ? p : t));
+}
 
 /** Valeur d'un élément : 1, 3, 9, ... 177147. Un objet ne rapporte rien. */
 export const cellPoints = (cell: Cell) => (isElement(cell) ? 3 ** cell : 0);

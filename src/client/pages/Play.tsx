@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, messageOf, type Me, type Play } from "../api.ts";
 import { formatNumber, itemImage, itemInfo, ItemList, plural } from "../items.tsx";
 import { GameView } from "../game/GameView.tsx";
+import { GoalText } from "../game/goal.tsx";
 import { pendingActions } from "../game/sync.ts";
 import { Link } from "../router.tsx";
 import { ReputationGains } from "../schools.tsx";
@@ -61,7 +62,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
 
   const best = result && `Elt(${result.config.chain[result.level! - 1]})`;
   return (
-    <section className="lobby panel">
+    <section className="lobby">
       {result && best ? (
         <>
           <h1>{formatNumber(result.score!)} points</h1>
@@ -70,6 +71,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
             Votre meilleur élément débloqué : <strong>{itemInfo(best).name}</strong>. Le score est enregistré sur{" "}
             <Link href={`/joueur/${me.username}`}>votre profil</Link>.
           </p>
+          {result.questReport && <QuestResult report={result.questReport} />}
           {result.gains && (
             <div className="gains">
               <h2>Votre récolte</h2>
@@ -85,6 +87,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           <p>Réunissez trois éléments identiques pour en créer un plus rare. La partie se termine quand un élément reste au-dessus de la ligne blanche.</p>
         </>
       )}
+      {me.questGoal && !me.playBlocked && <GoalText title={me.questGoal.title} goal={me.questGoal.goal} />}
       {me.gradeChoice ? (
         <GradeChoice me={me} refresh={refresh} />
       ) : (
@@ -96,19 +99,33 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
       {!me.school && <p className="hint">Sans école, vous ne gagnez pas d'expérience. <Link href="/royaume">Choisissez-en une dans le royaume</Link>.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {me.playBlocked ? (
-        <p>{me.playBlocked}</p>
+        <>
+          <p>{me.playBlocked}</p>
+          <Link href="/royaume" className="primary">Explorer ce lieu</Link>
+        </>
       ) : (
         <button className="primary" onClick={start} disabled={busy || me.tokens < 1}>
           {result ? "Rejouer" : "Jouer"} (1 pyram)
         </button>
       )}
-      <p><Link href="/royaume">Changer de lieu</Link></p>
+      {!me.playBlocked && <p><Link href="/royaume">Explorer ce lieu ou en changer</Link></p>}
       <p className="hint">
         {me.tokens > 0
           ? `Il vous reste ${plural(me.tokens, "pyram")}.`
           : `Vous n'avez plus de pyram. Votre réserve remontera à ${me.dailyTokens} demain.`}
       </p>
     </section>
+  );
+}
+
+function QuestResult({ report }: { report: NonNullable<Play["questReport"]> }) {
+  const collected = Object.keys(report.items).length > 0;
+  return (
+    <div className="gains">
+      <h2>{report.done ? "Objectif de la quête atteint !" : "Objectif de la quête non atteint"}</h2>
+      {collected && <><p>Compté pour « {report.quest} » :</p><ItemList items={report.items} /></>}
+      {!report.done && !collected && <p>Cette partie n'a rien apporté à « {report.quest} ». Vous pouvez réessayer.</p>}
+    </div>
   );
 }
 
