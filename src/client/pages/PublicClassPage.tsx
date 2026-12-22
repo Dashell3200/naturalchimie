@@ -2,6 +2,7 @@ import { useState } from "react";
 import { APPLICATION_COST } from "../../classRights.ts";
 import { api, messageOf, useApi, type Me, type PublicClass } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
+import { plural } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 /** Page d'une classe, visible par tous les joueurs. */
@@ -28,7 +29,7 @@ export function PublicClassPage({ id, me, refresh }: { id: string; me: Me; refre
   return (
     <section className="page">
       <h1>{data.name}</h1>
-      <p><span className={`school-mark school-${data.school}`} aria-hidden="true" /> École {data.schoolName}, grade {data.grade}</p>
+      <p><span className={`school-mark school-${data.school}`} aria-hidden="true" /> École {data.schoolName}, grade {data.grade}{data.victories > 0 && `, ${plural(data.victories, "lutte")} gagnée${data.victories > 1 ? "s" : ""}`}</p>
       <p className="presentation">{data.presentation || "La présentation de cette classe est encore vide."}</p>
       <h2>Membres</h2>
       <ul className="people-grid">

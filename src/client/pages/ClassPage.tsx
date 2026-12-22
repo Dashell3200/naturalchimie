@@ -1,13 +1,20 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, RIGHTS, type Right } from "../../classRights.ts";
+import raceData from "../../data/race.json" with { type: "json" };
+import { SCHOOLS } from "../../schoolNames.ts";
 import { api, messageOf, useApi, type ClassLogLine, type Me, type OwnClass } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
 import { RaceBanner } from "../classes.tsx";
-import { formatNumber } from "../items.tsx";
+import { byOrder, formatNumber, itemInfo, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
+import { Knowledge, Objective, Ranking, ReputationGift, Wheels } from "./ClassRace.tsx";
 
 const TABS = [
   { id: "", name: "Ma classe" },
+  { id: "objectif", name: "Objectif" },
+  { id: "savoirs", name: "Arbre des savoirs" },
+  { id: "rouages", name: "Rouages" },
+  { id: "classement", name: "Classement" },
   { id: "coffre", name: "Coffre" },
   { id: "recrutement", name: "Recrutement" },
   { id: "membres", name: "Membres et droits" },
@@ -36,7 +43,7 @@ export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: 
     }
     setBusy(false);
   };
-  const Tab = { coffre: Chest, recrutement: Recruiting, membres: Members }[tab] ?? Home;
+  const Tab = { objectif: Objective, savoirs: Knowledge, rouages: Wheels, classement: Ranking, coffre: Chest, recrutement: Recruiting, membres: Members }[tab] ?? Home;
   return (
     <section className="page">
       <h1>{data.name}</h1>
@@ -87,12 +94,12 @@ function Chest({ data, me, act, busy }: TabProps) {
     await act("POST", "/api/class/chest", { gold: Number(new FormData(form).get("gold")) });
     form.reset();
   };
-  const gifts = data.log.filter((l) => l.kind === "gold");
+  const gifts = data.log.filter((l) => l.kind === "gold" || l.kind === "reputation");
   return (
     <>
       <div className="chest">
         <h2>Coffre commun</h2>
-        <p>Le coffre contient les dons des membres. Il servira pendant la lutte des classes. Un don ne se reprend pas.</p>
+        <p>Le coffre contient les dons des membres. Il sert pendant la lutte des classes, par exemple pour acheter un joker. Un don ne se reprend pas.</p>
         <dl className="stats"><div><dt>Kubors de la classe</dt><dd>{formatNumber(data.gold)}</dd></div></dl>
         {me.gold > 0 ? (
           <form className="form" onSubmit={give}>
@@ -100,6 +107,7 @@ function Chest({ data, me, act, busy }: TabProps) {
             <button className="primary" disabled={busy}>Donner</button>
           </form>
         ) : <p className="hint">Vous n'avez pas de kubors à donner.</p>}
+        <ReputationGift data={data} act={act} busy={busy} />
       </div>
       <h2>Derniers dons</h2>
       {gifts.length === 0 ? <p>Aucun don récent.</p> : <Log lines={gifts} />}
@@ -187,7 +195,22 @@ const LINES: Record<ClassLogLine["kind"], (l: ClassLogLine, author: ReactNode, t
   fired: (_, author, target) => <>{author} a renvoyé {target} de la classe.</>,
   rights: (_, author, target) => <>{author} a changé les droits de {target}.</>,
   gold: (l, author) => <>{author} a donné {formatNumber(l.gold!)} kubors au coffre.</>,
+  reputation: (l, author) => <>{author} a donné {plural(l.details!.points!, "point")} de réputation {l.details!.school === "gu" ? "de la Guilde" : `de l'école ${SCHOOLS[l.details!.school!]}`} au coffre.</>,
+  given: (l, author) => (
+    <>{author} a donné {listItems(l.details!.given!)} au puits hermétique{l.gold && <>, dont {formatNumber(l.gold)} kubors de bakchich</>}.<Powers ids={l.details!.powers} /></>
+  ),
+  completed: (l, author) => <>{author} a fini l'objectif {l.details!.level} : la classe gagne {l.details!.prize === "wheel" ? "un rouage" : "un point de savoir"}.<Powers ids={l.details!.powers} /></>,
+  learned: (l, author) => <>{author} a placé un point dans « {knowledgeName(l.details!.knowledge!)} », niveau {l.details!.points}.</>,
+  joker: (l, author) => <>{author} a acheté un joker pour {formatNumber(l.gold!)} kubors.</>,
+  jokerUsed: (_, author) => <>{author} a utilisé un joker.</>,
+  action: (l, author) => <>{author} a utilisé « {knowledgeName(l.details!.knowledge!)} »{l.details!.item && <> sur l'ingrédient {itemInfo(l.details!.item).name}</>}.</>,
+  ranked: (l) => <>La lutte des classes est finie : votre classe est à la place {l.details!.rank}{l.details!.wheels! > 0 && <> et reçoit {plural(l.details!.wheels!, "rouage")}</>}.</>,
+  rewards: (l, author) => <>{author} a choisi ces récompenses : {l.details!.rewards!.join(" ; ")}.</>,
+  awarded: (l, author, target) => <>{author} a donné à {target} : {l.details!.item}.</>,
 };
+const knowledgeName = (id: string) => raceData.knowledges.find((k) => k.id === id)!.name;
+const listItems = (items: Record<string, number>) => Object.keys(items).sort(byOrder).map((id) => `${items[id]} ${itemInfo(id).name}`).join(", ");
+const Powers = ({ ids = [] }: { ids?: string[] }) => ids.length > 0 && <small> Savoirs utilisés : {ids.map(knowledgeName).join(", ")}.</small>;
 const Name = ({ name }: { name: string | null }) => (name ? <strong>{name}</strong> : <>un ancien joueur</>);
 
 const Log = ({ lines }: { lines: ClassLogLine[] }) => (

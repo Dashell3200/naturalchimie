@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
+import { claimGifts, extraElement } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
@@ -98,9 +99,10 @@ export function registerPlays(
     const userId = await requireUser(request);
     const { player, active, notices, playBlocked, energyMax, schoolClass } = await transaction(db, async (tx) => {
       const before = await lockPlayer(tx, userId, config.dailyTokens);
+      const gifts = await claimGifts(tx, before);
       const settled = await settleQuest(tx, before);
       const player = await reread(tx, before);
-      return { player, ...settled, energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
+      return { player, ...settled, notices: [...gifts, ...settled.notices], energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
     });
     const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
@@ -194,7 +196,7 @@ export function registerPlays(
       [userId, SPIRIT_EFFECTS],
     );
     const report = play.quest ? await recordPlay(tx, userId, play.quest, play.quest_goal!, game.state) : null;
-    const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus));
+    const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus) + (await extraElement(tx, player)));
     await returnBelt(tx, userId, play, game);
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);

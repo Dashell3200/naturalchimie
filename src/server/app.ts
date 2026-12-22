@@ -6,6 +6,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
 import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
+import { registerClassRace } from "./classRace.ts";
 import { registerClasses } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
@@ -57,6 +58,7 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerDialogs(app, asPlayer);
   registerFaces(app, asPlayer);
   registerClasses(app, asPlayer);
+  registerClassRace(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

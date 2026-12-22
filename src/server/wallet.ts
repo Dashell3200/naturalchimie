@@ -30,6 +30,8 @@ export type Player = {
   face_chosen: boolean;
   /** Délai après avoir quitté sa classe pendant une lutte. */
   no_class_until: Date | null;
+  /** Dernier objet transmuté, que la classe peut doubler. */
+  last_brew: { item: string; quantity: number } | null;
 };
 
 /**

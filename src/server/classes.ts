@@ -9,7 +9,7 @@ import { HttpError } from "./errors.ts";
 import { avatarOf } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { SCHOOLS, type School } from "./schools.ts";
-import { change, type AsPlayer, type Player } from "./wallet.ts";
+import { change, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Une classe toute neuve peut recruter même pendant la lutte. */
@@ -18,14 +18,25 @@ const NEW_CLASS_MS = 48 * HOUR_MS;
 const LEAVING_DELAY_MS = 7 * 24 * HOUR_MS;
 const LOG_LINES = 50;
 
-type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; created_at: Date };
-type Member = { user_id: number; username: string; face: number[]; school: School; grade: number; rights: Right[]; joined_at: Date };
-type LogKind = "created" | "joined" | "left" | "fired" | "rights" | "gold";
+export type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; guild_reputation: number; school_reputation: number; victories: number; created_at: Date };
+export type Member = { user_id: number; username: string; face: number[]; school: School; grade: number; rights: Right[]; joined_at: Date };
+export type LogKind =
+  | "created" | "joined" | "left" | "fired" | "rights" | "gold" | "reputation"
+  | "given" | "completed" | "learned" | "joker" | "jokerUsed" | "action" | "ranked" | "rewards" | "awarded";
+/** Précisions propres à chaque sorte de ligne : objets donnés, savoir appris, rang… */
+export type LogDetails = {
+  given?: Quantities; powers?: string[]; level?: number; prize?: "wheel" | "knowledge"; knowledge?: string; points?: number;
+  school?: School; rank?: number; wheels?: number; rewards?: string[]; item?: string;
+};
 
-const log = (tx: Tx, classId: number, author: Player, kind: LogKind, { target = null, gold = null }: { target?: number | null; gold?: number | null } = {}) =>
-  tx.query("INSERT INTO class_log (class_id, user_id, kind, target_id, gold, created_at) VALUES ($1, $2, $3, $4, $5, $6)", [classId, author.user_id, kind, target, gold, new Date()]);
+/** Écrit dans l'historique. Sans auteur, la ligne vient du jeu lui-même. */
+export const log = (tx: Tx, classId: number, author: Player | null, kind: LogKind, { target = null, gold = null, details = null }: { target?: number | null; gold?: number | null; details?: LogDetails | null } = {}) =>
+  tx.query(
+    "INSERT INTO class_log (class_id, user_id, kind, target_id, gold, details, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+    [classId, author?.user_id ?? null, kind, target, gold, details, new Date()],
+  );
 
-const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
+export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
   (await tx.query<Member>(
     `SELECT m.user_id, username, face, school, grade, rights, joined_at
      FROM class_members m JOIN users u ON u.id = m.user_id JOIN players p ON p.user_id = m.user_id
@@ -60,7 +71,7 @@ async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<str
 }
 
 /** Classe du joueur, avec ses droits, ou null. `lock` évite que deux membres la changent ensemble. */
-async function findOwnClass(tx: Tx, player: Player, lock = false): Promise<{ schoolClass: SchoolClass; rights: Right[] } | null> {
+export async function findOwnClass(tx: Tx, player: Player, lock = false): Promise<{ schoolClass: SchoolClass; rights: Right[] } | null> {
   const { rows: [membership] } = await tx.query<{ class_id: number }>("SELECT class_id FROM class_members WHERE user_id = $1", [player.user_id]);
   if (!membership) return null;
   const { rows: [schoolClass] } = await tx.query<SchoolClass>(`SELECT * FROM classes WHERE id = $1${lock ? " FOR UPDATE" : ""}`, [membership.class_id]);
@@ -69,7 +80,7 @@ async function findOwnClass(tx: Tx, player: Player, lock = false): Promise<{ sch
   return schoolClass && current ? { schoolClass, rights: current.rights } : null;
 }
 
-async function ownClass(tx: Tx, player: Player, right?: Right): Promise<SchoolClass> {
+export async function ownClass(tx: Tx, player: Player, right?: Right): Promise<SchoolClass> {
   const own = await findOwnClass(tx, player, true);
   if (!own) throw new HttpError(409, "Vous n'êtes dans aucune classe.");
   if (right && !hasRight(own.rights, right)) throw new HttpError(403, `Il faut être ${RIGHTS[right].name.toLowerCase()} pour cela.`);
@@ -82,7 +93,7 @@ async function findClass(tx: Tx, id: number, lock = false): Promise<SchoolClass>
   return rows[0];
 }
 
-const findMember = (members: Member[], username: string): Member => {
+export const findMember = (members: Member[], username: string): Member => {
   const member = members.find((m) => m.username.toLowerCase() === username.toLowerCase());
   if (!member) throw new HttpError(404, "Ce joueur n'est pas dans votre classe.");
   return member;
@@ -177,6 +188,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         school: schoolClass.school,
         schoolName: SCHOOLS[schoolClass.school],
         grade: schoolClass.grade,
+        victories: schoolClass.victories,
         presentation: schoolClass.presentation,
         since: schoolClass.created_at,
         members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade })),
@@ -213,8 +225,8 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
       if (!own) throw new HttpError(404, "Vous n'êtes dans aucune classe.");
       const { schoolClass, rights } = own;
       const members = await readMembers(tx, schoolClass.id);
-      const { rows: lines } = await tx.query<{ id: number; kind: LogKind; author: string | null; target: string | null; gold: number | null; created_at: Date }>(
-        `SELECT l.id, kind, a.username AS author, t.username AS target, gold, l.created_at
+      const { rows: lines } = await tx.query<{ id: number; kind: LogKind; author: string | null; target: string | null; gold: number | null; details: LogDetails | null; created_at: Date }>(
+        `SELECT l.id, kind, a.username AS author, t.username AS target, gold, details, l.created_at
          FROM class_log l LEFT JOIN users a ON a.id = l.user_id LEFT JOIN users t ON t.id = target_id
          WHERE class_id = $1 ORDER BY l.id DESC LIMIT $2`,
         [schoolClass.id, LOG_LINES],
@@ -231,6 +243,8 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         grade: schoolClass.grade,
         presentation: schoolClass.presentation,
         gold: schoolClass.gold,
+        guildReputation: schoolClass.guild_reputation,
+        schoolReputation: schoolClass.school_reputation,
         race: raceAt(),
         rights,
         recruiting: schoolClass.recruiting,
@@ -238,7 +252,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         recruitingBlocked: recruitingBlocker({ ...schoolClass, recruiting: true }, members.length),
         members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade, rights: m.rights, since: m.joined_at })),
         applicants: hasRight(rights, "hunter") ? applicants.map((a) => ({ username: a.username, avatar: avatarOf(a), grade: a.grade, since: a.created_at })) : null,
-        log: lines.map((l) => ({ id: l.id, kind: l.kind, author: l.author, target: l.target, gold: l.gold, at: l.created_at })),
+        log: lines.map((l) => ({ id: l.id, kind: l.kind, author: l.author, target: l.target, gold: l.gold, details: l.details, at: l.created_at })),
       };
     }),
   );
