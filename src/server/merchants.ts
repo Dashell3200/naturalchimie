@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { belongingImage, belongingInfo } from "./belongings.ts";
 import { cupPerks, PRICE_FACTOR } from "./cup.ts";
 import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readFacts } from "./facts.ts";
@@ -55,10 +56,6 @@ const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
 /** Il change de lieu et d'échanges chaque jour. */
 const TROC = "troc";
 
-const belongingInfo = new Map(
-  [...readData<{ id: string; name: string; description: string }[]>("collections"), ...readData<{ id: string; name: string; description: string }[]>("teleporters")].map((b) => [b.id, b]),
-);
-
 /** Lots repris par les marchands : 5 potions vertes d'un coup, puis de moins en moins. */
 const COMMON_LOTS = [5, 3, 2];
 function sellableItems(source: string): { item: string; lot: number }[] {
@@ -99,7 +96,7 @@ function recipeImage(category: string) {
 /** Nom affiché, et ce que le joueur possède définitivement après l'achat. */
 function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null; image: string | null } {
   const belonging = merchant === SOCKS.merchant && p.id === SOCKS.id ? SOCKS.belonging : p.type === "col" || p.type === "fx" ? p.id : null;
-  if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging, image: `/shop/${belonging}.png` };
+  if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging, image: belongingImage(belonging) };
   if (p.type === "special") {
     const special = SPECIALS[p.id];
     if (!special) throw new Error(`article inconnu chez ${merchant} : ${p.id}`);

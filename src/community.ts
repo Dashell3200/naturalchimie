@@ -15,6 +15,7 @@ export const MAX_TOPIC_TITLE = 80;
 export const MAX_MESSAGE = 4000;
 export const MAX_SUBJECT = 80;
 export const MAX_REASON = 300;
+export const MAX_DEDICATION = 140;
 
 /** Couleurs d'écriture données par les recettes, dans l'ordre de l'archive. */
 export const INKS = [

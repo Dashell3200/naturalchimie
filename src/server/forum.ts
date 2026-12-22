@@ -83,6 +83,16 @@ async function findPost(tx: Tx, player: Player, id: number) {
   return { post, ...(await findTopic(tx, player, post.topic_id)) };
 }
 
+/** Dépense les smileys spéciaux d'un texte. */
+export async function spendSmileys(tx: Tx, player: Player, text: string): Promise<void> {
+  const smileys = new Map<string, number>();
+  for (const name of splitSmileys(text).filter((_, i) => i % 2)) smileys.set(name, (smileys.get(name) ?? 0) + 1);
+  for (const [name, quantity] of smileys) {
+    const { rowCount } = await tx.query("UPDATE forum_perks SET quantity = quantity - $3 WHERE user_id = $1 AND kind = 'smiley' AND name = $2 AND quantity >= $3", [player.user_id, name, quantity]);
+    if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
+  }
+}
+
 /** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
 async function write(tx: Tx, player: Player, topicId: number, body: string, color: string | null): Promise<void> {
   requireVoice(player);
@@ -92,12 +102,7 @@ async function write(tx: Tx, player: Player, topicId: number, body: string, colo
     const { rowCount } = await tx.query("SELECT 1 FROM forum_perks WHERE user_id = $1 AND kind = 'color' AND name = $2 AND expires_at > now()", [player.user_id, color]);
     if (!rowCount) throw new HttpError(409, "Vous n'avez pas cette couleur d'écriture.");
   }
-  const smileys = new Map<string, number>();
-  for (const name of splitSmileys(body).filter((_, i) => i % 2)) smileys.set(name, (smileys.get(name) ?? 0) + 1);
-  for (const [name, quantity] of smileys) {
-    const { rowCount } = await tx.query("UPDATE forum_perks SET quantity = quantity - $3 WHERE user_id = $1 AND kind = 'smiley' AND name = $2 AND quantity >= $3", [player.user_id, name, quantity]);
-    if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
-  }
+  await spendSmileys(tx, player, body);
   await tx.query("INSERT INTO posts (topic_id, user_id, body, color) VALUES ($1, $2, $3, $4)", [topicId, player.user_id, body.trim(), color]);
   await count(tx, player.user_id, { msg: 1 });
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);

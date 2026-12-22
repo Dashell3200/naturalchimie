@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { ACTIONS, replay } from "../engine/replay.ts";
+import { belongingImage, belongings } from "./belongings.ts";
 import { extraElement, goldenElements } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
@@ -336,13 +337,13 @@ export function registerPlays(
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[]; title: string | null }>(
-      `SELECT id, username, created_at, grade, school, title, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
+    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[]; title: string | null; dedication: string | null }>(
+      `SELECT id, username, created_at, grade, school, title, CASE WHEN muted_until > now() THEN NULL ELSE dedication END AS dedication, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],
     );
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
-    const [ranks, stats, recent, schoolClass, goals] = await Promise.all([
+    const [ranks, stats, recent, schoolClass, goals, owned] = await Promise.all([
       db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
       db.query<{ games: number; best: number | null }>(
         "SELECT count(*) AS games, max(score) AS best FROM plays WHERE user_id = $1 AND status = 'finished'",
@@ -354,7 +355,9 @@ export function registerPlays(
       ),
       classOf(db, user.id),
       readTitles(db, user.id),
+      db.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", [user.id]),
     ]);
+    const has = new Set(owned.rows.map((r) => r.item));
     return {
       username: user.username,
       avatar: avatarOf(user),
@@ -363,6 +366,9 @@ export function registerPlays(
       gradeName: gradeName(user.grade),
       title: user.title && { id: user.title, name: titleName(user.title)! },
       goals,
+      dedication: user.dedication,
+      collection: belongings.filter((b) => has.has(b.id)).map((b) => ({ ...b, image: belongingImage(b.id) })),
+      schoolId: user.school,
       school: user.school === "gu" ? null : SCHOOLS[user.school],
       schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),

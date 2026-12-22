@@ -10,15 +10,21 @@ export function ReputationGains({ gains }: { gains: Record<string, number> }) {
   return parts.length ? <p>Réputation : {parts.join(", ")}</p> : null;
 }
 
-export function ReputationTable({ reputations }: { reputations: Reputation[] }) {
+const BAR_WIDTH = 148;
+const BAR_LEFT = 30;
+/** Rang à partir duquel la jauge devient verte. */
+const FRIENDLY_RANK = 3;
+
+/** Jauge de réputation d'origine : école, rang et chemin parcouru vers le rang suivant. */
+export function ReputationBar({ school, name, rank, rankName, percent, points, next }: Pick<Reputation, "name" | "rank" | "rankName" | "percent"> & Partial<Reputation> & { school: string }) {
+  const width = Math.round((BAR_WIDTH * percent) / 100);
+  const tone = rank < 0 ? "low" : rank < FRIENDLY_RANK ? "medium" : "high";
   return (
-    <dl className="ranks">
-      {reputations.map((r) => (
-        <div key={r.id}>
-          <dt><span className={`school-mark school-${r.id}`} aria-hidden="true" /> {r.name}</dt>
-          <dd>{r.rankName} <small>{formatNumber(r.points)}{r.next !== null && ` / ${formatNumber(r.next)}`}</small></dd>
-        </div>
-      ))}
-    </dl>
+    <span className="reputation-bar" title={`${name}${points === undefined ? "" : ` : ${formatNumber(points)}${next ? ` / ${formatNumber(next)}` : ""} points de réputation`}`}>
+      <img src={`/smileys/${school}.gif`} alt={name} />
+      <span>{rankName}</span> <small>{percent}&nbsp;%</small>
+      <i className={tone} style={{ width }} />
+      <i className="mark" style={{ left: BAR_LEFT + Math.min(width, BAR_WIDTH - 2) }} />
+    </span>
   );
 }
