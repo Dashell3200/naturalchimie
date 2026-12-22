@@ -12,3 +12,5 @@ for (const { id, name, price } of elements) items.set(`Elt(${id})`, { id: `Elt($
 
 export const itemInfo = (id: string): ItemInfo | undefined => items.get(id);
 export const itemName = (id: string) => items.get(id)?.name ?? id;
+/** Objets propres aux quêtes : skats, formulaires, amulettes… */
+export const isQuestObject = (id: string) => id.startsWith("QuestObj(");

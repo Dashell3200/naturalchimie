@@ -6,7 +6,7 @@ export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id)
 const ALL = Object.keys(SCHOOLS) as School[];
 
 /** Chaque école a une école adverse. La Guilde est neutre. */
-const OPPONENTS: Partial<Record<School, School>> = { ap: "gm", gm: "ap", jz: "sk", sk: "jz" };
+export const OPPONENTS: Partial<Record<School, School>> = { ap: "gm", gm: "ap", jz: "sk", sk: "jz" };
 /** Lieu où l'on s'inscrit, d'après les dialogues d'inscription de l'archive. */
 export const ENROLMENT_PLACES: Partial<Record<School, string>> = { ap: "apfbg", gm: "gmsch", jz: "jzdoor", sk: "skmedi" };
 

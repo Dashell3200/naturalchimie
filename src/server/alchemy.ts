@@ -1,11 +1,13 @@
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Tx } from "./db.ts";
+import { talkAfterRecipe } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
-import { elements, itemInfo, itemName } from "./items.ts";
+import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
 import { findPlace } from "./places.ts";
 import { drawUnknownRecipes, learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
+import { brewingGoal, lentRecipes, recordBrew, settleQuest, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 import { change, readBelt, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
@@ -28,26 +30,50 @@ export type CauldronOutcome =
   | {
       success: true;
       recipe: string;
+      recipeId: string;
       /** Vrai si le gardien a confisqué le résultat d'une recette interdite. */
       confiscated: boolean;
       result: { type: Result["type"]; text: string; items: Quantities };
       rankUp: { category: string; rank: string } | null;
+      /** Vrai si la quête suivie demandait cette transmutation. */
+      forQuest: boolean;
     };
+
+/** Objets produits par une recette, connus d'avance. */
+const productsOf = ({ result }: Recipe): Quantities => (result.type === "add" && itemInfo(result.item) ? { [result.item]: result.quantity } : {});
+
+/** Les objets de la quête ne servent qu'à la recette qu'elle demande : une erreur de mélange ne doit pas la bloquer. */
+async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, active: ActiveQuest | null, forQuest: boolean) {
+  const bag = active?.progress.bag ?? {};
+  const fromBag = Object.fromEntries(Object.entries(ingredients).flatMap(([item, n]) => (isQuestObject(item) && bag[item] ? [[item, Math.min(n, bag[item])]] : [])));
+  if (forQuest) takeFromBag(active!.progress, fromBag);
+  else {
+    const stock = await readInventory(tx, userId);
+    const reserved = Object.keys(fromBag).find((item) => (stock[item] ?? 0) < ingredients[item]);
+    if (reserved) throw new HttpError(409, `Gardez cet objet pour la recette de votre quête : ${itemName(reserved)}.`);
+  }
+  const paid = Object.entries(ingredients).map(([item, n]) => [item, (forQuest ? fromBag[item] ?? 0 : 0) - n]);
+  await change(tx, userId, Object.fromEntries(paid), "cauldron");
+}
 
 /** Jette les ingrédients dans le chaudron. Ils sont perdus dans tous les cas. */
 export async function brew(tx: Tx, player: Player, ingredients: Quantities, random: (n: number) => number = randomInt): Promise<CauldronOutcome> {
   const userId = player.user_id;
-  await change(tx, userId, Object.fromEntries(Object.entries(ingredients).map(([item, n]) => [item, -n])), "cauldron");
-
+  const { active } = await settleQuest(tx, player);
+  const lent = lentRecipes(active);
   const { rows } = await tx.query<{ recipe: string; known: boolean; uses: number }>("SELECT * FROM player_recipes WHERE user_id = $1", [userId]);
   const mine = new Map(rows.map((r) => [r.recipe, r]));
-  const found = findRecipe(ingredients, (id) => mine.get(id)?.known ?? false, random);
+  const found = findRecipe(ingredients, (id) => lent.includes(id) || (mine.get(id)?.known ?? false), random);
+  const products = found ? productsOf(found.recipe) : {};
+  const step = found && brewingGoal(active, found.recipe.id, products);
+  await takeIngredients(tx, userId, ingredients, active, step?.goal.type === "cauldron");
   if (!found) return { success: false };
 
   const { recipe, joker } = found;
   const keeperHere = !player.keeper_away_until || player.keeper_away_until <= new Date();
-  const confiscated = keeperHere && isForbidden(recipe, player.school);
-  const result = await applyResult(tx, player, recipe, joker, confiscated);
+  const confiscated = keeperHere && !step && isForbidden(recipe, player.school);
+  const kept = step ? await recordBrew(tx, userId, active!, step.index, products) : {};
+  const result = await applyResult(tx, player, recipe, joker, confiscated, kept);
   await tx.query(
     `INSERT INTO player_recipes (user_id, recipe, uses) VALUES ($1, $2, 1)
      ON CONFLICT (user_id, recipe) DO UPDATE SET uses = player_recipes.uses + 1, known = player_recipes.known AND NOT $3`,
@@ -66,10 +92,10 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
       rankUp = { category, rank };
     }
   }
-  return { success: true, recipe: recipe.name, confiscated, result: { type: recipe.result.type, ...result }, rankUp };
+  return { success: true, recipe: recipe.name, recipeId: recipe.id, confiscated, result: { type: recipe.result.type, ...result }, rankUp, forQuest: step !== null };
 }
 
-async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string | null, confiscated: boolean): Promise<{ text: string; items: Quantities }> {
+async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string | null, confiscated: boolean, kept: Quantities): Promise<{ text: string; items: Quantities }> {
   const userId = player.user_id;
   const { result } = recipe;
   const cause = `recipe:${recipe.id}`;
@@ -84,7 +110,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
     case "add": {
       const item = result.item === "Destroyer(null)" ? `Destroyer(${jokerId})` : result.item;
       const items = { [item]: result.quantity };
-      if (!confiscated) await change(tx, userId, items, cause);
+      if (!confiscated) await change(tx, userId, { [item]: result.quantity - (kept[item] ?? 0) }, cause);
       return { text: `${result.quantity} × ${itemName(item)}`, items };
     }
     case "win": {
@@ -140,7 +166,17 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
 export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   const itemSchema = { type: "string", maxLength: 40 };
 
-  const bag = async (tx: Tx, player: Player) => ({ items: await readInventory(tx, player.user_id), belt: await readBelt(tx, player) });
+  const bag = async (tx: Tx, player: Player) => {
+    const { active } = await settleQuest(tx, player);
+    const brewing = lentRecipes(active).length > 0;
+    return {
+      items: await readInventory(tx, player.user_id),
+      belt: await readBelt(tx, player),
+      quest: active?.progress.bag ?? {},
+      // Seule une recette demandée par la quête peut consommer ses objets.
+      questIngredients: brewing ? Object.fromEntries(Object.entries(active!.progress.bag).filter(([item]) => isQuestObject(item))) : {},
+    };
+  };
 
   app.get("/api/inventory", (request) => asPlayer(request, bag));
 
@@ -176,19 +212,20 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   app.get("/api/grimoire", (request) =>
     asPlayer(request, async (tx, player) => {
       const mine = await tx.query<{ recipe: string; uses: number }>("SELECT recipe, uses FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
+      const lent = lentRecipes((await settleQuest(tx, player)).active).map((recipe) => ({ recipe, uses: 0 }));
       const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [player.user_id]);
       return {
         total: recipes.length,
         cauldronHere: findPlace(player.place_id).cauldron,
         keeperAwayUntil: player.keeper_away_until && player.keeper_away_until > new Date() ? player.keeper_away_until : null,
         ranks: rankList(ranks.rows),
-        recipes: mine.rows
-          .map(({ recipe: id, uses }) => {
+        recipes: [...lent, ...mine.rows.filter((r) => !lent.some((l) => l.recipe === r.recipe))]
+          .map(({ recipe: id, uses }, i) => {
             const recipe = recipeById.get(id)!;
             const { name, category, description, flavor, needs } = recipe;
-            return { id, name, category: categoryName(category), description, flavor, needs, uses, forbidden: isForbidden(recipe, player.school), rankChance: rankChance(uses) };
+            return { id, name, category: categoryName(category), description, flavor, needs, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school), rankChance: rankChance(uses) };
           })
-          .sort((a, b) => a.name.localeCompare(b.name, "fr")),
+          .sort((a, b) => Number(b.lent) - Number(a.lent) || a.name.localeCompare(b.name, "fr")),
       };
     }),
   );
@@ -221,7 +258,8 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
           if (!info?.cauldron || !info.inventory) throw new HttpError(422, "Cet objet ne va pas dans le chaudron.");
         }
         if (!findPlace(player.place_id).cauldron) throw new HttpError(409, "Il n'y a pas de chaudron ici. Allez à la salle des chaudrons, au Donjon K.");
-        return brew(tx, player, ingredients);
+        const outcome = await brew(tx, player, ingredients);
+        return { ...outcome, ...(outcome.success && outcome.forQuest && (await talkAfterRecipe(tx, player, outcome.recipeId))) };
       }),
   );
 

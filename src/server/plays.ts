@@ -2,15 +2,17 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
-import { readFacts } from "./conditions.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { allowsBelt, findPlace, gameConfig, placeName, playBlocker, RULES_VERSION } from "./places.ts";
+import { readFacts } from "./facts.ts";
+import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { questPlay, recordPlay, settleQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
+import { seasonChanges } from "./seasons.ts";
 import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
@@ -25,6 +27,9 @@ type PlayRow = {
   score: number | null;
   level: number | null;
   gains: Gains | null;
+  quest: string | null;
+  quest_goal: number | null;
+  quest_report: PlayReport | null;
 };
 
 const publicPlay = (p: PlayRow) => ({
@@ -37,6 +42,7 @@ const publicPlay = (p: PlayRow) => ({
   score: p.score,
   level: p.level,
   gains: p.gains,
+  questReport: p.quest_report,
 });
 
 const activePlay = async (db: Db | Tx, userId: number) =>
@@ -50,16 +56,27 @@ const count = (items: (string | null)[]): Quantities => {
 const negate = (quantities: Quantities): Quantities => Object.fromEntries(Object.entries(quantities).map(([item, n]) => [item, -n]));
 
 /** Sort de l'inventaire les objets de la ceinture ; ceux qui ne servent pas reviennent à la fin de la partie. */
-async function takeBelt(tx: Tx, player: Player, cause: string): Promise<string[]> {
-  if (!allowsBelt(player.place_id)) return [];
+async function takeBelt(tx: Tx, player: Player, changes: PlayChanges[], cause: string): Promise<string[]> {
+  if (!beltAllowed(player.place_id, changes)) return [];
   const stock = await readInventory(tx, player.user_id);
   const taken = (await readBelt(tx, player)).filter((item): item is string => item !== null && (stock[item] = (stock[item] ?? 0) - 1) >= 0);
   await change(tx, player.user_id, negate(count(taken)), cause);
   return taken;
 }
 
-const returnBelt = (tx: Tx, userId: number, play: PlayRow, game: Game) =>
-  change(tx, userId, count(game.state.belt), `belt:${play.id}`);
+const returnBelt = async (tx: Tx, userId: number, play: PlayRow, game: Game) => {
+  if (!play.config.lentBelt) await change(tx, userId, count(game.state.belt), `belt:${play.id}`);
+};
+
+/** Une quête peut prêter sa propre ceinture, ou décider si celle du joueur est permise. */
+const beltAllowed = (place: string, changes: PlayChanges[]) =>
+  !changes.some((c) => c.lentBelt) && (changes.findLast((c) => c.belt !== undefined)?.belt ?? allowsBelt(place));
+
+/** Ce que la fête en cours et la quête suivie changent à la prochaine partie. */
+async function nextPlay(tx: Tx, player: Player) {
+  const quest = questPlay((await settleQuest(tx, player)).active, player.place_id);
+  return { quest, changes: [...seasonChanges(findPlace(player.place_id)), ...(quest ? [quest.changes] : [])] };
+}
 
 export function registerPlays(
   app: FastifyInstance,
@@ -77,9 +94,10 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const { player, playBlocked } = await transaction(db, async (tx) => {
+    const { player, next, playBlocked } = await transaction(db, async (tx) => {
       const player = await lockPlayer(tx, userId, config.dailyTokens);
-      return { player, playBlocked: playBlocker(findPlace(player.place_id), await readFacts(tx, player)) };
+      const next = await nextPlay(tx, player);
+      return { player, next, playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
     });
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
     const { rows } = await db.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
@@ -97,7 +115,10 @@ export function registerPlays(
       school: player.school === "gu" ? null : SCHOOLS[player.school],
       place: placeName(player.place_id),
       playBlocked,
-      beltAllowed: allowsBelt(player.place_id),
+      beltAllowed: beltAllowed(player.place_id, next.changes),
+      /** Étape de la quête suivie qui se joue ici. */
+      questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
+      mode: findPlace(player.place_id).game.mode,
       activePlay: play ? publicPlay(play) : null,
     };
   });
@@ -115,6 +136,8 @@ export function registerPlays(
       ranks: await one("SELECT category, points FROM recipe_ranks WHERE user_id = $1 ORDER BY category"),
       reputations: await one("SELECT school, points FROM reputations WHERE user_id = $1 ORDER BY school"),
       belongings: await one("SELECT item, used_at FROM belongings WHERE user_id = $1 ORDER BY item"),
+      quests: await one("SELECT quest, current, progress, accepted_at FROM player_quests WHERE user_id = $1 ORDER BY accepted_at"),
+      questsDone: await one("SELECT quest, times, last_day FROM quests_done WHERE user_id = $1 ORDER BY quest"),
       purchases: await one("SELECT merchant, product, day, quantity FROM purchases WHERE user_id = $1 ORDER BY day"),
       effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
       forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
@@ -131,16 +154,20 @@ export function registerPlays(
       // Un double clic retrouve la partie en cours et ne débite rien.
       const existing = await activePlay(tx, userId);
       if (existing) return existing;
-      const blocker = playBlocker(findPlace(player.place_id), await readFacts(tx, player));
+      const blocker = closedReason(findPlace(player.place_id), await readFacts(tx, player));
       if (blocker) throw new HttpError(409, blocker);
       if (player.tokens < 1) throw new HttpError(409, "Vous n'avez plus de pyram. Revenez demain !");
       const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
       await change(tx, userId, { tokens: -1 }, `play:${id}`);
-      const belt = await takeBelt(tx, player, `belt:${id}`);
+      const { quest, changes } = await nextPlay(tx, player);
+      const belt = await takeBelt(tx, player, changes, `belt:${id}`);
       const { rows } = await tx.query<PlayRow>(
-        `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed)
-         OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-        [id, userId, player.place_id, RULES_VERSION, gameConfig(player.place_id, belt), randomBytes(16).toString("hex")],
+        `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed, quest, quest_goal)
+         OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+        [
+          id, userId, player.place_id, RULES_VERSION, gameConfig(player.place_id, belt, changes, quest?.goal), randomBytes(16).toString("hex"),
+          quest?.quest ?? null, quest?.index ?? null,
+        ],
       );
       return rows[0];
     });
@@ -154,14 +181,15 @@ export function registerPlays(
       "SELECT count(*) AS bonus FROM player_effects WHERE user_id = $1 AND effect = ANY($2) AND expires_at > now()",
       [userId, SPIRIT_EFFECTS],
     );
-    const gains = drawGains(game.state, player, play.place_id, Math.min(1, spirit.bonus));
+    const report = play.quest ? await recordPlay(tx, userId, play.quest, play.quest_goal!, game.state) : null;
+    const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus));
     await returnBelt(tx, userId, play, game);
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
     await prepareGrade(tx, userId);
     return tx.query<PlayRow>(
-      "UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, ended_at = now() WHERE id = $1 RETURNING *",
-      [play.id, actions, game.state.score, game.state.level, gains],
+      "UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now() WHERE id = $1 RETURNING *",
+      [play.id, actions, game.state.score, game.state.best, gains, report],
     );
   };
 
@@ -175,7 +203,7 @@ export function registerPlays(
           type: "object",
           required: ["from", "actions"],
           additionalProperties: false,
-          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: "^[A-Xa-k1-4]{1,500}$" } },
+          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: "^[A-Xa-k1-4!]{1,500}$" } },
         },
       },
     },

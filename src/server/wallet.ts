@@ -104,3 +104,22 @@ export async function readBelt(tx: Tx, player: Player): Promise<(string | null)[
   const { rows } = await tx.query<{ position: number; item: string }>("SELECT position, item FROM belt_slots WHERE user_id = $1", [player.user_id]);
   return Array.from({ length: player.belt_size }, (_, i) => rows.find((r) => r.position === i)?.item ?? null);
 }
+
+/** Certaines actions changeraient le lieu ou l'école au milieu d'une partie. */
+export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
+  const { rowCount } = await tx.query("SELECT 1 FROM plays WHERE user_id = $1 AND status = 'active'", [player.user_id]);
+  if (rowCount) throw new HttpError(409, "Terminez d'abord votre partie en cours.");
+}
+/** Change de lieu. La conversation en cours s'arrête là. */
+export async function goTo(tx: Tx, player: Player, place: string): Promise<void> {
+  await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
+  await tx.query("UPDATE players SET place_id = $2 WHERE user_id = $1", [player.user_id, place]);
+}
+/** Relit le joueur après un changement, dans la même transaction. */
+export const reread = async (tx: Tx, player: Player): Promise<Player> => (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [player.user_id])).rows[0];
+
+export const addQuantities = (a: Quantities, b: Quantities): Quantities => {
+  const sum = { ...a };
+  for (const [item, n] of Object.entries(b)) sum[item] = (sum[item] ?? 0) + n;
+  return sum;
+};

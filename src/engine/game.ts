@@ -1,13 +1,17 @@
 /**
- * Déroulement d'une partie en mode normal, porté de Stage.hx, Group.hx et GameMode.hx (Motion Twin).
+ * Déroulement d'une partie, porté de Stage.hx, Group.hx et GameMode.hx (Motion Twin).
  * Ce module ne dépend ni de l'affichage, ni de l'horloge, ni de Math.random :
  * le navigateur et le serveur obtiennent le même résultat à partir des mêmes coups.
  */
 import { dropOutcome, earlyEffect, landOutcome, nextChoice, pressedOutcome, type Choice, type Context, type Effect, type Outcome } from "./artefacts.ts";
 import {
-  applyGravity, cellPoints, CHAIN_LENGTH, copyGrid, EMPTY, emptyGrid, HEIGHT, isElement, LIMIT, occupied, WIDTH,
+  applyGravity, cellPoints, CHAIN_LENGTH, copyGrid, EMPTY, emptyGrid, HEIGHT, isElement, LIMIT, occupied, parseObject, WIDTH,
   type Cell, type Fall, type Grid, type Placed, type Pos,
 } from "./grid.ts";
+import { isMet, type Goal } from "./goals.ts";
+import {
+  blow, digFloor, findMission, hasBlocks, ICE_LIMIT, melt, missionRain, newMission, POINTS_PER_BLOCK, startMode, type Mode, type ModeState,
+} from "./modes.ts";
 import { createRng, pickWeighted, type Rng } from "./rng.ts";
 import { findCollaterals, findMerges, type Merge } from "./transmute.ts";
 
@@ -25,6 +29,13 @@ export type GameConfig = {
   pieces: PieceKind[];
   /** Objets magiques emportés à la ceinture. */
   belt: string[];
+  /** Vrai si la ceinture est prêtée par une quête : rien n'en revient au joueur. */
+  lentBelt?: boolean;
+  /** Mode spécial du lieu. */
+  mode?: Mode;
+  /** Objets déjà posés au début de la partie. */
+  grid?: Placed[];
+  goal?: Goal;
 };
 
 /** De 1 à 4 cases ; à la rotation 0, les deux premières sont en bas, de gauche à droite. */
@@ -43,6 +54,8 @@ export type GameState = {
   queue: Piece[];
   /** Nombre d'éléments débloqués, 3 au départ. */
   level: number;
+  /** Plus haut `level` atteint : les fouilles remettent l'autre à 3 à chaque étage. */
+  best: number;
   bonus: number;
   score: number;
   over: boolean;
@@ -53,12 +66,15 @@ export type GameState = {
   belt: (string | null)[];
   /** Objets et éléments mis de côté pendant la partie. */
   rewards: Record<string, number>;
+  mode: ModeState | null;
 };
 
 export class Game {
   readonly state: GameState;
   readonly #rng: Rng;
   #combo = 0;
+  /** Une mission au plus est remplie par pièce lâchée. */
+  #missionMet = false;
   #pending: { id: string; at: Pos; picks: number[] } | null = null;
 
   constructor(config: GameConfig, seed: string) {
@@ -72,6 +88,7 @@ export class Game {
       current: [],
       queue: [],
       level: START_LEVEL,
+      best: START_LEVEL,
       bonus: 0,
       score: 0,
       over: false,
@@ -79,7 +96,14 @@ export class Game {
       choice: null,
       belt: [...config.belt],
       rewards: {},
+      mode: null,
     };
+    for (const { x, y, cell } of config.grid ?? []) this.state.grid[x][y] = cell;
+    if (config.mode) {
+      const mode = startMode(config.mode, this.#drawElement, this.#rng);
+      this.state.mode = mode;
+      if (mode.mode === "dig") for (const { x, y, cell } of digFloor(mode, this.#rng)) this.state.grid[x][y] = cell;
+    }
     this.state.current = this.#drawPiece(false);
     this.state.queue = [this.#drawPiece(true)];
   }
@@ -91,6 +115,9 @@ export class Game {
     if (!cells) throw new Error("coup invalide");
 
     this.#combo = -1;
+    this.#missionMet = false;
+    const { mode } = s;
+    if (mode?.mode === "ice" && cells.length > 1) mode.ice++;
     const [first] = cells;
     if (cells.length === 1 && typeof first.cell === "string") {
       this.#pending = { id: first.cell, at: { x: first.x, y: first.y }, picks: [] };
@@ -120,13 +147,26 @@ export class Game {
     else s.queue.unshift([id]);
   }
 
+  /** Vrai quand l'objectif de la quête est atteint et que le joueur peut s'arrêter. */
+  get canStop(): boolean {
+    const { config, over, choice } = this.state;
+    return !over && !choice && config.goal !== undefined && isMet(config.goal, this.state);
+  }
+
+  stop(): void {
+    if (!this.canStop) throw new Error("l'objectif n'est pas atteint");
+    this.state.over = true;
+  }
+
+  readonly #drawElement = () => pickWeighted(this.#rng, this.#pool());
+
   #requireTurn() {
     if (this.state.over) throw new Error("partie terminée");
     if (this.state.choice) throw new Error("un choix est attendu");
   }
 
   #context(): Context {
-    return { grid: this.state.grid, chain: this.state.config.chain, rng: this.#rng, drawElement: () => pickWeighted(this.#rng, this.#pool()) };
+    return { grid: this.state.grid, chain: this.state.config.chain, rng: this.#rng, drawElement: this.#drawElement };
   }
 
   /** Joue un objet qui agit au lâcher. Null si l'objet tombe comme une pièce ordinaire. */
@@ -148,7 +188,10 @@ export class Game {
     const moved = outcomes.flatMap((o) => o.moved ?? []).map((m) => ({ ...m, cell: s.grid[m.from.x][m.from.y] }));
     const added = outcomes.flatMap((o) => o.added ?? []);
 
-    for (const p of destroyed) s.grid[p.x][p.y] = EMPTY;
+    for (const p of destroyed) {
+      this.#countBlock(s.grid[p.x][p.y]);
+      s.grid[p.x][p.y] = EMPTY;
+    }
     for (const m of moved) s.grid[m.from.x][m.from.y] = EMPTY;
     for (const { to, cell } of moved) s.grid[to.x][to.y] = cell;
     for (const { x, y, cell } of [...added, ...changed]) s.grid[x][y] = cell;
@@ -166,23 +209,62 @@ export class Game {
     this.state.rewards[id] = (this.state.rewards[id] ?? 0) + 1;
   }
 
+  /** Les blocs comptés de certaines quêtes se ramassent dès qu'ils disparaissent, quelle qu'en soit la cause. */
+  #countBlock(cell: Cell) {
+    if (typeof cell === "string" && cell.startsWith("CountBlock")) this.#reward("CountBlock(1)");
+  }
+
   /** Chutes, déclenchements et transmutations jusqu'à ce que plus rien ne bouge. */
   #settle(steps: Step[]): Step[] {
     const s = this.state;
+    let landed = false;
     for (;;) {
       this.#combo++;
       const falls = applyGravity(s.grid);
       if (falls.length) steps.push({ type: "fall", falls, grid: copyGrid(s.grid) });
+      if (!landed && this.#missedMission()) {
+        landed = true;
+        this.#combo--;
+        steps.push(this.#apply([], [{ added: missionRain(s.grid, this.#drawElement) }]));
+        continue;
+      }
+      landed = true;
       const step = this.#land(falls) ?? this.#transmute();
       if (!step) break;
       steps.push(step);
     }
 
     s.bonus += Math.max(this.#combo - 1, 0) * COMBO_BONUS;
-    s.score = s.bonus + s.grid.flat().reduce<number>((sum, cell) => sum + cellPoints(cell), 0);
-    s.over = s.grid.some((column) => column[LIMIT] !== EMPTY);
+    const { mode } = s;
+    s.score = s.bonus + (mode?.mode === "dig" ? mode.hits * POINTS_PER_BLOCK : s.grid.flat().reduce<number>((sum, cell) => sum + cellPoints(cell), 0));
+    if (mode?.mode === "dig" && !hasBlocks(s.grid)) return this.#nextFloor(steps, mode);
+    s.over = s.grid.some((column) => column[LIMIT] !== EMPTY) || (mode?.mode === "ice" && mode.ice > ICE_LIMIT);
+    if (mode?.mode === "wind") blow(mode, this.#rng);
     if (!s.over) this.#advance();
     return steps;
+  }
+
+  /** Tous les blocs sont brisés : la grille se vide et la chaîne repart de zéro, un étage plus bas. */
+  #nextFloor(steps: Step[], dig: Extract<ModeState, { mode: "dig" }>): Step[] {
+    const s = this.state;
+    const left = occupied(s.grid).map(({ x, y }) => ({ x, y }));
+    if (left.length) steps.push(this.#apply([], [{ destroyed: left }]));
+    dig.floor++;
+    s.level = START_LEVEL;
+    steps.push(this.#apply([], [{ added: digFloor(dig, this.#rng) }]));
+    s.current = this.#drawPiece(false);
+    s.queue = [this.#drawPiece(true)];
+    return steps;
+  }
+
+  /** Décompte la pièce qui vient de se poser. Vrai quand le temps de la mission est écoulé. */
+  #missedMission(): boolean {
+    const { mode, current } = this.state;
+    if (mode?.mode !== "mission" || current.length < 2) return false;
+    if (mode.turns-- > 0) return false;
+    mode.done++;
+    newMission(mode, this.#drawElement, this.#rng);
+    return true;
   }
 
   #land(falls: Fall[]): Step | null {
@@ -204,7 +286,16 @@ export class Game {
   #transmute(): Step | null {
     const s = this.state;
     const { chain } = s.config;
-    const merges = findMerges(s.grid, { chain, reverse: s.effect?.kind === "reverse", double: s.effect?.kind === "double", rng: this.#rng });
+    const { mode } = s;
+    const mission = mode?.mode === "mission" && !this.#missionMet ? findMission(s.grid, mode.wanted) : null;
+    const merges = findMerges(s.grid, {
+      chain,
+      reverse: s.effect?.kind === "reverse",
+      double: s.effect?.kind === "double",
+      rng: this.#rng,
+      corner: mode?.mode === "wind" ? mode.corner : undefined,
+      first: mission && { cells: mission, from: s.grid[mission[0].x][mission[0].y], to: `Block(${2 + this.#rng.next(2)})` },
+    });
     if (!merges.length) return null;
     const collaterals = findCollaterals(s.grid, chain, merges);
 
@@ -213,9 +304,18 @@ export class Game {
       s.grid[target.x][target.y] = to;
       if (isElement(from) && isElement(to) && to >= s.level && to < CHAIN_LENGTH) s.level++;
     }
+    s.best = Math.max(s.best, s.level);
     for (const c of collaterals) {
       s.grid[c.x][c.y] = c.to ?? EMPTY;
-      if (c.reward) this.#reward(c.cell);
+      if (c.reward) this.#reward(c.cell.startsWith("DigReward") ? parseObject(c.cell).arg : c.cell);
+      if (c.to === null) this.#countBlock(c.cell);
+    }
+    if (mode?.mode === "ice") mode.ice = melt(mode.ice);
+    if (mode?.mode === "dig") mode.hits += collaterals.filter((c) => c.cell.startsWith("Block")).length;
+    if (mode?.mode === "mission" && mission) {
+      this.#missionMet = true;
+      mode.done++;
+      newMission(mode, this.#drawElement, this.#rng);
     }
     return {
       type: "merge",

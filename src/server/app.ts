@@ -8,10 +8,12 @@ import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
+import { registerDialogs } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { registerKingdom } from "./kingdom.ts";
 import { registerMerchants } from "./merchants.ts";
 import { registerPlays } from "./plays.ts";
+import { registerQuests } from "./quests.ts";
 import { actingAsPlayer } from "./wallet.ts";
 
 export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
@@ -49,6 +51,8 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerAlchemy(app, asPlayer);
   registerKingdom(app, asPlayer);
   registerMerchants(app, asPlayer);
+  registerQuests(app, asPlayer);
+  registerDialogs(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

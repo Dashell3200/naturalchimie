@@ -1,6 +1,6 @@
 import type { Tx } from "./db.ts";
 import type { GameState } from "../engine/game.ts";
-import { elements, itemInfo } from "./items.ts";
+import { elements, isQuestObject, itemInfo } from "./items.ts";
 import { findPlace, rewardFactors } from "./places.ts";
 import { drawRecipes, pickIndex, type RecipeFilter } from "./recipes.ts";
 import { playReputation, type Reputations } from "./schools.ts";
@@ -39,22 +39,29 @@ export function scoreGains(score: number): { xp: number; gold: number } {
 
 export type Gains = { xp: number; gold: number; items: Quantities; reputation: Partial<Reputations> };
 
-/** Tire les gains d'une partie : des éléments débloqués pendant la partie, et les objets mis de côté. */
-export function drawGains(state: GameState, player: Player, placeId: string, bonusElements: number): Gains {
+/** Objets de quête que le joueur a fabriqués lui-même avec une bouteille : il les garde. */
+export const HOMEMADE = ["QuestObj(geminishregular)", "QuestObj(milk)", "QuestObj(menthol)"];
+
+/** Tire les gains d'une partie : des éléments débloqués pendant la partie, et les objets mis de côté, sauf ceux que la quête a pris. */
+export function drawGains(state: GameState, forQuest: Quantities, player: Player, placeId: string, bonusElements: number): Gains {
   const factors = rewardFactors(placeId);
-  const unlocked = state.config.chain.slice(0, state.level);
+  const unlocked = state.config.chain.slice(0, state.best);
   const weights = unlocked.map((id) => Math.round(elements[id].weight * (factors[`Elt(${id})`] ?? 1)));
   const items: Quantities = {};
   const add = (item: string, quantity: number) => (items[item] = (items[item] ?? 0) + quantity);
   for (let i = 0; i < ELEMENTS_WON[player.grade] + bonusElements; i++) add(`Elt(${unlocked[pickIndex(weights)]})`, 1);
-  for (const [item, quantity] of Object.entries(state.rewards)) if (itemInfo(item)?.inventory) add(item, quantity);
+  const collected = state.config.goal?.type === "collect" ? forQuest : {};
+  for (const [item, quantity] of Object.entries(state.rewards)) {
+    const left = quantity - (collected[item] ?? 0);
+    if (left > 0 && itemInfo(item)?.inventory && (!isQuestObject(item) || HOMEMADE.includes(item))) add(item, left);
+  }
   const { xp, gold } = scoreGains(state.score);
   const { school } = player;
   // « Pour gagner de l'expérience, il faut aussi appartenir à une école d'alchimie », dit l'aide du jeu.
   return { xp: school === "gu" ? 0 : xp, gold, items, reputation: playReputation(school, findPlace(placeId).school, scoreFactor(state.score)) };
 }
 
-const knownRecipes = async (tx: Tx, userId: number) =>
+export const knownRecipes = async (tx: Tx, userId: number) =>
   new Set((await tx.query<{ recipe: string }>("SELECT recipe FROM player_recipes WHERE user_id = $1 AND known", [userId])).rows.map((r) => r.recipe));
 
 export async function drawUnknownRecipes(tx: Tx, player: Player, count: number, filter?: RecipeFilter) {
@@ -78,8 +85,7 @@ export const learnRecipe = (tx: Tx, userId: number, recipe: string) =>
     [userId, recipe],
   );
 
-/** Dotation d'un nouveau joueur : de quoi réussir sa première recette. */
+/** Dotation d'un nouveau joueur : de quoi réussir la première recette, que le gardien du donjon lui donnera. */
 export async function welcome(tx: Tx, userId: number, dailyTokens: number): Promise<void> {
   await change(tx, userId, { "tokens": dailyTokens, "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 2 }, "welcome");
-  await learnRecipe(tx, userId, "feuila");
 }

@@ -1,8 +1,8 @@
-import type { Tx } from "./db.ts";
 import { ofSchool } from "../schoolNames.ts";
-import { categoryName, rankOf } from "./ranks.ts";
-import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
-import type { Player } from "./wallet.ts";
+import { categoryName } from "./ranks.ts";
+import { rankName, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { readData } from "./items.ts";
+import type { Quantities } from "./wallet.ts";
 
 /**
  * Conditions écrites dans les données d'origine, par exemple « (sch(ap)+reput(ap,1))|reput(ap,2) » :
@@ -14,6 +14,9 @@ export type Condition =
   | { not: Condition }
   | { all: [Condition, Condition] }
   | { any: [Condition, Condition] };
+
+/** Première quête du prologue : créer un Foloeil devant Altus. */
+export const FIRST_QUEST = "first";
 
 export function parseCondition(source: string): Condition {
   let at = 0;
@@ -50,35 +53,56 @@ export function parseCondition(source: string): Condition {
 
 /** Ce que les conditions regardent chez un joueur. */
 export type Facts = {
+  username: string;
   school: School;
   grade: number;
+  gold: number;
+  tokens: number;
   reputations: Reputations;
+  /** Collections, téléporteurs et souvenirs laissés par les dialogues. */
   belongings: Set<string>;
   ranks: Map<string, number>;
+  items: Quantities;
+  /** Quêtes terminées au moins une fois. */
+  quests: Set<string>;
+  /** Quête suivie, numéro de son étape et objets mis de côté pour elle. */
+  quest: { id: string; step: number; bag: Quantities } | null;
+  /** Personnage du portrait, changé par certaines recettes. */
+  family: number;
+  season: string | null;
 };
 
-/**
- * Les quêtes arrivent dans la prochaine étape. D'ici là, le prologue compte comme terminé,
- * sans quoi le royaume resterait fermé, et les autres quêtes comme jamais commencées.
- */
-const PROLOGUE = new Set(["first", "bours", "grim", "siflex"]);
-const WHISTLE = "siflex";
-
 const isReputed = (f: Facts, school: string, rank: string) => reputationRank(f.reputations[school as School]) >= Number(rank);
+/** « Elt(9):12 » ou « Elt(9) » et « 12 » : l'archive écrit les deux. */
+function owns(items: Quantities, source: string, quantity?: string) {
+  const [, id, inline] = /^(.*?)(?::(\d+))?$/.exec(source)!;
+  return (items[id] ?? 0) >= Number(quantity ?? inline ?? 1);
+}
+const never = () => false;
 const TESTS: Record<string, (facts: Facts, ...args: string[]) => boolean> = {
-  disable: () => false,
   sch: (f, school) => f.school === school,
   grade: (f, school, grade) => (school === "" || f.school === school) && f.grade >= Number(grade),
   reput: isReputed,
   fsch: (f, school, grade, rank) => f.school === school && f.grade >= Number(grade) && isReputed(f, school, rank),
   rank: (f, category, rank) => (f.ranks.get(category) ?? 0) >= Number(rank),
-  quest: (_, quest) => PROLOGUE.has(quest),
-  curquest: () => false,
-  hascollection: (f, item) => item === WHISTLE || f.belongings.has(item),
+  quest: (f, quest) => f.quests.has(quest),
+  curquest: (f, quest, step) => f.quest?.id === quest && (step === undefined || f.quest.step === Number(step)),
+  firstplaydone: (f) => f.quests.has(FIRST_QUEST),
+  hascollection: (f, item) => f.belongings.has(item),
   fx: (f, effect) => f.belongings.has(effect),
-  // Fêtes du calendrier : étape 4.
-  worldmod: () => false,
-  hasavatar: () => false,
+  hasobject: (f, item, quantity) => owns(f.items, item, quantity),
+  hasqobject: (f, item, quantity) => owns(f.quest?.bag ?? {}, item, quantity),
+  hasgold: (f, gold) => f.gold >= Number(gold),
+  hastoken: (f, tokens) => f.tokens >= Number(tokens),
+  // Seul le personnage (partie 0) est testé dans les données.
+  hasavatar: (f, part, value) => part === "0" && f.family === Number(value),
+  worldmod: (f, season) => f.season === season,
+  numname: (f) => /\d$/.test(f.username),
+  // Lieux jamais ouverts, version d'essai et cadeaux de Noël.
+  disable: never,
+  demo: never,
+  beta: never,
+  xmasface: never,
 };
 
 export function isTrue(condition: Condition | null, facts: Facts): boolean {
@@ -88,6 +112,9 @@ export function isTrue(condition: Condition | null, facts: Facts): boolean {
   if ("any" in condition) return condition.any.some((c) => isTrue(c, facts));
   return TESTS[condition.test](facts, ...condition.args);
 }
+
+const questNames = new Map(readData<{ id: string; name: string }[]>("quests").map((q) => [q.id, q.name]));
+export const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
 
 /** Dit en français ce qui manque au joueur, ou null si la condition n'a rien d'utile à lui apprendre. */
 export function explain(condition: Condition | null, facts: Facts): string | null {
@@ -107,20 +134,9 @@ export function explain(condition: Condition | null, facts: Facts): string | nul
     case "grade": return args[0] ? `être élève de l'école ${name} et niveau ${args[1]}` : `être niveau ${args[1]}`;
     case "reput": return `réputation « ${rankName(Number(args[1]))} » auprès ${ofSchool(args[0] as School)}`;
     case "fsch": return `être élève de l'école ${name}, niveau ${args[1]}, avec la réputation « ${rankName(Number(args[2]))} »`;
+    case "quest": return `avoir terminé la quête « ${questName(args[0])} »`;
     case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
+    case "worldmod": return "attendre la fête d'Halloween, du 25 octobre au 7 novembre";
     default: return null;
   }
-}
-
-export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
-  const id = [player.user_id];
-  const belongings = await tx.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", id);
-  const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", id);
-  return {
-    school: player.school,
-    grade: player.grade,
-    reputations: await readReputations(tx, player.user_id),
-    belongings: new Set(belongings.rows.map((r) => r.item)),
-    ranks: new Map(ranks.rows.map((r) => [r.category, rankOf(r.points).level])),
-  };
 }

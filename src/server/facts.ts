@@ -1,0 +1,36 @@
+import type { Facts } from "./conditions.ts";
+import type { Tx } from "./db.ts";
+import { readCurrentStep } from "./questSteps.ts";
+import { rankOf } from "./ranks.ts";
+import { readReputations } from "./schools.ts";
+import { currentSeason } from "./seasons.ts";
+import { readInventory, type Player } from "./wallet.ts";
+
+/** Lit tout ce que les conditions de l'archive peuvent demander sur un joueur. */
+export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
+  const id = [player.user_id];
+  const belongings = await tx.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", id);
+  const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", id);
+  const quests = await tx.query<{ quest: string }>("SELECT quest FROM quests_done WHERE user_id = $1", id);
+  const { rows: [user] } = await tx.query<{ username: string; family: number }>(
+    `SELECT username, coalesce(
+       (SELECT face[1] FROM player_effects WHERE user_id = $1 AND expires_at > now() ORDER BY expires_at DESC LIMIT 1), players.face[1]
+     ) AS family FROM users JOIN players ON user_id = id WHERE id = $1`,
+    id,
+  );
+  return {
+    username: user.username,
+    family: user.family,
+    school: player.school,
+    grade: player.grade,
+    gold: player.gold,
+    tokens: player.tokens,
+    reputations: await readReputations(tx, player.user_id),
+    belongings: new Set(belongings.rows.map((r) => r.item)),
+    ranks: new Map(ranks.rows.map((r) => [r.category, rankOf(r.points).level])),
+    items: await readInventory(tx, player.user_id),
+    quests: new Set(quests.rows.map((r) => r.quest)),
+    quest: await readCurrentStep(tx, player.user_id),
+    season: currentSeason(),
+  };
+}

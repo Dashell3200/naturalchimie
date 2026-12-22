@@ -6,6 +6,7 @@ import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
 import { welcome } from "./progress.ts";
+import { startPrologue } from "./quests.ts";
 
 const SESSION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -86,6 +87,7 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
           [id, randomFace()],
         );
         await welcome(tx, id, config.dailyTokens);
+        await startPrologue(tx, id);
         return id;
       });
       await openSession(reply, userId);

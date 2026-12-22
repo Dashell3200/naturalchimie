@@ -1,0 +1,152 @@
+[
+ {
+  "id": "altus",
+  "name": "Altus l'alchimiste",
+  "look": "gualtus",
+  "place": "grenie"
+ },
+ {
+  "id": "bafa",
+  "name": "Monsieur 25-678-9",
+  "look": "gubafaa",
+  "place": "gubafa"
+ },
+ {
+  "id": "biactol",
+  "name": "Emile le crieur",
+  "look": "gubiactol",
+  "place": "guexpr"
+ },
+ {
+  "id": "borgne",
+  "name": "Borgne d'information",
+  "look": "jzborgne",
+  "place": "jzboy"
+ },
+ {
+  "id": "lapin",
+  "name": "Chambelland Lapin",
+  "look": "guoporg",
+  "place": "stimpk"
+ },
+ {
+  "id": "liborgne",
+  "name": "Vive les borgnes libres !",
+  "look": "jzborgne",
+  "place": "jzboy"
+ },
+ {
+  "id": "link",
+  "name": "Link le balayeur",
+  "look": "aplink",
+  "place": "scroad"
+ },
+ {
+  "id": "major",
+  "name": "Major Domou",
+  "look": "apmajor",
+  "place": "apfbg"
+ },
+ {
+  "id": "melch",
+  "name": "Melchior Incorporated",
+  "look": "skmelch",
+  "place": "sktupu"
+ },
+ {
+  "id": "mite",
+  "name": "Alchimite",
+  "look": "gumite",
+  "place": "grenie"
+ },
+ {
+  "id": "pirlotte",
+  "name": "Albéric Pirlotte",
+  "look": "gubafab",
+  "place": "gubafa"
+ },
+ {
+  "id": "poum",
+  "name": "Responsable du POUM",
+  "look": "jzpouma",
+  "place": "agoraa"
+ },
+ {
+  "id": "prairiebhv",
+  "name": "Blancheflor Hostia Vargotte",
+  "look": "gmbhv",
+  "place": "gmprai"
+ },
+ {
+  "id": "prairiegu",
+  "name": "L'exterminateur",
+  "look": "gmexterm",
+  "place": "gmprai"
+ },
+ {
+  "id": "prairiegub",
+  "name": "Le retour de l'exterminateur",
+  "look": "gmexterm",
+  "place": "gmprai"
+ },
+ {
+  "id": "schap",
+  "name": "Maître Enguerrand",
+  "look": "approf",
+  "place": "aphall"
+ },
+ {
+  "id": "schgm",
+  "name": "Professeur Germain Lecoussin",
+  "look": "gmprof",
+  "place": "gmsch"
+ },
+ {
+  "id": "schgmb",
+  "name": "Chef Haggis",
+  "look": "gmchoc",
+  "place": "gmsch"
+ },
+ {
+  "id": "schjz",
+  "name": "Mentor Mortgage",
+  "look": "jzprof",
+  "place": "jzboy"
+ },
+ {
+  "id": "schsk",
+  "name": "Professeur Edora Fili",
+  "look": "skprofa",
+  "place": "skmedi"
+ },
+ {
+  "id": "schskb",
+  "name": "Parrain Vaarza",
+  "look": "skprofb",
+  "place": "sktupu"
+ },
+ {
+  "id": "trifbg",
+  "name": "Eliot23 le trimilliardaire",
+  "look": "apeliot",
+  "place": "apvos"
+ },
+ {
+  "id": "vorace",
+  "name": "Hektor Vorace",
+  "look": "jzpromo",
+  "place": "jzzig"
+ },
+ {
+  "id": "ylasse",
+  "name": "Ylasse et Lésée",
+  "look": "jzylasse",
+  "place": "jztire"
+ },
+ {
+  "id": "pumpkin",
+  "name": "La fête des Courgesprits",
+  "look": "gucourgea",
+  "place": "enfagu"
+ }
+]
