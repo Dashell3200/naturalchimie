@@ -105,8 +105,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     <section className="game" aria-label={`Partie à : ${play.place}`}>
       <ol className="chain" aria-label="Chaîne alchimique">
         {chain.map((id, i) => (
-          <li key={id} className={i < view.level ? "known" : "unknown"}>
-            {i < view.level ? <ItemIcon id={`Elt(${id})`} /> : <span aria-label={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`}>?</span>}
+          <li key={id}>
+            {i < view.level ? <ItemIcon id={`Elt(${id})`} /> : <span className="item-icon"><img src="/elements/unknown.png" alt={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`} /></span>}
           </li>
         ))}
       </ol>

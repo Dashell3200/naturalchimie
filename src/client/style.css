@@ -506,7 +506,6 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .chain { list-style: none; margin: 0; padding: calc(63 * var(--u)) 0 0; height: calc(557 * var(--u)); display: flex; flex-direction: column; align-items: center; background: url("/skin/gameChain.png") 50% 0 / 100% 100% no-repeat; }
 .chain li { flex: none; width: calc(36 * var(--u)); height: calc(35.6 * var(--u)); margin-left: calc(-6 * var(--u)); display: grid; place-items: center; }
 .chain .item-icon { width: 100%; }
-.unknown { color: #857a6d; font-weight: 700; }
 .controls { display: none; }
 
 .profile .title { color: var(--cream); font-size: 1.15rem; font-weight: 700; }
