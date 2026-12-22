@@ -415,8 +415,9 @@ button.action:not(.link):disabled { background-image: url("/skin/act_menu_blocke
 .map-tip small { position: absolute; bottom: 100%; right: 6px; padding: 0 6px; background: #1b1e29; border-radius: 4px 4px 0 0; color: #ffbb13; font-size: 9px; line-height: 13px; white-space: nowrap; }
 .map > p { position: absolute; margin: 0; }
 .map .region { top: 0; left: 0; display: flex; align-items: center; gap: 6px; padding: 3px 14px 3px 6px; background: #000000b3; color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
-.map .teleporters { top: 0; right: 0; display: flex; justify-content: flex-end; gap: 4px; padding: 6px 14px 10px 40px; background: url("/map/leaves.webp") 0 0 / 100% 100% no-repeat; }
+.map .teleporters { top: 0; right: 0; display: flex; padding: 3px 6px 6px 18px; background: url("/map/leaves.webp") 0 0 / 100% 100% no-repeat; }
 .map .teleporters button { padding: 0; line-height: 0; }
+.map .teleporters img { width: 35px; height: 35px; object-fit: contain; }
 .map .teleporters button:hover:enabled { filter: brightness(1.25); }
 .map .teleporters button:disabled { opacity: .45; }
 .map .tired { position: absolute; inset: 0; display: grid; place-items: center; background: #1a161280; }
