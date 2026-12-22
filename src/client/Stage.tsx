@@ -14,6 +14,9 @@ export function sceneView(place: string) {
   return url ? { url, offset: [-x, -y] as const } : null;
 }
 
+/** Musique qu'on entend en jouant dans ce lieu. */
+export const placeMusic = (place: string) => places.find((p) => p.id === place)?.game.music ?? "gu1";
+
 /** Décor d'un lieu, dans son cadre de bois. */
 export function Scene({ place, children }: { place: string | null; children?: ReactNode }) {
   const image = place && sceneImage(place);

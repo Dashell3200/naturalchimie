@@ -6,9 +6,10 @@ import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api, messageOf, type Play } from "../api.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
-import { sceneView } from "../Stage.tsx";
+import { placeMusic, sceneView } from "../Stage.tsx";
 import { Board } from "./board.ts";
 import { GoalText } from "./goal.tsx";
+import { MAX_VOLUME, readSettings, Sound, type SoundSettings } from "./sound.ts";
 import { ActionSync, type SyncState } from "./sync.ts";
 
 type Props = { play: Play; onFinished: (play: Play) => void; onAbandoned: () => void };
@@ -35,6 +36,13 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   const [view, setView] = useState(snapshot);
   const [sync, setSync] = useState<SyncState>({ status: "ok" });
   const [error, setError] = useState("");
+  const sound = useRef<Sound>(null);
+  const [audio, setAudio] = useState(readSettings);
+  const change = (changes: Partial<SoundSettings>) => {
+    sound.current?.change(changes);
+    sound.current?.play("clic");
+    setAudio({ ...audio, ...changes });
+  };
 
   useEffect(() => {
     // La fin s'affiche quand l'animation ET la vérification du serveur sont terminées.
@@ -48,6 +56,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       result = finished;
       finish();
     });
+    const played = new Sound(play.isCup ? "cup" : placeMusic(play.placeId), readSettings());
+    sound.current = played;
     const current = new Board(
       game,
       (action) => sender.push(action),
@@ -57,7 +67,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         settled = game.state.over;
         finish();
       },
-      { scene: sceneView(play.placeId), goldScore: play.goldScore },
+      { scene: sceneView(play.placeId), goldScore: play.goldScore, sound: played },
     );
     board.current = current;
     current.mount(host.current!).catch(() => active && setError("Le jeu n'a pas pu s'afficher. Rechargez la page."));
@@ -67,7 +77,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       current.hold(direction);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement && event.target.type === "range")) return;
       const choosing = game.state.choice !== null;
       const actions: Record<string, () => unknown> = {
         ArrowLeft: () => (choosing ? current.move(-1) : slide(-1)),
@@ -97,6 +107,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       removeEventListener("keyup", onKeyUp);
       removeEventListener("blur", letGo);
       current.destroy();
+      played.close();
     };
   }, [game]);
 
@@ -145,6 +156,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
                 aria-label={id ? itemInfo(id).name : "Poche vide"}
               />
             ))}
+            <SoundButtons audio={audio} change={change} />
           </div>
         </div>
         <div className="client-foot">
@@ -188,6 +200,30 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         )}
       </aside>
     </section>
+  );
+}
+
+/** Haut-parleur et pause du son, à leur place d'origine contre le tableau. */
+function SoundButtons({ audio, change }: { audio: SoundSettings; change: (changes: Partial<SoundSettings>) => void }) {
+  const [open, setOpen] = useState(false);
+  const silent = audio.muted || audio.volume === 0;
+  const icon = silent ? 4 : audio.volume <= 16 ? 3 : audio.volume <= 32 ? 2 : 1;
+  return (
+    <div className="sound">
+      <button className="sound-pause" aria-pressed={audio.muted} title={audio.muted ? "Remettre le son" : "Couper le son"} onClick={(e) => { e.currentTarget.blur(); change({ muted: !audio.muted }); }}>
+        <img src={`/skin/sound_${audio.muted ? "play" : "pause"}.webp`} alt={audio.muted ? "Remettre le son" : "Couper le son"} />
+      </button>
+      <button className="sound-volume" aria-expanded={open} title="Volume" onClick={(e) => { e.currentTarget.blur(); setOpen(!open); }}>
+        <img src={`/skin/sound_vol${icon}.webp`} alt="Volume" />
+      </button>
+      {open && (
+        <div className="sound-panel">
+          <input type="range" min={0} max={MAX_VOLUME} value={audio.volume} aria-label="Volume" onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => change({ volume: Number(e.target.value), muted: false })} />
+          <label><input type="checkbox" checked={audio.music} onChange={(e) => change({ music: e.target.checked })} /> Musique</label>
+          <label><input type="checkbox" checked={audio.effects} onChange={(e) => change({ effects: e.target.checked })} /> Bruitages</label>
+        </div>
+      )}
+    </div>
   );
 }
 

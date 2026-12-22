@@ -70,6 +70,7 @@ const places = load("map.xml").map.place.map((p: Node) => {
       artefacts: p.game.artft ?? "default",
       weightFactors: p.game.modWeight ?? null,
       belt: p.game.obj === "1",
+      music: p.music ?? "gu1",
     },
     moves: (p.move ?? []).map((m: Node) => ({ to: m.to, cost: int(m.pa ?? "1"), condition: m.cond ?? null, visible: m.hidden ?? null })),
   };

@@ -337,9 +337,12 @@ describe("rejeu", () => {
           if (current.length === 1) played.add(current[0]);
         }
         const steps = playAction(game, action);
-        if (steps.length) expect(steps.at(-1)!.grid).toEqual(game.state.grid);
+        const shown = steps.at(-1)?.grid ?? game.state.grid;
+        if (String(shown) !== String(game.state.grid)) expect(shown).toEqual(game.state.grid);
         actions += action;
-        for (const column of game.state.grid) expect(column.slice(0, column.findLastIndex((c) => c !== EMPTY) + 1)).not.toContain(EMPTY);
+        // Une seule vérification par coup : appelée des dizaines de milliers de fois, `expect` prend l'essentiel du temps.
+        const holes = game.state.grid.filter((column) => column.findLastIndex((c) => c !== EMPTY) >= column.indexOf(EMPTY) && column.includes(EMPTY));
+        if (holes.length) expect(holes).toEqual([]);
       }
       const { config: _, ...state } = replay(full, seedHex, actions).state;
       expect(game.state).toMatchObject(state);
