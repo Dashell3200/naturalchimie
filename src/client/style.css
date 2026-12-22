@@ -254,10 +254,6 @@ textarea { width: 100%; font: inherit; padding: 8px; color: var(--cream); backgr
 .stats { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--cream); }
-.plays { list-style: none; margin: 0; padding: 0; }
-.plays li { display: grid; grid-template-columns: 44px 7rem 1fr auto; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
-.plays .item-icon { width: 44px; }
-.plays time { color: var(--muted); font-size: .9rem; }
 
 .item-icon { position: relative; display: inline-block; width: 48px; line-height: 0; flex: none; }
 .item-icon img { width: 100%; }
@@ -749,9 +745,6 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .chain .item-icon { width: 100%; }
 .controls { display: none; }
 
-.goals { list-style: none; margin: 0; padding: 0; }
-.goals li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 6px 0; border-top: 1px solid var(--line); }
-.goals li > span:last-child { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
 
 /* Aide : chapitres illustrés à gauche, menus encadrés à droite. */
 .help { display: grid; grid-template-columns: 510px 179px; gap: 9px; align-items: start; margin: 9px -15px 0 -13px; font-size: 14px; line-height: 16px; }
@@ -802,10 +795,19 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
 .tubes .liquid { bottom: 0; } .tubes .surface { height: 12px; }
 .collection { display: grid; grid-template-columns: repeat(6, 90px); min-height: 200px; margin: 0; padding: 0 40px 0 70px; background: url("/skin/collectionBg.jpg") repeat-y; list-style: none; }
 .collection li { height: 100px; padding-top: 5px; background: url("/skin/artefact_shadow.png") no-repeat; text-align: center; }
-.profile-facts { display: flex; gap: 20px; align-items: start; }
-.profile-facts > .avatar { flex: none; width: 130px; }
-.profile-facts > div { display: grid; gap: 14px; }
+.dedication { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+.dedication label { display: grid; gap: 4px; }
 .dedication input { width: min(420px, 100%); }
+/* Bulle d'origine, ouverte au survol ou au clavier. */
+.tipped { cursor: help; }
+.tip { display: none; position: absolute; z-index: 10; top: 100%; left: 0; width: 200px; padding-top: 13px; background: url("/skin/tooltip_arrow.png") no-repeat; color: #b39a7f; font-size: 12px; line-height: 13px; font-weight: 400; letter-spacing: 0; text-align: left; }
+.tip > div { padding-bottom: 11px; background: url("/skin/tooltip_foot.png") 0 100% no-repeat; }
+.tip > div > * { margin: 0; padding: 3px 10px; background: url("/skin/tooltip_body.png") repeat-y; color: inherit; }
+.tip ul { padding-left: 28px; list-style: disc url("/skin/puce_JZ.png"); }
+.tip .high { list-style-image: url("/skin/puce_GM.gif"); } .tip .low { list-style-image: url("/skin/puce_SK.png"); }
+.tip strong { color: var(--cream); font-style: italic; }
+:is(.tipped:hover, .tipped:focus-visible) > .tip { display: block; }
+.plate-reputations > .tipped { position: relative; }
 
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
 .album figure { margin: 0; }
@@ -865,8 +867,6 @@ body:has(.game) { background: #1a1712 url("/skin/play_bg.jpg") no-repeat 50% 0 f
   .stage > .bubble { grid-area: 2 / 1; justify-self: stretch; width: auto; max-width: none; margin: -14px 8px 10px; }
   .stage > .bubble::after { left: auto; right: 24%; top: -20px; width: 26px; height: 22px; clip-path: polygon(0 100%, 60% 0, 55% 55%, 100% 100%); }
   h1 { font-size: 1.5rem; }
-  .plays li { grid-template-columns: 44px 1fr auto; }
-  .plays li > span:nth-of-type(2) { display: none; }
   .cauldron { grid-template-columns: 1fr; }
   /* La sacoche garde ses cases et n'en montre que cinq par ligne. */
   .satchel { background-position: -50px 0, -50px 100%; }

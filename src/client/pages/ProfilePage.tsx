@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { MAX_DEDICATION } from "../../community.ts";
-import { useApi, type Me, type Profile, type Rank } from "../api.ts";
-import { Avatar } from "../Avatar.tsx";
+import { useApi, type Me, type Profile, type Rank, type Reputation } from "../api.ts";
 import { RichText, useAct } from "../community.tsx";
-import { formatNumber, ItemIcon } from "../items.tsx";
+import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
+import { LOWEST_RANK, RANK_NAMES } from "../../schoolNames.ts";
 import { ReputationBar } from "../schools.tsx";
-
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 /** Éprouvettes du râtelier d'origine, de gauche à droite : position et liquide de chaque catégorie. */
 const TUBES: Record<string, { left: number; liquid: number }> = {
@@ -34,6 +32,22 @@ function Tube({ rank }: { rank: Rank }) {
   );
 }
 
+const LevelTip = ({ profile }: { profile: Profile }) => (
+  <div className="tip" role="tooltip"><div><p><strong>Niveau {profile.grade} :</strong> {`Vous gagnez ${plural(profile.elementsWon, "élément")} par partie.`}</p></div></div>
+);
+/** Tous les rangs de réputation, du meilleur au pire, celui du joueur en évidence. */
+const RankTip = ({ name: school, rank, points, next }: Reputation) => (
+  <div className="tip" role="tooltip"><div>
+    <p><strong>{school} :</strong> {formatNumber(points)}{next !== null && ` / ${formatNumber(next)}`} points de réputation</p>
+    <ul>
+      {RANK_NAMES.map((name, i) => ({ name, value: i + LOWEST_RANK })).reverse().map(({ name, value }) => (
+        <li key={name} className={value > 2 ? "high" : value < 0 ? "low" : undefined}>{value} {value === rank ? <strong>{name}</strong> : name}</li>
+      ))}
+    </ul>
+    <p><em>Une réputation élevée avec une école vous donne accès à plus de lieux, de quêtes, d'objets...</em></p>
+  </div></div>
+);
+
 export function ProfilePage({ username, me, refresh }: { username: string; me: Me | null; refresh: () => Promise<void> }) {
   const { data: profile, error, reload } = useApi<Profile>(`/api/players/${encodeURIComponent(username)}`);
   const [editing, setEditing] = useState(false);
@@ -46,10 +60,10 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
   return (
     <section className="profile">
       <div className="user-plate">
-        <p className="plate-level" title={`Niveau ${profile.grade}`}><span className="sr-only">Niveau </span>{profile.grade}</p>
+        <div className="plate-level tipped" tabIndex={0}><span className="sr-only">Niveau </span>{profile.grade}<LevelTip profile={profile} /></div>
         <h1>{profile.username}</h1>
         {profile.schoolClass && <p className="plate-class">membre de <Link href={`/classes/${profile.schoolClass.id}`}>{profile.schoolClass.name}</Link></p>}
-        <p className="plate-rank">{profile.gradeName}{profile.title && <small>{profile.title.name}</small>}</p>
+        <div className="plate-rank tipped">{profile.gradeName}{profile.title && <small>{profile.title.name}</small>}<LevelTip profile={profile} /></div>
         {profile.school && <p className={`plate-school school-${profile.schoolId}`}><img src={`/smileys/${profile.schoolId}.gif`} alt="École" /> {profile.school}</p>}
         <p className="plate-words">
           {profile.dedication ? <RichText text={profile.dedication} /> : isMe && "Aucune dédicace."}{" "}
@@ -57,15 +71,31 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
         </p>
         {me && !isMe && <p className="plate-write"><Link href={`/messages/ecrire/${encodeURIComponent(profile.username)}`}>Écrire à {profile.username}</Link></p>}
         <ul className="tubes" aria-label="Rangs de transmutation">{profile.ranks.map((r) => <Tube key={r.id} rank={r} />)}</ul>
-        <div className="plate-reputations">{profile.reputations.map((r) => <ReputationBar key={r.id} school={r.id} {...r} />)}</div>
+        <div className="plate-reputations">{profile.reputations.map((r) => (
+          <div key={r.id} className="tipped" tabIndex={0}>
+            <ReputationBar school={r.id} hint={false} {...r} />
+            <RankTip {...r} />
+          </div>
+        ))}</div>
       </div>
 
       {editing && (
-        <form className="inline dedication" onSubmit={async (event) => {
+        <form className="dedication" onSubmit={async (event) => {
           event.preventDefault();
-          if (await act("POST", "/api/me/dedication", { text: String(new FormData(event.currentTarget).get("text")) })) setEditing(false);
+          const form = new FormData(event.currentTarget);
+          const title = String(form.get("title") ?? "") || null;
+          if (title !== (profile.title?.id ?? null) && !(await act("POST", "/api/me/title", { title }))) return;
+          if (await act("POST", "/api/me/dedication", { text: String(form.get("text")) })) setEditing(false);
         }}>
           <label>Votre dédicace <input name="text" maxLength={MAX_DEDICATION} defaultValue={profile.dedication ?? ""} autoFocus /></label>
+          {titles.length > 0 && (
+            <label>Titre affiché{" "}
+              <select name="title" defaultValue={profile.title?.id ?? ""}>
+                <option value="">aucun</option>
+                {titles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </label>
+          )}
           <button className="primary" disabled={busy}>Enregistrer</button>
         </form>
       )}
@@ -74,57 +104,6 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
       <ul className="collection" aria-label="Collection">
         {profile.collection.map((c) => <li key={c.id} title={`${c.name}. ${c.description}`}><img src={c.image} alt={c.name} /></li>)}
       </ul>
-
-      <div className="page">
-        <div className="profile-facts">
-          <Avatar face={profile.avatar} frame="full" alt={`Personnage de ${profile.username}`} />
-          <div>
-            <p className="hint">Alchimiste depuis le {formatDate(profile.since)}</p>
-            <dl className="stats">
-              <div><dt>Meilleur score</dt><dd>{profile.best === null ? "Aucun" : formatNumber(profile.best)}</dd></div>
-              <div><dt>Parties terminées</dt><dd>{formatNumber(profile.games)}</dd></div>
-            </dl>
-            {isMe && titles.length > 0 && (
-              <p>
-                <label>Titre affiché{" "}
-                  <select value={profile.title?.id ?? ""} disabled={busy} onChange={(e) => act("POST", "/api/me/title", { title: e.target.value || null })}>
-                    <option value="">aucun</option>
-                    {titles.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  </select>
-                </label>
-              </p>
-            )}
-          </div>
-        </div>
-        {profile.goals.length > 0 && (
-          <>
-            <h2>Titres</h2>
-            <ul className="goals">
-              {profile.goals.map((g) => (
-                <li key={g.name}>
-                  <span>{g.name} <b>{formatNumber(g.value)}</b></span>
-                  <span>{g.won.map((t) => <strong key={t.id}>{t.name}</strong>)}{isMe && g.next && <small>prochain titre à {formatNumber(g.next)}</small>}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <h2>Dernières parties</h2>
-        {profile.recent.length === 0 ? (
-          <p>Aucune partie terminée pour l'instant.</p>
-        ) : (
-          <ul className="plays">
-            {profile.recent.map((p) => (
-              <li key={p.id}>
-                <ItemIcon id={`Elt(${p.bestElement})`} />
-                <strong>{formatNumber(p.score)}</strong>
-                <span>{p.place}</span>
-                <time dateTime={p.endedAt}>{formatDate(p.endedAt)}</time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </section>
   );
 }

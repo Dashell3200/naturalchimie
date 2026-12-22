@@ -341,22 +341,14 @@ export function registerPlays(
   });
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
-    const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[]; title: string | null; dedication: string | null }>(
-      `SELECT id, username, created_at, grade, school, title, CASE WHEN muted_until > now() THEN NULL ELSE dedication END AS dedication, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
+    const { rows } = await db.query<{ id: number; username: string; grade: number; school: School; face: number[]; title: string | null; dedication: string | null }>(
+      `SELECT id, username, grade, school, title, CASE WHEN muted_until > now() THEN NULL ELSE dedication END AS dedication, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],
     );
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
-    const [ranks, stats, recent, schoolClass, goals, owned] = await Promise.all([
+    const [ranks, schoolClass, goals, owned] = await Promise.all([
       db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
-      db.query<{ games: number; best: number | null }>(
-        "SELECT count(*) AS games, max(score) AS best FROM plays WHERE user_id = $1 AND status = 'finished'",
-        [user.id],
-      ),
-      db.query<PlayRow & { ended_at: Date }>(
-        "SELECT * FROM plays WHERE user_id = $1 AND status = 'finished' ORDER BY ended_at DESC LIMIT 10",
-        [user.id],
-      ),
       classOf(db, user.id),
       readTitles(db, user.id),
       db.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", [user.id]),
@@ -365,9 +357,9 @@ export function registerPlays(
     return {
       username: user.username,
       avatar: avatarOf(user),
-      since: user.created_at,
       grade: user.grade,
       gradeName: gradeName(user.grade),
+      elementsWon: elementsWon(user.grade),
       title: user.title && { id: user.title, name: titleName(user.title)! },
       goals,
       dedication: user.dedication,
@@ -377,15 +369,6 @@ export function registerPlays(
       schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),
       ranks: rankList(ranks.rows),
-      games: stats.rows[0].games,
-      best: stats.rows[0].best,
-      recent: recent.rows.map((p) => ({
-        id: p.id,
-        place: placeName(p.place_id),
-        score: p.score,
-        bestElement: p.config.chain[p.level! - 1],
-        endedAt: p.ended_at,
-      })),
     };
   });
 }

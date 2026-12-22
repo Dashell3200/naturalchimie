@@ -1,5 +1,5 @@
 import type { Tx } from "./db.ts";
-import { SCHOOLS, type School } from "../schoolNames.ts";
+import { LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "../schoolNames.ts";
 
 export { SCHOOLS, type School };
 export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id);
@@ -14,8 +14,6 @@ export const ENROLMENT_PLACES: Partial<Record<School, string>> = { ap: "apfbg", 
 
 // Valeurs de Data.hx dans l'archive.
 const REPUTATION_CAPS = [-150, -40, 0, 60, 530, 1870, 6070, 18670];
-const LOWEST_RANK = -3;
-const RANK_NAMES = ["Paria", "Ignoré", "Condescendant", "Neutre", "Bien disposé", "On se rappelle", "A bras ouverts", "Chouchou", "Pistonné"];
 const WELCOME = { own: 60, neutral: 30, opponent: -40 };
 const GAINS = { own: 4, neutral: 3, opponent: 2, lostAtOpponent: -3 };
 const LEAVING_COSTS = [900, 2500, 6000];

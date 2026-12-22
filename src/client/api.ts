@@ -314,9 +314,10 @@ export type ModerationQueue = {
 export type Profile = {
   username: string;
   avatar: string;
-  since: string;
   grade: number;
   gradeName: string;
+  /** Éléments gagnés à chaque partie. */
+  elementsWon: number;
   /** Titre choisi par le joueur. */
   title: { id: string; name: string } | null;
   goals: { name: string; value: number; won: { id: string; name: string }[]; next: number | null }[];
@@ -328,9 +329,6 @@ export type Profile = {
   school: string | null;
   schoolClass: { id: number; name: string } | null;
   reputations: Reputation[];
-  games: number;
-  best: number | null;
-  recent: { id: number; place: string; score: number; bestElement: number; endedAt: string }[];
 };
 
 export type Prize = "pyram1" | "pyram3" | "pyram5" | "slot" | "pa" | "recipe" | "elt_earth" | "elt_water" | "elt_fire" | "elt_wind";

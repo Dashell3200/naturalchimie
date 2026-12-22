@@ -1,5 +1,4 @@
 import type { Reputation, ReputationGain } from "./api.ts";
-import { formatNumber } from "./items.tsx";
 
 const BAR_WIDTH = 148;
 const BAR_LEFT = 30;
@@ -7,11 +6,11 @@ const BAR_LEFT = 30;
 const FRIENDLY_RANK = 3;
 
 /** Jauge de réputation d'origine : école, rang et chemin parcouru vers le rang suivant. */
-export function ReputationBar({ school, name, rank, rankName, percent, points, next }: Pick<Reputation, "name" | "rank" | "rankName" | "percent"> & Partial<Reputation> & { school: string }) {
+export function ReputationBar({ school, name, rank, rankName, percent, hint = true }: Pick<Reputation, "name" | "rank" | "rankName" | "percent"> & { school: string; hint?: boolean }) {
   const width = Math.round((BAR_WIDTH * percent) / 100);
   const tone = rank < 0 ? "low" : rank < FRIENDLY_RANK ? "medium" : "high";
   return (
-    <span className="reputation-bar" title={`${name}${points === undefined ? "" : ` : ${formatNumber(points)}${next ? ` / ${formatNumber(next)}` : ""} points de réputation`}`}>
+    <span className="reputation-bar" title={hint ? name : undefined}>
       <img src={`/smileys/${school}.gif`} alt={name} />
       <span>{rankName}</span> <small>{percent}&nbsp;%</small>
       <i className={tone} style={{ width }} />
