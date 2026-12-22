@@ -3,7 +3,6 @@ import { api, messageOf, useApi, type Kingdom, type Me } from "../api.ts";
 import { formatNumber, ItemIcon, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
 import { QuestGoals } from "../quests.tsx";
-import { ReputationTable } from "../schools.tsx";
 import { Energy } from "../Shell.tsx";
 import { Scene } from "../Stage.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
@@ -125,9 +124,6 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         {kingdom.leaving && (
           <p><button className="danger" disabled={busy} onClick={leave}>Quitter {kingdom.leaving.school} ({formatNumber(kingdom.leaving.cost)} kubors)</button></p>
         )}
-
-        <h2>Votre réputation</h2>
-        <ReputationTable reputations={kingdom.reputations} />
       </div>
 
       <nav className="place-menu" aria-label="Que faire ici ?">
