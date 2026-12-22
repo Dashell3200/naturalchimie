@@ -31,7 +31,10 @@ export const rankName = (rank: number) => RANK_NAMES[rank - LOWEST_RANK];
 export const reputationList = (reputations: Reputations) =>
   ALL.map((id) => {
     const rank = reputationRank(reputations[id]);
-    return { id, name: SCHOOLS[id], points: reputations[id], rank, rankName: rankName(rank), next: REPUTATION_CAPS[rank - LOWEST_RANK] ?? null };
+    const [floor, next] = [REPUTATION_CAPS[rank - LOWEST_RANK - 1] ?? 0, REPUTATION_CAPS[rank - LOWEST_RANK] ?? null];
+    /** Chemin parcouru entre ce rang et le suivant. */
+    const percent = next === null ? 100 : Math.min(100, Math.max(0, Math.floor((100 * (reputations[id] - floor)) / (next - floor))));
+    return { id, name: SCHOOLS[id], points: reputations[id], rank, rankName: rankName(rank), next, percent };
   });
 
 /** Réputation gagnée ou perdue après une partie dans un lieu tenu par `place`. */

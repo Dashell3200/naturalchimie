@@ -15,7 +15,7 @@ import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, elementsWon, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
-import { currentQuest, isDone, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
+import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
@@ -175,7 +175,7 @@ export function registerPlays(
       beltAllowed: isCupPlay(player, next.quest !== null) || beltAllowed(player.place_id, next.changes),
       /** Étape de la quête suivie qui se joue ici. */
       questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
-      quest: active && { name: active.story.name, ready: isDone(active) },
+      quest: active && { name: active.story.name, ready: isDone(active), steps: nextSteps(active) },
       notices,
       energy: player.energy,
       maxEnergy: energyMax,

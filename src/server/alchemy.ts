@@ -238,8 +238,8 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
         recipes: [...lent, ...mine.rows.filter((r) => !lent.some((l) => l.recipe === r.recipe))]
           .map(({ recipe: id, uses }, i) => {
             const recipe = recipeById.get(id)!;
-            const { name, category, description, flavor, needs } = recipe;
-            return { id, name, category: categoryName(category), description, flavor, needs, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school), rankChance: rankChance(uses) };
+            const { name, school, category, description, flavor, needs, result } = recipe;
+            return { id, name, school, category: categoryName(category), description, flavor, needs, result: result.type === "add" ? { item: result.item, quantity: result.quantity } : null, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school), rankChance: rankChance(uses) };
           })
           .sort((a, b) => Number(b.lent) - Number(a.lent) || a.name.localeCompare(b.name, "fr")),
       };

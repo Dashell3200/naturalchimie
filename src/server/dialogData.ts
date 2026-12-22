@@ -76,6 +76,8 @@ export const dialogById = new Map(dialogs.map((d) => [d.id, d]));
 
 /** Dialogues d'un lieu où ce personnage propose ses quêtes. */
 export const givingDialogs = (from: string) => dialogs.filter((d) => d.kind === "open" && Object.values(d.phases).some((p) => p.quests === from));
+/** Nom de celui qui donne une quête. */
+export const giverName = (from: string) => people.find((p) => p.id === from)?.name ?? givingDialogs(from)[0]?.person ?? null;
 /** Lieu où l'on valide une quête : celui de son dialogue, ou celui du personnage. */
 export const giverPlace = (from: string) => givingDialogs(from).find((d) => d.place)?.place ?? people.find((p) => p.id === from)!.place;
 
