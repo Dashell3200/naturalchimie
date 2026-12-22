@@ -102,7 +102,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         {kingdom.enrolments.length > 0 && (
           <>
             <h2>{kingdom.enrolments.length > 1 ? "Portes ouvertes des écoles" : "Inscriptions"}</h2>
-            <p>Une école vous permet de gagner de l'expérience, et vous ouvre sa boutique et son dortoir. Audepint et Gemini sont rivales, comme Jeezara et Shang-Kah.</p>
+            <p>Une école vous ouvre sa boutique, son dortoir et ses quêtes. Audepint et Gemini sont rivales, comme Jeezara et Shang-Kah.</p>
             <ul className="choices">
               {kingdom.enrolments.map((e) => (
                 <li key={e.id}>
@@ -129,7 +129,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         </div>
         {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici">{place.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}</p>}
         <ul>
-          <li><Action icon="play" kind="play" href="/jouer" disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay && <small>{place.playBlocked}</small>}</li>
+          <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : "Une partie coûte un pyram."} disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small>Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</small>}</li>
           <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
           {!place.playBlocked && <li><Action icon="rank" href="/journal/classement" title="Les meilleurs scores de la semaine sont dans le journal.">Classement</Action></li>}
           {talk.people.map((p) => (

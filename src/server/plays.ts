@@ -152,6 +152,8 @@ export function registerPlays(
       username: rows[0].username,
       unread: await countUnread(db, userId),
       moderator: await isModerator(db, userId),
+      /** null si ce serveur n'a pas de mode admin. */
+      admin: config.adminMode ? player.admin : null,
       avatar: avatarOf({ ...player, face: rows[0].face }),
       faceChosen: player.face_chosen,
       tokens: player.tokens,

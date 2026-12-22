@@ -73,6 +73,7 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
       <p className="account">
         <Link href="/messages" className={me.unread ? "unread" : undefined}>Messages{me.unread > 0 && ` (${me.unread})`}</Link>{" "}
         {me.moderator && <Link href="/moderation">Modération</Link>}{" "}
+        {me.admin !== null && <Link href="/admin">Mode admin{me.admin && " (activé)"}</Link>}{" "}
         <Link href="/compte">Compte</Link> <button className="link" onClick={onLogout}>Déconnexion</button>
       </p>
     </aside>

@@ -62,8 +62,7 @@ export function drawGains(state: GameState, forQuest: Quantities, player: Player
   const { xp, gold } = scoreGains(state.score);
   const { school } = player;
   // Une partie de coupe se joue toujours pour son école.
-  // « Pour gagner de l'expérience, il faut aussi appartenir à une école d'alchimie », dit l'aide du jeu.
-  return { xp: school === "gu" ? 0 : xp, gold, items, reputation: playReputation(school, cup.counts ? school : findPlace(placeId).school, scoreFactor(state.score) * cup.bonus) };
+  return { xp, gold, items, reputation: playReputation(school, cup.counts ? school : findPlace(placeId).school, scoreFactor(state.score) * cup.bonus) };
 }
 
 export const knownRecipes = async (tx: Tx, userId: number) =>

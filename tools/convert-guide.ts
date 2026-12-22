@@ -37,6 +37,9 @@ const FIXES: [string, string][] = [
   ["Cette action coûte 1500.", "Cette action coûte 1500 kubors."],
   ["Il exites 5 factions", "Il existe 5 factions"],
   ["Les ojectifs demandés", "Les objectifs demandés"],
+  ["Pour gagner de l'expérience, il faut aussi appartenir à une [école d'alchimie](/aide/school). Indispensable pour pouvoir progresser !", "On gagne de l'expérience même sans appartenir à une [école d'alchimie](/aide/school)."],
+  ["Il faut absolument **choisir une école** pour gagner de l'expérience.", "Vous pouvez en **choisir une** pour profiter de ses avantages."],
+  ["En plus de permettre de gagner de l'expérience, votre école vous offre", "Votre école vous offre"],
   ["arbre des avoirs", "arbre des savoirs"],
 ];
 

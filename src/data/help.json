@@ -227,7 +227,7 @@
      "title": "Gagner de l'expérience",
      "image": "/help/help_24.jpg",
      "text": "Pour passer au niveau suivant, il faut gagner de l'expérience, représentée par la barre sous votre nom. Remplissez-la pour passer au niveau suivant.\n\nPour gagner de l'expérience, vous pouvez :\n- Jouer des [parties d'alchimie](/aide/game). Plus votre score est élevé, plus vous gagnez d'expérience !\n- Accomplir des [quêtes](/aide/quest). Une quête réussie vous récompensera de nombreux points !",
-     "tip": "Pour gagner de l'expérience, il faut aussi appartenir à une [école d'alchimie](/aide/school). Indispensable pour pouvoir progresser !"
+     "tip": "On gagne de l'expérience même sans appartenir à une [école d'alchimie](/aide/school)."
     },
     {
      "title": "Passer un niveau",
@@ -369,13 +369,13 @@
     {
      "title": "Rejoindre une école",
      "image": "/help/help_44.jpg",
-     "text": "Chaque école est installée dans une région du royaume. Il faut absolument **choisir une école** pour gagner de l'expérience.\n\nRejoindre une école est **totalement gratuit**. Si vous n'avez pas encore d'école, rendez-vous à celle que vous avez choisie. Quelqu'un vous proposera de vous inscrire devant l'école.",
+     "text": "Chaque école est installée dans une région du royaume. Vous pouvez en **choisir une** pour profiter de ses avantages.\n\nRejoindre une école est **totalement gratuit**. Si vous n'avez pas encore d'école, rendez-vous à celle que vous avez choisie. Quelqu'un vous proposera de vous inscrire devant l'école.",
      "tip": "Si vous ne savez pas où trouver votre école, demandez au **Gardien du donjon**, au Donjon K."
     },
     {
      "title": "Les avantages",
      "image": "/help/help_45.jpg",
-     "text": "En plus de permettre de gagner de l'expérience, votre école vous offre plusieurs avantages :\n- **Un lieu de repos**, à l'école, pour récupérer vos points de déplacement.\n- Un uniforme **aux couleurs** de votre école.\n- Des **quêtes exclusives** pour progresser.\n- Une **boutique** avec des recettes et des objets spéciaux !\n- Un **forum** pour les membres de l'école."
+     "text": "Votre école vous offre plusieurs avantages :\n- **Un lieu de repos**, à l'école, pour récupérer vos points de déplacement.\n- Un uniforme **aux couleurs** de votre école.\n- Des **quêtes exclusives** pour progresser.\n- Une **boutique** avec des recettes et des objets spéciaux !\n- Un **forum** pour les membres de l'école."
     },
     {
      "title": "Changer d'école",

@@ -71,6 +71,15 @@ export function takeFromBag(progress: Progress, items: Quantities = {}): void {
 }
 const finishGoal = (active: ActiveQuest, index: number) => active.progress.done.push(index);
 
+/** Remplit d'un coup toutes les étapes de la quête suivie, pour le mode admin. Faux s'il n'y en a pas. */
+export async function completeQuest(tx: Tx, userId: number): Promise<boolean> {
+  const active = await currentQuest(tx, userId);
+  if (!active) return false;
+  active.progress.done = active.story.goals.map((_, index) => index);
+  await save(tx, userId, active);
+  return true;
+}
+
 /** Quantités encore à réunir pour une étape. */
 function missingItems(goal: { items: Quantities }, counts: Quantities = {}): Quantities {
   return Object.fromEntries(Object.entries(goal.items).map(([id, n]) => [id, n - (counts[id] ?? 0)] as const).filter(([, n]) => n > 0));

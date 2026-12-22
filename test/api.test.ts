@@ -466,11 +466,12 @@ describe("royaume", () => {
     await expectBalancedLedger();
   });
 
-  it("ne donne pas d'expérience sans école, mais de la réputation", async () => {
+  it("donne de l'expérience et de la réputation même sans école", async () => {
     const call = await player();
     const { body: play } = await call("POST", "/api/plays");
     const { body } = await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: finishedGame(play).actions });
-    expect(body.gains).toMatchObject({ xp: 0, reputation: { gu: 2 } });
+    expect(body.gains.xp).toBeGreaterThan(0);
+    expect(body.gains).toMatchObject({ reputation: { gu: 2 } });
     expect((await call("GET", "/api/players/altus")).body).toMatchObject({ school: null, reputations: [{ id: "gu", points: 2, rankName: "Neutre" }, {}, {}, {}, {}] });
   });
 

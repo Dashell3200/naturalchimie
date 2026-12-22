@@ -45,7 +45,7 @@ beforeEach(async () => {
 export const restart = async () => {
   app = await build();
 };
-const build = () => buildApp(db, { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false });
+const build = () => buildApp(db, { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: true });
 
 export type Method = "GET" | "POST" | "DELETE";
 export function client() {
