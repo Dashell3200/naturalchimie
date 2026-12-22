@@ -55,6 +55,23 @@ describe("Titres", () => {
     expect((await brena("GET", "/api/players/Altus")).body.title).toBeNull();
   });
 
+  it("affiche la dédicace et la collection sur la page du joueur", async () => {
+    const page = async () => (await brena("GET", "/api/players/Altus")).body;
+    expect((await page()).dedication).toBeNull();
+    expect((await altus("POST", "/api/me/dedication", { text: "  Bonjour à tous  " })).status).toBe(204);
+    expect((await page()).dedication).toBe("Bonjour à tous");
+    expect((await altus("POST", "/api/me/dedication", { text: "Coucou :carg:" })).status).toBe(409);
+    expect((await altus("POST", "/api/me/dedication", { text: "x".repeat(141) })).status).toBe(400);
+    // Un joueur privé de parole ne montre plus sa dédicace et ne peut plus la changer.
+    await db.query("UPDATE players SET muted_until = now() + interval '1 day' WHERE user_id = 1");
+    expect((await page()).dedication).toBeNull();
+    expect((await altus("POST", "/api/me/dedication", { text: "Encore" })).status).toBe(403);
+    // Les marques de quête restent cachées.
+    await db.query("INSERT INTO belongings (user_id, item) VALUES (1, 'siflex'), (1, 'welcom'), (1, 'tpap') ON CONFLICT DO NOTHING");
+    expect((await page()).collection.map((c: any) => c.id)).toEqual(expect.arrayContaining(["siflex", "tpap"]));
+    expect((await page()).collection.map((c: any) => c.id)).not.toContain("welcom");
+  });
+
   it("compte la fortune, les déplacements et les recettes connues", async () => {
     await give({ gold: 6000 });
     await give({ gold: -5000 });

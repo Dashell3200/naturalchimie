@@ -3,6 +3,7 @@ import { listenNotices, type Notice } from "./api.ts";
 import { formatNumber, ItemList } from "./items.tsx";
 import { Inline } from "./Markup.tsx";
 import { navigate, usePath } from "./router.tsx";
+import { ReputationBar } from "./schools.tsx";
 
 const holds = new Set<(held: boolean) => void>();
 /** Une partie retient les annonces jusqu'à la fin de sa dernière animation. */
@@ -78,11 +79,7 @@ function QuestDone({ notice, quest, close }: { notice: Notice; quest: NonNullabl
             <div key={r.school}>
               <dt>Réputation :</dt>
               <dd>
-                <span className="reputation-bar" title={r.name}>
-                  <img src={`/smileys/${r.school}.gif`} alt={r.name} />
-                  <span>{r.rankName}<small>{r.percent} %</small></span>
-                  <i style={{ width: `${r.percent}%` }} />
-                </span>
+                <ReputationBar {...r} />
                 <b>{r.gained > 0 && "+"}{r.gained}</b>
               </dd>
             </div>

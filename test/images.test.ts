@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import help from "../src/data/help.json" with { type: "json" };
 import { itemImage } from "../src/client/items.tsx";
+import { belongingImage, belongings } from "../src/server/belongings.ts";
 import { dialogs, faceOf } from "../src/server/dialogData.ts";
 import { SMILEYS } from "../src/community.ts";
 import { sceneImage } from "../src/client/Stage.tsx";
@@ -30,6 +32,12 @@ describe("images", () => {
 
   it("dessine chaque article de boutique", () => {
     expect(missing(merchants.flatMap((m) => m.products.map((p) => (p.item ? itemImage(p.item) : p.image ?? `/${m.id}/${p.id}`))))).toEqual([]);
+  });
+
+  it("illustre chaque chapitre de l'aide et chaque objet de collection retrouvé", () => {
+    expect(missing(help.sections.flatMap((s) => s.blocks.flatMap((b) => ("image" in b ? [b.image] : []))))).toEqual([]);
+    // Dessins absents de toutes les sources. Aucun de ces objets ne s'obtient dans le jeu.
+    expect(missing(belongings.map((b) => belongingImage(b.id)))).toEqual(["runepp", "vcup", "bcup", "acup", "gfsa", "gfsb", "gfsc", "gfsd"].map(belongingImage));
   });
 
   it("dessine chaque personnage retrouvé", () => {

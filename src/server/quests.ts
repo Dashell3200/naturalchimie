@@ -36,7 +36,7 @@ const SCORE_LIMITS = [2000, 40_000];
 export type Notice = {
   title?: string; text: string; rewards?: string[]; items?: Quantities;
   /** Fin d'une quête : ses gains chiffrés sont montrés à part. */
-  quest?: { name: string; xp: number; gold: number; reputations: { school: School; name: string; gained: number; rankName: string; percent: number }[] };
+  quest?: { name: string; xp: number; gold: number; reputations: { school: School; name: string; gained: number; rank: number; rankName: string; percent: number }[] };
 };
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
@@ -169,7 +169,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   await followNext(tx, userId);
   await prepareGrade(tx, userId);
   const standing = reputationList(await readReputations(tx, userId));
-  const reputations = standing.flatMap(({ id, name, rankName, percent }) => (schools[id] ? [{ school: id, name, gained: schools[id], rankName, percent }] : []));
+  const reputations = standing.flatMap(({ id, name, rank, rankName, percent }) => (schools[id] ? [{ school: id, name, gained: schools[id], rank, rankName, percent }] : []));
   return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
 }
 

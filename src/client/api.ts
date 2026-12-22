@@ -314,7 +314,11 @@ export type Profile = {
   /** Titre choisi par le joueur. */
   title: { id: string; name: string } | null;
   goals: { name: string; value: number; won: { id: string; name: string }[]; next: number | null }[];
+  /** Petit mot du joueur, avec ses smileys. */
+  dedication: string | null;
+  collection: { id: string; name: string; description: string; image: string }[];
   ranks: Rank[];
+  schoolId: string;
   school: string | null;
   schoolClass: { id: number; name: string } | null;
   reputations: Reputation[];

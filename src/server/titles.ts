@@ -1,8 +1,11 @@
 /** Titres gagnés en répétant une action. Les noms et les paliers viennent de l'archive. */
 import type { FastifyInstance } from "fastify";
+import { MAX_DEDICATION } from "../community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
+import { spendSmileys } from "./forum.ts";
 import { readData } from "./items.ts";
+import { requireVoice } from "./moderation.ts";
 import type { AsPlayer } from "./wallet.ts";
 
 type Goal = { id: string; name: string; titles: { at: number; name: string }[] };
@@ -78,6 +81,20 @@ export function registerTitles(app: FastifyInstance, asPlayer: AsPlayer) {
         const mine = await readTitles(tx, player.user_id);
         if (title !== null && !mine.some((g) => g.won.some((t) => t.id === title))) throw new HttpError(409, "Vous n'avez pas encore ce titre.");
         await tx.query("UPDATE players SET title = $2 WHERE user_id = $1", [player.user_id, title]);
+      });
+      return reply.code(204).send();
+    },
+  );
+
+  app.post<{ Body: { text: string } }>(
+    "/api/me/dedication",
+    { schema: { body: { type: "object", required: ["text"], additionalProperties: false, properties: { text: { type: "string", maxLength: MAX_DEDICATION } } } } },
+    async (request, reply) => {
+      const text = request.body.text.trim();
+      await asPlayer(request, async (tx, player) => {
+        requireVoice(player);
+        await spendSmileys(tx, player, text);
+        await tx.query("UPDATE players SET dedication = $2 WHERE user_id = $1", [player.user_id, text || null]);
       });
       return reply.code(204).send();
     },
