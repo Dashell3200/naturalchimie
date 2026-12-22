@@ -88,8 +88,8 @@ describe("parties", () => {
     expect(last.body).toMatchObject({ status: "finished", score: expected.score, level: expected.level });
 
     const profile = await client()("GET", "/api/players/altus");
-    expect(profile.body).toMatchObject({ username: "Altus", games: 1, best: expected.score });
-    expect(profile.body.recent[0]).toMatchObject({ score: expected.score, place: "Grande Place" });
+    expect(profile.body).toMatchObject({ username: "Altus", elementsWon: expect.any(Number) });
+    expect((await db.query("SELECT score, place_id FROM plays WHERE status = 'finished'")).rows).toEqual([{ score: expected.score, place_id: "agoraa" }]);
     expect(JSON.stringify(profile.body)).not.toContain("example.org");
   });
 
@@ -97,7 +97,7 @@ describe("parties", () => {
     const call = await player();
     const { body: play } = await call("POST", "/api/plays");
     await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: "A", score: 999999 });
-    expect((await call("GET", "/api/players/altus")).body.best).toBeNull();
+    expect((await db.query("SELECT score, status FROM plays")).rows).toEqual([{ score: null, status: "active" }]);
   });
 
   it("supporte un envoi répété, même après la fin", async () => {
@@ -107,7 +107,7 @@ describe("parties", () => {
     const send = () => call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions });
     const answers = await Promise.all([send(), send(), send()]);
     for (const a of answers) expect(a).toMatchObject({ status: 200, body: { status: "finished", score } });
-    expect((await call("GET", "/api/players/altus")).body.games).toBe(1);
+    expect((await db.query("SELECT score FROM plays WHERE status = 'finished'")).rows).toEqual([{ score }]);
   });
 
   it("refuse les coups interdits, les trous et les historiques différents", async () => {

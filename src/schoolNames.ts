@@ -4,3 +4,7 @@ export type School = keyof typeof SCHOOLS;
 
 /** « de la Guilde », « d'Audepint », « de Jeezara »… */
 export const ofSchool = (id: School) => (id === "gu" ? "de la Guilde" : id === "ap" ? "d'Audepint" : `de ${SCHOOLS[id]}`);
+
+/** Rangs de réputation, du pire (-3) au meilleur (5). */
+export const LOWEST_RANK = -3;
+export const RANK_NAMES = ["Paria", "Ignoré", "Condescendant", "Neutre", "Bien disposé", "On se rappelle", "A bras ouverts", "Chouchou", "Pistonné"];
