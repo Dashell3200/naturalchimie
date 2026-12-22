@@ -174,7 +174,6 @@ export function registerPlays(
       place: placeName(player.place_id),
       playBlocked,
       isCup: isCupPlay(player, next.quest !== null),
-      beltAllowed: isCupPlay(player, next.quest !== null) || beltAllowed(player.place_id, next.changes),
       /** Étape de la quête suivie qui se joue ici. */
       questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
       quest: active && { name: active.story.name, ready: isDone(active), steps: nextSteps(active) },

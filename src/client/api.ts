@@ -130,7 +130,6 @@ export type Me = {
   place: string;
   /** Pourquoi on ne peut pas jouer ici, ou null. */
   playBlocked: string | null;
-  beltAllowed: boolean;
   /** La prochaine partie compte pour la Coupe des écoles. */
   isCup: boolean;
   /** Étape de la quête suivie qui se joue ici, ou null. */
@@ -168,7 +167,7 @@ export type KnownRecipe = {
   lent: boolean;
   rankChance: number;
 };
-export type Grimoire = { total: number; cauldronHere: boolean; keeperAwayUntil: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
+export type Grimoire = { total: number; cauldronHere: boolean; ranks: Rank[]; recipes: KnownRecipe[] };
 export type CauldronOutcome =
   | { success: false }
   | { success: true; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities }; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };

@@ -118,10 +118,10 @@ const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
 
-/** Boutiques du lieu, plus Chouettex, qui livre partout. */
+/** Boutiques du lieu. Chouettex livre partout : son icône est déjà en haut de chaque page. */
 export const listShops = (player: Player, facts: Facts) =>
   merchants
-    .filter((m) => isHere(m, player))
+    .filter((m) => m.id !== "chx" && isHere(m, player))
     .map((m) => ({ id: m.id, name: m.name, closed: lockedReason(m.condition, facts) }));
 
 async function openShop(tx: Tx, player: Player, id: string) {

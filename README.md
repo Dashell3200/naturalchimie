@@ -112,7 +112,6 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Chouette Roue de la Chance** : les douze cases viennent de l'archive et ont toutes la même chance. Le nombre de potions du lot (cinq) et le choix de l'élément rare (un des deux derniers de sa famille) sont de ce remake (`src/server/wheel.ts`).
 - **Parrainage** : l'archive donne trois étapes, 0, 20 et 100, sans dire de quoi. Ce sont ici des parties terminées par le filleul, et la première étape demande une vraie partie (`src/server/sponsors.ts`). Chacune rapporte une chouette d'or au parrain.
 - **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
-- **Gardien des chaudrons** : il vend une recette au hasard contre un pyram.
 - **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles

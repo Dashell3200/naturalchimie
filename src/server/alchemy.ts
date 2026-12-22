@@ -7,7 +7,7 @@ import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
 import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
 import { findPlace } from "./places.ts";
-import { drawUnknownRecipes, learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
+import { learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
@@ -233,7 +233,6 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
       return {
         total: recipes.length,
         cauldronHere: findPlace(player.place_id).cauldron,
-        keeperAwayUntil: player.keeper_away_until && player.keeper_away_until > new Date() ? player.keeper_away_until : null,
         ranks: rankList(ranks.rows),
         recipes: [...lent, ...mine.rows.filter((r) => !lent.some((l) => l.recipe === r.recipe))]
           .map(({ recipe: id, uses }, i) => {
@@ -277,17 +276,6 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
         const outcome = await brew(tx, player, ingredients);
         return { ...outcome, ...(outcome.success && outcome.forQuest && (await talkAfterRecipe(tx, player, outcome.recipeId))) };
       }),
-  );
-
-  /** Les gardiens des chaudrons vendent une recette au hasard contre un pyram. Chouettex la livre partout au même prix. */
-  app.post("/api/recipes/random", (request) =>
-    asPlayer(request, async (tx, player) => {
-      const [recipe] = await drawUnknownRecipes(tx, player, 1);
-      if (!recipe) throw new HttpError(409, "Vous possédez déjà toutes les recettes distribuées par la Guilde.");
-      await change(tx, player.user_id, { tokens: -1 }, `buy:${recipe.id}`);
-      await learnRecipe(tx, player.user_id, recipe.id);
-      return { recipe: recipe.name };
-    }),
   );
 
   /** Valide le passage au niveau suivant, avec une recette en récompense. */

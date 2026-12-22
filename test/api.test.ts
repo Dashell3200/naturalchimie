@@ -322,13 +322,12 @@ describe("chaudron", () => {
     await expectBalancedLedger();
   });
 
-  it("vend une recette au hasard contre un pyram", async () => {
+  it("vend une recette au hasard chez Chouettex, hors du menu des lieux, contre un pyram", async () => {
     const call = await player();
-    expect((await call("POST", "/api/recipes/random")).status).toBe(200);
+    expect((await call("GET", "/api/kingdom")).body.shops.map((s: { id: string }) => s.id)).not.toContain("chx");
+    expect((await call("POST", "/api/shops/chx/buy", { product: "RandomRecipe", quantity: 1 })).status).toBe(200);
     expect((await call("GET", "/api/grimoire")).body.recipes).toHaveLength(2);
     expect((await call("GET", "/api/me")).body.tokens).toBe(1);
-    await call("POST", "/api/recipes/random");
-    expect((await call("POST", "/api/recipes/random")).status).toBe(409);
     await expectBalancedLedger();
   });
 

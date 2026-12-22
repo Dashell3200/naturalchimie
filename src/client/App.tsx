@@ -71,7 +71,7 @@ export function App() {
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
-    if (path === "/inventaire") return <InventoryPage me={me} />;
+    if (path === "/inventaire") return <InventoryPage />;
     if (path === "/jouer") return <PlayPage me={me} refresh={refresh} />;
     if (path === "/photos") return <PhotosPage />;
     if (journal) return <JournalPage me={me} tab={journal[1] ?? ""} />;
@@ -90,7 +90,7 @@ export function App() {
     if (path === "/banque") return <BankPage me={me} />;
     if (path === "/roue") return <WheelPage me={me} refresh={refresh} />;
     if (path === "/filleuls") return <SponsoredPage me={me} />;
-    if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
+    if (path === "/grimoire") return <GrimoirePage />;
     return <KingdomPage key={path} me={me} refresh={refresh} showMap={path === "/royaume"} />;
   };
 
