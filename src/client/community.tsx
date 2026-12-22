@@ -40,16 +40,7 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
   );
 }
 
-export function Smiley({ id }: { id: string }) {
-  const { name, image, school, face, big } = SMILEYS[id];
-  return (
-    <span className={`smiley${big ? " big" : ""}`} role="img" aria-label={name} title={name}>
-      {image && <img src={image} alt="" />}
-      {school && <i className={`school-mark school-${school}`} />}
-      {face && <span>{face}</span>}
-    </span>
-  );
-}
+export const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={SMILEYS[id]} title={SMILEYS[id]} />;
 
 /** Texte d'un message, avec ses smileys. */
 export const RichText = ({ text }: { text: string }) => <>{splitSmileys(text).map((part, i): ReactNode => (i % 2 ? <Smiley key={i} id={part} /> : part))}</>;
@@ -78,7 +69,7 @@ export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: numb
       {perks.smileys.length > 0 && (
         <div className="smileys">
           {perks.smileys.map((s) => (
-            <button key={s.name} type="button" onClick={() => insert(s.name)} title={`${SMILEYS[s.name].name} : il vous en reste ${s.quantity}`}><Smiley id={s.name} /> ×{s.quantity}</button>
+            <button key={s.name} type="button" onClick={() => insert(s.name)} title={`${SMILEYS[s.name]} : il vous en reste ${s.quantity}`}><Smiley id={s.name} /> ×{s.quantity}</button>
           ))}
         </div>
       )}

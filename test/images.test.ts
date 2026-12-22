@@ -2,7 +2,10 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { itemImage } from "../src/client/items.tsx";
 import { dialogs, faceOf } from "../src/server/dialogData.ts";
+import { SMILEYS } from "../src/community.ts";
+import { sceneImage } from "../src/client/Stage.tsx";
 import { elements, readData } from "../src/server/items.ts";
+import { openPlaces } from "../src/server/places.ts";
 import { merchants } from "../src/server/merchants.ts";
 
 const missing = (files: string[]) => files.filter((f) => !existsSync(`public${f}`));
@@ -12,6 +15,11 @@ describe("images", () => {
     // Le joker n'apparaît que dans les recettes. Les objets « Sct » sont montrés avec l'image de leur savoir.
     const objects = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
     expect(missing([...objects, ...elements.map((e) => `Elt(${e.id})`)].map(itemImage))).toEqual([]);
+  });
+
+  it("a le décor de chaque lieu ouvert et l'image de chaque smiley", () => {
+    expect(missing(openPlaces.map((p) => sceneImage(p.id) ?? `/scenes/${p.id}.webp`))).toEqual([]);
+    expect(missing(Object.keys(SMILEYS).map((id) => `/smileys/${id}.gif`))).toEqual([]);
   });
 
   it("dessine chaque personnage retrouvé", () => {

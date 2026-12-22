@@ -106,19 +106,19 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
           {me.xpNeeded !== null && <>. <progress value={me.xp} max={me.xpNeeded} aria-label="Expérience" /> {me.xp} / {me.xpNeeded}</>}
         </p>
       )}
-      {!me.school && <p className="hint">Sans école, vous ne gagnez pas d'expérience. <Link href="/royaume">Choisissez-en une dans le royaume</Link>.</p>}
+      {!me.school && <p className="hint">Sans école, vous ne gagnez pas d'expérience. <Link href="/">Choisissez-en une dans le royaume</Link>.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {me.playBlocked ? (
         <>
           <p>{me.playBlocked}</p>
-          <Link href="/royaume" className="primary">Explorer ce lieu</Link>
+          <Link href="/" className="primary">Explorer ce lieu</Link>
         </>
       ) : (
         <button className="primary" onClick={start} disabled={busy || me.tokens < 1}>
           {result ? "Rejouer" : "Jouer"} (1 pyram)
         </button>
       )}
-      {!me.playBlocked && <p><Link href="/royaume">Explorer ce lieu ou en changer</Link></p>}
+      {!me.playBlocked && <p><Link href="/">Explorer ce lieu ou en changer</Link></p>}
       <p className="hint">
         {me.tokens > 0
           ? `Il vous reste ${plural(me.tokens, "pyram")}.`

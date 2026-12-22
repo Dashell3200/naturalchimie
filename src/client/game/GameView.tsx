@@ -6,6 +6,8 @@ import { gathered } from "../../engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api, messageOf, type Play } from "../api.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
+import { Link } from "../router.tsx";
+import { sceneImage } from "../Stage.tsx";
 import { Board, BOARD_HEIGHT, BOARD_WIDTH } from "./board.ts";
 import { GoalText } from "./goal.tsx";
 import { ActionSync, type SyncState } from "./sync.ts";
@@ -98,60 +100,62 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   const { chain, goal } = play.config;
   const artefact = !view.over && view.current.length === 1 && typeof view.current[0] === "string" ? itemInfo(view.current[0]) : null;
   const confirmLabel = view.choice ? "Valider" : "Lâcher";
+  const scene = sceneImage(play.placeId);
   return (
     <section className="game" aria-label={`Partie à : ${play.place}`}>
-      <div className="board-frame">
-        <div ref={host} className="board" style={{ aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}` }} />
-        {view.over && <p className="board-message">Partie terminée</p>}
-      </div>
+      <ol className="chain" aria-label="Chaîne alchimique">
+        {chain.map((id, i) => (
+          <li key={id} className={i < view.level ? "known" : "unknown"}>
+            {i < view.level ? <ItemIcon id={`Elt(${id})`} /> : <span aria-label={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`}>?</span>}
+          </li>
+        ))}
+      </ol>
 
-      <aside className="game-side">
-        <div className="panel score">
-          <h2>Score</h2>
-          <output aria-live="polite">{formatNumber(view.score)}</output>
-          {play.goldScore !== null && <small>{view.score >= play.goldScore ? "Aurification réussie !" : `Aurification à ${formatNumber(play.goldScore)}`}</small>}
-          {play.isCup && <small>Coupe des écoles</small>}
-        </div>
-        {goal && (
-          <div className="panel">
-            <GoalText title={GOAL_TITLES[goal.type]} goal={goal} chain={chain} have={view.gathered} />
-            {view.canStop && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
+      <div className="client">
+        <div className="client-main">
+          <div className="board-frame">
+            {scene && <img className="backdrop" src={scene} alt="" />}
+            <div ref={host} className="board" style={{ aspectRatio: `${BOARD_WIDTH} / ${BOARD_HEIGHT}` }} />
+            {view.over && <p className="board-message">Partie terminée</p>}
           </div>
-        )}
-        {view.mode && <div className="panel mode"><ModeGauge mode={view.mode} chain={chain} /></div>}
-        <div className="panel next">
-          <h2>Ensuite</h2>
-          <NextPiece piece={view.next} chain={chain} />
-        </div>
-        {view.belt.length > 0 && (
-          <div className="panel belt">
-            <h2>Ceinture</h2>
-            <div className="slots">
-              {view.belt.map((id, i) => (
-                <button key={i} disabled={!id || view.over || !!view.choice} onClick={() => board.current?.use(i)} title={id ? itemInfo(id).description : undefined}>
-                  {id ? <ItemIcon id={id} /> : <span className="hint">Utilisé</span>}
-                </button>
-              ))}
+          <div className="client-side">
+            <h2 className="sr-only">Score</h2>
+            <output className="score" aria-live="polite">{formatNumber(view.score)}</output>
+            {play.goldScore !== null && (
+              <p className={view.score >= play.goldScore ? "gold-score met" : "gold-score"} title="Score à atteindre pour l'aurification">{formatNumber(play.goldScore)}<i aria-hidden="true" /></p>
+            )}
+            <p className="client-place">{play.place}{play.isCup && <strong>Coupe des écoles</strong>}</p>
+            <h2 className="sr-only">Pièce suivante</h2>
+            <NextPiece piece={view.next} chain={chain} />
+            <div className="pockets" role="group" aria-label="Ceinture">
+              {[0, 1, 2, 3].map((i) => {
+                const id = view.belt[i];
+                if (i >= view.belt.length) return <img key={i} src={`/skin/pocket_${i + 1}.png`} alt="" />;
+                return (
+                  <button key={i} disabled={!id || view.over || !!view.choice} onClick={() => board.current?.use(i)} title={id ? itemInfo(id).description : "Poche vide"}>
+                    {id && <ItemIcon id={id} />}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        )}
-        <div className="panel chain">
-          <h2>Chaîne alchimique</h2>
-          <ol>
-            {chain.map((id, i) => (
-              <li key={id} className={i < view.level ? "known" : "unknown"}>
-                {i < view.level ? <ItemIcon id={`Elt(${id})`} /> : <span aria-label={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`}>?</span>}
-              </li>
-            ))}
-          </ol>
         </div>
-        {Object.keys(view.rewards).length > 0 && (
-          <div className="panel rewards">
-            <h2>Mis de côté</h2>
-            <ItemList items={view.rewards} />
+        <div className="client-foot">
+          <div role="status" className="game-status">
+            {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
+            {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} Flèches puis Entrée{view.choice.kind !== "shift" && ", ou touchez la grille"}.</p>}
+            {view.effect && <p>{itemInfo(view.effect.by).name} : encore {plural(view.effect.left + (view.effect.kind === "same" ? 0 : 1), "coup")}.</p>}
           </div>
-        )}
-      </aside>
+          {sync.status === "retrying" && <p role="status">Connexion perdue. Vos coups sont gardés et seront renvoyés.</p>}
+          {sync.status === "failed" && <p role="alert" className="error">{sync.message}</p>}
+          {error && <p role="alert" className="error">{error}</p>}
+          <p className="hint">
+            Gauche et droite pour déplacer, haut pour tourner, bas pour lâcher.
+            {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}
+          </p>
+          <p className="game-links"><Link href="/">Mettre en pause</Link>{!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}</p>
+        </div>
+      </div>
 
       <div className="controls" role="group" aria-label="Commandes">
         <button onClick={() => board.current?.move(-1)} aria-label={view.choice ? "Choix précédent" : "Gauche"}>←</button>
@@ -160,21 +164,21 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         <button onClick={() => board.current?.move(1)} aria-label={view.choice ? "Choix suivant" : "Droite"}>→</button>
       </div>
 
-      <div className="game-foot">
-        <div role="status" className="game-status">
-          {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
-          {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} Flèches puis Entrée{view.choice.kind !== "shift" && ", ou touchez la grille"}.</p>}
-          {view.effect && <p>{itemInfo(view.effect.by).name} : encore {plural(view.effect.left + (view.effect.kind === "same" ? 0 : 1), "coup")}.</p>}
-        </div>
-        {sync.status === "retrying" && <p role="status">Connexion perdue. Vos coups sont gardés et seront renvoyés.</p>}
-        {sync.status === "failed" && <p role="alert" className="error">{sync.message}</p>}
-        {error && <p role="alert" className="error">{error}</p>}
-        <p className="hint">
-          Flèches gauche et droite pour déplacer, haut pour tourner, bas pour lâcher.
-          {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}
-        </p>
-        {!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}
-      </div>
+      <aside className="game-side">
+        {goal && (
+          <div className="panel">
+            <GoalText title={GOAL_TITLES[goal.type]} goal={goal} chain={chain} have={view.gathered} />
+            {view.canStop && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
+          </div>
+        )}
+        {view.mode && <div className="panel mode"><ModeGauge mode={view.mode} chain={chain} /></div>}
+        {Object.keys(view.rewards).length > 0 && (
+          <div className="panel rewards">
+            <h2>Mis de côté</h2>
+            <ItemList items={view.rewards} />
+          </div>
+        )}
+      </aside>
     </section>
   );
 }

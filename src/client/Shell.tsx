@@ -60,7 +60,7 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
           <span><img src="/skin/kubor.gif" alt="" /> {formatNumber(me.gold)} kubors</span>
         </p>
         <p title={`${plural(me.energy, "point")} de déplacement sur ${me.maxEnergy}`}><Energy me={me} /></p>
-        <Link href="/" className="button">Jouer</Link>
+        <Link href="/jouer" className="button">Jouer</Link>
       </div>
       <Link href="/quete" className={`scroll${me.quest?.ready ? " ready" : ""}`}>
         <span>{me.quest ? me.quest.name : "Aucune quête suivie"}</span>

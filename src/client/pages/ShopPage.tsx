@@ -13,7 +13,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (!shop) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p><p><Link href="/royaume">Retour au royaume</Link></p></section>;
+  if (!shop) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p><p><Link href="/">Retour au royaume</Link></p></section>;
 
   const trade = async (action: "buy" | "sell", body: object) => {
     setBusy(true);
@@ -33,7 +33,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
 
   return (
     <section className="page wide">
-      <p><Link href="/royaume">Retour au royaume</Link></p>
+      <p><Link href="/">Retour au royaume</Link></p>
       <h1>{shop.name}</h1>
       <Stage place={shop.place} face={shop.face}><p>{shop.intro}</p></Stage>
       <div className="receipt" role="status">

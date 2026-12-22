@@ -4,11 +4,11 @@ import { ItemList } from "./items.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
-const PAGES: Record<string, string> = { play: "/", quest: "/quete", album: "/photos" };
+const PAGES: Record<string, string> = { play: "/jouer", quest: "/quete", album: "/photos" };
 const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo" };
 
-/** Habitants du lieu, et conversation en cours. */
-export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; username: string; onChange: () => Promise<void> }) {
+/** Habitants à qui parler dans le lieu, et conversation en cours. */
+export function useTalk(kingdom: Kingdom | null) {
   const [start, setStart] = useState<DialogView | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,9 +26,10 @@ export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; userna
   };
 
   // Certains personnages parlent dès qu'on arrive, une seule fois par visite.
-  const { id: place } = kingdom.place;
-  const waiting = kingdom.people.find((p) => p.auto && !(opened.current.place === place && opened.current.dialogs.has(p.id)));
+  const place = kingdom?.place.id;
+  const waiting = kingdom?.people.find((p) => p.auto && !(opened.current.place === place && opened.current.dialogs.has(p.id)));
   useEffect(() => {
+    if (!place) return;
     if (opened.current.place !== place) {
       opened.current = { place, dialogs: new Set() };
       if (start) return setStart(null); // la conversation s'arrête quand on s'en va
@@ -38,21 +39,9 @@ export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; userna
     void open(waiting.id);
   }, [place, waiting?.id, start, busy]);
 
-  if (start) return <Conversation start={start} place={kingdom.place.id} username={username} onChange={onChange} onClose={() => setStart(null)} />;
   // Ceux qui viennent d'eux-mêmes ne sont listés que s'ils font avancer la quête.
-  const people = kingdom.people.filter((p) => p.forQuest || !p.auto);
-  if (!people.length && !error) return null;
-  return (
-    <div>
-      {error && <p role="alert" className="error">{error}</p>}
-      <h2>À qui parler ?</h2>
-      <ul className="choices people">
-        {people.map((p) => (
-          <li key={p.id}><button className={p.forQuest ? "for-quest" : undefined} disabled={busy} onClick={() => open(p.id)}>{p.name}{p.forQuest && <small> pour votre quête</small>}</button></li>
-        ))}
-      </ul>
-    </div>
-  );
+  const people = kingdom?.people.filter((p) => p.forQuest || !p.auto) ?? [];
+  return { start, people, error, busy, open, close: () => setStart(null) };
 }
 
 type Props = { start: DialogView; place: string; username: string; onChange: () => Promise<void>; onClose: () => void };

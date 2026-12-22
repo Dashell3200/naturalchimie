@@ -61,7 +61,8 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `public/objects`, `public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
 - `src/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`src/server/avatarDrawing.ts`).
 - `src/data/avatarMisc.json` : les métamorphoses (courgesprits, bonhomme de neige, livre, fantôme, squelette, fée), tirées de `Naturalchimie2/fla/persos/library/avatar_misc.fla` par `npm run convert:avatars-misc -- <dossier extrait>`. Ce fichier est un zip de fichiers XML, à extraire d'abord.
-- `public/scenes` : décors reconstitués depuis des captures du jeu du même dépôt. Ce que le personnage cachait est flou.
+- `public/scenes`, `public/smileys` et une partie de `public/skin` (boutons, grimoire, cadre de jeu, ceinture) : images d'origine de Motion Twin, reprises de [naturalchimie3](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3) d'Eternaltwin, où elles sont sous CC BY-NC-SA 4.0. Seules les images en viennent : son code est sous une autre licence, l'AGPL.
+- `public/people/demo-*.webp` : personnages de l'animation de la page d'accueil, tirés de `botGame.swf`.
 - `public/skin` : images de l'habillage du site d'origine. Les plumes de `quills` viennent d'une capture de la page de passage de niveau.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
 
@@ -111,5 +112,4 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
 - L'échange de courges du Troc Trotteur, à Halloween, n'est pas reconstitué.
-- Les images des smileys sont perdues. Un dessin du jeu et une expression les remplacent (`src/community.ts`).
-- Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.
+- Onze lieux n'ont jamais eu de décor, ni jamais ouvert, dans le jeu d'origine.

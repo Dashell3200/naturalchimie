@@ -11,6 +11,8 @@ export function InventoryPage({ me }: { me: Me }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [used, setUsed] = useState<{ text: string; items: Quantities } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Poche de la ceinture en train d'être remplie. */
+  const [pocket, setPocket] = useState<number | null>(null);
 
   if (!bag) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
 
@@ -21,6 +23,7 @@ export function InventoryPage({ me }: { me: Me }) {
     } catch (e) {
       setError(messageOf(e));
     }
+    setPocket(null);
   };
 
   const use = async (item: string, to?: string) => {
@@ -40,22 +43,10 @@ export function InventoryPage({ me }: { me: Me }) {
   const item = selected && bag.items[selected] ? itemInfo(selected) : null;
   return (
     <section className="page wide">
-      <h1>Inventaire</h1>
-      <h2>Ceinture</h2>
-      <p>Un objet rangé ici part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans l'inventaire.</p>
-      {!me.beltAllowed && <p className="notice">La ceinture est interdite ici ({me.place}). Vos objets y restent, mais ne partent pas en partie.</p>}
-      <div className="slots">
-        {bag.belt.map((id, i) => (
-          <div key={i} className="slot">
-            {id ? <ItemIcon id={id} /> : <span className="hint">Vide</span>}
-            {id && <span>{itemInfo(id).name}{!bag.items[id] && <small> (épuisé)</small>}</span>}
-            {id && <button className="link" onClick={() => fill(i, null)}>Retirer</button>}
-          </div>
-        ))}
-      </div>
+      <h1>Mon sac à dos</h1>
       {error && <p role="alert" className="error">{error}</p>}
 
-      {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/">Jouez une partie</Link> pour récolter des éléments.</p>}
+      {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/jouer">Jouez une partie</Link> pour récolter des éléments.</p>}
       <div className="satchel">
         <div>
           {ids.map((id) => {
@@ -97,6 +88,29 @@ export function InventoryPage({ me }: { me: Me }) {
           ids.length > 0 && <p className="hint">Touchez un objet pour savoir à quoi il sert.</p>
         )}
       </div>
+
+      <h1 className="belt-title">Ceinture d'alchimiste</h1>
+      <div className="strap">
+        {bag.belt.map((id, i) => (
+          <button key={i} aria-expanded={pocket === i} onClick={() => setPocket(pocket === i ? null : i)} title={id ? itemInfo(id).name : "Poche vide"} aria-label={`Poche ${i + 1} : ${id ? itemInfo(id).name : "vide"}`}>
+            {id && <ItemIcon id={id} label={false} />}
+          </button>
+        ))}
+      </div>
+      {pocket !== null && (
+        <div className="pocket-choice">
+          <h2>Que mettre dans la poche {pocket + 1} ?</h2>
+          <div>
+            {ids.filter((id) => itemInfo(id).playable && id !== bag.belt[pocket]).map((id) => (
+              <button key={id} onClick={() => fill(pocket, id)}><ItemIcon id={id} label={false} /> {itemInfo(id).name}</button>
+            ))}
+            {bag.belt[pocket] && <button onClick={() => fill(pocket, null)}>Vider la poche</button>}
+          </div>
+          {!ids.some((id) => itemInfo(id).playable) && <p>Aucun objet de votre sac ne va dans la ceinture.</p>}
+        </div>
+      )}
+      <p className="about">Un objet rangé dans la ceinture part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans votre sac.{bag.belt.some((id) => id && !bag.items[id]) && " Un objet de la ceinture est épuisé."}</p>
+      {!me.beltAllowed && <p className="notice">La ceinture est interdite ici ({me.place}). Vos objets y restent, mais ne partent pas en partie.</p>}
     </section>
   );
 }
