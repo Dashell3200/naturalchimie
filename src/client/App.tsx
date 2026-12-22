@@ -7,6 +7,7 @@ import { ClassesPage } from "./pages/ClassesPage.tsx";
 import { ClassPage } from "./pages/ClassPage.tsx";
 import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
 import { ForumPage, ForumsPage, TopicPage } from "./pages/ForumPage.tsx";
+import { BankPage } from "./pages/BankPage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
 import { HelpPage } from "./pages/HelpPage.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
@@ -83,6 +84,7 @@ export function App() {
     if (ownClass && me.schoolClass) return <ClassPage tab={ownClass[1] ?? ""} me={me} refresh={refresh} />;
     if (ownClass || path === "/classes") return <ClassesPage me={me} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage me={me} refresh={refresh} />;
+    if (path === "/banque") return <BankPage me={me} />;
     if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
     return <KingdomPage key={path} me={me} refresh={refresh} showMap={path === "/royaume"} />;
   };

@@ -28,6 +28,10 @@ describe("images", () => {
     expect(missing(Object.keys(SMILEYS).map((id) => `/smileys/${id}.gif`))).toEqual([]);
   });
 
+  it("dessine chaque article de boutique", () => {
+    expect(missing(merchants.flatMap((m) => m.products.map((p) => (p.item ? itemImage(p.item) : p.image ?? `/${m.id}/${p.id}`))))).toEqual([]);
+  });
+
   it("dessine chaque personnage retrouvé", () => {
     const lookless = new Set<string>();
     const files = [...dialogs.flatMap((d) => [undefined, ...Object.values(d.phases).filter((p) => !p.narration).map((p) => p.frame)].map((frame) => [d.look, frame] as const)), ...merchants.map((m) => [m.look, undefined] as const)].flatMap(([look, frame]) => {

@@ -7,6 +7,7 @@ import { faceOf } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
+import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { trocDeals, trocPlace, type Deal } from "./troc.ts";
 import { count } from "./titles.ts";
@@ -91,20 +92,24 @@ export const merchants = readData<RawMerchant[]>("merchants")
 type Merchant = (typeof merchants)[number];
 type Product = Merchant["products"][number];
 
+function recipeImage(category: string) {
+  return `/skin/recipe_${RECIPE_CATEGORIES.indexOf(category)}.png`;
+}
+
 /** Nom affiché, et ce que le joueur possède définitivement après l'achat. */
-function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null } {
+function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null; image: string | null } {
   const belonging = merchant === SOCKS.merchant && p.id === SOCKS.id ? SOCKS.belonging : p.type === "col" || p.type === "fx" ? p.id : null;
-  if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging };
+  if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging, image: `/shop/${belonging}.png` };
   if (p.type === "special") {
     const special = SPECIALS[p.id];
     if (!special) throw new Error(`article inconnu chez ${merchant} : ${p.id}`);
-    return { name: special.name, description: special.description, belonging: special.belonging ?? null };
+    return { name: special.name, description: special.description, belonging: special.belonging ?? null, image: special.category ? recipeImage(special.category) : `/shop/${special.pocket ? "slot" : "recipe_random"}.png` };
   }
   if (p.type === "recipe") {
-    const { name, description } = recipeById.get(p.id)!;
-    return { name: `Recette : ${name}`, description, belonging: null };
+    const { name, description, category } = recipeById.get(p.id)!;
+    return { name: `Recette : ${name}`, description, belonging: null, image: recipeImage(category) };
   }
-  return { name: itemName(p.id), description: "", belonging: null };
+  return { name: itemName(p.id), description: "", belonging: null, image: null };
 }
 
 /** null pour Chouettex, qui livre partout. */
@@ -112,7 +117,7 @@ const placeOf = (m: Merchant) => (m.id === TROC ? trocPlace() : m.place);
 const isHere = (m: Merchant, player: Player) => [null, player.place_id].includes(placeOf(m));
 /** Échange du jour, présenté comme un article gratuit qu'on paie en éléments. */
 const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
-  id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null,
+  id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null, image: null,
 });
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
@@ -166,6 +171,7 @@ async function showShop(tx: Tx, player: Player, id: string) {
     products: products.map(({ product: p, ...state }) => ({
       id: p.id,
       item: p.item,
+      image: p.image,
       wants: p.wants && { ...p.wants, stock: items[p.wants.item] ?? 0 },
       name: p.name,
       description: p.description,

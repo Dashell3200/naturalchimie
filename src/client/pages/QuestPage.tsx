@@ -28,7 +28,7 @@ export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
   return (
     <section className="quest-board">
       <h1 className="sr-only">Quêtes</h1>
-      <div className="board">
+      <div className="quest-panel">
         <p>{data.done} {data.done > 1 ? "quêtes terminées" : "quête terminée"} sur {data.total}. Une seule quête avance à la fois.</p>
         {error && <p role="alert" className="error">{error}</p>}
         {data.quests.map((q) => {

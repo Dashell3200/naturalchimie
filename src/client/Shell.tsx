@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import type { Me } from "./api.ts";
 import { Avatar } from "./Avatar.tsx";
+import { Digits } from "./Digits.tsx";
 import { formatNumber, plural } from "./items.tsx";
 import { Link } from "./router.tsx";
 
-/** Pages du menu d'origine : une adresse, ou la raison de leur absence. */
-const WORLD: { name: string; image: string; href?: string; missing?: string }[] = [
+/** Pages du menu d'origine. */
+const WORLD = [
   { name: "Journal", image: "guildian", href: "/journal" },
   { name: "Monde", image: "map", href: "/royaume" },
   { name: "ChouettEX", image: "cex", href: "/boutique/chx" },
-  { name: "Banque", image: "bank", missing: "Pas de banque : ce remake est gratuit." },
+  { name: "Banque", image: "bank", href: "/banque" },
   { name: "Aide", image: "help", href: "/aide" },
 ];
 
@@ -21,13 +22,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
         <Link href="/" className="logo"><span>Naturalchimie</span></Link>
         {me && (
           <nav className="world" aria-label="Le monde">
-            {WORLD.map(({ name, image, href, missing }) =>
-              href ? (
-                <Link key={name} href={href}><img src={`/skin/mainMenu_${image}.png`} alt={name} /></Link>
-              ) : (
-                <span key={name} title={missing}><img src={`/skin/mainMenu_${image}.png`} alt={`${name} (bientôt)`} /></span>
-              ),
-            )}
+            {WORLD.map(({ name, image, href }) => <Link key={name} href={href}><img src={`/skin/mainMenu_${image}.png`} alt={name} /></Link>)}
           </nav>
         )}
       </header>
@@ -83,18 +78,6 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
     </aside>
   );
 }
-
-/** Chiffres dessinés du cadre : hauteur, largeur et position dans user_digits.webp. */
-const DIGITS = { gold: [8, 14, 0], token: [7, 14, 14], xp: [6, 11, 28], moves: [6, 11, 39], grade: [10, 18, 50] };
-
-const Digits = ({ kind, value }: { kind: keyof typeof DIGITS; value: number }) => {
-  const [width, height, y] = DIGITS[kind];
-  return (
-    <span className={`digits ${kind}`} style={{ height }}>
-      {[...String(value)].map((digit, i) => <i key={i} style={{ width, backgroundPosition: `${-width * Number(digit)}px ${-y}px` }} />)}
-    </span>
-  );
-};
 
 /** Liquide d'une fiole, parmi cent niveaux dessinés. */
 const Gauge = ({ kind, ratio }: { kind: "xp" | "moves"; ratio: number }) => {
