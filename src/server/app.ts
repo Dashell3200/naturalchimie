@@ -7,6 +7,7 @@ import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
 import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
 import { registerClassRace } from "./classRace.ts";
+import { registerChristmas } from "./christmas.ts";
 import { registerClasses } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
@@ -22,6 +23,7 @@ import { registerNews } from "./news.ts";
 import { registerPlays } from "./plays.ts";
 import { registerPress } from "./press.ts";
 import { registerQuests } from "./quests.ts";
+import { registerTitles } from "./titles.ts";
 import { actingAsPlayer } from "./wallet.ts";
 
 export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
@@ -69,6 +71,8 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   registerForum(app, asPlayer);
   registerPress(app, asPlayer);
   registerModeration(app, asPlayer);
+  registerTitles(app, asPlayer);
+  registerChristmas(app, asPlayer);
 
   const dist = join(import.meta.dirname, "../../dist");
   const hasClient = existsSync(dist);

@@ -35,9 +35,9 @@ export function changeFace(face: number[], changes: FaceChange[], jokerValue: (p
   return next;
 }
 
-/** SQL : apparence portée en ce moment, métamorphose comprise. `players` est le nom de la table dans la requête. */
+/** SQL : apparence portée en ce moment, métamorphose comprise. Le bonhomme de neige (xmav) cache les autres. `players` est le nom de la table dans la requête. */
 export const wornFace = (players: string) =>
-  `coalesce((SELECT e.face FROM player_effects e WHERE e.user_id = ${players}.user_id AND e.expires_at > now() ORDER BY e.expires_at DESC LIMIT 1), ${players}.face)`;
+  `coalesce((SELECT e.face FROM player_effects e WHERE e.user_id = ${players}.user_id AND e.expires_at > now() ORDER BY e.effect = 'xmav' DESC, e.expires_at DESC LIMIT 1), ${players}.face)`;
 
 /** Numéros des écoles dans le jeu d'origine : ils choisissent les couleurs de l'uniforme. */
 const SCHOOL_COLORS: Record<School, number> = { gu: 0, gm: 1, ap: 2, sk: 3, jz: 4 };

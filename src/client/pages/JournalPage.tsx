@@ -2,6 +2,7 @@ import { useApi, type Me, type News } from "../api.ts";
 import { PlayerLink, useAct } from "../community.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
+import { ChristmasPhoto } from "./PhotosPage.tsx";
 
 const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -10,7 +11,7 @@ export function JournalPage({ me }: { me: Me }) {
   const { data: news, error, reload } = useApi<News>("/api/news");
   const { act, busy, error: actError } = useAct(reload);
   if (!news) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
-  const { article, ads, cup, zoom, recipe } = news;
+  const { article, ads, cup, zoom, recipe, photo } = news;
   const remove = (id: number) => me.moderator && (
     <button className="link" disabled={busy} onClick={() => confirm("Retirer ce texte du journal ?") && act("DELETE", `/api/press/${id}`)}>Retirer</button>
   );
@@ -29,6 +30,15 @@ export function JournalPage({ me }: { me: Me }) {
           <h2>{article.title}</h2>
           <p className="presentation">{article.body}</p>
           <p><small>Par <PlayerLink name={article.author} />, le {longDay(article.publishedOn)}</small> {remove(article.id)}</p>
+        </article>
+      )}
+
+      {photo && (
+        <article className="christmas">
+          <h2>La photo de Noël du jour !</h2>
+          <ChristmasPhoto avatar={photo.avatar} alt={`Photo de Noël de ${photo.username}`} />
+          <p>Aujourd'hui, <strong><PlayerLink name={photo.username} /></strong> voit sa photo sélectionnée et remporte <strong>{photo.tokens} pyrams et {photo.snowballs} boules de neige pour mitrailler ses amis !</strong></p>
+          <p>Rendez-vous à <strong>Vostok</strong>, la <em>cabane du Poum Noël</em> vous y attend ! Chaque alchimiste du royaume peut recevoir un cadeau surprise et une photo souvenir. Chaque jour jusqu'au 4 janvier, le Guildian Express sélectionne une photo.</p>
         </article>
       )}
 
@@ -71,7 +81,8 @@ export function JournalPage({ me }: { me: Me }) {
         <div>
           <article>
             <h2>Petites annonces</h2>
-            {ads.length === 0 && <p>Aucune annonce aujourd'hui.</p>}
+            {news.balls && <section><p>Aujourd'hui, les boules de Noël sont cachées là : <strong>{news.balls} !</strong></p><p><small>Marchand ambulant</small></p></section>}
+            {ads.length === 0 && !news.balls && <p>Aucune annonce aujourd'hui.</p>}
             {ads.map((ad) => (
               <section key={ad.id}>
                 <p className="presentation">{ad.body}</p>

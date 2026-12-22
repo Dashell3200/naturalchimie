@@ -1,6 +1,7 @@
 /** Articles et petites annonces des joueurs dans le Guildian Express. */
 import type { FastifyInstance } from "fastify";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "../community.ts";
+import { drawPhoto } from "./christmas.ts";
 import { log, ownClass } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -49,6 +50,7 @@ export async function composeEdition(tx: Tx, day: string): Promise<void> {
   await tx.query("SELECT pg_advisory_xact_lock(727277)");
   if (await isReady()) return;
   await tx.query("INSERT INTO editions (day) VALUES ($1)", [day]);
+  await drawPhoto(tx, day);
   const publish = async (kind: Press["kind"], count: number) =>
     (await tx.query<Press>(
       `UPDATE press SET status = 'published', published_on = $1 WHERE id IN (SELECT id FROM press WHERE kind = $2 AND status = 'accepted' ORDER BY decided_at, id LIMIT $3) RETURNING ${COLUMNS}`,

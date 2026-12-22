@@ -66,6 +66,8 @@ export type GameState = {
   belt: (string | null)[];
   /** Objets et éléments mis de côté pendant la partie. */
   rewards: Record<string, number>;
+  /** Skats et blocs de pyrite détruits, pour les titres. */
+  broken: { skats: number; blocks: number };
   mode: ModeState | null;
 };
 
@@ -96,6 +98,7 @@ export class Game {
       choice: null,
       belt: [...config.belt],
       rewards: {},
+      broken: { skats: 0, blocks: 0 },
       mode: null,
     };
     for (const { x, y, cell } of config.grid ?? []) this.state.grid[x][y] = cell;
@@ -209,8 +212,10 @@ export class Game {
     this.state.rewards[id] = (this.state.rewards[id] ?? 0) + 1;
   }
 
-  /** Les blocs comptés de certaines quêtes se ramassent dès qu'ils disparaissent, quelle qu'en soit la cause. */
+  /** Compte ce qui est détruit. Les blocs comptés de certaines quêtes se ramassent dès qu'ils disparaissent, quelle qu'en soit la cause. */
   #countBlock(cell: Cell) {
+    if (cell === "Neutral") this.state.broken.skats++;
+    if (typeof cell === "string" && cell.startsWith("Block")) this.state.broken.blocks++;
     if (typeof cell === "string" && cell.startsWith("CountBlock")) this.#reward("CountBlock(1)");
   }
 

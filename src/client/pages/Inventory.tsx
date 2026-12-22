@@ -4,7 +4,7 @@ import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
-const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir" };
+const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer" };
 
 export function InventoryPage({ me }: { me: Me }) {
   const { data: bag, setData: setBag, error, setError, reload } = useApi<Bag>("/api/inventory");
@@ -23,11 +23,11 @@ export function InventoryPage({ me }: { me: Me }) {
     }
   };
 
-  const use = async (item: string) => {
+  const use = async (item: string, to?: string) => {
     setBusy(true);
     setUsed(null);
     try {
-      setUsed(await api("POST", "/api/items/use", { item }));
+      setUsed(to === undefined ? await api("POST", "/api/items/use", { item }) : await api("POST", "/api/items/throw", { to }));
       setError("");
       await reload();
     } catch (e) {
@@ -75,14 +75,18 @@ export function InventoryPage({ me }: { me: Me }) {
           <ItemList items={bag.quest} />
         </>
       )}
-      <div role="status" className="outcome">{used && <div className="gain">{Object.keys(used.items).filter((id) => id !== "tokens" && id !== "gold").map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{used.text}</p></div>}</div>
       <div className="item-details" aria-live="polite">
+        {used && <div className="outcome gain">{Object.keys(used.items).filter((id) => id !== "tokens" && id !== "gold").map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{used.text}</p></div>}
         {item ? (
           <>
             <h2>{item.name}</h2>
             <p>{item.description}</p>
             {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
-            {item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{USES[item.action]}</button>}
+            {item.action === "throw" ? (
+              <form className="inline" onSubmit={(event) => { event.preventDefault(); void use(item.id, String(new FormData(event.currentTarget).get("to")).trim()); }}>
+                <label>Sur qui ? <input name="to" required maxLength={20} /></label> <button className="primary" disabled={busy}>Lancer</button>
+              </form>
+            ) : item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{USES[item.action]}</button>}
             {item.playable && bag.belt.map((worn, i) => (
               <button key={i} className="primary" disabled={worn === item.id} onClick={() => fill(i, item.id)}>
                 {worn === item.id ? "Dans la ceinture" : bag.belt.length > 1 ? `Mettre dans la poche ${i + 1}` : "Mettre dans la ceinture"}

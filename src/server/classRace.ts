@@ -15,6 +15,7 @@ import {
 } from "./raceRules.ts";
 import { pickIndex, recipeById, recipes } from "./recipes.ts";
 import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
+import { count } from "./titles.ts";
 import { change, goTo, readInventory, requireNoPlay, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 /** Le puits hermétique est au Donjon K. */
@@ -118,6 +119,8 @@ export async function settleRaces(tx: Tx): Promise<void> {
       await tx.query("DELETE FROM class_items WHERE class_id = $1 AND item = ANY($2)", [row.class_id, Object.values(DOUBLERS)]);
       if (!finished) continue;
       await tx.query("UPDATE classes SET grade = grade + $2, victories = victories + $3 WHERE id = $1", [row.class_id, gradeWon(finished), finished === 1 ? 1 : 0]);
+      const members = await tx.query<{ user_id: number }>("SELECT user_id FROM class_members WHERE class_id = $1 AND joined_at < $2", [row.class_id, raceStart(season + 1)]);
+      await sendGift(tx, members.rows.map((m) => m.user_id), "count:race", { counts: { [`rs${row.school}`]: 1, ...(finished === 1 && { rbestc: 1 }) } });
       await log(tx, row.class_id, null, "ranked", { details: { rank: finished, wheels: bonus } });
     }
     await tx.query("INSERT INTO races (season, school_ranks) VALUES ($1, $2)", [season, Object.fromEntries(schools.map((s) => [s.school, s.rank]))]);
@@ -242,6 +245,7 @@ async function finishObjective(tx: Tx, player: Player, { schoolClass, members, r
   if (pride) await offer(tx, members, "class:pride", { reputation: { [schoolClass.school]: pride } });
   const { needs, procs } = drawObjective({ level: row.level + 1, members: members.length, school: schoolClass.school, learned }, randomInt);
   row.needs = needs;
+  await count(tx, player.user_id, { rnbobj: 1 });
   await log(tx, schoolClass.id, player, "completed", { details: { level: row.level, prize, powers: [...(vigour ? ["pa"] : []), ...(pride ? ["pride"] : []), ...procs] } });
   return true;
 }
@@ -326,6 +330,7 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
       await requireNoPlay(tx, player);
       row.used.teleports = { day: parisToday(), count: powerOf(learnedIn(row), "tp") - teleportsLeft(row) + 1 };
       await goTo(tx, player, WELL);
+      await count(tx, player.user_id, { rtp: 1 });
   }
   await log(tx, schoolClass.id, player, "action", { details: { knowledge: id, ...(item && { item }) } });
 }
@@ -497,6 +502,7 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         await change(tx, player.user_id, { ...Object.fromEntries(Object.entries(used).map(([item, n]) => [item, -n])), gold: -gold }, `class:give:${schoolClass.id}`);
         row.needs = needs;
         await log(tx, schoolClass.id, player, "given", { gold: gold || null, details: { given, powers } });
+        await count(tx, player.user_id, { rnbing: Object.values(given).reduce((sum, n) => sum + n, 0) });
         const completed = await finishObjective(tx, player, state);
         await save(tx, row);
         return { given, completed };
@@ -648,6 +654,7 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         const column = target === "guild" ? "guild_reputation" : "school_reputation";
         await tx.query(`UPDATE classes SET ${column} = ${column} + $2 WHERE id = $1`, [schoolClass.id, points]);
         await log(tx, schoolClass.id, player, "reputation", { details: { school, points } });
+        await count(tx, player.user_id, { rdonr: points });
       });
       return reply.code(204).send();
     },

@@ -138,6 +138,12 @@
   "happy": "gudkeeper-happy",
   "normal": "gudkeeper"
  },
+ "guhair": {
+  "normal": "guhair-normal",
+  "normal2": "guhair-normal2",
+  "happy": "guhair-happy",
+  "angry": "guhair-angry"
+ },
  "gujoura": {
   "1": "gujoura",
   "gastro": "gujoura-gastro",
@@ -210,7 +216,10 @@
  "jzpouma": {
   "1": "jzpouma",
   "angry": "jzpouma-angry",
-  "happy": "jzpouma-happy"
+  "happy": "jzpouma-happy",
+  "nowel": "jzpouma-nowel",
+  "nowelhappy": "jzpouma-nowelhappy",
+  "nowelsad": "jzpouma-nowelsad"
  },
  "jzpoumb": {
   "1": "jzpoumb",

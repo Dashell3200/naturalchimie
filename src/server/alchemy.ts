@@ -11,8 +11,11 @@ import { drawUnknownRecipes, learnRecipe, prepareGrade, xpNeeded } from "./progr
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
+import { count } from "./titles.ts";
 import { change, readBelt, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
+/** Compteur de titres de chaque catégorie de recettes. */
+const CATEGORY_COUNTERS: Record<string, string> = { elem: "relem", morph: "rcos", cloth: "rvest", object: "rcomb", stupid: "rstup" };
 const HOUR_MS = 3_600_000;
 const SPIRIT_HOURS: Record<string, number> = { pkav: 120, apav: 720, gmav: 720, jzav: 720, skav: 720 };
 /** Nombre d'exemplaires d'un même objet dans la ceinture. */
@@ -70,7 +73,10 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
   const products = found ? productsOf(found.recipe) : {};
   const step = found && brewingGoal(active, found.recipe.id, products);
   await takeIngredients(tx, userId, ingredients, active, step?.goal.type === "cauldron");
-  if (!found) return { success: false };
+  if (!found) {
+    await count(tx, userId, { rfail: 1 });
+    return { success: false };
+  }
 
   const { recipe, joker } = found;
   const keeperHere = !player.keeper_away_until || player.keeper_away_until <= new Date();
@@ -87,6 +93,8 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
      ON CONFLICT (user_id, recipe) DO UPDATE SET uses = player_recipes.uses + 1, known = player_recipes.known AND NOT $3`,
     [userId, recipe.id, recipe.flash],
   );
+
+  await count(tx, userId, confiscated ? { rconf: 1 } : { rdone: 1, [CATEGORY_COUNTERS[recipe.category]]: 1, ...(!step && isForbidden(recipe, player.school) && { rforb: 1 }) });
 
   let rankUp = null;
   if (random(100) < rankChance(mine.get(recipe.id)?.uses ?? 0)) {

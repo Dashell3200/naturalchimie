@@ -1,0 +1,483 @@
+{
+ "menu": [
+  {
+   "title": "L'alchimie",
+   "pages": [
+    "game",
+    "wins",
+    "elements"
+   ]
+  },
+  {
+   "title": "Le monde",
+   "pages": [
+    "zones",
+    "move",
+    "merchant"
+   ]
+  },
+  {
+   "title": "Evoluer",
+   "pages": [
+    "level",
+    "quest",
+    "goals"
+   ]
+  },
+  {
+   "title": "Le chaudron",
+   "pages": [
+    "recipes",
+    "cauldron",
+    "ranks"
+   ]
+  },
+  {
+   "title": "Les écoles",
+   "pages": [
+    "school",
+    "reput",
+    "cup"
+   ]
+  },
+  {
+   "title": "Les classes",
+   "pages": [
+    "team",
+    "race",
+    "rtips"
+   ]
+  },
+  {
+   "title": "Mais encore",
+   "pages": [
+    "faq",
+    "bank"
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "id": "game",
+   "title": "Comment jouer",
+   "blocks": [
+    {
+     "title": "Commencer une partie",
+     "text": "L'alchimie est le coeur du jeu. Pour démarrer une partie, cliquez sur le bouton **Jouer**.\nChaque partie nécessite **1 pyram.**"
+    },
+    {
+     "title": "But du jeu",
+     "text": "Le but du jeu est de créer les **éléments alchimiques les plus rares** pour faire le meilleur score possible !\n\nPour cela, **assemblez 3 éléments identiques** pour qu'ils se transforment en un élément de niveau supérieur."
+    },
+    {
+     "title": "Apparition des éléments",
+     "text": "La **chaîne alchimique** visible à gauche du jeu montre les 12 éléments, du plus simple au plus rare.\n\nEssayez de faire apparaître le 12e élément, la pépite d'or, dans votre partie !"
+    },
+    {
+     "title": "Commandes",
+     "text": "Utilisez les **touches fléchées** du clavier pour déplacer, tourner et faire tomber les éléments à placer. A droite de la zone de jeu, vous voyez les prochains éléments à placer.\n\nSi certains objets spéciaux demandent des actions particulières, les touches nécessaires sont indiquées en jeu. Ouf !\n\nSur téléphone, des boutons remplacent les touches."
+    },
+    {
+     "title": "Fin du jeu",
+     "text": "La partie se termine si vous posez des éléments **au delà de la ligne blanche**."
+    }
+   ]
+  },
+  {
+   "id": "wins",
+   "title": "Score et gains",
+   "blocks": [
+    {
+     "title": "Score d'une partie",
+     "text": "Votre score est égal à **la somme des points présents dans la zone de jeu.**\n\nChaque élément vaut 3 fois la valeur de l'élément précédent, il faut donc créer le plus possible d'éléments de haut niveau pour réussir un bon score.",
+     "tip": "Astuce : Transformer 4 éléments en 1 seul nouveau vous fera perdre un peu de points, mais la place gagnée en jeu vous sera peut-être très utile !"
+    },
+    {
+     "title": "Gain d'éléments",
+     "text": "Chaque partie vous fait gagner un nombre d'éléments qui dépend de votre [niveau d'alchimiste](/aide/level). Un alchimiste débutant gagne **6 éléments** par partie, un professeur de niveau 12 en gagne 18 !\nLes éléments gagnés sont choisis au hasard parmi ceux débloqués pendant la partie. **Pour gagner des pépites d'or, il faut donc les faire apparaître !**"
+    },
+    {
+     "title": "Et bien plus encore",
+     "text": "Chaque partie vous fait aussi gagner :\n- des **kubors**, la monnaie du royaume.\n- de [l'expérience](/aide/level), qui vous permet de passer au niveau suivant.\n- de la [réputation](/aide/reput) envers l'école qui contrôle le lieu où vous vous trouvez.\n\nPlus votre score est élevé, plus ces gains sont importants !",
+     "tip": "Astuce : Certains [lieux](/aide/zones) particuliers possèdent leurs propres modes de jeu, avec des règles et des gains différents. A vous de les découvrir !"
+    }
+   ]
+  },
+  {
+   "id": "elements",
+   "title": "Elements et objets",
+   "blocks": [
+    {
+     "title": "Les éléments alchimiques",
+     "text": "Vous manipulez des éléments en jeu et en gagnez toujours à la fin de vos parties.\n\nLa chaîne alchimique de chaque lieu contient toujours les **8 éléments courants**, présents partout, et **4 éléments rares**. Il faut donc jouer dans des lieux précis pour espérer gagner certains éléments.",
+     "tip": "Tous les éléments gagnés sont stockés dans votre [inventaire](/inventaire)."
+    },
+    {
+     "title": "Eléments rares",
+     "text": "Ces éléments rares se divisent en 5 grandes familles : **le métal, la plus courante, mais aussi l'eau, le feu, le vent et la terre.**\n\nSi le métal est présent partout, chaque région abrite aussi une ou deux autres familles d'éléments rares. A vous de dévoiler les éléments de chaque lieu pour les trouver !",
+     "tip": "Les éléments les plus rares sont très difficiles à trouver dans le royaume. Trouver une recette qui permet de les créer à partir d'éléments plus simples est souvent la solution la plus efficace."
+    },
+    {
+     "title": "Utilisation des éléments",
+     "text": "Une fois dans votre inventaire, les éléments peuvent avoir plusieurs utilités :\n- Les jeter dans un [chaudron](/aide/cauldron) pour réaliser une [recette](/aide/recipes) alchimique.\n- Résoudre une [quête](/aide/quest) en les donnant à un personnage qui vous en demande.\n- Les revendre à un [marchand](/aide/merchant) si vous avez besoin d'argent.\n- Echanger des éléments rares auprès d'une [école](/aide/school) contre un gain de [réputation](/aide/reput)."
+    },
+    {
+     "title": "Les objets magiques",
+     "text": "Les objets magiques apparaissent parfois en jeu pour vous aider ou vous compliquer un peu la vie. **Ils dépendent toujours du lieu où vous jouez. **\n\nTous ces objets - et bien d'autres - peuvent être créés pour votre usage personnel grâce à des recettes. Si vous avez au moins une **poche de ceinture** (à débloquer en jeu), vous pouvez utiliser vos objets magiques pendant une partie, dans les lieux autorisés.",
+     "tip": "La [coupe des écoles](/aide/cup) autorise toujours l'utilisation des objets magiques dans la compétition. Indispensable si vous voulez faire gagner votre école !"
+    }
+   ]
+  },
+  {
+   "id": "zones",
+   "title": "Les lieux",
+   "blocks": [
+    {
+     "title": "Un monde à découvrir",
+     "text": "Dans Naturalchimie, vous jouez toujours dans un lieu bien défini, comme le **Grenier aux alchimites** ou la **Grande place**.\nVous pourrez rapidement vous déplacer d'un lieu à l'autre sur la carte du royaume."
+    },
+    {
+     "title": "Un lieu, c'est quoi ?",
+     "text": "Chaque lieu offre une expérience de jeu différente, pour plusieurs raisons :\n- Les **4 derniers éléments alchimiques changent** en fonction du lieu. Trouver un élément précis nécessite de jouer au bon endroit.\n- Des **objets magiques différents** peuvent arriver en jeu. Ne les négligez pas dans vos stratégies !\n- Certains lieux proposent un **mode de jeu spécial**, aux règles différentes.\n- Chaque lieu appartient à une [école](/aide/school), qui définit la [réputation](/aide/reput) que vous gagnerez à la fin de la partie.",
+     "tip": "Chaque lieu indique la réputation qu'il fait gagner, ainsi que les éléments disponibles (à découvrir en jouant pour les lieux éloignés)."
+    },
+    {
+     "title": "Je ne peux pas y aller !",
+     "text": "Certains lieux demandent une [réputation](/aide/reput) suffisante envers une école pour pouvoir entrer.\n\nLe plus rapide pour **obtenir la réputation manquante** est de faire des quêtes proposées dans la région ou d'y jouer des parties d'alchimies. N'hésitez pas à mettre votre [quête](/aide/quest) actuelle en pause pour gagner de la réputation en en faisant d'autres."
+    }
+   ]
+  },
+  {
+   "id": "move",
+   "title": "Se déplacer",
+   "blocks": [
+    {
+     "title": "Afficher la carte",
+     "text": "Pour afficher la carte du royaume et vous déplacer, cliquez sur **Monde**.\n\nLa carte vous montre votre emplacement actuel et les lieux que vous pouvez atteindre. Cliquez simplement sur un lieu pour vous y rendre. Déplacez votre souris pour faire défiler la carte et voir d'autres lieux."
+    },
+    {
+     "title": "Les points de déplacement",
+     "text": "Se déplacer, ça fatigue ! Si vous n'avez plus de **points de déplacement**, vous êtes trop épuisé pour bouger...\n\nLa plupart du temps, passer d'un lieu à l'autre **coûte un point de déplacement**.",
+     "tip": "Deux lieux très proches (dans le même bâtiment) ne demandent pas de point de déplacement. Dans ce cas, le chemin sur la carte est affiché en vert."
+    },
+    {
+     "title": "Je n'ai plus de points de déplacement !",
+     "text": "Pas de panique, il y a plein de façons d'en gagner:\n- Vous récupérez tous vos points de déplacement **chaque jour**, avec votre partie gratuite.\n- Si vous disposez d'un lieu de repos (dortoir d'école, chambre...), vous pouvez **vous y reposer** pour récupérer vos points.\n- Boire une **potion de vigueur** vous rend aussi tous vos points. En vente dans toutes les bonnes boutiques et chez Chouettex !",
+     "tip": "Vous êtes épuisé dans un lieu perdu ? Appelez Chouettex pour vous faire livrer une potion de vigueur !"
+    }
+   ]
+  },
+  {
+   "id": "merchant",
+   "title": "Les marchands",
+   "blocks": [
+    {
+     "title": "Où les trouver",
+     "text": "De nombreux marchands tiennent boutique dans différents lieux du royaume.\nN'hésitez pas à entrer pour voir ce qu'ils proposent."
+    },
+    {
+     "title": "Chouettex",
+     "text": "En plus d'assurer le service postal, Chouettex propose une boutique avec livraison immédiate.\n\nS'il vous manque un objet indispensable et qu'il n'y a aucun marchand à l'horizon, utilisez votre **sifflet Chouettex** pour accéder à la boutique.",
+     "tip": "Vous n'avez pas encore votre sifflet Chouettex ? Continuez l'aventure, vous devriez le trouver très rapidement."
+    },
+    {
+     "title": "Acheter !",
+     "text": "Cliquez sur un article pour avoir sa description complète et pouvoir l'acheter. **Elements rares, recettes, objets magiques...** Tout peut-être trouvé chez les marchands.\n\nChaque [école](/aide/school) dispose aussi de sa propre boutique avec des **articles inédits**, réservés à ses étudiants et aux alchimistes qui ont une bonne réputation avec cette école."
+    },
+    {
+     "title": "Vendre !",
+     "text": "Cliquez sur l'onglet **Vendre** pour voir la liste de ce que vous pouvez vous-même revendre au marchand.\n\n**Tout le contenu de votre inventaire peut-être revendu**, mais tous les marchands ne reprennent pas les mêmes [éléments ou objets](/aide/elements).",
+     "tip": "Si vous manquez de kubors pour acheter quelque chose, n'hésitez pas à revendre quelques éléments pour vous débloquer. Ils sont aussi là pour ça."
+    }
+   ]
+  },
+  {
+   "id": "level",
+   "title": "Niveau et expérience",
+   "blocks": [
+    {
+     "title": "Le niveau d'alchimiste",
+     "text": "Votre niveau indique votre maîtrise de l'alchimie. Plus il est élevé, plus vous **gagnez d'éléments à la fin de vos parties**.\n\nUn alchimiste peut être de niveau 15 au maximum.",
+     "tip": "Un niveau élevé facilite la vie des alchimistes : plus d'éléments gagnés c'est plus de chances de récupérer des éléments rares, des recettes et des quêtes réalisées plus facilement, etc."
+    },
+    {
+     "title": "Gagner de l'expérience",
+     "text": "Pour passer au niveau suivant, il faut gagner de l'expérience, représentée par la barre sous votre nom. Remplissez-la pour passer au niveau suivant.\n\nPour gagner de l'expérience, vous pouvez :\n- Jouer des [parties d'alchimie](/aide/game). Plus votre score est élevé, plus vous gagnez d'expérience !\n- Accomplir des [quêtes](/aide/quest). Une quête réussie vous récompensera de nombreux points !",
+     "tip": "Pour gagner de l'expérience, il faut aussi appartenir à une [école d'alchimie](/aide/school). Indispensable pour pouvoir progresser !"
+    },
+    {
+     "title": "Passer un niveau",
+     "text": "Une fois le niveau suivant atteint, Le jeu vous proposera de le valider en choisissant une **recette en récompense**.\n\nChoisissez en fonction de vos envies et de ce qui vous intéresse le plus en jeu : pouvoir créer de nouveaux éléments, un nouvel objet magique, changer de tête... A vous d'orienter votre pratique de l'alchimie comme vous l'entendez !",
+     "tip": "En passant certains niveaux, vous gagnerez aussi un **nouvel uniforme** d'alchimiste. Idéal pour frimer auprès des autres !"
+    }
+   ]
+  },
+  {
+   "id": "quest",
+   "title": "Les quêtes",
+   "blocks": [
+    {
+     "title": "Accepter une quête",
+     "text": "De nombreux personnages ont besoin de votre aide et vous proposeront d'accomplir des quêtes pour eux. **Discutez avec eux** pour accéder aux quêtes qu'il proposent.\n\nUne fois une quête acceptée, elle apparaît sur votre **parchemin de quête**. Cliquez dessus pour voir ce que vous devez faire.",
+     "tip": "Il existe des quêtes journalières, que vous pouvez refaire chaque jour. Elle se reconnaissent à leur icône particulier."
+    },
+    {
+     "title": "Savoir où j'en suis",
+     "text": "Cliquez sur le **parchemin** pour avoir les détails de la quête : résumé, étapes accomplies et celles qu'il vous reste à faire.",
+     "tip": "Si une quête vous demande de vous rendre dans un lieu précis, le chemin est mis en évidence sur votre carte."
+    },
+    {
+     "title": "Qu'est-ce qu'on gagne ?",
+     "text": "Une fois la quête accomplie, vous devrez aller **la valider** auprès du personnage qui vous l'a donnée **pour recevoir votre récompense**.\n\nRéputation, kubors, expérience sont des récompenses classiques. Mais vous recevrez parfois des recettes ou des objets magiques !"
+    },
+    {
+     "title": "Quête 'en pause'",
+     "text": "Vous pouvez à tout moment mettre votre quête **en pause**. Cela vous permet de faire d'autres quêtes avant de reprendre celle-ci.\n\nMettre une quête en pause est très pratique si vous devez trouver beaucoup d'ingrédients ou s'il vous manque de la réputation pour la finir. Faire d'autres quêtes entre temps peut **vous aider à réaliser votre objectif plus vite**."
+    }
+   ]
+  },
+  {
+   "id": "goals",
+   "title": "Objectifs d'alchimiste",
+   "blocks": [
+    {
+     "title": "C'est moi le meilleur !",
+     "text": "Dans Naturalchimie, vous essayez comme tout le monde de devenir le **meilleur alchimiste du royaume**.\n\nMais les alchimistes les plus connus ne sont pas toujours ceux au niveau le plus élevé, ou qui possèdent le plus d'éléments. A vous de voir ce qui vous passionne le plus, et **la raison pour laquelle vous aimeriez passer à la postérité !**"
+    },
+    {
+     "title": "Chacun sa voie",
+     "text": "De nombreuses voies sont possibles pour \"être le meilleur alchimiste\", votre niveau est surtout un moyen d'arriver à vos objectifs plus facilement :\n- Serez-vous réputé pour vos **scores exceptionnels** ?\n- A moins que vous vouliez être parmi les rares à avoir **découvert tous les lieux** du royaume ?\n- La [Coupe des écoles](/aide/cup) vous passionne ? Essayez de la gagner **chaque semaine** !\n- Collectionner toutes les [recettes](/aide/recipes) ? Peu d'alchimistes en sont capables...\n- Vous pouvez même épater les autres joueurs en **peaufinant votre avatar** grâce aux recettes cosmétiques !"
+    }
+   ]
+  },
+  {
+   "id": "recipes",
+   "title": "Les recettes",
+   "blocks": [
+    {
+     "title": "Une recette, c'est quoi ?",
+     "text": "Tout alchimiste possède un **grimoire pour stocker des recettes.** Chaque recette indique quels éléments doivent être mis dans un [chaudron](/aide/cauldron) pour les transformer en quelque chose de nouveau !\n\nAvec la bonne recette, on peut **créer l'élément ou l'objet magique qui nous manque**, changer de vêtements, s'offrir un petit lifting... Même créer des pyrams ou des kubors !"
+    },
+    {
+     "title": "Comment en obtenir ?",
+     "text": "Les gardiens des chaudrons ou les marchands **vendent des recettes au hasard **pour **1 pyram**.\nChaque école possède aussi une boutique réservée à ses étudiants (et aux alchimistes les plus appréciés de l'école), avec des **recettes exclusives !**\n\nEnfin, vous gagnez des recettes à chaque passage de [niveau](/aide/level), ou en récompense de [quêtes](/aide/quest)."
+    },
+    {
+     "title": "Recettes de quête",
+     "text": "Certaines [quêtes](/aide/quest) vous proposeront de réaliser des recettes spéciales, que l'on vous prête pour l'occasion.\n\nCes recettes disparaîtront de votre grimoire une fois la quête accomplie. Mais il existe parfois une recette équivalente récupérable."
+    },
+    {
+     "title": "Recettes interdites",
+     "text": "La [Guilde](/aide/school), qui gère toute l'alchimie dans le royaume, a **officiellement interdit** plusieurs recettes existantes !\n\nNotamment, tout alchimiste peut faire les recettes de la Guilde et de son école, mais celles des 3 autres écoles lui sont interdites.\n\nCes recettes interdites sont clairement indiquées dans votre grimoire. En faire une devant un gardien des chaudrons entraînera la **confiscation du résultat**, à moins que vous ne trouviez une solution..."
+    }
+   ]
+  },
+  {
+   "id": "cauldron",
+   "title": "Utiliser le chaudron",
+   "blocks": [
+    {
+     "title": "Où trouver un chaudron ?",
+     "text": "Un chaudron est indispensable pour faire vos recettes : c'est là-dedans qu'on **met les ingrédients** d'une recette pour les transformer.\n\nTous les chaudrons du royaume sont regroupés dans **la salle des chaudrons**, et surveillés par la [Guilde des alchimistes](/aide/school).",
+     "tip": "Il parait que certains alchimistes pas très satisfaits de ce monopole auraient caché des chaudrons dans le royaume. C'est juste une rumeur, mais bon..."
+    },
+    {
+     "title": "Utiliser un chaudron",
+     "text": "Pour faire une recette, il faut mettre les bons ingrédients dans le chaudron puis **tirer sur la corde**.\n\nTout votre inventaire est accessible autour du chaudron, il suffit de cliquer sur un ingrédient pour le jeter dedans."
+    },
+    {
+     "title": "Ma recette a explosé ! Ca marche pas !",
+     "text": "L'explosion de chaudron est un classique chez les jeunes alchimistes. Un chaudron explose toujours si vous vous êtes **trompé dans les ingrédients !**\n\nDonc soyez attentifs quand vous préparez vos recettes ! Surtout que les ingrédients sont perdus en cas d'explosion.\n\nTenter une recette que vous n'avez pas dans votre grimoire risque aussi de faire exploser le chaudron.C'est un sport à pratiquer avec prudence...",
+     "tip": "Les recettes ont une chance sur deux d'exploser si vous ne les avez pas dans votre grimoire. Le risque peut être encore plus grand pour des recettes rares."
+    }
+   ]
+  },
+  {
+   "id": "ranks",
+   "title": "Gagner des rangs",
+   "blocks": [
+    {
+     "title": "Catégories de recettes",
+     "text": "Il existe 5 grandes catégories de recettes, visibles dans votre grimoire :\n- **Elémentaire**, pour la création d'éléments alchimiques\n- **Cosmétique**, qui permet de transformer son corps\n- **Vestimentaire**, pour être à la pointe de la mode\n- **Combat alchimique**, pour créer des objets magiques\n- **Inutilité publique**, pour toutes les recettes inclassables"
+    },
+    {
+     "title": "Rangs de transmutation",
+     "text": "Il existe un rang de transmutation pour chaque catégorie de recette. Vos rangs sont visibles sur votre **page personnelle**.\n\nUn rang élevé débloque des titres et peut vous donner accès à plusieurs choses en jeu : **recettes inédites, articles à acheter, lieux secrets...**",
+     "tip": "A chaque rang gagné, allez voir le Chambellan Lapin au palais ! Il vend des articles spéciaux réservés aux spécialistes des chaudrons."
+    },
+    {
+     "title": "Gagner des rangs",
+     "text": "Pour augmenter votre rang, il suffit de faire des recettes de la **catégorie correspondante**.\n\nMais attention ! Plus vous faites une recette, moins elle pourra vous faire gagner de points."
+    },
+    {
+     "title": "Indications spéciales",
+     "text": "Pour chaque recette, votre grimoire vous indique aussi :\n- Si vous avez les ingrédients ou non pour la faire. Pratique !\n- La difficulté de gagner des points avec cette recette. Indispensable !"
+    }
+   ]
+  },
+  {
+   "id": "school",
+   "title": "Rejoindre une école",
+   "blocks": [
+    {
+     "title": "Les 4 écoles",
+     "text": "Il existe 5 factions dans Naturalchimie : la Guilde et les 4 écoles d'alchimie.\n- La **Guilde des alchimistes** est neutre et supervise l'accès aux chaudrons du royaume\n- l'école **Audepint** est spécialiste en Pépites d'or et en création d'éléments.\n- l'école **Shang-Kah** est douée en objets magiques et en création de vêtements.\n- l'école **Gemini** est très forte pour les fortifiants et la création d'éléments.\n- l'école **Jeezara** est redoutée pour ses pratiques sanglantes et ses objets magiques."
+    },
+    {
+     "title": "Rejoindre une école",
+     "text": "Chaque école est installée dans une région du royaume. Il faut absolument **choisir une école** pour gagner de l'expérience.\n\nRejoindre une école est **totalement gratuit**. Si vous n'avez pas encore d'école, rendez-vous à celle que vous avez choisie. Quelqu'un vous proposera de vous inscrire devant l'école.",
+     "tip": "Si vous ne savez pas où trouver votre école, demandez au **Gardien du donjon**, au Donjon K."
+    },
+    {
+     "title": "Les avantages",
+     "text": "En plus de permettre de gagner de l'expérience, votre école vous offre plusieurs avantages :\n- **Un lieu de repos**, à l'école, pour récupérer vos points de déplacement.\n- Un uniforme **aux couleurs** de votre école.\n- Des **quêtes exclusives** pour progresser.\n- Une **boutique** avec des recettes et des objets spéciaux !\n- Un **forum** pour les membres de l'école."
+    },
+    {
+     "title": "Changer d'école",
+     "text": "Quitter votre école est possible. **Parlez au gardien du donjon K** pour cela.\n\nMais lisez bien les petits caractères du contrat, quitter son école n'est pas gratuit et **peut vous faire perdre beaucoup de choses !**\n\nEn quittant votre école, vous perdrez 15% de votre réputation envers cette école. De plus, chaque désinscription vous coûtera plus cher en kubors (jusqu'à un maximum à la 3e désinscription).\n\nUne fois que vous n'appartenez plus à une école d'alchimie, vous pouvez en **rejoindre une autre** en vous y rendant comme d'habitude."
+    }
+   ]
+  },
+  {
+   "id": "reput",
+   "title": "La réputation",
+   "blocks": [
+    {
+     "title": "Réputations et écoles",
+     "text": "Vous possédez une réputation auprès des 4 écoles d'alchimie, qui vous apprécient... ou pas.\nVous pouvez voir le **niveau de vos réputations** sur votre page personnelle.\n\nVotre réputation est très importante ! Elle vous permet **d'accéder à de nouveaux lieux, à de nouveaux articles à acheter...**\nSi votre réputation avec une école est trop basse, vous ne pourrez plus vous rendre dans la région de cette école."
+    },
+    {
+     "title": "Monter sa réputation",
+     "text": "Chaque école est **associée à sa région**. Les parties et les quêtes effectuées dans la région vous font **gagner des points de réputation** de l'école du coin.\n\nLe **blason** de chaque lieu vous montre quelle réputation vous gagnerez en y jouant."
+    },
+    {
+     "title": "Ecole adverse et réputation",
+     "text": "Chaque école possède une **école adverse** : Gemini n'aime pas Audepint et inversement. Idem pour Jeezara et Shang-Kah.\n\nUne partie dans la région de votre école vous fera **gagner plus de points**.\nAlors que vous en gagnerez plus difficilement chez l'école adverse. Surtout que jouer chez l'école adverse vous fera aussi perdre quelques points de votre école !"
+    }
+   ]
+  },
+  {
+   "id": "cup",
+   "title": "La coupe des écoles",
+   "blocks": [
+    {
+     "title": "L'origine de la coupe",
+     "text": "La **compétition** entre les écoles alchimiques est une tradition vieille comme le monde.\nD'abord plutôt anarchiques, ces rivalités sont maintenant arbitrées par la Guilde des alchimistes.\n\nAppelée **la Coupe des écoles**, cette compétition est très populaire parmi les alchimistes.",
+     "tip": "Les dernières infos sur la coupe des écoles sont dans le journal du jour !"
+    },
+    {
+     "title": "Qui peut participer ?",
+     "text": "Tous les alchimistes de **niveau 4 ou plus** et qui appartiennent à l'une des écoles peuvent participer à la Coupe.\n\nSi vous quittez votre école,vous ne pourrez pas participer pour votre nouvelle école avant la semaine suivante. Néanmoins, le score réalisé avec votre ancienne école restera valable."
+    },
+    {
+     "title": "Déroulement de la coupe",
+     "text": "Chaque semaine, un **lieu du royaume** est désigné pour accueillir la coupe des écoles.\n\nToutes les parties d'alchimie jouées dans ce lieu comptent pour la compétition. Votre **meilleur score de la semaine** sera utilisé dans le calcul du classement de votre école.\n\nBon à savoir : une partie jouée pour la coupe des écoles fait toujours gagner de la réputation de sa propre école, quel que soit le lieu retenu.",
+     "tip": "Comme les quêtes peuvent modifier les parties, votre score ne comptera pas pour la compétition si vous avez une quête en cours sur le lieu de la coupe."
+    },
+    {
+     "title": "Utilisation des objets magiques",
+     "text": "Les objets magiques personnels sont **toujours utilisables** dans la Coupe des écoles, même si ce n'est pas le cas dans le lieu retenu en temps normal.\n\nUne bonne raison de débloquer des [poches de sa ceinture](/aide/elements) et de **créer des objets magiques** !"
+    },
+    {
+     "title": "Et qu'est-ce qu'on gagne ?",
+     "text": "A la fin de la semaine, plusieurs **trophées sont attribués** aux meilleures écoles.\n\nTraditionnellement, à chaque trophée correspond un **avantage** attribué aux élèves de l'école (de niveau 4 ou plus) pour toute la semaine suivante.\n- La **Coupe des écoles** est attribuée à l'école qui a réalisé le meilleur score moyen de la semaine. Elle fait gagner 1 point de déplacement supplémentaire.\n- La **Coupe des supers balèzes** est attribuée à l'école dont les 5 meilleurs alchimistes ont fait les meilleurs scores. Elle fait gagner 30% de réputation supplémentaire à chaque partie.\n- La **Coupe des gros tas de points** est attribuée à l'école dont la somme des scores est la plus élevée. Elle fait gagner 15% de réduction dans toutes les boutiques du royaume.",
+     "tip": "Les meilleurs alchimistes de la coupe reçoivent aussi un bonus de réputation pour leurs performances."
+    }
+   ]
+  },
+  {
+   "id": "team",
+   "title": "Rejoindre une classe",
+   "blocks": [
+    {
+     "title": "Une classe, qu'est-ce que c'est ?",
+     "text": "Une classe est un regroupement de plusieurs alchimistes d'une même école.\n\nFaire partie d'une classe permet de profiter de nombreux outils communautaires, **mais surtout de participer à la grande compétition inter-école : **[la lutte des classes](/aide/race).\n\nLe **grade** de la classe représente son implication. A chaque lutte des classes, les 10 premières du classement voient leur grade augmenter (de 10 à 1 point).",
+     "tip": "Pour participer à la lutte des classes, une classe doit être constituée de 5 à 20 alchimistes."
+    },
+    {
+     "title": "Rejoindre une classe",
+     "text": "Rendez-vous sur la [liste des classes](/classes) pour voir celles qui recrutent de nouveaux membres.\n\nVous pouvez proposer votre candidature à l'une d'entre-elles dès le **niveau 2**, pour la somme de 400 kubors.\n\nVous rejoindrez la classe si votre candidature est acceptée. Sinon, vos kubors vous seront remboursés.\n\nLe recrutement n'est possible que pendant la **semaine de trêve**, entre 2 luttes des classes.\nPendant la lutte, seules les classes nouvellement créées (moins de 48 heures) ou qui n'ont pas encore les 5 membres requis pour participer peuvent accepter de nouveaux alchimistes.",
+     "tip": "Si vous préférez, vous pouvez aussi créer votre classe dès le **niveau 3**. Cette action coûte 1500 kubors."
+    },
+    {
+     "title": "Outils communautaires",
+     "text": "Les classes sont très utiles pour se retrouver entre amis alchimistes. Elles proposent :\n\n- Un **forum privé**, réservé aux membres.\n- Un **coffre commun**. Utile pour la compétition, distribuer des récompenses et passer des petites annonces au nom de la classe.\n- Un **système de droits ** pour s'organiser aux mieux.\n- Un **arbre des savoirs **, qui permet de profiter de compétences spéciales pendant la lutte des classes !\n\nEt pour en savoir plus sur la [lutte des classes](/aide/race), passez à la page suivante !"
+    }
+   ]
+  },
+  {
+   "id": "race",
+   "title": "La lutte des classes",
+   "blocks": [
+    {
+     "title": "Principe et origine",
+     "text": "La lutte des classes est une compétition entre les classes des 4 écoles.\nChaque classe doit remplir des objectifs pour être la plus méritante dans le sauvetage de la planète et pour obtenir des récompenses.\n\nLa lutte des classes dure **3 semaines**. Elle est suivie d'une semaine de trêve durant laquelle on choisit les récompenses de la classe et on recrute de nouveaux membres.",
+     "tip": "La lutte des classes est une compétition vitale, mise en place par la Guilde pour assurer la stabilité de la planète !"
+    },
+    {
+     "title": "Remplir un objectif",
+     "text": "Un objectif est un ensemble d'ingrédients que la classe doit apporter au **puits hermétique** de la Guilde.\n\nChaque objectif fait gagner des points à sa classe. Il fait aussi gagner à la classe alternativement, soit un **rouage**, soit un **point de savoir**.",
+     "tip": "Le puits hermétique se trouve au **Donjon K**. Creusé par la Guilde, il va jusqu'au centre de la terre."
+    },
+    {
+     "title": "Arbre des savoirs",
+     "text": "Les points de savoirs peuvent être dépensés dans **l'arbre des savoirs** de la classe. Un savoir activé donne un avantage immédiat.\n\nAvant de dépenser un point, il est bon de connaitre ces quelques règles :\n- Certains savoirs permettent de dépenser plusieurs points. Chaque point améliore l'effet du savoir.\n- Chaque école dispose de trois savoirs exclusifs.\n- La première ligne est accessible dès le début de la lutte. Les lignes suivantes le sont tous les 4 points de savoirs obtenus.\n- Une flèche entre 2 savoirs indique que le premier doit être activé au maximum pour que le second soit disponible.\n- L'arbre des savoirs est remis à zéro à chaque nouvelle lutte des classes.",
+     "tip": "Il est possible de définir quels membres de la classe peuvent dépenser les points de savoir. Pour cela, il suffit de se rendre dans la **gestion de la classe**."
+    },
+    {
+     "title": "Rouages et récompenses",
+     "text": "Les rouages gagnés pendant la lutte sont très importants : **c'est à vous de choisir vos récompenses en les dépensant à la fin de la compétition !**\n\nDe nombreuses récompenses exclusives sont disponibles : pyrams, réputation... Mais aussi recettes d'autres écoles, Chronium, même des recettes exclusives à la lutte des classes !\n\nCertaines récompenses sont récoltées en quantité limitée. Stockées dans le coffre de la classe, c'est à vous de déterminer quel membre a droit à quoi.",
+     "tip": "Attention, **vous devez choisir vos récompenses pendant la semaine de trêve.** Au lancement de la nouvelle lutte des classes, les rouages inutilisés sont perdus."
+    }
+   ]
+  },
+  {
+   "id": "rtips",
+   "title": "Plus d'infos",
+   "blocks": [
+    {
+     "title": "Taille des classes",
+     "text": "Une classe peut participer avec un nombre de membres variant de 5 à 20 alchimistes.\n\nLes objectifs demandés sont définis \"par membre\". Une classe de 10 alchimistes aura un objectif 2 fois plus gros qu'une classe de 5.\nLa difficulté est donc la même avec un effort demandé par alchimiste équivalent, quelle que soit la taille de la classe.\n\nC'est donc à vous de vous organiser comme vous avez envie !"
+    },
+    {
+     "title": "Les jokers",
+     "text": "Si un objectif bloque votre classe, il vous reste l'option du **joker**.\n\nVous pouvez acheter un joker grâce aux kubors du coffre commun. **Il permet de rendre un objectif, quels que soient les ingrédients qui restent.** Chaque classe ne peut acheter qu'un et un seul joker. Si besoin, des savoirs permettent d'en acheter un second ou de baisser le prix demandé.\n\nA noter : un joker non utilisé pendant une lutte des classes sera disponible pour la suivante, dans la limite d'un joker maximum.",
+     "tip": "En cas de besoin, d'autres savoirs permettent aussi d'éviter certains ingrédients difficiles, de réduire leur nombre voire de les supprimer. A vous de choisir selon vos besoins et les capacités de votre classe."
+    },
+    {
+     "title": "Participation et récompenses",
+     "text": "Pour que la compétition soit la plus régulière possible, la Guilde a établi quelques règles pour assurer une participation active et honnête de tous les alchimistes :\n- Les gains uniques à distribuer (comme le Chronium) ne sont accessibles qu'aux alchimistes présents dans la classe depuis le début de la lutte. Si vous arrivez en cours de compétition, vous devrez attendre la suivante.\n- Toujours si vous êtes arrivés après le début de la lutte, vous ne recevrez les gains attribués à tous que si un objectif entier a été accompli depuis votre arrivée.\n- Pour les classes créées en cours de compétition, les alchimistes arrivés dans les 24h après sa création sont considérés comme présents depuis le début de la lutte. Ils ne sont donc pas concernés par les deux règles précédentes.",
+     "tip": "Si vous quittez votre classe en cours de compétition, vous aurez un délai de 7 jours avant de pouvoir en rejoindre une autre (d'une autre école ou non). Ce délai ne s'applique pas pour les changements effectués pendant la trêve."
+    }
+   ]
+  },
+  {
+   "id": "faq",
+   "title": "FAQ et forums",
+   "blocks": [
+    {
+     "title": "Forums du jeu",
+     "text": "Naturalchimie propose des forums de discussion pour les joueurs, **à différents endroits de la carte**.\n\nLe forum général est disponible sur la **Grande place**, au centre du royaume. Chaque école dispose aussi de son propre forum, accessible aux étudiants."
+    },
+    {
+     "title": "Accro à la communauté ?",
+     "text": "Vous adorez discuter avec les autres alchimistes ? Pensez sérieusement à acquérir une **Boule à papote** !\n\nCet objet est disponible à la **boutique du palais de Stime Pounk**. Il vous permet d'accéder à vos forums préférés à tout moment, où que vous soyez dans le royaume."
+    }
+   ]
+  },
+  {
+   "id": "bank",
+   "title": "+ de parties",
+   "blocks": [
+    {
+     "title": "Partie gratuite",
+     "text": "Chaque jour, vous retrouvez **des pyrams gratuits**. Un pyram permet de jouer une partie."
+    },
+    {
+     "title": "Des pyrams en jeu",
+     "text": "Il est aussi possible de **trouver ou de créer** des pyrams :\nune recette rare ou un peu de chance en ouvrant une **caisse surprise** peuvent vous faire gagner des parties supplémentaires."
+    }
+   ]
+  }
+ ]
+}

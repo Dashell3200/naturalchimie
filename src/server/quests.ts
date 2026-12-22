@@ -15,6 +15,7 @@ import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./p
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, SCHOOLS } from "./schools.ts";
+import { count } from "./titles.ts";
 import { addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 /** Souvenir laissé par Altus tant que le joueur n'a pas choisi son école. */
@@ -114,6 +115,7 @@ export async function settleQuest(tx: Tx, player: Player): Promise<{ active: Act
 async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest): Promise<Notice> {
   const userId = player.user_id;
   const cause = `quest:${quest.id}`;
+  await count(tx, userId, { quest: 1 });
   const items: Quantities = {};
   const rewards: string[] = [];
   for (const reward of story.rewards) {

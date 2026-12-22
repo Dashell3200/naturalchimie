@@ -106,7 +106,10 @@ describe("Coupe des écoles", () => {
     expect(await price(altus)).toBe(fullPrice);
     const points = await db.query("SELECT username, points - 100 AS points FROM reputations JOIN users ON id = user_id WHERE points > 100 ORDER BY username");
     expect(points.rows).toEqual([{ username: "Altus", points: 30 }, { username: "Bella", points: 20 }]);
-    expect((await me(carlo)).notices).toMatchObject([{ title: "Coupe des écoles", rewards: ["10 points de réputation : Gemini"] }]);
+    expect((await me(carlo)).notices).toMatchObject([
+      { title: "Coupe des écoles", rewards: ["10 points de réputation : Gemini"] },
+      { text: expect.stringContaining("Top Ten de son école") },
+    ]);
     await news(altus);
     expect((await db.query("SELECT week FROM cups ORDER BY week")).rows).toEqual([{ week: WEEK - 1 }, { week: WEEK }]);
     await expectBalancedLedger();

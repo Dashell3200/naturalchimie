@@ -8,6 +8,8 @@ import { buildApp } from "../src/server/app.ts";
 import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
 import { change, type Quantities } from "../src/server/wallet.ts";
 
+// Sans cela, le résultat des tests dépendrait de la fête du moment.
+process.env.SEASON ??= "none";
 const adminUrl = process.env.TEST_DATABASE_URL;
 if (!adminUrl) throw new Error("TEST_DATABASE_URL est obligatoire pour les tests du serveur.");
 

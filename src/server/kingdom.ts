@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { ofSchool } from "../schoolNames.ts";
+import { openChristmasBall, openGift } from "./christmas.ts";
 import { isTrue } from "./conditions.ts";
 import type { Tx } from "./db.ts";
 import { availableDialogs, describeDialog } from "./dialogs.ts";
@@ -13,6 +14,7 @@ import { closedReason, findPlace, openPlaces } from "./places.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
+import { count } from "./titles.ts";
 import { change, goTo, maxEnergy, recover, requireNoPlay, reread, type AsPlayer, type Player } from "./wallet.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
@@ -136,16 +138,20 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);
       if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, "Vous êtes déjà en pleine forme.");
-      if (!action || !["refill", "ceat", "open", "sopen"].includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
+      if (!action || !["refill", "ceat", "open", "sopen", "bopen", "gopen"].includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
       await change(tx, player.user_id, { [item]: -1 }, `use:${item}`);
       if (action === "refill") {
+        await count(tx, player.user_id, { opa: 1 });
         await recover(tx, player.user_id);
         return { text: "Vous récupérez tous vos points de déplacement.", items: {} };
       }
       if (action === "ceat") {
+        await count(tx, player.user_id, { xmch: 1 });
         await tx.query("UPDATE players SET energy = energy + 1 WHERE user_id = $1", [player.user_id]);
         return { text: "Vous récupérez un point de déplacement.", items: {} };
       }
+      if (action === "bopen") return openChristmasBall(tx, player);
+      if (action === "gopen") return openGift(tx, player);
       return openSurprise(tx, player, action === "sopen" ? 1 : 0);
     }),
   );

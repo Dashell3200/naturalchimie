@@ -1,5 +1,6 @@
 /** La Coupe des écoles : un lieu par semaine, le meilleur score de chacun, et trois trophées. */
 import { pickWeighted } from "../engine/rng.ts";
+import type { Mode } from "../engine/modes.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
 import { openPlaces, placeName } from "./places.ts";
@@ -17,6 +18,10 @@ const REPUTATION_WON = [30, 20, 10, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2];
 export const REPUTATION_BONUS = 1.3;
 export const PRICE_FACTOR = 0.85;
 const TOP_SHOWN = 10;
+/** Titre « Top Ten de son école ». */
+const SCHOOL_TOP = 10;
+/** Compteurs des premiers de la semaine, pour chaque mode de jeu. */
+const WEEK_COUNTERS: Record<Mode | "normal", string> = { normal: "wdflt", ice: "wice", dig: "wdig", wind: "wwind", mission: "wmiss" };
 
 export const TROPHIES = {
   average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: "1 point de déplacement de plus" },
@@ -66,6 +71,16 @@ const standings = (scores: Score[]) =>
     return { school, players: own.length, average: own.length ? Math.round(sum(own) / own.length) : 0, best: sum(own.slice(0, BEST_COUNT)), total: sum(own) };
   });
 
+/** Premier de chaque mode pendant une semaine. Une partie de quête ne compte pas. */
+const bestOfWeek = async (tx: Tx, week: number) =>
+  (await tx.query<{ user_id: number; mode: Mode | null }>(
+    `SELECT DISTINCT ON (config->>'mode') config->>'mode' AS mode, user_id FROM plays
+     WHERE status = 'finished' AND quest IS NULL AND score > 0
+       AND ended_at >= $1::date::timestamp AT TIME ZONE 'Europe/Paris' AND ended_at < $2::date::timestamp AT TIME ZONE 'Europe/Paris'
+     ORDER BY config->>'mode', score DESC, ended_at`,
+    [weekStart(week), weekStart(week + 1)],
+  )).rows;
+
 /** Attribue les trophées des semaines finies, une seule fois. */
 export async function settleCup(tx: Tx): Promise<void> {
   const last = cupWeek() - 1;
@@ -87,6 +102,9 @@ export async function settleCup(tx: Tx): Promise<void> {
       if (first[trophy] > 0) winners[trophy] = first.school;
     }
     await tx.query("INSERT INTO cups (week, place_id, winners) VALUES ($1, $2, $3)", [week, cupPlace(week), winners]);
+    if (scores[0]) await sendGift(tx, [scores[0].user_id], "count:cup", { counts: { cbest: 1 } });
+    for (const school of TRUE_SCHOOLS) await sendGift(tx, scores.filter((s) => s.school === school).slice(0, SCHOOL_TOP).map((s) => s.user_id), "count:cup", { counts: { cten: 1 } });
+    for (const { user_id, mode } of await bestOfWeek(tx, week)) await sendGift(tx, [user_id], "count:week", { counts: { [WEEK_COUNTERS[mode ?? "normal"]]: 1 } });
     for (const [i, reputation] of REPUTATION_WON.entries()) {
       const s = scores.at(i);
       if (s) await sendGift(tx, [s.user_id], `cup:${week}`, { reputation: { [s.school]: reputation } });

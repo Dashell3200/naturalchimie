@@ -10,7 +10,7 @@ const WORLD: { name: string; image: string; href?: string; missing?: string }[] 
   { name: "Monde", image: "map", href: "/royaume" },
   { name: "ChouettEX", image: "cex", href: "/boutique/chx" },
   { name: "Banque", image: "bank", missing: "Pas de banque : ce remake est gratuit." },
-  { name: "Aide", image: "help", missing: "L'aide sera écrite plus tard." },
+  { name: "Aide", image: "help", href: "/aide" },
 ];
 
 /** Cadre commun à toutes les pages, repris du site d'origine. */

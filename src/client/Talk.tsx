@@ -4,8 +4,8 @@ import { ItemList } from "./items.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
-const PAGES: Record<string, string> = { play: "/", quest: "/quete" };
-const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil" };
+const PAGES: Record<string, string> = { play: "/", quest: "/quete", album: "/photos" };
+const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo" };
 
 /** Habitants du lieu, et conversation en cours. */
 export function Talk({ kingdom, username, onChange }: { kingdom: Kingdom; username: string; onChange: () => Promise<void> }) {

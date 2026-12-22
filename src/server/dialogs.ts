@@ -1,9 +1,11 @@
 /** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
 import type { FastifyInstance } from "fastify";
+import { takePhoto } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
 import type { Tx } from "./db.ts";
 import { dialogById, dialogs, faceOf, type Dialog } from "./dialogData.ts";
 import { canVisitSchools, joinSchool } from "./enrolment.ts";
+import { cutHair } from "./hairdresser.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { placeName } from "./places.ts";
@@ -55,7 +57,7 @@ export type DialogView = {
   /** Dessin de celui qui parle. */
   face: string | null;
   choices: Choice[];
-  /** Page à ouvrir ensuite : jouer, quête ou profil. */
+  /** Page à ouvrir ensuite : jouer, quête, profil ou album photo. */
   go: string | null;
   items: Quantities;
   offers: { id: string; name: string; text: string; daily: boolean }[] | null;
@@ -90,7 +92,9 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   if (phase.recipe) await learnRecipe(tx, user_id, phase.recipe);
   if (phase.reputation) await changeReputation(tx, user_id, { [phase.reputation.school]: phase.reputation.amount }, cause);
   if (phase.go?.startsWith("join:")) await joinSchool(tx, player, phase.go.slice(5));
-  return addQuantities(phase.give ?? {}, phase.questGive ?? {});
+  if (phase.go?.startsWith("hair:")) await cutHair(tx, player, Number(phase.go.slice(5)));
+  const photo = phase.go === "photo" ? await takePhoto(tx, player) : {};
+  return addQuantities(addQuantities(phase.give ?? {}, phase.questGive ?? {}), photo);
 }
 
 /** Fait entendre une réplique et prépare les réponses possibles. */
@@ -118,7 +122,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     narration: phase?.narration ?? false,
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
-    go: phase?.go && ["play", "quest", "profile"].includes(phase.go) ? phase.go : null,
+    go: phase?.go === "photo" ? "album" : phase?.go && ["play", "quest", "profile", "album"].includes(phase.go) ? phase.go : null,
     items,
     offers: offers && offers.open.map(({ quest, story }) => ({ id: quest.id, name: story.name, text: story.begin.text, daily: quest.daily })),
     locked: offers?.locked ?? [],

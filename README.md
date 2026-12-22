@@ -86,13 +86,15 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Quêtes** : quatre en cours au maximum, une seule avance à la fois. Une quête quotidienne se fait une fois par jour, heure de Paris. On ne quitte pas une école avec une quête en cours.
 - **Score demandé par une quête** : il suit la moyenne des dix dernières parties normales, entre 2 000 et 40 000 points.
 - **Halloween** : du 25 octobre au 7 novembre.
+- **Noël** : du 1er décembre au 4 janvier. Les boules de Noël changent de lieu chaque jour. Le Poum Noël offre un cadeau et une photo par apparence, et le journal tire une photo au sort chaque jour (`src/server/christmas.ts`).
+- **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné le dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
+- **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
 - **Gardien des chaudrons** : il vend une recette au hasard contre un pyram.
 - **Pendulor, Turbulor, Peluchard et Patchinkrop** : leur code manque ou dépendait des réflexes. Ils suivent leur description, et Patchinkrop utilise le hasard de la partie.
 
 ## Limites actuelles
 
 - Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
-- L'aide du jeu, les titres, le coiffeur et les événements de Noël manquent.
 - L'échange de courges du Troc Trotteur, à Halloween, n'est pas reconstitué.
 - Les images des smileys sont perdues. Un dessin du jeu et une expression les remplacent (`src/community.ts`).
 - Dix lieux ont leur décor de dialogue. Les autres montrent la carte peinte.

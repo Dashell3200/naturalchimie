@@ -5,6 +5,7 @@ import { findPlace, rewardFactors } from "./places.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { drawRecipes, pickIndex, type RecipeFilter } from "./recipes.ts";
 import { playReputation, type Reputations } from "./schools.ts";
+import { reach } from "./titles.ts";
 import { change, type Player, type Quantities } from "./wallet.ts";
 
 // Valeurs de Data.hx dans l'archive.
@@ -84,12 +85,14 @@ export async function prepareGrade(tx: Tx, userId: number): Promise<void> {
   await tx.query("UPDATE players SET grade_choice = $2 WHERE user_id = $1", [userId, options]);
 }
 
-export const learnRecipe = (tx: Tx, userId: number, recipe: string) =>
-  tx.query(
+export async function learnRecipe(tx: Tx, userId: number, recipe: string): Promise<void> {
+  await tx.query(
     `INSERT INTO player_recipes (user_id, recipe, known) VALUES ($1, $2, true)
      ON CONFLICT (user_id, recipe) DO UPDATE SET known = true`,
     [userId, recipe],
   );
+  await reach(tx, userId, "rhave", (await knownRecipes(tx, userId)).size);
+}
 
 /** Dotation d'un nouveau joueur : de quoi réussir la première recette, que le gardien du donjon lui donnera. */
 export async function welcome(tx: Tx, userId: number, dailyTokens: number): Promise<void> {

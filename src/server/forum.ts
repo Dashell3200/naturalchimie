@@ -9,6 +9,7 @@ import { isModerator, reasonSchema, report, requireModerator, requireVoice } fro
 import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
 import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { count, titleName } from "./titles.ts";
 import type { AsPlayer, Player } from "./wallet.ts";
 
 const TOPICS_PER_PAGE = 20;
@@ -98,6 +99,7 @@ async function write(tx: Tx, player: Player, topicId: number, body: string, colo
     if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
   }
   await tx.query("INSERT INTO posts (topic_id, user_id, body, color) VALUES ($1, $2, $3, $4)", [topicId, player.user_id, body.trim(), color]);
+  await count(tx, player.user_id, { msg: 1 });
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);
 }
 
@@ -173,8 +175,8 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
       const { rows: [{ total }] } = await tx.query<{ total: string }>("SELECT count(*) AS total FROM posts WHERE topic_id = $1", [topic.id]);
       const pages = Math.max(1, Math.ceil(Number(total) / POSTS_PER_PAGE));
       const at = Math.min(request.query.page ?? pages, pages);
-      const { rows } = await tx.query<{ id: number; body: string; color: string | null; created_at: Date; removed_by: string | null; user_id: number | null; username: string; face: number[]; school: School; grade: number; moderator: boolean }>(
-        `SELECT posts.id, body, color, posts.created_at, removed_by, posts.user_id, username, ${wornFace("p")} AS face, school, grade, moderator
+      const { rows } = await tx.query<{ id: number; body: string; color: string | null; created_at: Date; removed_by: string | null; user_id: number | null; username: string; face: number[]; school: School; grade: number; title: string | null; moderator: boolean }>(
+        `SELECT posts.id, body, color, posts.created_at, removed_by, posts.user_id, username, ${wornFace("p")} AS face, school, grade, title, moderator
          FROM posts LEFT JOIN users u ON u.id = posts.user_id LEFT JOIN players p ON p.user_id = posts.user_id WHERE topic_id = $1 ORDER BY posts.id LIMIT $2 OFFSET $3`,
         [topic.id, POSTS_PER_PAGE, (at - 1) * POSTS_PER_PAGE],
       );
@@ -183,7 +185,7 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
         moderator: visitor.moderator, writeBlocked: access.write ?? (topic.locked && !visitor.moderator ? "Cette discussion est fermée." : null), perks: await readPerks(tx, player),
         posts: rows.map((r) => ({
           id: r.id, body: r.removed_by ? null : r.body, removedBy: r.removed_by, color: r.color, at: r.created_at, mine: r.user_id === player.user_id,
-          author: r.user_id === null ? null : { username: r.username, avatar: avatarOf(r), title: gradeName(r.grade), school: r.school, moderator: r.moderator },
+          author: r.user_id === null ? null : { username: r.username, avatar: avatarOf(r), title: titleName(r.title) ?? gradeName(r.grade), school: r.school, moderator: r.moderator },
         })),
       };
     }),

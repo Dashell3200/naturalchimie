@@ -425,6 +425,271 @@
   "links": {}
  },
  {
+  "id": "hair",
+  "place": "enfagu",
+  "name": "Chez Surtouffe",
+  "look": "guhair",
+  "kind": "open",
+  "condition": null,
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Bonjour-bonjour ! Une petite coupe ?",
+    "frame": "normal",
+    "next": [
+     "what",
+     "comb",
+     "pcomb"
+    ]
+   },
+   "what": {
+    "text": "Oscar Surtouffe, meilleur coiffeur du royaume pour te servir !",
+    "frame": "normal2",
+    "next": [
+     "cla",
+     "pcla"
+    ]
+   },
+   "cla": {
+    "text": "Hum... Je suis le seul, aussi. Les recettes alchimiques de coiffure ont fait beaucoup de mal à la profession...",
+    "frame": "happy",
+    "next": [
+     "bref"
+    ]
+   },
+   "pcla": {
+    "text": "Hum... Je suis le seul, aussi. Les recettes alchimiques de coiffure ont fait beaucoup de mal à la profession...",
+    "frame": "happy",
+    "next": [
+     "pbref"
+    ]
+   },
+   "bref": {
+    "text": "Enfin bref ! Alors, une petite coupe ? Ca fait toujours plaisir !",
+    "frame": "normal",
+    "next": [
+     "comb",
+     "pcomb",
+     "non"
+    ]
+   },
+   "pbref": {
+    "text": "Enfin bref ! Alors, une petite coupe ? En tant que nouveau client, tu as droit à un tarif super promo !",
+    "frame": "normal",
+    "next": [
+     "comb",
+     "pcomb",
+     "non"
+    ]
+   },
+   "comb": {
+    "text": "Une coupe standard coûte 1500 kubors et une coupe à la mode \"Surtouffe spéciale\" 5000 kubors.",
+    "frame": "normal2",
+    "next": [
+     "oka",
+     "noka",
+     "okb",
+     "nokb",
+     "non"
+    ]
+   },
+   "pcomb": {
+    "text": "Une coupe standard coûte 1500 kubors et une coupe à la mode \"Surtouffe spéciale\" 5000 kubors. Mais en tant que nouveau client, je te fais la coupe à la mode au prix de la standard !",
+    "frame": "normal2",
+    "next": [
+     "oka",
+     "noka",
+     "okc",
+     "nokc",
+     "non"
+    ]
+   },
+   "non": {
+    "text": "Comme tu veux. Pense à revenir me voir si tu te sens un peu has-been.",
+    "frame": "angry"
+   },
+   "noka": {
+    "text": "Hum... J'ai peur que tu manques de kubors. Reviens me voir quand tu auras la somme requise.",
+    "frame": "angry"
+   },
+   "oka": {
+    "text": "Parfait, installe-toi ! Qu'est-ce que je te fais ?",
+    "frame": "normal",
+    "next": [
+     "stda",
+     "stdb",
+     "stdc",
+     "back"
+    ]
+   },
+   "back": {
+    "text": "Ce sera quoi, alors ?",
+    "frame": "happy",
+    "next": [
+     "comb",
+     "pcomb"
+    ]
+   },
+   "stda": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:0"
+   },
+   "stdb": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:1"
+   },
+   "stdc": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:2"
+   },
+   "nokb": {
+    "text": "Hum... J'ai peur que tu manques de kubors. Reviens me voir quand tu auras la somme requise.",
+    "frame": "angry"
+   },
+   "okb": {
+    "text": "Parfait, installe-toi ! Qu'est-ce que je te fais ?",
+    "frame": "normal",
+    "next": [
+     "spa",
+     "spb",
+     "spc",
+     "spd",
+     "back"
+    ]
+   },
+   "spa": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:3"
+   },
+   "spb": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:4"
+   },
+   "spc": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:5"
+   },
+   "spd": {
+    "text": "C'est partiiiii !",
+    "frame": "angry",
+    "go": "hair:6"
+   },
+   "nokc": {
+    "text": "Hum... J'ai peur que tu manques de kubors. Reviens me voir quand tu auras la somme requise.",
+    "frame": "angry"
+   },
+   "okc": {
+    "text": "Parfait, installe-toi ! Qu'est-ce que je te fais ?",
+    "frame": "normal",
+    "next": [
+     "spa",
+     "spb",
+     "spc",
+     "spd",
+     "back"
+    ]
+   }
+  },
+  "links": {
+   "what": {
+    "text": "Vous êtes coiffeur ?",
+    "to": "what"
+   },
+   "comb": {
+    "text": "C'est combien pour une nouvelle coupe ?",
+    "condition": "fx(hairpr)",
+    "to": "comb"
+   },
+   "pcomb": {
+    "text": "C'est combien pour une nouvelle coupe ?",
+    "condition": "!fx(hairpr)",
+    "to": "pcomb"
+   },
+   "cla": {
+    "text": "Vous êtes le meilleur ? C'est la classe !",
+    "condition": "fx(hairpr)",
+    "to": "cla"
+   },
+   "pcla": {
+    "text": "Vous êtes le meilleur ? C'est la classe !",
+    "condition": "!fx(hairpr)",
+    "to": "pcla"
+   },
+   "oka": {
+    "text": "Je veux une coupe standard.",
+    "condition": "hasgold(1500)",
+    "to": "oka"
+   },
+   "okb": {
+    "text": "Je veux une \"Surtouffe spéciale\".",
+    "condition": "hasgold(5000)",
+    "to": "okb"
+   },
+   "okc": {
+    "text": "Je veux une \"Surtouffe spéciale\" au tarif promo !",
+    "condition": "hasgold(1500)",
+    "to": "okc"
+   },
+   "noka": {
+    "text": "Je veux une coupe standard.",
+    "condition": "!hasgold(1500)",
+    "to": "noka"
+   },
+   "nokb": {
+    "text": "Je veux une \"Surtouffe spéciale\".",
+    "condition": "!hasgold(5000)",
+    "to": "nokb"
+   },
+   "nokc": {
+    "text": "Je veux une \"Surtouffe spéciale\" au tarif promo !",
+    "condition": "!hasgold(1500)",
+    "to": "nokc"
+   },
+   "non": {
+    "text": "Non merci.",
+    "to": "non"
+   },
+   "stda": {
+    "text": "Pas trop court.",
+    "to": "stda"
+   },
+   "stdb": {
+    "text": "Pas trop long.",
+    "to": "stdb"
+   },
+   "stdc": {
+    "text": "Bien dégagé derrière les oreilles.",
+    "to": "stdc"
+   },
+   "back": {
+    "text": "J'ai changé d'avis.",
+    "to": "back"
+   },
+   "spa": {
+    "text": "La nuque bien dégagée.",
+    "to": "spa"
+   },
+   "spb": {
+    "text": "Un effet naturel, facile à coiffer.",
+    "to": "spb"
+   },
+   "spc": {
+    "text": "Comme la star qu'on voit partout mais je sais plus son nom, là.",
+    "to": "spc"
+   },
+   "spd": {
+    "text": "Comme vous, c'est trop classe.",
+    "to": "spd"
+   }
+  }
+ },
+ {
   "id": "kirvie",
   "place": "kirvie",
   "name": "Gardien du donjon",
@@ -7932,6 +8197,167 @@
    },
    "exit": {
     "text": "Non merci. Je me suis trompé."
+   }
+  }
+ },
+ {
+  "id": "xmas",
+  "place": "apvos",
+  "name": "La cabane du Poum-Noël",
+  "look": "jzpouma",
+  "kind": "open",
+  "condition": "worldmod(xmas)",
+  "auto": false,
+  "phases": {
+   "begin": {
+    "text": "Bonjour bonjour, je suis le Poum Noël ! Alors, tu as été sage cette année ?",
+    "frame": "nowelhappy",
+    "next": [
+     "gift",
+     "nogift",
+     "poum",
+     "picts",
+     "exit"
+    ]
+   },
+   "gift": {
+    "text": "Oh oh oh ! Bien sûr, tu vas avoir un cadeau. Viens sur mes genoux pour la photo souvenir !",
+    "frame": "nowel",
+    "next": [
+     "anc"
+    ]
+   },
+   "anc": {
+    "text": "Voilà ! Attention ! à trois... Cheeeeeeese !",
+    "frame": "nowel",
+    "go": "photo"
+   },
+   "nogift": {
+    "text": "Hum, hum... J'ai l'impression que tu es déjà venu, toi !",
+    "frame": "nowel",
+    "next": [
+     "nanc"
+    ]
+   },
+   "nanc": {
+    "text": "Oh oh, le Poum Noël ne se fait pas avoir aussi facilement, tu as déjà eu ton cadeau et ta photo ! Allons, laisse la place à tes amis alchimistes qui attendent.",
+    "frame": "nowelhappy",
+    "next": [
+     "ngo"
+    ]
+   },
+   "ngo": {
+    "text": "Et joyeux Noël à toi !",
+    "frame": "nowel"
+   },
+   "poum": {
+    "text": "Enfin... Le Poum Noël ! Je viens chaque année dans le royaume pour distribuer des cadeaux aux alchimistes les plus sages !",
+    "frame": "nowelhappy",
+    "next": [
+     "rass",
+     "rec"
+    ]
+   },
+   "rass": {
+    "text": "Oh oh oui. Mais attention, je ne fais qu'un seul cadeau par alchimiste ! Et j'ai une mémoire infaillible pour reconnaître les fraudeurs !",
+    "frame": "nowel",
+    "next": [
+     "lutins"
+    ]
+   },
+   "lutins": {
+    "text": "Sinon, sais-tu que mes facétieux Poum lutins m'ont accompagné dans le royaume ? Ils s'amusent à cacher des surprises dans les alchimies, chaque jour dans un lieu différent !",
+    "frame": "nowelhappy",
+    "next": [
+     "ou"
+    ]
+   },
+   "ou": {
+    "text": "Regarde dans le Guildian Express ! Moi, j'ai trop à faire ici pour pouvoir m'occuper d'eux.",
+    "frame": "nowelsad"
+   },
+   "rec": {
+    "text": "Mais non, je suis le Poum Noël et rien d'autre ! Le mot POUM n'est que.. euh... Une pure coïncidence !",
+    "frame": "nowel",
+    "next": [
+     "recb"
+    ]
+   },
+   "recb": {
+    "text": "Ce n'est pas du tout une animation publicitaire pour notre... Pardon, pour cette association. Association que j'apprécie beaucoup d'ailleurs, mais que finalement je ne connais pas du tout hein, bien évidemment !",
+    "frame": "nowelhappy",
+    "next": [
+     "bout",
+     "com"
+    ]
+   },
+   "bout": {
+    "text": "Allez hop, fini les questions techniques. Au suivant !"
+   },
+   "com": {
+    "text": "Oh oh oh, les pouvoirs du Poum sont plus grands que tu ne crois ! Euh. Hum pardon, tu as raison. Je ne peux pas être la personne dont tu parles. Déjà je ne la connais, pas, et en plus moi j'ai une barbe.",
+    "frame": "nowelhappy"
+   },
+   "picts": {
+    "text": "Bien sûr, voilà tes photos souvenirs ! Euh... Comment ça \"tes\" photos souvenirs ?",
+    "frame": "nowel",
+    "go": "album"
+   }
+  },
+  "links": {
+   "exit": {
+    "text": "Au revoir, Poum Noël."
+   },
+   "gift": {
+    "text": "Oh oui Poum Noël, j'ai bien mérité un cadeau !",
+    "condition": "xmasface()",
+    "to": "gift"
+   },
+   "nogift": {
+    "text": "Oh oui Poum Noël, j'ai bien mérité un cadeau !",
+    "condition": "!xmasface()",
+    "to": "nogift"
+   },
+   "poum": {
+    "text": "Hein ? Le Poum Noël ? C'est quoi cette histoire ?",
+    "to": "poum"
+   },
+   "picts": {
+    "text": "Je viens voir mon album photo souvenir.",
+    "condition": "fx(xface)",
+    "to": "picts"
+   },
+   "anc": {
+    "text": "Attention à vos pieds, j'arrive.",
+    "to": "anc"
+   },
+   "nanc": {
+    "text": "Moi ?... Oh non non, pas du tout...",
+    "to": "nanc"
+   },
+   "ngo": {
+    "text": "Grmmbl... Au r'voir Poum Noël...",
+    "to": "ngo"
+   },
+   "rass": {
+    "text": "Ah ouais ? vous êtes trop sympa, Poum Noël.",
+    "to": "rass"
+   },
+   "rec": {
+    "text": "N'importe quoi. Je vous reconnais, vous êtes le responsable du POUM !",
+    "to": "rec"
+   },
+   "ou": {
+    "text": "Ah bon ? Et ils sont où ces Poum lutins en ce moment ?",
+    "to": "ou"
+   },
+   "bout": {
+    "text": "Mouais mouais mouais...",
+    "to": "bout"
+   },
+   "com": {
+    "text": "Hum. C'est vrai que je vous ai croisé à la Grande Place tout à l'heure, donc ça peut pas être vous.",
+    "to": "com"
    }
   }
  },
