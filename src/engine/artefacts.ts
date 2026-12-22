@@ -7,7 +7,7 @@ import type { Rng } from "./rng.ts";
 
 export type EffectKind = "same" | "triple" | "quad" | "reverse" | "double";
 export type Effect = { kind: EffectKind; left: number; by: string };
-export type Choice = { by: string; kind: "row" | "column" | "cell" | "shift"; options: number[]; row?: number; column?: number };
+export type Choice = { by: string; kind: "row" | "column" | "cell" | "roll" | "shift"; options: number[]; row?: number; column?: number };
 
 /** Ce qu'un objet change dans la grille ; le moteur l'applique ensuite. */
 export type Outcome = {
@@ -44,6 +44,10 @@ export const earlyEffect = (cell: Cell): Effect | null =>
 const same = (grid: Grid, chain: number[], id: number): Pos[] =>
   occupied(grid).filter(({ cell }) => isElement(cell) && chain[cell] === id).map(({ x, y }) => ({ x, y }));
 
+/** Une case, écrite comme un seul nombre dans les réponses du joueur. */
+const cellNumber = ({ x, y }: Pos) => y * WIDTH + x;
+export const numberedCell = (n: number): Pos => ({ x: n % WIDTH, y: Math.floor(n / WIDTH) });
+
 /** Prochaine question posée au joueur, ou null quand l'effet peut se jouer. La grille ne contient plus l'objet. */
 export function nextChoice(id: string, grid: Grid, picks: number[]): Choice | null {
   const heights = grid.map(columnHeight);
@@ -60,9 +64,12 @@ export function nextChoice(id: string, grid: Grid, picks: number[]): Choice | nu
     case "Wombat": case "Tejerkatum": return picks.length ? null : row(range(0, top));
     case "Pistonide": return picks.length ? null : row(range(0, top - 1));
     case "Grenade":
-      if (id !== "Grenade(2)") return null;
-      if (!picks.length) return ask({ kind: "column", options: filled });
-      return picks.length === 1 ? ask({ kind: "cell", column: picks[0], options: range(0, heights[picks[0]]) }) : null;
+      return id === "Grenade(2)" && !picks.length ? ask({ kind: "cell", options: occupied(grid).filter((c) => c.y < LIMIT).map(cellNumber) }) : null;
+    case "Patchinko": {
+      // La lumière part du haut et parcourt chaque ligne de gauche à droite.
+      const elements = occupied(grid).filter((c) => c.y < LIMIT && isElement(c.cell)).sort((a, b) => b.y - a.y || a.x - b.x);
+      return picks.length ? null : ask({ kind: "roll", options: elements.map(cellNumber) });
+    }
     case "Slide":
       if (id === "Slide(0)") {
         if (!picks.length) return row(range(0, top));
@@ -92,10 +99,9 @@ export function dropOutcome(id: string, at: Pos, { grid, chain, rng, drawElement
     case "PearGrain":
       return { moved: cells.filter((c) => c.y < LIMIT && (arg === "1" || c.x === at.x)).map((c) => ({ from: pos(c), to: { x: c.x, y: LIMIT - c.y } })) };
     case "Patchinko": {
-      const elements = cells.filter((c) => isElement(c.cell));
-      if (!elements.length) return {};
-      const won = elements[rng.next(elements.length)];
-      return { destroyed: [pos(won)], rewards: [`Elt(${chain[won.cell as number]})`] };
+      if (!picks.length) return {};
+      const { x, y } = numberedCell(picks[0]);
+      return { destroyed: [{ x, y }], rewards: [`Elt(${chain[grid[x][y] as number]})`] };
     }
     case "Teleport": {
       const [a, b] = picks;
@@ -112,7 +118,7 @@ export function dropOutcome(id: string, at: Pos, { grid, chain, rng, drawElement
       return { moved: cells.filter((c) => c.x === line).map((c) => ({ from: pos(c), to: { x: line, y: (c.y + shift) % height } })) };
     }
     case "Grenade":
-      if (arg === "2") return picks.length ? { destroyed: [{ x: picks[0], y: picks[1] }] } : {};
+      if (arg === "2") return picks.length ? { destroyed: [numberedCell(picks[0])] } : {};
       return null;
     default: return null;
   }

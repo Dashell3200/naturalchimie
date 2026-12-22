@@ -1,9 +1,11 @@
 import { Application, ColorMatrixFilter, Container, Graphics, Sprite, Text, type Renderer } from "pixi.js";
 import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from "../../engine/game.ts";
 import { cellPoints, HEIGHT, LIMIT, occupied, parseObject, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
+import { numberedCell, type Choice } from "../../engine/artefacts.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
 import { itemInfo } from "../items.tsx";
 import { bounce, clamp, distance, elastic, linear, out, Particle, Chase, pick, quart, spray, type Point } from "./motion.ts";
+import { BOTTOM, cellX, cellY, centerOf, LEFT, playObjects, Roulette, type Artefact, type Theatre } from "./objects.ts";
 import { CELL, Item } from "./pieces.ts";
 import type { Sound } from "./sound.ts";
 import { Spirit } from "./spirit.ts";
@@ -11,9 +13,6 @@ import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
 /** Écran du jeu Flash, en pixels d'origine. Sans ses commandes, il ne reste que le tableau. */
 export const SCREEN = { width: 300, height: 356, bare: 200 };
-/** Coin bas gauche du tableau. */
-const LEFT = 10;
-const BOTTOM = SCREEN.height - 5;
 const LIMIT_Y = BOTTOM - LIMIT * CELL;
 /** Hauteur où la pièce attend, et place de la suivante. */
 const WAIT_Y = 60;
@@ -24,8 +23,6 @@ const POCKETS = [{ x: 202.8, y: 277.1 }, { x: 252.8, y: 277.1 }, { x: 204.8, y: 
 /** Objets ramassés par une transmutation voisine : ils partent vers la pyramide. */
 const PICKED = new Set(["Catz", "QuestObj", "DigReward", "Pumpkin", "NowelBall", "Choco"]);
 
-const cellX = (x: number) => LEFT + x * CELL;
-const cellY = (y: number) => BOTTOM - (y + 1) * CELL;
 const key = (p: Pos) => `${p.x},${p.y}`;
 
 /** Une case du tableau : sa place dans la grille, sa chute et son rebond. */
@@ -86,6 +83,10 @@ export class Board {
   #wantsDrop: (() => void) | null = null;
   #shake = 0;
   #option = 0;
+  /** Colonne du dernier lâcher et réponses données depuis, pour les questions d'un objet. */
+  #column = 0;
+  #picks: number[] = [];
+  #roulette: Roulette | null = null;
   #wanted: number | null = null;
   #busy = true;
   #destroyed = false;
@@ -113,6 +114,7 @@ export class Board {
       }),
       loadSheet("client"),
       loadSheet("items"),
+      !bare && loadSheet("objects"),
     ]);
     const place = scene && (await backdrop(scene.url, scene.offset, SCREEN.bare, SCREEN.height).catch(() => null));
     this.#ready = true;
@@ -148,11 +150,27 @@ export class Board {
     if (this.#busy) return;
     const { choice } = this.#game.state;
     if (choice) {
+      if (choice.kind === "roll") return;
+      if (choice.kind === "cell") return this.aimAt(direction, 0);
       this.#option = (this.#option + direction + choice.options.length) % choice.options.length;
       return this.#drawChoice();
     }
     const group = this.#group!;
     group.col = clamp(group.col + direction, 0, maxCol(group.piece, group.rotation));
+  }
+
+  /** Passe à la case occupée la plus proche dans une direction, pour l'objet qui en vise une. */
+  aimAt(dx: number, dy: number) {
+    const { choice } = this.#game.state;
+    if (this.#busy || choice?.kind !== "cell") return;
+    let { x, y } = numberedCell(choice.options[this.#option]);
+    do {
+      [x, y] = [x + dx, y + dy];
+      const option = choice.options.indexOf(y * WIDTH + x);
+      if (option < 0) continue;
+      this.#option = option;
+      return this.#drawChoice();
+    } while (x >= 0 && x < WIDTH && y >= 0 && y < LIMIT);
   }
 
   /** La pièce glisse tant que la direction reste appuyée. */
@@ -178,7 +196,15 @@ export class Board {
   async drop() {
     if (this.#busy) return;
     const { choice, current } = this.#game.state;
-    if (choice) return this.#run(encodeChoice(choice.options[this.#option]));
+    if (choice) {
+      if (this.#roulette) {
+        this.#roulette.stop();
+        this.#option = this.#roulette.index;
+      }
+      const option = choice.options[this.#option];
+      this.#picks.push(option);
+      return this.#run(encodeChoice(option));
+    }
     if (this.#wantsDrop) return;
     this.#held = 0;
     if (!this.#still) await new Promise<void>((resolve) => (this.#wantsDrop = resolve));
@@ -186,6 +212,8 @@ export class Board {
     if (this.#destroyed || this.#busy) return;
     const { col, rotation } = this.#group!;
     const cells = pieceCells(current, { col, rotation })!;
+    this.#column = col;
+    this.#picks = [];
     return this.#run(encodeDrop({ col, rotation }), () => {
       const group = this.#group!;
       cells.forEach(({ x, y }, i) => this.#addTile({ x, y }, group.items[i], cellX(x), group.view.y + this.#itemOffset(group, i).y));
@@ -288,6 +316,7 @@ export class Board {
       if (tile.bounce) this.#bounce(tile, t);
     }
     for (const run of [...this.#ticks]) if (!run(t)) this.#ticks.delete(run);
+    for (const group of [this.#group, this.#next]) for (const item of group?.items ?? []) item.update(t);
     if (this.#group) this.#moveGroup(this.#group, t);
     if (this.#shake > 0) {
       this.#shake -= 0.3 * t;
@@ -430,6 +459,7 @@ export class Board {
     if (this.#destroyed) return;
     this.#groups.addChild(group.view);
     this.#group = group;
+    if (!this.#options.bare) for (const item of group.items) item.wake();
     group.col = 2;
     group.view.x = this.#groupX(group, 2);
     this.#showHelp(current);
@@ -458,7 +488,11 @@ export class Board {
     this.#setBox(this.#next);
     const { y } = this.#next.view;
     if (old) void this.#slide(old, old.view.y, old.view.y - 100, 1 / 0.05, out(quart)).then(() => old.view.destroy({ children: true }));
-    void this.#slide(this.#next, y + 100, y, 1 / 0.05, out(quart));
+    if (item?.cell === "RazKroll") {
+      // La pièce changée jaillit de sa boîte au lieu d'y monter.
+      const { view } = this.#next;
+      void this.#animate(100, (k) => !view.destroyed && view.scale.set(k), out(elastic(0.8))).then(() => !view.destroyed && view.scale.set(1));
+    } else void this.#slide(this.#next, y + 100, y, 1 / 0.05, out(quart));
     if (!item) return;
     const from = item.body.scale.x;
     void this.#animate(1 / 0.155, (k) => {
@@ -486,7 +520,6 @@ export class Board {
     const before = this.#game.state.bonus;
     const steps = playAction(this.#game, action);
     this.#onAction(action);
-    this.#selection.removeChildren().forEach((c) => c.destroy({ children: true }));
     const { choice, over } = this.#game.state;
     if (!choice) {
       placePiece?.();
@@ -497,19 +530,31 @@ export class Board {
         if (this.#destroyed) return;
         if (step.type !== "fall") combo++;
       }
+      this.#clearChoice();
       this.#showScore(this.#game.state.score);
       if (import.meta.env.DEV) this.#check();
       if (over) return this.#gameOver();
       return this.#turn();
     }
-    this.#wait();
+    // L'objet s'efface, puis pose sa question.
+    const { view } = this.#group!;
+    if (placePiece) await this.#animate(10, (k) => (view.alpha = 1 - k));
+    if (!this.#destroyed) this.#wait();
+  }
+
+  #clearChoice() {
+    this.#roulette = null;
+    this.#selection.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.#selection.alpha = this.#selection.scale.y = 1;
+    this.#selection.y = 0;
+    for (const { item } of this.#tiles.values()) item.glow = null;
   }
 
   /** Attend le joueur : prochaine pièce ou question d'un objet. */
   #wait() {
     const { choice } = this.#game.state;
     if (choice) {
-      this.#option = choice.kind === "shift" ? 0 : Math.floor(choice.options.length / 2);
+      this.#option = this.#firstOption(choice);
       this.#drawChoice();
     }
     this.#busy = false;
@@ -517,6 +562,19 @@ export class Board {
     const wanted = this.#wanted;
     this.#wanted = null;
     if (wanted !== null) this.use(wanted);
+  }
+
+  /** Le choix commence sous l'objet lâché, ou au milieu des lignes, comme dans LineSelector.hx. */
+  #firstOption({ kind, options }: Choice): number {
+    if (kind === "shift" || kind === "roll") return 0;
+    if (kind === "row") return Math.floor(options.length / 2);
+    if (kind === "cell") {
+      const top = options.findLastIndex((n) => numberedCell(n).x === this.#column);
+      return top < 0 ? pick(options.length) : top;
+    }
+    const [first] = this.#picks;
+    const near = first === undefined ? this.#column : first + (first + 1 < WIDTH ? 1 : -1);
+    return Math.max(0, options.indexOf(near));
   }
 
   #settle() {
@@ -684,11 +742,11 @@ export class Board {
   }
 
   /** Un voisin de la transmutation disparaît, ou part vers la pyramide s'il se ramasse. */
-  async #clear(tile: Tile) {
+  async #clear(tile: Tile, wanted = false) {
     await this.#warm(tile);
     const parts = this.#burst(centerOf(tile));
     const { cell } = tile.item;
-    if (typeof cell === "string" && PICKED.has(parseObject(cell).kind) && this.#spirit) this.#collect(parts, cell);
+    if ((wanted || (typeof cell === "string" && PICKED.has(parseObject(cell).kind))) && this.#spirit) this.#collect(parts, cell);
     else scatter(parts);
     await this.#fade(tile);
   }
@@ -774,10 +832,14 @@ export class Board {
     this.#addParticle(p);
   }
 
-  /** Flammes et braises d'un objet détruit. */
-  #blaze(center: Point) {
+  /** Une case disparaît dans les flammes, avec ou sans braises. */
+  #burn(tile: Tile, embers: boolean) {
+    const center = centerOf(tile);
+    tile.item.destroy({ children: true });
+    if (embers) this.#options.sound?.play("transmutation_destructrice");
     if (this.#still) return;
     this.#flash("explosion", center);
+    if (!embers) return;
     for (let i = 0; i < 8; i++) {
       const clip = new Clip("parts");
       clip.blendMode = "add";
@@ -790,19 +852,14 @@ export class Board {
 
   // ---- Objets magiques ----
 
-  async #playArtefact(step: Extract<Step, { type: "artefact" }>) {
-    // Un objet qui agit au lâcher n'est pas dans la grille : son image s'efface ici.
-    const waiting = step.by.filter((b) => b.y >= HEIGHT - 2).flatMap((b) => this.#take(b) ?? []);
-    const work = waiting.map((tile) => this.#vanish(tile));
-    if (step.path.length) await this.#walk(step);
-    for (const p of step.destroyed) {
-      const tile = this.#take(p);
-      if (!tile) continue;
-      this.#blaze(centerOf(tile));
-      tile.item.destroy({ children: true });
-    }
-    if (step.destroyed.length) {
-      this.#options.sound?.play("transmutation_destructrice");
+  async #playArtefact(step: Artefact) {
+    const arrived = !this.#still && (await playObjects(this.#theatre(), step));
+    if (this.#destroyed) return;
+    // Ce que l'animation n'a pas fait elle-même : l'objet s'efface, les cases détruites brûlent.
+    const work = step.by.filter((b) => b.y >= HEIGHT - 2).flatMap((b) => this.#take(b) ?? []).map((tile) => this.#vanish(tile));
+    const burning = step.destroyed.flatMap((p) => this.#take(p) ?? []);
+    for (const tile of burning) this.#burn(tile, true);
+    if (burning.length) {
       this.#shake = 3;
       work.push(this.#animate(12, () => {}));
     }
@@ -815,31 +872,39 @@ export class Board {
       return { tile, to, x: tile.item.x, y: tile.item.y };
     });
     for (const { tile, to } of moves) this.#put(to, tile);
-    if (moves.length) {
+    if (moves.length && !arrived) {
       await this.#animate(12, (k) => {
         for (const { tile, to, x, y } of moves) tile.item.position.set(x + (cellX(to.x) - x) * k, y + (cellY(to.y) - y) * k);
       }, out(quart));
     }
     if (this.#destroyed) return;
     for (const { cell, ...p } of step.changed) this.#take(p)?.item.destroy({ children: true });
-    await Promise.all([...step.changed, ...step.added].map(({ cell, ...p }) => this.#cool(this.#place(p, cell))));
+    const added = step.added.filter((p) => !this.#tiles.has(key(p)));
+    await Promise.all([...step.changed, ...added].map(({ cell, ...p }) => this.#cool(this.#place(p, cell))));
   }
 
-  /** Promène le wombat le long de son trajet ; chaque case disparaît à son passage. */
-  async #walk({ path, destroyed }: Extract<Step, { type: "artefact" }>) {
-    const walker = new Item("Wombat", this.#game.state.config.chain);
-    walker.zIndex = 1000;
-    this.#layer.addChild(walker);
-    const eaten = new Set(destroyed.map(key));
-    let from = { x: -1, y: path[0].y };
-    for (const to of [...path, { x: WIDTH, y: path.at(-1)!.y }]) {
-      const [x, y] = [cellX(from.x), cellY(from.y)];
-      await this.#animate(3.5, (k) => walker.position.set(x + (cellX(to.x) - x) * k, y + (cellY(to.y) - y) * k));
-      if (this.#destroyed) return;
-      if (eaten.has(key(to))) this.#take(to)?.item.destroy({ children: true });
-      from = to;
-    }
-    walker.destroy({ children: true });
+  /** Ce dont les objets ont besoin pour jouer leur animation. */
+  #theatre(): Theatre<Tile> {
+    return {
+      layer: this.#layer,
+      effects: this.#effects,
+      selection: this.#selection,
+      picks: this.#picks,
+      roulette: this.#roulette,
+      tile: (p) => this.#tiles.get(key(p)),
+      take: (p) => this.#take(p),
+      place: (p, cell) => this.#place(p, cell),
+      until: (run) => this.#until(run),
+      animate: (duration, update, curve) => this.#animate(duration, update, curve),
+      add: (p) => this.#addParticle(p),
+      burst: (center) => this.#burst(center),
+      flash: (name, at, scale, blendMode) => this.#flash(name, at, scale, blendMode),
+      halo: (center, scale, growth, timer) => this.#halo(center, scale, growth, timer),
+      burn: (tile, embers) => this.#burn(tile, embers),
+      collect: (tile) => this.#clear(tile, true),
+      shake: (amount, limit = 5) => (this.#shake = Math.min(limit, Math.max(this.#shake, 0) + amount)),
+      sound: (id) => this.#options.sound?.play(id),
+    };
   }
 
   readonly #onPointer = (event: PointerEvent) => {
@@ -850,8 +915,9 @@ export class Board {
     const py = ((event.clientY - bounds.top) / bounds.height) * SCREEN.height;
     const x = Math.floor((px - LEFT) / CELL);
     const y = Math.floor((BOTTOM - py) / CELL);
-    if (choice.kind === "cell" && x !== choice.column) return;
-    const option = choice.options.indexOf(choice.kind === "column" ? x : y);
+    if (choice.kind === "roll") return void this.drop();
+    if (x < 0 || x >= WIDTH || y < 0) return;
+    const option = choice.options.indexOf(choice.kind === "column" ? x : choice.kind === "row" ? y : y * WIDTH + x);
     if (option < 0) return;
     this.#option = option;
     void this.drop();
@@ -860,7 +926,8 @@ export class Board {
   #drawChoice() {
     const { kind, options, row, column } = this.#game.state.choice!;
     const value = options[this.#option];
-    this.#selection.removeChildren().forEach((c) => c.destroy({ children: true }));
+    if (kind === "roll") return this.#roll(options);
+    this.#clearChoice();
     const mark = (name: string, x: number, y: number) => {
       const clip = new Clip(name);
       clip.position.set(x, y);
@@ -868,10 +935,8 @@ export class Board {
     };
     if (kind === "row") mark("lineSelector", LEFT, cellY(value));
     if (kind === "column") mark("columnSelector", cellX(value), BOTTOM - 210);
-    if (kind === "cell") {
-      const y = cellY(value);
-      this.#selection.addChild(new Graphics().rect(cellX(column!), y, CELL, CELL).fill({ color: 0x3a85b5, alpha: 0.6 }).stroke({ color: 0xffffff, width: 1.5 }));
-    }
+    if (kind === "column" && this.#picks.length) mark("selectedLine", cellX(this.#picks[0]), BOTTOM - 210);
+    if (kind === "cell") this.#tiles.get(key(numberedCell(value)))!.item.glow = 0xffffff;
     if (kind !== "shift") return;
     // Montre tout de suite la ligne ou la colonne une fois glissée.
     if (row === undefined) mark("columnSelector", cellX(column!), BOTTOM - 210);
@@ -880,6 +945,14 @@ export class Board {
       if (row === at.y) item.x = cellX((at.x + value) % WIDTH);
       else if (row === undefined && column === at.x) item.y = cellY((at.y + value) % options.length);
     }
+  }
+
+  /** Lance la lumière du patchinkrop, qui court jusqu'à ce que le joueur l'arrête. */
+  #roll(options: number[]) {
+    const tiles = options.map((n) => this.#tiles.get(key(numberedCell(n)))!);
+    const roulette = new Roulette(tiles, (id) => this.#options.sound?.play(id));
+    this.#roulette = roulette;
+    this.#ticks.add((t) => this.#roulette === roulette && !this.#busy && roulette.update(t));
   }
 
   // ---- Grille affichée ----
@@ -892,6 +965,7 @@ export class Board {
     item.position.set(x, y);
     item.angle = 0;
     this.#layer.addChild(item);
+    if (!this.#options.bare) item.wake();
     const tile: Tile = { item, at: p, speed: 0, falling: false, drop: 0, bounce: null };
     this.#put(p, tile);
     return tile;
@@ -923,8 +997,6 @@ function turnLeft({ angle, rotation }: Group) {
   const turn = (((rotation * 90 - angle) % 360) + 360) % 360;
   return turn > 180 ? turn - 360 : turn;
 }
-
-const centerOf = ({ item }: Tile): Point => ({ x: item.x + CELL / 2, y: item.y + CELL / 2 });
 
 function scatter(parts: Particle[]) {
   for (const p of parts) {

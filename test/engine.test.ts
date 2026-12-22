@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { earlyEffect } from "../src/engine/artefacts.ts";
 import { Game, maxCol, pieceCells, type GameConfig, type Piece } from "../src/engine/game.ts";
 import { cellPoints, EMPTY, HEIGHT, LIMIT, WIDTH, type Cell } from "../src/engine/grid.ts";
-import { encodeChoice, encodeDrop, encodeUse, playAction, replay } from "../src/engine/replay.ts";
+import { ACTIONS, encodeChoice, encodeDrop, encodeUse, playAction, replay } from "../src/engine/replay.ts";
 
 const config: GameConfig = {
   chain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -142,7 +142,7 @@ describe("objets magiques", () => {
     ["Tejerkatum", [[0, 1], [2, 3]], [0], [[1], [3]]],
     ["Pistonide", [[0, 1, 2], [3, 4]], [0], [[1, 2, 0], [4, 3]]],
     ["Teleport", [[0, 1], [], [5]], [2, 0], [[5], [], [0, 1]]],
-    ["Grenade(2)", [[0, 1, 2], [3]], [0, 1], [[0, 2], [3]]],
+    ["Grenade(2)", [[0, 1, 2], [3]], [WIDTH], [[0, 2], [3]]],
     ["Slide(0)", [[0], [1], [2], [3], [4], [5]], [0, 1], [[5], [0], [1], [2], [3], [4]]],
     ["Slide(1)", [[0, 1, 2]], [0, 1], [[2, 0, 1]]],
   ] as [string, Cell[][], number[], Cell[][]][])("%s attend un choix du joueur", (id, before, choices, after) => {
@@ -150,7 +150,7 @@ describe("objets magiques", () => {
     game.drop({ col: 0, rotation: 0 });
     expect(game.state.choice).toMatchObject({ by: id });
     expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("un choix est attendu");
-    expect(() => game.choose(10)).toThrow("choix invalide");
+    expect(() => game.choose(41)).toThrow("choix invalide");
     expect(bottom(useObject(id, before, 0, choices)).slice(0, after.length)).toEqual(after);
     expect(game.state.over).toBe(false);
   });
@@ -199,7 +199,13 @@ describe("objets magiques", () => {
     const hand = useObject("MentorHand", [[0, 7]]);
     expect(hand.state.rewards).toEqual({ "Elt(7)": 1 });
     expect(bottom(hand)[0]).toEqual([0]);
-    expect(useObject("Patchinko", [[6]]).state.rewards).toEqual({ "Elt(6)": 1 });
+    const wheel = setup([[6, "Neutral", 7]], ["Patchinko"]);
+    wheel.drop({ col: 0, rotation: 0 });
+    // Du haut vers le bas, sans les objets.
+    expect(wheel.state.choice?.options).toEqual([2 * WIDTH, 0]);
+    wheel.choose(2 * WIDTH);
+    expect(wheel.state.rewards).toEqual({ "Elt(7)": 1 });
+    expect(bottom(wheel)[0]).toEqual([6, "Neutral"]);
     expect(useObject("MentorHand", [["Neutral"]]).state.rewards).toEqual({});
   });
 
@@ -337,9 +343,12 @@ describe("rejeu", () => {
           if (current.length === 1) played.add(current[0]);
         }
         const steps = playAction(game, action);
-        if (steps.length) expect(steps.at(-1)!.grid).toEqual(game.state.grid);
+        const shown = steps.at(-1)?.grid ?? game.state.grid;
+        if (String(shown) !== String(game.state.grid)) expect(shown).toEqual(game.state.grid);
         actions += action;
-        for (const column of game.state.grid) expect(column.slice(0, column.findLastIndex((c) => c !== EMPTY) + 1)).not.toContain(EMPTY);
+        // Une seule vérification par coup : appelée des dizaines de milliers de fois, `expect` prend l'essentiel du temps.
+        const holes = game.state.grid.filter((column) => column.findLastIndex((c) => c !== EMPTY) >= column.indexOf(EMPTY) && column.includes(EMPTY));
+        if (holes.length) expect(holes).toEqual([]);
       }
       const { config: _, ...state } = replay(full, seedHex, actions).state;
       expect(game.state).toMatchObject(state);
@@ -366,4 +375,11 @@ describe("rejeu", () => {
     }
     expect([...seen].sort()).toEqual([0, 1, 2, "Neutral"]);
   });
+});
+
+it("chaque réponse possible tient en un signe accepté par le serveur", () => {
+  const signs = Array.from({ length: LIMIT * WIDTH }, (_, i) => encodeChoice(i));
+  expect(new Set(signs).size).toBe(LIMIT * WIDTH);
+  for (const sign of signs) expect(sign).toMatch(ACTIONS);
+  expect("ABé").not.toMatch(ACTIONS);
 });

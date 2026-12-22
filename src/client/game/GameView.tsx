@@ -19,6 +19,7 @@ const QUESTIONS = {
   row: "Choisissez une ligne.",
   column: "Choisissez une colonne.",
   cell: "Choisissez une case.",
+  roll: "Arrêtez la lumière sur l'élément à garder.",
   shift: "Faites glisser jusqu'à la bonne position.",
 };
 
@@ -79,11 +80,17 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof HTMLInputElement && event.target.type === "range")) return;
       const choosing = game.state.choice !== null;
+      const climb = (dy: -1 | 1) => {
+        if (!choosing) return dy > 0 ? current.rotate() : current.drop();
+        if (game.state.choice!.kind === "cell") return current.aimAt(0, dy);
+        // Une colonne se valide aussi avec la flèche du bas, comme dans le jeu d'origine.
+        return game.state.choice!.kind === "column" && dy < 0 ? current.drop() : current.move(dy);
+      };
       const actions: Record<string, () => unknown> = {
         ArrowLeft: () => (choosing ? current.move(-1) : slide(-1)),
         ArrowRight: () => (choosing ? current.move(1) : slide(1)),
-        ArrowUp: () => (choosing ? current.move(1) : current.rotate()),
-        ArrowDown: () => (choosing ? current.move(-1) : current.drop()),
+        ArrowUp: () => climb(1),
+        ArrowDown: () => climb(-1),
         " ": () => (choosing ? current.drop() : current.rotate()),
         ...(choosing && { Enter: () => current.drop() }),
       };
@@ -163,7 +170,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           <p className="client-place">{play.place}{play.isCup && <strong>Coupe des écoles</strong>}</p>
           <div role="status" className="game-status">
             {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
-            {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} Flèches puis Entrée{view.choice.kind !== "shift" && ", ou touchez la grille"}.</p>}
+            {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} {view.choice.kind === "roll" ? "Espace, ou touchez la grille." : `Flèches puis Entrée${view.choice.kind === "shift" ? "" : ", ou touchez la grille"}.`}</p>}
             {view.effect && <p>{itemInfo(view.effect.by).name} : encore {plural(view.effect.left + (view.effect.kind === "same" ? 0 : 1), "coup")}.</p>}
           </div>
           {sync.status === "retrying" && <p role="status">Connexion perdue. Vos coups sont gardés et seront renvoyés.</p>}
