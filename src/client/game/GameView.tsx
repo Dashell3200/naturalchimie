@@ -5,6 +5,7 @@ import { gathered } from "../../engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api, messageOf, type Play } from "../api.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
+import { useHeldNotices } from "../Notices.tsx";
 import { Link } from "../router.tsx";
 import { placeMusic, sceneView } from "../Stage.tsx";
 import { Board } from "./board.ts";
@@ -25,6 +26,7 @@ const QUESTIONS = {
 };
 
 export function GameView({ play, onFinished, onAbandoned }: Props) {
+  useHeldNotices();
   const host = useRef<HTMLDivElement>(null);
   const board = useRef<Board>(null);
   const game = useMemo(() => replay(play.config, play.seed, play.actions), [play]);

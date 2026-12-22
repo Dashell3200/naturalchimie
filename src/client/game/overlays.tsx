@@ -36,7 +36,7 @@ export function QuestDone({ fragile, answer }: { fragile: boolean; answer: (stop
     event.preventDefault();
   };
   return (
-    <div className={fragile ? "quest-done fragile" : "quest-done"} role="dialog" aria-modal="true" aria-label="Mission accomplie !" onKeyDown={onKey} onKeyUp={onKey}>
+    <div className={fragile ? "quest-ask fragile" : "quest-ask"} role="dialog" aria-modal="true" aria-label="Mission accomplie !" onKeyDown={onKey} onKeyUp={onKey}>
       <img className="quest-title" src="/skin/game_done.webp" alt="" />
       <div className="quest-window">
         <p className="sr-only">Vous pouvez arrêter la partie pour continuer votre quête.{fragile && " Si vous continuez, attention à ne pas détruire les éléments de votre mission."} Voulez-vous arrêter maintenant ?</p>
