@@ -62,6 +62,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Niveaux** : trois recettes au choix à chaque passage, niveau 15 au maximum, comme le dit l'aide du jeu.
 - **Réputation** : une partie rapporte de la réputation à l'école qui tient le lieu, selon le score. Jouer chez l'école adverse en retire à la vôtre. Les paliers viennent de l'archive, les montants par partie sont dans `src/server/schools.ts`.
 - **Apparence** : le personnage se choisit une fois, parmi les choix de départ du jeu d'origine. L'uniforme suit l'école et le niveau, avec une tenue par titre, de profane à professeur.
+- **Classes** : les coûts, les niveaux et le nombre de membres viennent de l'archive. Les luttes suivent le calendrier d'origine, trois semaines puis une de trêve (`src/server/race.ts`). La lutte elle-même arrive ensuite.
 - **Repos** : le dortoir rend tous les points de déplacement, sans limite.
 - **Boutiques** : le nombre maximum d'un article se compte par joueur et par jour.
 - **Quêtes** : quatre en cours au maximum, une seule avance à la fois. Une quête quotidienne se fait une fois par jour, heure de Paris. On ne quitte pas une école avec une quête en cours.

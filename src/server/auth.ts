@@ -1,12 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { forgetMember } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
 import { welcome } from "./progress.ts";
 import { startPrologue } from "./quests.ts";
+import { lockPlayer } from "./wallet.ts";
 
 const SESSION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -140,7 +142,10 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
     async (request, reply) => {
       const userId = await requireUser(request);
       if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, "Mot de passe incorrect.");
-      await db.query("DELETE FROM users WHERE id = $1", [userId]);
+      await transaction(db, async (tx) => {
+        await forgetMember(tx, await lockPlayer(tx, userId, config.dailyTokens));
+        await tx.query("DELETE FROM users WHERE id = $1", [userId]);
+      });
       reply.clearCookie(cookieName, cookieOptions);
       return reply.code(204).send();
     },

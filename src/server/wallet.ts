@@ -28,6 +28,8 @@ export type Player = {
   face: number[];
   /** Faux tant que le joueur n'a pas choisi son personnage. */
   face_chosen: boolean;
+  /** Délai après avoir quitté sa classe pendant une lutte. */
+  no_class_until: Date | null;
 };
 
 /**

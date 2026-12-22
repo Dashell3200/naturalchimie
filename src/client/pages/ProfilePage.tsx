@@ -1,6 +1,7 @@
 import { useApi, type Profile } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";
+import { Link } from "../router.tsx";
 import { ReputationTable } from "../schools.tsx";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -16,6 +17,7 @@ export function ProfilePage({ username }: { username: string }) {
       <Avatar face={profile.avatar} frame="full" alt={`Personnage de ${profile.username}`} />
       <h1>{profile.username}</h1>
       <p>{profile.gradeName}, niveau {profile.grade}{profile.school && `, école ${profile.school}`}</p>
+      {profile.schoolClass && <p>Classe <Link href={`/classes/${profile.schoolClass.id}`}>{profile.schoolClass.name}</Link></p>}
       <p className="hint">Alchimiste depuis le {formatDate(profile.since)}</p>
       <dl className="stats">
         <div><dt>Meilleur score</dt><dd>{profile.best === null ? "Aucun" : formatNumber(profile.best)}</dd></div>

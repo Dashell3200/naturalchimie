@@ -35,7 +35,7 @@ afterAll(async () => {
   await admin(`DROP DATABASE ${dbName}`);
 });
 beforeEach(async () => {
-  await db.query("TRUNCATE users RESTART IDENTITY CASCADE");
+  await db.query("TRUNCATE users, classes RESTART IDENTITY CASCADE");
   await app?.close();
   // Une application neuve remet aussi à zéro les limites de tentatives.
   await restart();
