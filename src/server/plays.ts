@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
+import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -95,11 +96,11 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const { player, active, notices, playBlocked, energyMax } = await transaction(db, async (tx) => {
+    const { player, active, notices, playBlocked, energyMax, schoolClass } = await transaction(db, async (tx) => {
       const before = await lockPlayer(tx, userId, config.dailyTokens);
       const settled = await settleQuest(tx, before);
       const player = await reread(tx, before);
-      return { player, ...settled, energyMax: await maxEnergy(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
+      return { player, ...settled, energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
     });
     const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
@@ -118,6 +119,7 @@ export function registerPlays(
       gradeName: gradeName(player.grade),
       gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category: categoryName(category), description })) ?? null,
       school: player.school === "gu" ? null : SCHOOLS[player.school],
+      schoolClass,
       place: placeName(player.place_id),
       playBlocked,
       beltAllowed: beltAllowed(player.place_id, next.changes),
@@ -147,6 +149,8 @@ export function registerPlays(
       quests: await one("SELECT quest, current, progress, accepted_at FROM player_quests WHERE user_id = $1 ORDER BY accepted_at"),
       questsDone: await one("SELECT quest, times, last_day FROM quests_done WHERE user_id = $1 ORDER BY quest"),
       purchases: await one("SELECT merchant, product, day, quantity FROM purchases WHERE user_id = $1 ORDER BY day"),
+      schoolClass: (await one("SELECT name, rights, joined_at FROM class_members JOIN classes ON id = class_id WHERE user_id = $1"))[0] ?? null,
+      classApplication: (await one("SELECT name, refused, a.created_at FROM class_applications a LEFT JOIN classes c ON c.id = class_id WHERE user_id = $1"))[0] ?? null,
       effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
       forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
       ledger: await one("SELECT item, delta, cause, created_at FROM ledger WHERE user_id = $1 ORDER BY id"),
@@ -262,7 +266,7 @@ export function registerPlays(
     );
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
-    const [ranks, stats, recent] = await Promise.all([
+    const [ranks, stats, recent, schoolClass] = await Promise.all([
       db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
       db.query<{ games: number; best: number | null }>(
         "SELECT count(*) AS games, max(score) AS best FROM plays WHERE user_id = $1 AND status = 'finished'",
@@ -272,6 +276,7 @@ export function registerPlays(
         "SELECT * FROM plays WHERE user_id = $1 AND status = 'finished' ORDER BY ended_at DESC LIMIT 10",
         [user.id],
       ),
+      classOf(db, user.id),
     ]);
     return {
       username: user.username,
@@ -280,6 +285,7 @@ export function registerPlays(
       grade: user.grade,
       gradeName: gradeName(user.grade),
       school: user.school === "gu" ? null : SCHOOLS[user.school],
+      schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),
       ranks: rankList(ranks.rows),
       games: stats.rows[0].games,

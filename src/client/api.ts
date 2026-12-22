@@ -1,8 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameConfig } from "../engine/game.ts";
 import type { Goal } from "../engine/goals.ts";
+import type { Right } from "../classRights.ts";
+import type { School } from "../schoolNames.ts";
 import type { DialogView } from "../server/dialogs.ts";
 import type { Notice, PlayReport, QuestView } from "../server/quests.ts";
+
+export type RaceTime = { season: number; running: boolean; until: string };
+export type ClassList = {
+  race: RaceTime;
+  classes: { id: number; name: string; school: School; grade: number; members: number; open: boolean }[];
+  /** Sans nom quand la classe a été dissoute. */
+  application: { id: number | null; name: string | null; refused: boolean } | null;
+  creationBlocked: string | null;
+};
+export type PublicClass = {
+  id: number;
+  name: string;
+  school: School;
+  schoolName: string;
+  grade: number;
+  presentation: string;
+  since: string;
+  members: { username: string; avatar: string; grade: number }[];
+  applicationBlocked: string | null;
+};
+export type ClassLogLine = { id: number; kind: "created" | "joined" | "left" | "fired" | "rights" | "gold"; author: string | null; target: string | null; gold: number | null; at: string };
+export type OwnClass = {
+  id: number;
+  name: string;
+  school: School;
+  grade: number;
+  presentation: string;
+  gold: number;
+  race: RaceTime;
+  rights: Right[];
+  recruiting: boolean;
+  recruitingBlocked: string | null;
+  members: { username: string; avatar: string; grade: number; rights: Right[]; since: string }[];
+  /** null sans le droit de recruter. */
+  applicants: { username: string; avatar: string; grade: number; since: string }[] | null;
+  log: ClassLogLine[];
+};
 
 export type { DialogView, Notice, QuestView };
 export type QuestList = { quests: QuestView[]; done: number; total: number; max: number };
@@ -37,6 +76,7 @@ export type Me = {
   gradeChoice: { id: string; name: string; category: string; description: string }[] | null;
   /** null sans école */
   school: string | null;
+  schoolClass: { id: number; name: string } | null;
   place: string;
   /** Pourquoi on ne peut pas jouer ici, ou null. */
   playBlocked: string | null;
@@ -135,6 +175,7 @@ export type Profile = {
   gradeName: string;
   ranks: Rank[];
   school: string | null;
+  schoolClass: { id: number; name: string } | null;
   reputations: Reputation[];
   games: number;
   best: number | null;

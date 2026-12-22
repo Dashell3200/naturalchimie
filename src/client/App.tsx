@@ -3,12 +3,15 @@ import { api, ApiError, messageOf, type Me } from "./api.ts";
 import { Notices } from "./Notices.tsx";
 import { Account } from "./pages/Account.tsx";
 import { CauldronPage } from "./pages/Cauldron.tsx";
+import { ClassesPage } from "./pages/ClassesPage.tsx";
+import { ClassPage } from "./pages/ClassPage.tsx";
 import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
 import { KingdomPage } from "./pages/KingdomPage.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
+import { PublicClassPage } from "./pages/PublicClassPage.tsx";
 import { QuestPage } from "./pages/QuestPage.tsx";
 import { ShopPage } from "./pages/ShopPage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
@@ -44,6 +47,8 @@ export function App() {
 
   const profile = /^\/joueur\/([^/]+)$/.exec(path);
   const shop = /^\/boutique\/(\w+)$/.exec(path);
+  const publicClass = /^\/classes\/(\d+)$/.exec(path);
+  const ownClass = /^\/classe(?:\/(\w+))?$/.exec(path);
   const page = () => {
     if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} />;
     if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
@@ -54,6 +59,9 @@ export function App() {
     if (path === "/royaume") return <KingdomPage me={me} refresh={refresh} />;
     if (path === "/quete") return <QuestPage refresh={refresh} />;
     if (shop) return <ShopPage key={shop[1]} id={shop[1]} refresh={refresh} />;
+    if (publicClass) return <PublicClassPage key={publicClass[1]} id={publicClass[1]} me={me} refresh={refresh} />;
+    if (ownClass && me.schoolClass) return <ClassPage tab={ownClass[1] ?? ""} me={me} refresh={refresh} />;
+    if (ownClass || path === "/classes") return <ClassesPage me={me} refresh={refresh} />;
     if (path === "/chaudron") return <CauldronPage me={me} refresh={refresh} />;
     if (path === "/grimoire") return <GrimoirePage me={me} refresh={refresh} />;
     return <PlayPage me={me} refresh={refresh} />;
