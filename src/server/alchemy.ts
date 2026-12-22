@@ -7,7 +7,7 @@ import { changeFace } from "./face.ts";
 import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
 import { findPlace } from "./places.ts";
 import { drawUnknownRecipes, learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
-import { brewingGoal, lentRecipes, recordBrew, settleQuest, takeFromBag, type ActiveQuest } from "./quests.ts";
+import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 import { change, readBelt, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
@@ -59,7 +59,7 @@ async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, 
 /** Jette les ingrédients dans le chaudron. Ils sont perdus dans tous les cas. */
 export async function brew(tx: Tx, player: Player, ingredients: Quantities, random: (n: number) => number = randomInt): Promise<CauldronOutcome> {
   const userId = player.user_id;
-  const { active } = await settleQuest(tx, player);
+  const active = await currentQuest(tx, player.user_id);
   const lent = lentRecipes(active);
   const { rows } = await tx.query<{ recipe: string; known: boolean; uses: number }>("SELECT * FROM player_recipes WHERE user_id = $1", [userId]);
   const mine = new Map(rows.map((r) => [r.recipe, r]));
@@ -167,7 +167,7 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   const itemSchema = { type: "string", maxLength: 40 };
 
   const bag = async (tx: Tx, player: Player) => {
-    const { active } = await settleQuest(tx, player);
+    const active = await currentQuest(tx, player.user_id);
     const brewing = lentRecipes(active).length > 0;
     return {
       items: await readInventory(tx, player.user_id),
@@ -212,7 +212,7 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   app.get("/api/grimoire", (request) =>
     asPlayer(request, async (tx, player) => {
       const mine = await tx.query<{ recipe: string; uses: number }>("SELECT recipe, uses FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
-      const lent = lentRecipes((await settleQuest(tx, player)).active).map((recipe) => ({ recipe, uses: 0 }));
+      const lent = lentRecipes(await currentQuest(tx, player.user_id)).map((recipe) => ({ recipe, uses: 0 }));
       const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [player.user_id]);
       return {
         total: recipes.length,

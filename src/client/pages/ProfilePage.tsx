@@ -7,11 +7,11 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { 
 export function ProfilePage({ username }: { username: string }) {
   const { data: profile, error } = useApi<Profile>(`/api/players/${encodeURIComponent(username)}`);
 
-  if (error) return <section className="panel page"><p role="alert">{error}</p></section>;
-  if (!profile) return <section className="panel page"><p>Chargement…</p></section>;
+  if (error) return <section className="page"><p role="alert">{error}</p></section>;
+  if (!profile) return <section className="page"><p>Chargement…</p></section>;
   const ranks = profile.ranks.filter((r) => r.points > 0);
   return (
-    <section className="panel page">
+    <section className="page">
       <h1>{profile.username}</h1>
       <p>{profile.gradeName}, niveau {profile.grade}{profile.school && `, école ${profile.school}`}</p>
       <p className="hint">Alchimiste depuis le {formatDate(profile.since)}</p>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { brew } from "../src/server/alchemy.ts";
 import { transaction } from "../src/server/db.ts";
 import { openPlaces, places } from "../src/server/places.ts";
@@ -582,6 +582,7 @@ describe("boutiques", () => {
   });
 
   it("chaque boutique s'ouvre et chaque article non spécial peut être livré", async () => {
+    vi.stubEnv("SEASON", "halow"); // la boutique d'Halloween est fermée le reste de l'année
     const call = await player();
     await db.query("UPDATE players SET school = 'ap', grade = 15");
     for (const school of ["gu", "ap", "jz", "gm", "sk"]) await transaction(db, (tx) => changeReputation(tx, 1, { [school]: 20_000 }, "test"));
@@ -604,6 +605,7 @@ describe("boutiques", () => {
     }
     expect(sold).toBeGreaterThan(80);
     await expectBalancedLedger();
+    vi.unstubAllEnvs();
   });
 
   it("ouvre des caisses surprises sans jamais échouer", async () => {

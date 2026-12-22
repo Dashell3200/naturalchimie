@@ -8,7 +8,7 @@ export function GrimoirePage({ me, refresh }: { me: Me; refresh: () => Promise<v
   const [bought, setBought] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (!grimoire) return <section className="panel page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!grimoire) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
 
   const buy = async () => {
     setBusy(true);
@@ -24,7 +24,7 @@ export function GrimoirePage({ me, refresh }: { me: Me; refresh: () => Promise<v
   };
 
   return (
-    <section className="panel page wide">
+    <section className="page wide">
       <h1>Grimoire</h1>
       <p>{plural(grimoire.recipes.length, "recette")} sur {grimoire.total}. Une recette réussie peut faire monter votre rang dans sa catégorie.</p>
       <div className="buy">

@@ -1,7 +1,7 @@
 import { Application, Assets, Container, Graphics, Sprite, Texture } from "pixi.js";
 import { maxCol, pieceCells, pieceOffsets, pieceWidth, type Game, type Step } from "../../engine/game.ts";
 import { HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
-import { encodeChoice, encodeDrop, encodeUse, playAction } from "../../engine/replay.ts";
+import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
 import { cellItem, itemBadge, itemImage } from "../items.tsx";
 
 const SIZE = 64;
@@ -44,9 +44,9 @@ export class Board {
   }
 
   async mount(host: HTMLElement) {
-    const { chain, pieces, belt } = this.#game.state.config;
+    const { config: { chain, pieces, belt }, grid } = this.#game.state;
     const objects = pieces.flatMap((p) => ("object" in p ? p.object : (p.mixed ?? [])));
-    const images = new Set([...chain.map((id) => `Elt(${id})`), ...objects, ...belt, "Neutral"].map(itemImage));
+    const images = new Set([...chain.map((id) => `Elt(${id})`), ...objects, ...belt, ...occupied(grid).map(({ cell }) => cellItem(cell, chain)), "Neutral"].map(itemImage));
     await Promise.all([
       this.#app.init({
         width: BOARD_WIDTH,
@@ -111,6 +111,16 @@ export class Board {
     playAction(this.#game, encodeUse(slot));
     this.#onAction(encodeUse(slot));
     this.#onChange(false);
+  }
+
+  /** Termine la partie une fois l'objectif de la quête atteint. */
+  stop() {
+    if (this.#busy || !this.#game.canStop) return;
+    this.#busy = true;
+    playAction(this.#game, STOP);
+    this.#onAction(STOP);
+    this.#clearPiece();
+    this.#onChange(true);
   }
 
   async #run(action: string, placePiece?: () => void) {

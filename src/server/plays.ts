@@ -8,12 +8,12 @@ import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
-import { questPlay, recordPlay, settleQuest, type PlayReport } from "./quests.ts";
+import { currentQuest, isDone, questPlay, recordPlay, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
-import { change, lockPlayer, readBelt, readInventory, type Player, type Quantities } from "./wallet.ts";
+import { change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
 
@@ -73,8 +73,8 @@ const beltAllowed = (place: string, changes: PlayChanges[]) =>
   !changes.some((c) => c.lentBelt) && (changes.findLast((c) => c.belt !== undefined)?.belt ?? allowsBelt(place));
 
 /** Ce que la fête en cours et la quête suivie changent à la prochaine partie. */
-async function nextPlay(tx: Tx, player: Player) {
-  const quest = questPlay((await settleQuest(tx, player)).active, player.place_id);
+function nextPlay(player: Player, active: ActiveQuest | null) {
+  const quest = questPlay(active, player.place_id);
   return { quest, changes: [...seasonChanges(findPlace(player.place_id)), ...(quest ? [quest.changes] : [])] };
 }
 
@@ -94,11 +94,13 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const { player, next, playBlocked } = await transaction(db, async (tx) => {
-      const player = await lockPlayer(tx, userId, config.dailyTokens);
-      const next = await nextPlay(tx, player);
-      return { player, next, playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
+    const { player, active, notices, playBlocked, energyMax } = await transaction(db, async (tx) => {
+      const before = await lockPlayer(tx, userId, config.dailyTokens);
+      const settled = await settleQuest(tx, before);
+      const player = await reread(tx, before);
+      return { player, ...settled, energyMax: await maxEnergy(tx, userId), playBlocked: closedReason(findPlace(player.place_id), await readFacts(tx, player)) };
     });
+    const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
     const { rows } = await db.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
     const play = await activePlay(db, userId);
@@ -118,7 +120,10 @@ export function registerPlays(
       beltAllowed: beltAllowed(player.place_id, next.changes),
       /** Étape de la quête suivie qui se joue ici. */
       questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
-      mode: findPlace(player.place_id).game.mode,
+      quest: active && { name: active.story.name, ready: isDone(active) },
+      notices,
+      energy: player.energy,
+      maxEnergy: energyMax,
       activePlay: play ? publicPlay(play) : null,
     };
   });
@@ -159,7 +164,7 @@ export function registerPlays(
       if (player.tokens < 1) throw new HttpError(409, "Vous n'avez plus de pyram. Revenez demain !");
       const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
       await change(tx, userId, { tokens: -1 }, `play:${id}`);
-      const { quest, changes } = await nextPlay(tx, player);
+      const { quest, changes } = nextPlay(player, await currentQuest(tx, userId));
       const belt = await takeBelt(tx, player, changes, `belt:${id}`);
       const { rows } = await tx.query<PlayRow>(
         `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed, quest, quest_goal)

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, messageOf, useApi, type Bag, type Me, type Quantities } from "../api.ts";
-import { byOrder, isElementItem, ItemIcon, itemInfo } from "../items.tsx";
+import { byOrder, isElementItem, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
@@ -12,7 +12,7 @@ export function InventoryPage({ me }: { me: Me }) {
   const [used, setUsed] = useState<{ text: string; items: Quantities } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (!bag) return <section className="panel page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!bag) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
 
   const fill = async (position: number, item: string | null) => {
     try {
@@ -43,7 +43,7 @@ export function InventoryPage({ me }: { me: Me }) {
   ];
   const item = selected && bag.items[selected] ? itemInfo(selected) : null;
   return (
-    <section className="panel page wide">
+    <section className="page wide">
       <h1>Inventaire</h1>
       <h2>Ceinture</h2>
       <p>Un objet rangé ici part avec vous dans la prochaine partie. S'il n'a pas servi, il revient dans l'inventaire.</p>
@@ -72,6 +72,12 @@ export function InventoryPage({ me }: { me: Me }) {
           </div>
         </div>
       ))}
+      {Object.keys(bag.quest).length > 0 && (
+        <>
+          <h2>Mis de côté pour votre quête</h2>
+          <ItemList items={bag.quest} />
+        </>
+      )}
       <div role="status" className="outcome">{used && <div className="gain">{Object.keys(used.items).filter((id) => id !== "tokens" && id !== "gold").map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{used.text}</p></div>}</div>
       <div className="item-details" aria-live="polite">
         {item ? (

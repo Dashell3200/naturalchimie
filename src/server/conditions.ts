@@ -113,6 +113,7 @@ export function isTrue(condition: Condition | null, facts: Facts): boolean {
   return TESTS[condition.test](facts, ...condition.args);
 }
 
+const collectionNames = new Map(readData<{ id: string; name: string }[]>("collections").map((c) => [c.id, c.name]));
 const questNames = new Map(readData<{ id: string; name: string }[]>("quests").map((q) => [q.id, q.name]));
 export const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
 
@@ -136,6 +137,7 @@ export function explain(condition: Condition | null, facts: Facts): string | nul
     case "fsch": return `être élève de l'école ${name}, niveau ${args[1]}, avec la réputation « ${rankName(Number(args[2]))} »`;
     case "quest": return `avoir terminé la quête « ${questName(args[0])} »`;
     case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
+    case "hascollection": return `posséder : ${collectionNames.get(args[0]) ?? args[0]}`;
     case "worldmod": return "attendre la fête d'Halloween, du 25 octobre au 7 novembre";
     default: return null;
   }

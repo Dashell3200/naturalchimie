@@ -2,13 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pieceOffsets, type Piece } from "../../engine/game.ts";
 import { CHAIN_LENGTH } from "../../engine/grid.ts";
 import { replay } from "../../engine/replay.ts";
+import { gathered } from "../../engine/goals.ts";
+import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api, messageOf, type Play } from "../api.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
 import { Board, BOARD_HEIGHT, BOARD_WIDTH } from "./board.ts";
+import { GoalText } from "./goal.tsx";
 import { ActionSync, type SyncState } from "./sync.ts";
 
 type Props = { play: Play; onFinished: (play: Play) => void; onAbandoned: () => void };
 
+const GOAL_TITLES = { score: "Marquez assez de points", chain: "Découvrez un nouvel élément", create: "Ayez ces éléments dans la grille", collect: "Ramassez ces objets" };
 const QUESTIONS = {
   row: "Choisissez une ligne.",
   column: "Choisissez une colonne.",
@@ -21,8 +25,11 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   const board = useRef<Board>(null);
   const game = useMemo(() => replay(play.config, play.seed, play.actions), [play]);
   const snapshot = () => {
-    const { score, level, queue, over, current, choice, effect, belt, rewards } = game.state;
-    return { score, level, next: queue[0], over, current, choice, effect, belt: [...belt], rewards: { ...rewards } };
+    const { score, level, queue, over, current, choice, effect, belt, rewards, mode } = game.state;
+    return {
+      score, level, next: queue[0], over, current, choice, effect, belt: [...belt], rewards: { ...rewards },
+      mode: structuredClone(mode), canStop: game.canStop, gathered: play.config.goal ? gathered(play.config.goal, game.state) : {},
+    };
   };
   const [view, setView] = useState(snapshot);
   const [sync, setSync] = useState<SyncState>({ status: "ok" });
@@ -88,7 +95,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     }
   };
 
-  const { chain } = play.config;
+  const { chain, goal } = play.config;
   const artefact = !view.over && view.current.length === 1 && typeof view.current[0] === "string" ? itemInfo(view.current[0]) : null;
   const confirmLabel = view.choice ? "Valider" : "Lâcher";
   return (
@@ -103,6 +110,13 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           <h2>Score</h2>
           <output aria-live="polite">{formatNumber(view.score)}</output>
         </div>
+        {goal && (
+          <div className="panel">
+            <GoalText title={GOAL_TITLES[goal.type]} goal={goal} chain={chain} have={view.gathered} />
+            {view.canStop && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
+          </div>
+        )}
+        {view.mode && <div className="panel mode"><ModeGauge mode={view.mode} chain={chain} /></div>}
         <div className="panel next">
           <h2>Ensuite</h2>
           <NextPiece piece={view.next} chain={chain} />
@@ -161,6 +175,44 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       </div>
     </section>
   );
+}
+
+const WINDS = { bottomLeft: "en bas à gauche", bottomRight: "en bas à droite", topLeft: "en haut à gauche", topRight: "en haut à droite" };
+
+/** Règle propre au lieu, avec son compteur. */
+function ModeGauge({ mode, chain }: { mode: ModeState; chain: number[] }) {
+  switch (mode.mode) {
+    case "ice":
+      return (
+        <>
+          <h2>Froid</h2>
+          <meter min={0} max={ICE_LIMIT} high={ICE_LIMIT - 2} optimum={0} value={mode.ice} aria-label="Froid" />
+          <p>{mode.ice >= ICE_LIMIT ? "Transmutez à ce coup, sinon tout gèle !" : `Encore ${plural(ICE_LIMIT - mode.ice, "groupe")} avant le gel.`}</p>
+        </>
+      );
+    case "wind":
+      return (
+        <>
+          <h2>Vent</h2>
+          <p className={`wind ${mode.corner}`}><i aria-hidden="true">↗</i> Le nouvel élément naît {WINDS[mode.corner]}.</p>
+        </>
+      );
+    case "dig":
+      return (
+        <>
+          <h2>Fouilles</h2>
+          <p>Étage {mode.floor + 1}. Transmutez à côté des blocs pour les briser tous.</p>
+        </>
+      );
+    case "mission":
+      return (
+        <>
+          <h2>Mission</h2>
+          <p className="wanted">{mode.wanted.map((e, i) => <ItemIcon key={i} id={cellItem(e, chain)} />)}</p>
+          <p>Collez ces trois éléments. {mode.turns > 0 ? `Encore ${plural(mode.turns, "groupe")}.` : "Dernier groupe !"}</p>
+        </>
+      );
+  }
 }
 
 function NextPiece({ piece, chain }: { piece: Piece; chain: number[] }) {

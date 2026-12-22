@@ -33,7 +33,7 @@ const SCORE_LIMITS = [2000, 40_000];
 export type Notice = { title: string; text: string; rewards?: string[]; items?: Quantities };
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
-const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;
+export const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;
 const openIn = ({ story, progress }: ActiveQuest) => openGoals(story.goals, progress.done).map((index) => ({ index, goal: story.goals[index] }));
 /** Lieu où valider la quête, ou null si elle se termine toute seule. */
 const endPlace = ({ quest, story }: ActiveQuest) => story.end.place ?? (story.end.auto ? null : giverPlace(quest.from));
@@ -48,6 +48,8 @@ async function readQuests(tx: Tx, userId: number): Promise<ActiveQuest[]> {
     return { quest, story: progress.story ?? quest, progress, current };
   });
 }
+/** Quête suivie, telle qu'elle est enregistrée. Sert aux actions qui n'annoncent rien : `settleQuest` passe juste après. */
+export const currentQuest = async (tx: Tx, userId: number) => (await readQuests(tx, userId)).find((q) => q.current) ?? null;
 const save = (tx: Tx, userId: number, { quest, progress }: ActiveQuest) =>
   tx.query("UPDATE player_quests SET progress = $3 WHERE user_id = $1 AND quest = $2", [userId, quest.id, progress]);
 
@@ -78,11 +80,11 @@ function gather(active: ActiveQuest, index: number, items: Quantities): void {
 
 /**
  * Fait avancer ce qui n'attend pas le joueur : effets obtenus ailleurs, messages automatiques, quêtes sans validation.
- * À appeler après chaque action.
+ * Ce qui se passe ici s'annonce une seule fois : la réponse envoyée au joueur doit contenir `notices`.
  */
 export async function settleQuest(tx: Tx, player: Player): Promise<{ active: ActiveQuest | null; notices: Notice[] }> {
   const notices: Notice[] = [];
-  const active = (await readQuests(tx, player.user_id)).find((q) => q.current) ?? null;
+  const active = await currentQuest(tx, player.user_id);
   if (!active) return { active, notices };
   const before = active.progress.done.length;
   for (let moved = true; moved; ) {
@@ -352,7 +354,7 @@ export function describeQuest(active: ActiveQuest, player: Player, facts: Facts)
     goals: story.goals.flatMap((_, i) => (progress.done.includes(i) || open.includes(i) ? [describeGoal(active, i, player, facts)] : [])),
     more: !ended && progress.done.length + open.length < story.goals.length,
     bag: progress.bag,
-    end: ended ? { place: place && { id: place, name: placeName(place) }, here: place === null || place === player.place_id } : null,
+    end: ended ? { place: place ? { id: place, name: placeName(place) } : null, here: place === null || place === player.place_id } : null,
   };
 }
 export type QuestView = ReturnType<typeof describeQuest>;

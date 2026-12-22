@@ -6,6 +6,5 @@ Ce projet est adapté de Naturalchimie 2, de Motion Twin, publié dans
 
 Il est distribué sous la même licence : attribution, pas d'utilisation commerciale, partage dans les mêmes conditions.
 
-Modifications : règles du puzzle portées de Haxe en TypeScript, serveur et interface réécrits, données converties de XML en JSON, images des éléments recadrées et réduites.
+Modifications : règles du puzzle portées de Haxe en TypeScript, serveur et interface réécrits, données converties de XML en JSON, images des éléments recadrées et réduites, habillage du site d'origine adapté aux petits écrans.
 
-Les polices Almendra et Alegreya Sans sont sous [SIL Open Font License 1.1](https://openfontlicense.org).

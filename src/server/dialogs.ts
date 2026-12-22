@@ -47,7 +47,7 @@ export const describeDialog = ({ dialog, forQuest }: { dialog: Dialog; forQuest:
 
 type Choice = { id: string; text: string };
 /** Ce que le joueur a sous les yeux. */
-type View = {
+export type DialogView = {
   dialog: string;
   person: string;
   text: string;
@@ -92,7 +92,7 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
 }
 
 /** Fait entendre une réplique et prépare les réponses possibles. */
-async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, active: ActiveQuest | null): Promise<View> {
+async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, active: ActiveQuest | null): Promise<DialogView> {
   const { user_id } = player;
   const phase = phaseId === OPENING ? null : dialog.phases[phaseId];
   const items = phase ? await hear(tx, player, dialog, phaseId, active) : {};
@@ -131,7 +131,7 @@ async function visitSchool(tx: Tx, player: Player, school: string) {
   return `Le téléporteur vous dépose à destination : ${placeName(place)}.`;
 }
 
-const answer = async (tx: Tx, before: Player, view: View | null, notices: Notice[] = []) => {
+const answer = async (tx: Tx, before: Player, view: DialogView | null, notices: Notice[] = []) => {
   const settled = await settleQuest(tx, before);
   const player = await reread(tx, before);
   return { view, notices: [...notices, ...settled.notices], quest: settled.active && describeQuest(settled.active, player, await readFacts(tx, player)) };
