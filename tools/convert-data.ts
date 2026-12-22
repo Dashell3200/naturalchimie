@@ -54,6 +54,8 @@ const places = load("map.xml").map.place.map((p: Node) => {
     school: p.align,
     description: plain(p.desc),
     position: p.inf.split(":").map(Number),
+    // 1 ou 2 : la coupe des écoles et le Troc Trotteur peuvent y passer.
+    event: int(p.randevent ?? "0"),
     condition: text(p.pre) || null,
     // Raisons affichées quand le lieu est fermé, dans l'ordre où il faut les essayer.
     closed: (p.noway ?? []).map((n: Node) => ({ condition: n.cond ?? null, text: plain(n) || null })),
@@ -182,11 +184,17 @@ const { dailyTexts, seasons, people, quests, dialogs } = convertStory(source, {
   effects: new Set<string>(effects.map((e: Node) => e.id)),
 });
 
+/** « Le saviez-vous ? » du journal. Les réclames n'avaient que des images, perdues. */
+const zooms = load("guildian.xml").guildian.g.flatMap((g: Node) => {
+  const element = /elt(\d+)\.png$/.exec(g.img)?.[1];
+  return element ? [{ id: g.id, title: g.title, item: `Elt(${element})`, text: plain(g) }] : [];
+});
+
 const race = convertRace({ load, plain, int, check, items: new Set([...objectIds, ...elements.map((e: Node) => `Elt(${e.id})`)]) });
 writeFileSync(join(outDir, "race.json"), JSON.stringify(race, null, 1) + "\n");
 console.log(`savoirs : ${race.knowledges.length}, récompenses : ${race.wheels.length}`);
 
-for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants })) {
+for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms })) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }

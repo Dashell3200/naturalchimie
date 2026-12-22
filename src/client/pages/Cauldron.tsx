@@ -110,7 +110,7 @@ function Outcome({ outcome, avatar }: { outcome: CauldronOutcome; avatar: string
     <>
       <h2>{recipe}</h2>
       <div className="gain">{Object.keys(items).map((id) => <ItemIcon key={id} id={id} label={false} />)} <p>{result.text}</p></div>
-      {result.type === "face" && !confiscated && <Avatar face={avatar} frame="full" alt="Votre nouvelle apparence" />}
+      {(result.type === "face" || result.type === "spirit") && !confiscated && <Avatar face={avatar} frame="full" alt="Votre nouvelle apparence" />}
       {forQuest && <p><strong>Cette transmutation compte pour votre quête.</strong></p>}
       {confiscated && <p className="error">Recette interdite : le gardien des chaudrons a confisqué le résultat.</p>}
       {rankUp && <p><strong>Vous montez en rang : {rankUp.rank} ({rankUp.category})</strong></p>}

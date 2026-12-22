@@ -200,12 +200,13 @@ describe("gains", () => {
     const { body: play } = await call("POST", "/api/plays");
     await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: finishedGame(play).actions });
     const before = (await call("GET", "/api/me")).body;
-    expect(before.gradeChoice).toHaveLength(3);
+    expect(before.gradeUp).toMatchObject({ name: "Aspirant", elements: 7, more: 1 });
+    expect(before.gradeUp.recipes.map((r: any) => r.category)).toEqual(["elem", "morph", "stupid", "cloth", "object"]);
     expect((await call("POST", "/api/grade", { recipe: "ctoken" })).status).toBe(422);
-    const recipe = before.gradeChoice[1].id;
+    const recipe = before.gradeUp.recipes[1].id;
     const answers = await Promise.all([1, 2].map(() => call("POST", "/api/grade", { recipe })));
     expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ grade: 1, gradeName: "Aspirant", xp: before.xp - 80, gradeChoice: null });
+    expect((await call("GET", "/api/me")).body).toMatchObject({ grade: 1, gradeName: "Aspirant", xp: before.xp - 80, gradeUp: null });
     expect((await call("GET", "/api/grimoire")).body.recipes.map((r: Recipe) => r.id).sort()).toEqual(["feuila", recipe].sort());
     await expectBalancedLedger();
   });
@@ -557,8 +558,7 @@ describe("boutiques", () => {
     const call = await player();
     await put({ grade: 3 });
     await give({ gold: 50_000, tokens: 10 });
-    expect((await buy(call, "ago", "apa")).status).toBe(409); // son effet n'existe pas encore
-    for (const product of ["cpa", "SlotA"]) {
+    for (const product of ["cpa", "SlotA", "apa"]) {
       expect((await buy(call, "ago", product)).status).toBe(200);
       expect((await buy(call, "ago", product)).status).toBe(409);
     }
@@ -595,6 +595,7 @@ describe("boutiques", () => {
         expect(closed).toBeNull();
         for (const product of (await call("GET", `/api/shops/${id}`)).body.products) {
           if (product.locked || product.owned || product.left === 0) continue;
+          if (product.wants) await give({ [product.wants.item]: product.wants.quantity });
           const { status, body } = await buy(call, id, product.id);
           expect([place.id, id, product.id, status, body.error]).toEqual([place.id, id, product.id, 200, undefined]);
           sold++;

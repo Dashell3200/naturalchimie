@@ -35,6 +35,10 @@ export function changeFace(face: number[], changes: FaceChange[], jokerValue: (p
   return next;
 }
 
+/** SQL : apparence portée en ce moment, métamorphose comprise. `players` est le nom de la table dans la requête. */
+export const wornFace = (players: string) =>
+  `coalesce((SELECT e.face FROM player_effects e WHERE e.user_id = ${players}.user_id AND e.expires_at > now() ORDER BY e.expires_at DESC LIMIT 1), ${players}.face)`;
+
 /** Numéros des écoles dans le jeu d'origine : ils choisissent les couleurs de l'uniforme. */
 const SCHOOL_COLORS: Record<School, number> = { gu: 0, gm: 1, ap: 2, sk: 3, jz: 4 };
 /** Premier niveau de chaque tenue : profane, aspirant, apprenti, presqualchimiste, alchimiste, professeur. */
@@ -48,10 +52,13 @@ export function avatarOf({ face, school, grade }: { face: number[]; school: Scho
   return shown.join(".");
 }
 
+/** Premier personnage métamorphosé : courgesprits, bonhomme de neige, livre, fantôme, squelette et fée. */
+const METAMORPHOSES = 8;
 const compress = promisify(gzip);
 
 export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
-  const data = readData<AvatarData>("avatar");
+  const people = readData<AvatarData>("avatar");
+  const metamorphoses = readData<AvatarData>("avatarMisc");
 
   app.get<{ Params: { frame: Frame; face: string } }>(
     "/api/avatars/:frame/:face",
@@ -66,7 +73,8 @@ export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
       },
     },
     async (request, reply) => {
-      const svg = drawAvatar(data, request.params.face.split(".").map(Number), request.params.frame);
+      const face = request.params.face.split(".").map(Number);
+      const svg = drawAvatar(face[0] < METAMORPHOSES ? people : metamorphoses, face, request.params.frame);
       reply.type("image/svg+xml").headers({ "cache-control": "public, max-age=31536000, immutable", vary: "accept-encoding" });
       if (!/\bgzip\b/.test(String(request.headers["accept-encoding"]))) return svg;
       return reply.header("content-encoding", "gzip").send(await compress(svg));

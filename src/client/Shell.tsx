@@ -6,7 +6,7 @@ import { Link } from "./router.tsx";
 
 /** Pages du menu d'origine : une adresse, ou la raison de leur absence. */
 const WORLD: { name: string; image: string; href?: string; missing?: string }[] = [
-  { name: "Journal", image: "guildian", missing: "Le Guildian Express paraîtra plus tard." },
+  { name: "Journal", image: "guildian", href: "/journal" },
   { name: "Monde", image: "map", href: "/royaume" },
   { name: "ChouettEX", image: "cex", href: "/boutique/chx" },
   { name: "Banque", image: "bank", missing: "Pas de banque : ce remake est gratuit." },

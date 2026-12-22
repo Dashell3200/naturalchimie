@@ -9,6 +9,7 @@ export const rankOf = (points: number) => {
 };
 
 const CATEGORIES = { elem: "Élémentaire", morph: "Cosmétique", stupid: "Inutilité publique", cloth: "Vestimentaire", object: "Combat alchimique" };
+export const RECIPE_CATEGORIES = Object.keys(CATEGORIES);
 export const categoryName = (id: string) => CATEGORIES[id as keyof typeof CATEGORIES];
 
 export const rankList = (rows: { category: string; points: number }[]) =>

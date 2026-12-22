@@ -2,23 +2,27 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { replay } from "../engine/replay.ts";
-import { claimGifts, extraElement } from "./classRace.ts";
+import { extraElement, goldenElements } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
+import { cupPerks, cupWeek, isCupPlay, REPUTATION_BONUS } from "./cup.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { avatarOf } from "./face.ts";
+import { avatarOf, wornFace } from "./face.ts";
 import { readFacts } from "./facts.ts";
+import { claimGifts } from "./gifts.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
-import { drawGains, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
-import { currentQuest, isDone, questPlay, recordPlay, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
+import { drawGains, elementsWon, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { currentQuest, isDone, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
-import { change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
+import { addQuantities, change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
+/** L'Aurificateur Portatif Alchimique : un score à battre un peu au-dessus de la moyenne, et des kubors en plus. Ces deux nombres sont choisis pour ce remake. */
+const GOLD_MAKER = { belonging: "apa", ratio: 1.1, bonus: 0.5 };
 
 type PlayRow = {
   id: number;
@@ -33,6 +37,8 @@ type PlayRow = {
   quest: string | null;
   quest_goal: number | null;
   quest_report: PlayReport | null;
+  cup_week: number | null;
+  gold_score: number | null;
 };
 
 const publicPlay = (p: PlayRow) => ({
@@ -46,6 +52,8 @@ const publicPlay = (p: PlayRow) => ({
   level: p.level,
   gains: p.gains,
   questReport: p.quest_report,
+  isCup: p.cup_week !== null,
+  goldScore: p.gold_score,
 });
 
 const activePlay = async (db: Db | Tx, userId: number) =>
@@ -59,8 +67,8 @@ const count = (items: (string | null)[]): Quantities => {
 const negate = (quantities: Quantities): Quantities => Object.fromEntries(Object.entries(quantities).map(([item, n]) => [item, -n]));
 
 /** Sort de l'inventaire les objets de la ceinture ; ceux qui ne servent pas reviennent à la fin de la partie. */
-async function takeBelt(tx: Tx, player: Player, changes: PlayChanges[], cause: string): Promise<string[]> {
-  if (!beltAllowed(player.place_id, changes)) return [];
+async function takeBelt(tx: Tx, player: Player, changes: PlayChanges[], isCup: boolean, cause: string): Promise<string[]> {
+  if (!isCup && !beltAllowed(player.place_id, changes)) return [];
   const stock = await readInventory(tx, player.user_id);
   const taken = (await readBelt(tx, player)).filter((item): item is string => item !== null && (stock[item] = (stock[item] ?? 0) - 1) >= 0);
   await change(tx, player.user_id, negate(count(taken)), cause);
@@ -106,11 +114,11 @@ export function registerPlays(
     });
     const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
-    const { rows } = await db.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
+    const { rows } = await db.query<{ username: string; face: number[] }>(`SELECT username, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE id = $1`, [userId]);
     const play = await activePlay(db, userId);
     return {
       username: rows[0].username,
-      avatar: avatarOf(player),
+      avatar: avatarOf({ ...player, face: rows[0].face }),
       faceChosen: player.face_chosen,
       tokens: player.tokens,
       dailyTokens: config.dailyTokens,
@@ -119,12 +127,20 @@ export function registerPlays(
       xpNeeded: xpNeeded(player.grade),
       grade: player.grade,
       gradeName: gradeName(player.grade),
-      gradeChoice: choice?.map(({ id, name, category, description }) => ({ id, name, category: categoryName(category), description })) ?? null,
+      gradeUp: choice
+        ? {
+            name: gradeName(player.grade + 1),
+            elements: elementsWon(player.grade + 1),
+            more: elementsWon(player.grade + 1) - elementsWon(player.grade),
+            recipes: choice.map(({ id, name, category, description }) => ({ id, name, category, categoryName: categoryName(category), description })),
+          }
+        : null,
       school: player.school === "gu" ? null : SCHOOLS[player.school],
       schoolClass,
       place: placeName(player.place_id),
       playBlocked,
-      beltAllowed: beltAllowed(player.place_id, next.changes),
+      isCup: isCupPlay(player, next.quest !== null),
+      beltAllowed: isCupPlay(player, next.quest !== null) || beltAllowed(player.place_id, next.changes),
       /** Étape de la quête suivie qui se joue ici. */
       questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
       quest: active && { name: active.story.name, ready: isDone(active) },
@@ -174,13 +190,17 @@ export function registerPlays(
       const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
       await change(tx, userId, { tokens: -1 }, `play:${id}`);
       const { quest, changes } = nextPlay(player, await currentQuest(tx, userId));
-      const belt = await takeBelt(tx, player, changes, `belt:${id}`);
+      const isCup = isCupPlay(player, quest !== null);
+      const belt = await takeBelt(tx, player, changes, isCup, `belt:${id}`);
+      const playConfig = gameConfig(player.place_id, belt, changes, quest?.goal);
+      const hasGoldMaker = !playConfig.mode && (await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [userId, GOLD_MAKER.belonging])).rowCount;
       const { rows } = await tx.query<PlayRow>(
-        `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed, quest, quest_goal)
-         OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+        `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed, quest, quest_goal, cup_week, cup_school, gold_score)
+         OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
         [
-          id, userId, player.place_id, RULES_VERSION, gameConfig(player.place_id, belt, changes, quest?.goal), randomBytes(16).toString("hex"),
-          quest?.quest ?? null, quest?.index ?? null,
+          id, userId, player.place_id, RULES_VERSION, playConfig, randomBytes(16).toString("hex"),
+          quest?.quest ?? null, quest?.index ?? null, isCup ? cupWeek() : null, isCup ? player.school : null,
+          hasGoldMaker ? await scoreTarget(tx, userId, GOLD_MAKER.ratio) : null,
         ],
       );
       return rows[0];
@@ -196,14 +216,24 @@ export function registerPlays(
       [userId, SPIRIT_EFFECTS],
     );
     const report = play.quest ? await recordPlay(tx, userId, play.quest, play.quest_goal!, game.state) : null;
-    const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus) + (await extraElement(tx, player)));
+    const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus) + (await extraElement(tx, player)), {
+      counts: play.cup_week !== null,
+      bonus: (await cupPerks(tx, player)).has("best") ? REPUTATION_BONUS : 1,
+    });
+    if (play.gold_score !== null && game.state.score >= play.gold_score) {
+      gains.golden = { gold: Math.round(gains.gold * GOLD_MAKER.bonus), items: await goldenElements(tx, player, play.config.chain.slice(0, game.state.best)) };
+      gains.gold += gains.golden.gold;
+      gains.items = addQuantities(gains.items, gains.golden.items);
+    }
     await returnBelt(tx, userId, play, game);
     await change(tx, userId, { ...gains.items, xp: gains.xp, gold: gains.gold }, `gains:${play.id}`);
     await changeReputation(tx, userId, gains.reputation, `gains:${play.id}`);
     await prepareGrade(tx, userId);
     return tx.query<PlayRow>(
-      "UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now() WHERE id = $1 RETURNING *",
-      [play.id, actions, game.state.score, game.state.best, gains, report],
+      // Une partie finie après la semaine de coupe arrive trop tard.
+      `UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now(),
+         cup_week = CASE WHEN cup_week = $7 THEN cup_week END WHERE id = $1 RETURNING *`,
+      [play.id, actions, game.state.score, game.state.best, gains, report, cupWeek()],
     );
   };
 
@@ -263,7 +293,7 @@ export function registerPlays(
 
   app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
     const { rows } = await db.query<{ id: number; username: string; created_at: Date; grade: number; school: School; face: number[] }>(
-      "SELECT id, username, created_at, grade, school, face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)",
+      `SELECT id, username, created_at, grade, school, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],
     );
     const user = rows[0];

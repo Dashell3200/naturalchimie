@@ -75,14 +75,11 @@ export function describeKnowledge(k: Knowledge, level: number, members: number):
 
 /** Une ligne de plus de l'arbre tous les quatre points obtenus. */
 export const POINTS_PER_LINE = 4;
-/** L'aurificateur n'existe pas encore : son amélioration non plus. */
-const LATER = "score";
 export const treeOf = (school: School) => knowledges.filter((k) => !k.school || k.school === school);
 
 /** Pourquoi ce savoir ne peut pas recevoir un point de plus, ou null. */
 export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number): string | null {
   if ((learned.points[k.id] ?? 0) >= k.max) return "Ce savoir est au maximum.";
-  if (k.id === LATER) return "Ce savoir attend l'aurificateur, qui n'existe pas encore.";
   if (earned < k.place[1] * POINTS_PER_LINE) return `Cette ligne s'ouvre après ${k.place[1] * POINTS_PER_LINE} points de savoir obtenus.`;
   const before = k.after.map((id) => knowledgeById.get(id)!);
   if (before.length > 0 && !before.some((b) => (learned.points[b.id] ?? 0) >= b.max)) {
@@ -93,7 +90,7 @@ export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number)
 
 /** Savoir exclusif d'une autre école, au hasard. */
 export function spyOn(school: School, random: Random): string {
-  const others = knowledges.filter((k) => k.school && k.school !== school && k.id !== LATER);
+  const others = knowledges.filter((k) => k.school && k.school !== school);
   return others[random(others.length)].id;
 }
 

@@ -6,7 +6,7 @@ import {
 } from "../classRights.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { avatarOf } from "./face.ts";
+import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { SCHOOLS, type School } from "./schools.ts";
 import { change, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
@@ -38,7 +38,7 @@ export const log = (tx: Tx, classId: number, author: Player | null, kind: LogKin
 
 export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
   (await tx.query<Member>(
-    `SELECT m.user_id, username, face, school, grade, rights, joined_at
+    `SELECT m.user_id, username, ${wornFace("p")} AS face, school, grade, rights, joined_at
      FROM class_members m JOIN users u ON u.id = m.user_id JOIN players p ON p.user_id = m.user_id
      WHERE class_id = $1 ORDER BY 'delegate' = ANY(rights) DESC, joined_at, m.user_id`,
     [classId],
@@ -232,7 +232,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         [schoolClass.id, LOG_LINES],
       );
       const { rows: applicants } = await tx.query<{ username: string; grade: number; face: number[]; school: School; created_at: Date }>(
-        `SELECT username, grade, face, school, a.created_at FROM class_applications a JOIN users u ON u.id = a.user_id JOIN players p ON p.user_id = a.user_id
+        `SELECT username, grade, ${wornFace("p")} AS face, school, a.created_at FROM class_applications a JOIN users u ON u.id = a.user_id JOIN players p ON p.user_id = a.user_id
          WHERE class_id = $1 AND NOT refused ORDER BY a.created_at`,
         [schoolClass.id],
       );

@@ -17,9 +17,9 @@ export function Notices() {
     setQueue(queue.slice(1));
   };
   return (
-    <dialog ref={dialog} className="popup" aria-labelledby="notice-title" onCancel={(event) => { event.preventDefault(); next(); }}>
-      <h2 id="notice-title">{notice.title}</h2>
-      <p>{notice.text}</p>
+    <dialog ref={dialog} className="popup" aria-label={notice.title ?? "Annonce"} onCancel={(event) => { event.preventDefault(); next(); }}>
+      {notice.title && <h2>{notice.title}</h2>}
+      <p>{notice.text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
       {notice.rewards && notice.rewards.length > 0 && <ul>{notice.rewards.map((r) => <li key={r}>{r}</li>)}</ul>}
       {notice.items && Object.keys(notice.items).length > 0 && <ItemList items={notice.items} />}
       <button onClick={next} autoFocus>Continuer</button>

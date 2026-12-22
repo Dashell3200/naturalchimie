@@ -13,6 +13,7 @@ type RawPlace = {
   school: School;
   description: string;
   position: [number, number];
+  event: number;
   condition: string | null;
   closed: { condition: string | null; text: string | null }[];
   cauldron: boolean;

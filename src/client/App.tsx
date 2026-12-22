@@ -8,6 +8,7 @@ import { ClassPage } from "./pages/ClassPage.tsx";
 import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
 import { InventoryPage } from "./pages/Inventory.tsx";
+import { JournalPage } from "./pages/JournalPage.tsx";
 import { KingdomPage } from "./pages/KingdomPage.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
@@ -57,6 +58,7 @@ export function App() {
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
     if (path === "/inventaire") return <InventoryPage me={me} />;
     if (path === "/royaume") return <KingdomPage me={me} refresh={refresh} />;
+    if (path === "/journal") return <JournalPage />;
     if (path === "/quete") return <QuestPage refresh={refresh} />;
     if (shop) return <ShopPage key={shop[1]} id={shop[1]} refresh={refresh} />;
     if (publicClass) return <PublicClassPage key={publicClass[1]} id={publicClass[1]} me={me} refresh={refresh} />;

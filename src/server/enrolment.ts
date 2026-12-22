@@ -2,6 +2,7 @@
 import { ofSchool } from "../schoolNames.ts";
 import { classOf, closeApplication } from "./classes.ts";
 import type { Facts } from "./conditions.ts";
+import { cupWeek } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
@@ -60,7 +61,7 @@ export async function leaveSchool(tx: Tx, player: Player): Promise<void> {
   await closeApplication(tx, player);
   await change(tx, user_id, { gold: -leavingCost(player.schools_left) }, `leave:${school}`);
   await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);
-  await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1 WHERE user_id = $1", [user_id]);
+  await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1, left_school_week = $2 WHERE user_id = $1", [user_id, cupWeek()]);
   await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'qitsch') ON CONFLICT DO NOTHING", [user_id]);
 }
 

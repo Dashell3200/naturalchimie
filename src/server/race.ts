@@ -12,7 +12,9 @@ const SWITCH_MS = 30 * 60 * 1000;
 const parisDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
 /** Jour de Paris, comme « 2026-12-22 ». */
 export const parisToday = () => parisDate.format(new Date());
-const parisDay = (date: Date) => Date.parse(parisDate.format(new Date(date.getTime() - SWITCH_MS))) / DAY_MS;
+/** Numéro du jour de Paris, compté depuis 1970. */
+export const dayNumber = (date: Date) => Date.parse(parisDate.format(date)) / DAY_MS;
+const parisDay = (date: Date) => dayNumber(new Date(date.getTime() - SWITCH_MS));
 
 /** Instant où un jour de Paris atteint minuit et demi. */
 function switchOn(day: number): Date {

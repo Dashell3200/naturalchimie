@@ -100,7 +100,11 @@ export type Play = {
   status: "active" | "finished" | "abandoned";
   score: number | null;
   level: number | null;
-  gains: { xp: number; gold: number; items: Quantities; reputation: Record<string, number> } | null;
+  gains: { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Record<string, number> } | null;
+  /** Partie comptée pour la Coupe des écoles. */
+  isCup: boolean;
+  /** Score à battre donné par l'aurificateur, ou null. */
+  goldScore: number | null;
   /** Ce que la partie a apporté à la quête suivie. */
   questReport: PlayReport | null;
 };
@@ -117,7 +121,8 @@ export type Me = {
   xpNeeded: number | null;
   grade: number;
   gradeName: string;
-  gradeChoice: { id: string; name: string; category: string; description: string }[] | null;
+  /** Niveau à valider en choisissant une recette, ou null. */
+  gradeUp: { name: string; elements: number; more: number; recipes: { id: string; name: string; category: string; categoryName: string; description: string }[] } | null;
   /** null sans école */
   school: string | null;
   schoolClass: { id: number; name: string } | null;
@@ -125,6 +130,8 @@ export type Me = {
   /** Pourquoi on ne peut pas jouer ici, ou null. */
   playBlocked: string | null;
   beltAllowed: boolean;
+  /** La prochaine partie compte pour la Coupe des écoles. */
+  isCup: boolean;
   /** Étape de la quête suivie qui se joue ici, ou null. */
   questGoal: { title: string; goal: Goal } | null;
   quest: { name: string; ready: boolean } | null;
@@ -193,6 +200,8 @@ export type Product = {
   description: string;
   tokens: number;
   gold: number;
+  /** Ce qu'il faut donner en échange, chez le Troc Trotteur. */
+  wants: { item: string; quantity: number; stock: number } | null;
   quantity: number;
   max: number;
   owned: boolean;
@@ -210,6 +219,23 @@ export type Shop = {
   gold: number;
   products: Product[];
   buys: { item: string; lot: number; gold: number; stock: number }[];
+};
+export type News = {
+  /** Comme « 2026-12-22 ». */
+  day: string;
+  cup: {
+    place: { id: string; name: string };
+    until: string;
+    /** Pourquoi on ne participe pas, ou null. */
+    blocked: string | null;
+    mine: number | null;
+    trophies: { id: string; name: string; rule: string; perk: string; holder: string | null; schools: { school: School; name: string; points: number }[] }[];
+    top: { username: string; school: School; score: number }[];
+  };
+  troc: { id: string; name: string };
+  boards: { place: string | null; scores: { username: string; score: number }[] }[];
+  zoom: { title: string; item: string; text: string };
+  recipe: { name: string; category: string; description: string; flavor: string };
 };
 export type Profile = {
   username: string;

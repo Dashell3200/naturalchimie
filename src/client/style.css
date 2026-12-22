@@ -187,7 +187,7 @@ button.danger { border-color: #c2452c; background-image: none; background-color:
 .school-scores li { padding: 4px 0; }
 .school-scores strong { display: inline-block; min-width: 12em; }
 .chest { padding-right: 270px; min-height: 190px; display: grid; gap: 14px; align-content: start; background: url("/skin/chestAW.png") no-repeat 100% 0; }
-textarea { width: 100%; min-height: 9rem; font: inherit; padding: 8px; color: var(--cream); background: var(--plum); border: 1px solid var(--line); }
+textarea { width: 100%; font: inherit; padding: 8px; color: var(--cream); background: var(--plum); border: 1px solid var(--line); }
 .stats { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--cream); }
@@ -211,7 +211,16 @@ textarea { width: 100%; min-height: 9rem; font: inherit; padding: 8px; color: va
 .quantity { position: absolute; right: -4px; bottom: -4px; min-width: 1.5em; padding: 0 4px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--cream); background: var(--night); border-radius: 6px; }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; }
 .slot { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 5px 14px; background: var(--plum); border: 1px solid var(--line); }
-.item-details { display: grid; gap: 8px; justify-items: start; min-height: 9rem; align-content: start; }
+.score small { display: block; }
+/* Sacoche d'origine : le fond dessine lui-même des cases de 60 pixels. */
+.satchel { width: 671px; max-width: calc(100vw - 24px); margin-left: -1px; padding: 26px 0 95px; overflow: hidden; background: url("/skin/inventory_top.gif") no-repeat 0 0, url("/skin/inventory_bottom.gif") no-repeat 0 100%; }
+.satchel > div { display: grid; grid-template-columns: repeat(9, 60px); grid-auto-rows: 59.8px; min-height: 299px; padding: 8px 0 0 70px; margin-bottom: -8px; background: url("/skin/inventory_body.gif") 0 0; }
+.satchel button { position: relative; width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; background: none; }
+.satchel button:hover:enabled { filter: brightness(1.2); }
+.satchel button[aria-pressed="true"] { outline: 2px solid var(--ember); }
+.satchel .quantity { left: 1px; right: auto; bottom: 1px; min-width: 0; padding: 0; background: none; color: #dff3fb; font: 700 13px/1 Verdana, Arial, sans-serif; letter-spacing: 1px; text-shadow: 1px 0 #17303f, -1px 0 #17303f, 0 1px #17303f, 0 -1px #17303f, 1px 1px #17303f; }
+.usable { position: absolute; top: -4px; left: -1px; color: #ff8a1c; font: 700 19px/1 Verdana, Arial, sans-serif; text-shadow: 1px 0 #4b1b00, -1px 0 #4b1b00, 0 1px #4b1b00, 0 -1px #4b1b00; }
+.item-details { position: sticky; bottom: 0; z-index: 1; padding: 8px 0; background: var(--night); display: grid; gap: 8px; justify-items: start; align-content: start; }
 .cauldron { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .cauldron > div { display: grid; gap: 8px; align-content: start; }
 .pot { padding: 12px; background: #1c2b25; border: 1px solid #45705c; justify-items: start; }
@@ -227,10 +236,8 @@ textarea { width: 100%; min-height: 9rem; font: inherit; padding: 8px; color: va
 .ranks div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
 .ranks dd { margin: 0; font-weight: 700; text-align: right; color: var(--cream); }
 .ranks small { font-weight: 400; white-space: nowrap; }
-.gains, .grade-choice { display: grid; gap: 10px; justify-items: center; }
+.gains { display: grid; gap: 10px; justify-items: center; }
 .gains .item-list, .goal .needs { justify-content: center; }
-.grade-choice button { width: 100%; text-align: left; background-image: none; }
-.grade-choice span { display: block; }
 progress { accent-color: var(--ember); vertical-align: middle; }
 
 .school-gu { --school: #e6cfb8; }
@@ -269,6 +276,8 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .energy .full { background: var(--ember); }
 .actions, .rare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .rare .item-icon { width: 36px; }
+.wanted { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.wanted .item-icon { width: 28px; height: 28px; }
 .products { list-style: none; margin: 0; padding: 0; }
 .products li { display: grid; grid-template-columns: 48px 1fr 14rem; align-items: center; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .products small { display: block; }
@@ -308,7 +317,55 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .notebook .done { color: #5f6167; text-decoration: line-through; }
 .more { margin-top: 12px; }
 
-.popup { width: min(440px, calc(100vw - 32px)); padding: 18px 20px; border: 8px solid #d8cd9c; background: #24394a; color: #e8dcc0; }
+/* Passage de niveau : à gauche le texte, à droite les cinq catégories sur leur pentagramme. */
+.level-up { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 10px; align-items: start; }
+.level-up > div:first-child { display: grid; gap: 14px; }
+.level-up h1 { font-size: 1.7rem; }
+.level-up b { color: #bfe2f0; font-size: 1.3em; }
+.pentagram { position: relative; aspect-ratio: 540 / 515; }
+.pentagram svg { display: block; width: 100%; }
+.medallion { position: absolute; width: 27%; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); border: 6px solid #75628a; border-radius: 50%; background: #17131b; }
+.medallion img { display: block; width: 100%; border-radius: 50%; }
+.medallion span { position: absolute; bottom: calc(100% - 8px); left: 50%; transform: translateX(-50%) rotate(-1deg); padding: 1px 6px; background: #8d769e; color: #efe4f5; font-size: .75rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.medallion:is(:hover, [aria-pressed="true"]) { border-color: #d9b3f0; box-shadow: 0 0 18px #c58be8; }
+.medallion[aria-pressed="true"] span { background: #c58be8; color: #1d1922; }
+.medallion.elem { left: 50.5%; top: 17%; }
+.medallion.morph { left: 17%; top: 42%; }
+.medallion.stupid { left: 83.5%; top: 42%; }
+.medallion.cloth { left: 29.5%; top: 83%; }
+.medallion.object { left: 71.5%; top: 83%; }
+.level-up .error, .validate { grid-column: 1 / -1; justify-self: center; }
+button.validate { padding: 8px 74px 12px; border: 0; border-bottom: 8px solid #7d5a5a; border-radius: 40px / 28px; background: linear-gradient(#b9c4c2, #97a3a1); color: #5b4343; font-size: 1.7rem; font-weight: 700; }
+button.validate:hover:enabled { color: #2f1d1d; }
+button.validate:disabled { color: #6f6464; background: #87908f; }
+
+/* Le journal se lit sur du papier. */
+.journal { padding: 18px 20px; background: #e4d8b9; color: #3a2f24; }
+.masthead { text-align: center; border-bottom: 3px double #6d5b45; padding-bottom: 8px; }
+.journal :is(h1, h2, h3, strong, b), .journal :is(h1, h2)::first-letter { color: #2c2118; }
+.journal h1 { background: none; font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; }
+.journal h2 { font-family: Georgia, "Times New Roman", serif; border-bottom: 1px solid #a5926f; padding-bottom: 3px; }
+.journal h3 { display: flex; align-items: center; gap: 8px; }
+.journal small { color: #6d5b45; }
+.journal a { color: #8a2f0b; }
+.journal a:hover { color: #3d6a00; }
+.journal article, .journal section { display: grid; gap: 8px; align-content: start; }
+.journal .trophies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.journal .trophies section { padding: 10px; background: #d6c8a2; font-size: .9rem; }
+.journal .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.journal .columns > div { display: grid; gap: 20px; align-content: start; }
+.journal ol { margin: 0; padding: 0; list-style: none; }
+.journal li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px dotted #a5926f; overflow-wrap: anywhere; }
+.journal li b { margin-left: auto; }
+
+.popup {
+  width: min(530px, calc(100vw - 32px)); padding: 22px 28px; border: 0; color: #c9a98d; text-align: center; overflow: visible; background: none;
+}
+/* Cadre de papier découpé un peu de travers, comme dans le jeu d'origine. */
+.popup::before, .popup::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #26394a, #16243a 30%, #1d2c3d 55%, #16243a 70%, #2c4150); }
+.popup::before { inset: -12px; background: linear-gradient(170deg, #f1e7a8, #d8cd9c 60%, #f4ecbb); clip-path: polygon(0 0, 100% 2%, 99% 100%, 1% 97%); }
+.popup strong { color: #e2bd9c; }
+.popup button { width: 100%; background: #5b4a4a url("/skin/boutton_bg.gif") 0 50% / auto 100%; border-color: #8a7466; }
 .popup::backdrop { background: #000a; }
 .popup[open] { display: grid; gap: 12px; }
 .popup p { white-space: pre-line; }
@@ -395,6 +452,13 @@ progress { accent-color: var(--ember); vertical-align: middle; }
   .cauldron { grid-template-columns: 1fr; }
   .recipes > li { grid-template-columns: 1fr; justify-items: start; }
   .ways ul { grid-template-columns: 1fr; }
+  /* La sacoche garde ses cases et n'en montre que cinq par ligne. */
+  .satchel { background-position: -50px 0, -50px 100%; }
+  .satchel > div { grid-template-columns: repeat(5, 60px); padding-left: 20px; background-position: -50px 0; }
+  .level-up { grid-template-columns: minmax(0, 1fr); }
+  .medallion span { font-size: .7rem; }
+  .journal { padding: 12px; }
+  .journal .trophies, .journal .columns { grid-template-columns: minmax(0, 1fr); }
   .products li { grid-template-columns: 48px 1fr; }
   .trade { grid-column: 2; justify-content: start; text-align: left; }
   .notebook { padding-left: 20px; background-position-x: -84px; }

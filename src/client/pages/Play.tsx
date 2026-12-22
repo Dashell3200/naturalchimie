@@ -5,6 +5,7 @@ import { GameView } from "../game/GameView.tsx";
 import { GoalText } from "../game/goal.tsx";
 import { pendingActions } from "../game/sync.ts";
 import { Link } from "../router.tsx";
+import { LevelUp } from "./LevelUp.tsx";
 import { ReputationGains } from "../schools.tsx";
 
 export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
@@ -60,6 +61,8 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
     return <p role="alert" className="error loading">{error} <button className="link" onClick={() => load()}>Réessayer</button></p>;
   }
 
+  if (me.gradeUp && !result) return <LevelUp grade={me.grade + 1} up={me.gradeUp} refresh={refresh} />;
+
   const best = result && `Elt(${result.config.chain[result.level! - 1]})`;
   return (
     <section className="lobby">
@@ -77,6 +80,12 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
               <h2>Votre récolte</h2>
               <p>{result.gains.xp > 0 && `${plural(result.gains.xp, "point")} d'expérience et `}{formatNumber(result.gains.gold)} kubors</p>
               <ItemList items={result.gains.items} />
+              {result.goldScore !== null && (
+                <p>{result.gains.golden
+                  ? `Aurification réussie : ${formatNumber(result.gains.golden.gold)} kubors et ${plural(Object.values(result.gains.golden.items).reduce((a, b) => a + b, 0), "élément")} en plus, déjà comptés ici.`
+                  : `Aurification manquée : il fallait ${formatNumber(result.goldScore)} points.`}</p>
+              )}
+              {result.isCup && <p>Ce score compte pour la <Link href="/journal">Coupe des écoles</Link>.</p>}
               <ReputationGains gains={result.gains.reputation} />
             </div>
           )}
@@ -88,8 +97,9 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
         </>
       )}
       {me.questGoal && !me.playBlocked && <GoalText title={me.questGoal.title} goal={me.questGoal.goal} />}
-      {me.gradeChoice ? (
-        <GradeChoice me={me} refresh={refresh} />
+      {me.isCup && !result && !me.playBlocked && <p className="notice">Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</p>}
+      {me.gradeUp ? (
+        <button className="primary" onClick={() => setResult(null)}>Vous passez niveau {me.grade + 1} !</button>
       ) : (
         <p>
           {me.gradeName}, niveau {me.grade}
@@ -125,37 +135,6 @@ function QuestResult({ report }: { report: NonNullable<Play["questReport"]> }) {
       <h2>{report.done ? "Objectif de la quête atteint !" : "Objectif de la quête non atteint"}</h2>
       {collected && <><p>Compté pour « {report.quest} » :</p><ItemList items={report.items} /></>}
       {!report.done && !collected && <p>Cette partie n'a rien apporté à « {report.quest} ». Vous pouvez réessayer.</p>}
-    </div>
-  );
-}
-
-function GradeChoice({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const choose = async (recipe: string | null) => {
-    setBusy(true);
-    try {
-      await api("POST", "/api/grade", { recipe });
-      setError("");
-      await refresh();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
-  const choice = me.gradeChoice!;
-  return (
-    <div className="grade-choice">
-      <h2>Vous passez au niveau {me.grade + 1}</h2>
-      <p>{choice.length ? "Choisissez une recette à ajouter à votre grimoire." : "Vous possédez déjà toutes les recettes de la Guilde."}</p>
-      {choice.map((r) => (
-        <button key={r.id} disabled={busy} onClick={() => choose(r.id)}>
-          <strong>{r.name}</strong> <small>{r.category}</small>
-          <span>{r.description}</span>
-        </button>
-      ))}
-      {choice.length === 0 && <button disabled={busy} onClick={() => choose(null)}>Continuer</button>}
-      {error && <p role="alert" className="error">{error}</p>}
     </div>
   );
 }

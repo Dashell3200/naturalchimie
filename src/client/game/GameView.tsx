@@ -109,6 +109,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         <div className="panel score">
           <h2>Score</h2>
           <output aria-live="polite">{formatNumber(view.score)}</output>
+          {play.goldScore !== null && <small>{view.score >= play.goldScore ? "Aurification réussie !" : `Aurification à ${formatNumber(play.goldScore)}`}</small>}
+          {play.isCup && <small>Coupe des écoles</small>}
         </div>
         {goal && (
           <div className="panel">

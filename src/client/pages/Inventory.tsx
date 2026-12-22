@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, messageOf, useApi, type Bag, type Me, type Quantities } from "../api.ts";
-import { byOrder, isElementItem, ItemIcon, itemInfo, ItemList } from "../items.tsx";
+import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
@@ -37,10 +37,6 @@ export function InventoryPage({ me }: { me: Me }) {
   };
 
   const ids = Object.keys(bag.items).sort(byOrder);
-  const groups = [
-    { title: "Éléments", ids: ids.filter(isElementItem) },
-    { title: "Objets", ids: ids.filter((id) => !isElementItem(id)) },
-  ];
   const item = selected && bag.items[selected] ? itemInfo(selected) : null;
   return (
     <section className="page wide">
@@ -60,18 +56,19 @@ export function InventoryPage({ me }: { me: Me }) {
       {error && <p role="alert" className="error">{error}</p>}
 
       {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/">Jouez une partie</Link> pour récolter des éléments.</p>}
-      {groups.filter((g) => g.ids.length).map((g) => (
-        <div key={g.title}>
-          <h2>{g.title}</h2>
-          <div className="item-grid">
-            {g.ids.map((id) => (
+      <div className="satchel">
+        <div>
+          {ids.map((id) => {
+            const usable = USES[itemInfo(id).action ?? ""];
+            return (
               <button key={id} aria-pressed={id === selected} onClick={() => setSelected(id === selected ? null : id)}>
                 <ItemIcon id={id} /> <span className="quantity">{bag.items[id]}</span>
+                {usable && <span className="usable" title={usable}>!</span>}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      ))}
+      </div>
       {Object.keys(bag.quest).length > 0 && (
         <>
           <h2>Mis de côté pour votre quête</h2>

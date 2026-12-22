@@ -1,5 +1,6 @@
 import type { Facts } from "./conditions.ts";
 import type { Tx } from "./db.ts";
+import { wornFace } from "./face.ts";
 import { readCurrentStep } from "./questSteps.ts";
 import { rankOf } from "./ranks.ts";
 import { readReputations } from "./schools.ts";
@@ -13,9 +14,7 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
   const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", id);
   const quests = await tx.query<{ quest: string }>("SELECT quest FROM quests_done WHERE user_id = $1", id);
   const { rows: [user] } = await tx.query<{ username: string; family: number }>(
-    `SELECT username, coalesce(
-       (SELECT face[1] FROM player_effects WHERE user_id = $1 AND expires_at > now() ORDER BY expires_at DESC LIMIT 1), players.face[1]
-     ) AS family FROM users JOIN players ON user_id = id WHERE id = $1`,
+    `SELECT username, (${wornFace("players")})[1] AS family FROM users JOIN players ON user_id = id WHERE id = $1`,
     id,
   );
   return {

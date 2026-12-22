@@ -5,17 +5,17 @@ import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
 import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
+import { sendGift, type Gift } from "./gifts.ts";
 import { itemInfo, itemName } from "./items.ts";
-import { drawUnknownRecipes, knownRecipes, learnRecipe } from "./progress.ts";
-import type { Notice } from "./quests.ts";
+import { knownRecipes } from "./progress.ts";
 import { parisToday, raceAt, raceStart } from "./race.ts";
 import {
   acceptsPayment, contribute, describeKnowledge, drawObjective, EXTRA_WHEELS, gradeWon, isAccepted, isComplete, JOKER_COST_PER_MEMBER, knowledgeBlocker, knowledgeById,
   LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, wheelRewards, type Learned, type Need, type WheelReward,
 } from "./raceRules.ts";
 import { pickIndex, recipeById, recipes } from "./recipes.ts";
-import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type Reputations, type School } from "./schools.ts";
-import { addQuantities, change, goTo, readInventory, requireNoPlay, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
+import { change, goTo, readInventory, requireNoPlay, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 /** Le puits hermétique est au Donjon K. */
 const WELL = "kirvie";
@@ -69,44 +69,8 @@ const chestItemName = (item: string) => {
   return recipe ? `Recette : ${recipeById.get(recipe)!.name}` : itemName(item);
 };
 
-// --- Cadeaux aux membres ---
-
-/** Ce qu'un membre gagne sans être là. Il le reçoit lui-même plus tard : une transaction ne touche jamais au joueur d'une autre. */
-type Gift = { items?: Quantities; reputation?: Partial<Reputations>; recipe?: string; randomRecipe?: { minWeight: number; maxWeight: number } };
-async function sendGift(tx: Tx, members: Member[], cause: string, gift: Gift) {
-  for (const m of members) await tx.query("INSERT INTO class_gifts (user_id, cause, gift) VALUES ($1, $2, $3)", [m.user_id, cause, gift]);
-}
-
-/** Remet les cadeaux en attente. Comme pour les quêtes, la réponse au joueur doit contenir l'annonce. */
-export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
-  const { rows } = await tx.query<{ cause: string; gift: Gift }>(
-    "WITH taken AS (DELETE FROM class_gifts WHERE user_id = $1 RETURNING *) SELECT cause, gift FROM taken ORDER BY id",
-    [player.user_id],
-  );
-  if (rows.length === 0) return [];
-  let items: Quantities = {};
-  const reputation: Partial<Reputations> = {};
-  const rewards: string[] = [];
-  for (const { cause, gift } of rows) {
-    if (gift.items) {
-      await change(tx, player.user_id, gift.items, cause);
-      items = addQuantities(items, gift.items);
-    }
-    if (gift.reputation) {
-      await changeReputation(tx, player.user_id, gift.reputation, cause);
-      for (const [school, points] of Object.entries(gift.reputation) as [School, number][]) reputation[school] = (reputation[school] ?? 0) + points;
-    }
-    const recipe = gift.recipe ? recipeById.get(gift.recipe) : gift.randomRecipe && (await drawUnknownRecipes(tx, player, 1, gift.randomRecipe))[0];
-    if (recipe) {
-      await learnRecipe(tx, player.user_id, recipe.id);
-      rewards.push(`Recette : ${recipe.name}`);
-    }
-  }
-  const { tokens, ...others } = items;
-  if (tokens) rewards.unshift(`${tokens} pyram${tokens > 1 ? "s" : ""}`);
-  for (const [school, points] of Object.entries(reputation)) rewards.push(`${points} points de réputation : ${SCHOOLS[school as School]}`);
-  return [{ title: "Lutte des classes", text: "Votre classe vous fait gagner ceci. L'historique de la classe donne les détails.", rewards, items: others }];
-}
+/** Remet un cadeau à chacun de ces membres, à leur prochaine visite. */
+const offer = (tx: Tx, members: Member[], cause: string, gift: Gift) => sendGift(tx, members.map((m) => m.user_id), cause, gift);
 
 // --- Fin d'une lutte ---
 
@@ -206,6 +170,21 @@ export async function extraElement(tx: Tx, player: Player): Promise<number> {
   const powers = await activePowers(tx, player);
   return powers && randomInt(HUNDRED) < powerOf(powers.learned, "focus") ? 1 : 0;
 }
+const GOLDEN_COUNTS = [55, 35, 10];
+/** « Aurificateur amélioré » : battre son score donne de un à trois éléments que la classe cherche, parmi ceux débloqués pendant la partie. */
+export async function goldenElements(tx: Tx, player: Player, unlocked: number[]): Promise<Quantities> {
+  const powers = await activePowers(tx, player);
+  if (!powers || !powerOf(powers.learned, "score")) return {};
+  const wanted = powers.row.needs.map((n) => ({ ...n })).filter((n) => unlocked.some((id) => n.item === `Elt(${id})`) && n.quantity > n.given);
+  const total = wanted.reduce((sum, n) => sum + n.quantity - n.given, 0);
+  const items: Quantities = {};
+  for (let left = total > 3 ? pickIndex(GOLDEN_COUNTS) + 1 : Math.min(1, total); left > 0; left--) {
+    const need = wanted[pickIndex(wanted.map((n) => n.quantity - n.given))];
+    need.given++;
+    items[need.item] = (items[need.item] ?? 0) + 1;
+  }
+  return items;
+}
 /** « Grumeaux alchimiques » : rend parfois un des éléments les plus rares d'une recette. */
 export async function savedElement(tx: Tx, player: Player, ingredients: Quantities): Promise<string | null> {
   const powers = await activePowers(tx, player);
@@ -258,9 +237,9 @@ async function finishObjective(tx: Tx, player: Player, { schoolClass, members, r
   row.objective_since = now;
 
   const vigour = powerOf(learned, "pa");
-  if (vigour) await sendGift(tx, members, "class:pa", { items: { Pa: vigour } });
+  if (vigour) await offer(tx, members, "class:pa", { items: { Pa: vigour } });
   const pride = powerOf(learned, "pride");
-  if (pride) await sendGift(tx, members, "class:pride", { reputation: { [schoolClass.school]: pride } });
+  if (pride) await offer(tx, members, "class:pride", { reputation: { [schoolClass.school]: pride } });
   const { needs, procs } = drawObjective({ level: row.level + 1, members: members.length, school: schoolClass.school, learned }, randomInt);
   row.needs = needs;
   await log(tx, schoolClass.id, player, "completed", { details: { level: row.level, prize, powers: [...(vigour ? ["pa"] : []), ...(pride ? ["pride"] : []), ...procs] } });
@@ -377,14 +356,14 @@ async function giveReward(tx: Tx, schoolClass: SchoolClass, members: Member[], r
   const cause = `class:reward:${id}`;
   const amount = reward.perMember ? members.length : reward.amount;
   switch (reward.type) {
-    case "token": return sendGift(tx, rewarded, cause, { items: { tokens: amount } });
+    case "token": return offer(tx, rewarded, cause, { items: { tokens: amount } });
     case "reput": {
       const schools = TRUE_SCHOOLS.filter((s) => (s === schoolClass.school) === reward.own);
-      return sendGift(tx, rewarded, cause, { reputation: Object.fromEntries(schools.map((s) => [s, amount])) });
+      return offer(tx, rewarded, cause, { reputation: Object.fromEntries(schools.map((s) => [s, amount])) });
     }
-    case "randomrecipe": return sendGift(tx, rewarded, cause, { randomRecipe: { minWeight: reward.minWeight, maxWeight: reward.maxWeight } });
+    case "randomrecipe": return offer(tx, rewarded, cause, { randomRecipe: { minWeight: reward.minWeight, maxWeight: reward.maxWeight } });
     case "item":
-      if (reward.all) return sendGift(tx, rewarded, cause, { items: { [reward.item]: amount } });
+      if (reward.all) return offer(tx, rewarded, cause, { items: { [reward.item]: amount } });
       return addItem(tx, schoolClass.id, reward.item, amount);
     case "secretrecipe": case "otherrecipe":
       for (let i = 0; i < amount; i++) {
@@ -620,11 +599,11 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       if (Object.values(DOUBLERS).includes(item)) throw new HttpError(409, "Cet objet se partage, il ne se distribue pas.");
       const recipe = recipeIn(item);
       if (recipe) {
-        const { rowCount } = await tx.query("SELECT 1 FROM class_gifts WHERE user_id = $1 AND gift->>'recipe' = $2", [member.user_id, recipe]);
+        const { rowCount } = await tx.query("SELECT 1 FROM gifts WHERE user_id = $1 AND gift->>'recipe' = $2", [member.user_id, recipe]);
         if (rowCount || (await knownRecipes(tx, member.user_id)).has(recipe)) throw new HttpError(409, "Ce joueur connaît déjà cette recette.");
       }
       await takeItem(tx, schoolClass.id, item);
-      await sendGift(tx, [member], "class:award", recipe ? { recipe } : { items: { [item]: 1 } });
+      await offer(tx, [member], "class:award", recipe ? { recipe } : { items: { [item]: 1 } });
       await log(tx, schoolClass.id, player, "awarded", { target: member.user_id, details: { item: chestItemName(item) } });
     });
     return reply.code(204).send();

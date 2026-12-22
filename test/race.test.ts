@@ -61,7 +61,7 @@ describe("règles de la lutte", () => {
     expect(blocker("gugive", knowing({ jk: 1 }), 4)).toBeNull();
     // Un seul des savoirs précédents suffit, celui de l'école.
     expect(blocker("spy", knowing({ catz: 3 }), 8)).toBeNull();
-    expect(blocker("score", knowing({ bonus: 1 }), 30)).toContain("aurificateur");
+    expect(blocker("score", knowing({ bonus: 1 }), 30)).toBeNull();
     for (let i = 1; i < 30; i++) expect(knowledgeById.get(spyOn("ap", seeded(i)))!.school).not.toBe("ap");
   });
 
@@ -303,7 +303,7 @@ describe("lutte des classes", () => {
     expect(await post(boss, "race/award", { item: recipe.item, username: "Carlo" })).toContain("connaît déjà");
     expect((await me(calls[2])).notices[0].rewards).toContain(recipe.name);
     expect((await logOf(boss))[0]).toMatchObject({ kind: "awarded", target: "Carlo", details: { item: recipe.name } });
-    expect((await db.query("SELECT count(*)::int AS n FROM class_gifts g JOIN class_members USING (user_id) WHERE class_id = $1", [id])).rows[0].n).toBeGreaterThan(0);
+    expect((await db.query("SELECT count(*)::int AS n FROM gifts g JOIN class_members USING (user_id) WHERE class_id = $1", [id])).rows[0].n).toBeGreaterThan(0);
     await expectBalancedLedger();
   });
 

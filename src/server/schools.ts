@@ -61,11 +61,13 @@ export async function readReputations(tx: Pick<Tx, "query">, userId: number): Pr
 export async function changeReputation(tx: Tx, userId: number, deltas: Partial<Reputations>, cause: string): Promise<void> {
   for (const [school, delta] of Object.entries(deltas)) {
     if (!delta) continue;
-    await tx.query(
+    const { rows: [{ points }] } = await tx.query<{ points: number }>(
       `INSERT INTO reputations (user_id, school, points) VALUES ($1, $2, $3)
-       ON CONFLICT (user_id, school) DO UPDATE SET points = reputations.points + excluded.points`,
+       ON CONFLICT (user_id, school) DO UPDATE SET points = reputations.points + excluded.points RETURNING points`,
       [userId, school, delta],
     );
+    const rank = reputationRank(points);
+    if (rank > reputationRank(points - delta)) await tx.query("INSERT INTO gifts (user_id, cause, gift) VALUES ($1, $2, $3)", [userId, `reputation:${school}`, { rank }]);
     await tx.query("INSERT INTO ledger (user_id, item, delta, cause) VALUES ($1, $2, $3, $4)", [userId, `reputation:${school}`, delta, cause]);
   }
 }
