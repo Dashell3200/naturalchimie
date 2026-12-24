@@ -4,6 +4,7 @@ import { brew } from "../src/server/alchemy.ts";
 import { transaction } from "../src/server/db.ts";
 import { openPlaces, places } from "../src/server/places.ts";
 import { matchRecipe, recipes, type Recipe } from "../src/server/recipes.ts";
+import { prepareGrade } from "../src/server/progress.ts";
 import { changeReputation } from "../src/server/schools.ts";
 import { openSurprise } from "../src/server/surprises.ts";
 import { change, lockPlayer, type Quantities } from "../src/server/wallet.ts";
@@ -203,12 +204,32 @@ describe("gains", () => {
     const before = (await call("GET", "/api/me")).body;
     expect(before.gradeUp).toMatchObject({ name: "Aspirant", elements: 7, more: 1 });
     expect(before.gradeUp.recipes.map((r: any) => r.category)).toEqual(["elem", "morph", "stupid", "cloth", "object"]);
-    expect((await call("POST", "/api/grade", { recipe: "ctoken" })).status).toBe(422);
+    expect((await call("POST", "/api/grade", { recipe: "feuila" })).status).toBe(422);
     const recipe = before.gradeUp.recipes[1].id;
     const answers = await Promise.all([1, 2].map(() => call("POST", "/api/grade", { recipe })));
     expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
     expect((await call("GET", "/api/me")).body).toMatchObject({ grade: 1, gradeName: "Aspirant", xp: before.xp - 80, gradeUp: null });
     expect((await call("GET", "/api/grimoire")).body.recipes.map((r: Recipe) => r.id).sort()).toEqual(["feuila", recipe].sort());
+    await expectBalancedLedger();
+  });
+
+  it("monte jusqu'à Alchimage, avec une recette d'école aux niveaux 17 et 19", async () => {
+    const call = await player();
+    await put({ school: "sk", grade: 15 });
+    await give({ xp: 6400 + 8150 + 9900 + 11650 });
+    const steps = [];
+    for (let grade = 16; grade <= 19; grade++) {
+      await transaction(db, (tx) => prepareGrade(tx, 1));
+      const { gradeUp } = (await call("GET", "/api/me")).body;
+      steps.push([gradeUp.name, gradeUp.elements, gradeUp.schoolRecipe !== null]);
+      const before = (await call("GET", "/api/grimoire")).body.recipes.map((r: Recipe) => r.name);
+      expect((await call("POST", "/api/grade", { recipe: gradeUp.recipes[0].id })).status).toBe(200);
+      const names = (await call("GET", "/api/grimoire")).body.recipes.map((r: Recipe) => r.name);
+      expect(names).toHaveLength(before.length + (gradeUp.schoolRecipe ? 2 : 1));
+      if (gradeUp.schoolRecipe) expect(names).toContain(gradeUp.schoolRecipe);
+    }
+    expect(steps).toEqual([["Professeur 2e cycle", 23, false], ["Professeur 3e cycle", 24, true], ["Professeur supérieur", 25, false], ["Alchimage", 28, true]]);
+    expect((await call("GET", "/api/me")).body).toMatchObject({ grade: 19, xp: 0, xpNeeded: null, gradeUp: null });
     await expectBalancedLedger();
   });
 });
@@ -280,7 +301,7 @@ describe("chaudron", () => {
     expect(body).toMatchObject({ success: true, recipe: "Chlorophyzzz", confiscated: false, result: { items: { "Elt(4)": 1 } } });
     expect((await call("GET", "/api/inventory")).body.items).toEqual({ "Elt(4)": 1 });
     const { body: grimoire } = await call("GET", "/api/grimoire");
-    expect(grimoire).toMatchObject({ total: 269, recipes: [{ id: "feuila", category: "Élémentaire", uses: 1 }] });
+    expect(grimoire).toMatchObject({ total: 272, recipes: [{ id: "feuila", category: "Élémentaire", uses: 1 }] });
     expect(grimoire.ranks[0]).toMatchObject({ category: "Élémentaire", points: 1, level: 0 });
     await expectBalancedLedger();
   });
@@ -363,7 +384,7 @@ describe("chaudron", () => {
     return items;
   }
 
-  it("connaît les 269 recettes", () => expect(recipes).toHaveLength(269));
+  it("connaît les 272 recettes", () => expect(recipes).toHaveLength(272));
 
   it("aucun mélange ne correspond à deux recettes", () => {
     for (const recipe of recipes) {

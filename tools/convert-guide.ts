@@ -26,6 +26,7 @@ const DROPPED_SECTIONS = new Set(["support"]);
 /** Phrases d'origine qui ne décrivent plus ce remake, et ce qui les remplace. */
 const FIXES: [string, string][] = [
   ["les touches nécessaires sont indiquées en jeu. Ouf !", "les touches nécessaires sont indiquées en jeu. Ouf !\n\nSur téléphone, des boutons remplacent les touches."],
+  ["Un alchimiste peut être de niveau 15 au maximum.", "Un alchimiste peut être de niveau 19 au maximum."],
   ["cliquez sur le bouton **Se déplacer**.", "cliquez sur **Monde**."],
   ["représentée par le **globe bleu** sous votre personnage. Remplissez le globe", "représentée par la barre sous votre nom. Remplissez-la"],
   ["Passez votre souris dessus pour voir ce que vous devez faire.", "Cliquez dessus pour voir ce que vous devez faire."],

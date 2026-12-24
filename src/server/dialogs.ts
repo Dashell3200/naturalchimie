@@ -11,7 +11,7 @@ import { HttpError } from "./errors.ts";
 import { CTHULHU, readFacts } from "./facts.ts";
 import { keeperOnDuty } from "./keeper.ts";
 import { acceptTonic, followToAltus } from "./owl.ts";
-import { placeName } from "./places.ts";
+import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest, type Notice } from "./quests.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
@@ -29,6 +29,8 @@ const CONTINUE = "continue";
 const LEAVE = "end";
 /** Pages où un dialogue peut mener. */
 const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored", "messages"];
+/** Ceux qui reçoivent à l'entrée d'un lieu fermé. */
+const GUIDES = new Set(places.flatMap((p) => p.closed.flatMap((c) => c.dialog ?? [])));
 /** Personnages qui changent de lieu avec le calendrier. */
 const TRAVELLERS: Record<string, () => string> = { schoolCup: cupPlace, qpumpkintroc: trocPlace };
 
@@ -56,6 +58,8 @@ export type DialogView = {
   person: string;
   text: string;
   narration: boolean;
+  /** Lieu à montrer, quand la scène se passe ailleurs que là où est le joueur. */
+  scene: string | null;
   /** Dessin de celui qui parle. */
   face: string | null;
   choices: Choice[];
@@ -124,6 +128,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     person: dialog.person ?? dialog.name,
     text: phase?.text.replaceAll("::user::", facts.username) ?? "",
     narration: phase?.narration ?? false,
+    scene: GUIDES.has(dialog.id) ? dialog.place : null,
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
     go: phase?.go === "photo" ? "album" : phase?.go && PAGES.includes(phase.go) ? phase.go : null,
@@ -163,7 +168,11 @@ export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
   app.post<{ Body: { dialog: string } }>("/api/talk", body("dialog"), (request) =>
     asPlayer(request, async (tx, player) => {
       const { active } = await settleQuest(tx, player);
-      const available = availableDialogs(player, await readFacts(tx, player), active);
+      const facts = await readFacts(tx, player);
+      const available = availableDialogs(player, facts, active);
+      // On parle à ceux-là en cliquant sur leur lieu, sur la carte.
+      const guide = GUIDES.has(request.body.dialog) && dialogById.get(request.body.dialog);
+      if (guide && guideAt(findPlace(guide.place!), facts) === guide.id) available.push({ dialog: guide, forQuest: false });
       // Katarina n'est pas dans la liste du lieu : on lui parle depuis la page de sa roue.
       if (player.place_id === WHEEL_PLACE) available.push({ dialog: dialogById.get("wheel")!, forQuest: false });
       const found = available.find(({ dialog }) => dialog.id === request.body.dialog);
@@ -186,6 +195,11 @@ export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
       if (!choicesOf(dialog, row.phase, await readFacts(tx, player)).some((c) => c.id === choice)) throw new HttpError(409, "Cette réponse n'est pas possible.");
       const link = dialog.links[choice];
       const go = choice === CONTINUE ? dialog.phases[row.phase].go! : link?.go;
+      // La visite finie, l'organisateur des portes ouvertes n'attend que ceux qui sont venus de la Grande Place.
+      if (GUIDES.has(dialog.id) && go?.startsWith("dialog:") && player.place_id !== OPEN_DAYS_PLACE) {
+        await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
+        return answer(tx, player, null);
+      }
       if (go?.startsWith("dialog:")) return answer(tx, player, await enter(tx, player, dialogById.get(go.slice(7))!, "begin", active));
       if (go === "recall") {
         await followToAltus(tx, player);

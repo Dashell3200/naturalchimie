@@ -6,9 +6,8 @@ import { completeQuest } from "./quests.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, isSchool, readReputations } from "./schools.ts";
 import { change, goTo, maxEnergy, requireNoPlay, type AsPlayer } from "./wallet.ts";
-import { xpNeeded } from "./progress.ts";
+import { MAX_GRADE } from "./progress.ts";
 
-const MAX_GRADE = 15;
 const MAX_REPUTATION = 20_000;
 
 export function registerAdmin(app: FastifyInstance, asPlayer: AsPlayer) {
@@ -88,6 +87,3 @@ export function registerAdmin(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 }
-
-// Le dernier niveau est celui qui ne demande plus d'expérience.
-if (xpNeeded(MAX_GRADE) !== null || xpNeeded(MAX_GRADE - 1) === null) throw new Error("MAX_GRADE ne correspond pas aux niveaux du jeu.");

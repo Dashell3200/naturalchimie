@@ -16,7 +16,7 @@ import { claimGifts } from "./gifts.ts";
 import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
-import { drawGains, elementsWon, gradeName, prepareGrade, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
+import { drawGains, elementsWon, gradeName, prepareGrade, schoolGift, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
 import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
@@ -138,13 +138,14 @@ export function registerPlays(
 
   app.get("/api/me", async (request) => {
     const userId = await requireUser(request);
-    const { player, active, notices, playBlocked, haunted, energyMax, schoolClass } = await transaction(db, async (tx) => {
+    const { player, active, notices, playBlocked, haunted, energyMax, schoolClass, schoolRecipe } = await transaction(db, async (tx) => {
       const before = await lockPlayer(tx, userId, config.dailyTokens);
       const gifts = await claimGifts(tx, before);
       const settled = await settleQuest(tx, before);
       const player = await reread(tx, before);
       const facts = await readFacts(tx, player);
-      return { player, ...settled, notices: [...gifts, ...settled.notices], energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), facts), haunted: facts.belongings.has(CTHULHU) };
+      const schoolRecipe = (player.grade_choice && (await schoolGift(tx, player, player.grade + 1))?.name) ?? null;
+      return { player, schoolRecipe, ...settled, notices: [...gifts, ...settled.notices], energyMax: await maxEnergy(tx, userId), schoolClass: await classOf(tx, userId), playBlocked: closedReason(findPlace(player.place_id), facts), haunted: facts.belongings.has(CTHULHU) };
     });
     const next = nextPlay(player, active);
     const choice = player.grade_choice?.map((id) => recipeById.get(id)!);
@@ -172,6 +173,7 @@ export function registerPlays(
             elements: elementsWon(player.grade + 1),
             more: elementsWon(player.grade + 1) - elementsWon(player.grade),
             recipes: choice.map(({ id, name, category, description }) => ({ id, name, category, categoryName: categoryName(category), description })),
+            schoolRecipe,
           }
         : null,
       school: player.school === "gu" ? null : SCHOOLS[player.school],

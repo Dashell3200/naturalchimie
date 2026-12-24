@@ -71,7 +71,7 @@ const places = load("map.xml").map.place.map((p: Node) => {
     event: int(p.randevent ?? "0"),
     condition: text(p.pre) || null,
     // Raisons affichées quand le lieu est fermé, dans l'ordre où il faut les essayer.
-    closed: (p.noway ?? []).map((n: Node) => ({ condition: n.cond ?? null, text: plain(n) || null })),
+    closed: (p.noway ?? []).map((n: Node) => ({ condition: n.cond ?? null, text: plain(n) || null, dialog: n.did ?? null })),
     cauldron: p.cauldron?.forced === "1",
     rest: (p.extraaction ?? []).filter((a: Node) => a.aid === "rest").map((a: Node) => a.cond)[0] ?? null,
     game: {
@@ -120,7 +120,10 @@ const objects = load("artefacts.xml").objects.o.flatMap((o: Node) => {
 const objectIds = new Set<string>(objects.map((o: Node) => o.id));
 check(objectIds.size === objects.length, "objet en double");
 
-const recipes = load("recipes.xml").recipes.recipe.map((r: Node) => ({
+/** Trois recettes de visage que Motion Twin avait mises en commentaire, remises en jeu dans ce remake. */
+const UNRELEASED = ["bnose", "amouth", "bmouth"];
+const recipesXml = readFileSync(join(source, "recipes.xml"), "utf8").replace(/<!--((?:(?!-->)[\s\S])*<recipe (?:(?!-->)[\s\S])*)-->/g, "$1");
+const recipes = parser.parse(recipesXml).recipes.recipe.map((r: Node) => ({
   id: r.id,
   name: r.name,
   school: r.school ?? "gu",
@@ -135,9 +138,11 @@ const recipes = load("recipes.xml").recipes.recipe.map((r: Node) => ({
     return { item: need.slice(0, i), quantity: int(need.slice(i + 1)) };
   }),
   result: text(r.result),
-  sources: (r.disp ?? []).map((d: Node) => ({ way: d.way, weight: int(d.weight ?? "0"), condition: d.cond ?? null })),
+  // « Extra Vexillum » devait se vendre au marché noir, jamais ouvert : on la trouve ici au hasard, avec le même poids.
+  sources: (r.id === "ctoken" ? [{ way: "random", weight: "5" }] : r.disp ?? []).map((d: Node) => ({ way: d.way, weight: int(d.weight ?? "0"), condition: d.cond ?? null })),
 }));
 check(new Set(recipes.map((r: Node) => r.id)).size === recipes.length, "recette en double");
+check(UNRELEASED.every((id) => recipes.some((r: Node) => r.id === id)), "recette mise de côté introuvable");
 for (const r of recipes) {
   check(r.needs.length && r.result, `recette incomplète : ${r.id}`);
   for (const n of r.needs) {

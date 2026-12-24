@@ -9,7 +9,7 @@ import { changeFace } from "./face.ts";
 import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
 import { keeperFace, keeperOnDuty, remarkOn } from "./keeper.ts";
 import { findPlace } from "./places.ts";
-import { learnRecipe, prepareGrade, xpNeeded } from "./progress.ts";
+import { learnRecipe, prepareGrade, schoolGift, xpNeeded } from "./progress.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
@@ -317,7 +317,9 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
         if (options.length ? !recipe || !options.includes(recipe) : recipe) throw new HttpError(422, "Choisissez une des recettes proposées.");
         await tx.query("UPDATE players SET grade = grade + 1, grade_choice = NULL WHERE user_id = $1", [player.user_id]);
         await change(tx, player.user_id, { xp: -xpNeeded(player.grade)! }, `grade:${player.grade + 1}`);
-        if (recipe) await learnRecipe(tx, player.user_id, recipe);
+        // Avant la recette choisie, pour offrir celle que la page a annoncée.
+        const gift = await schoolGift(tx, player, player.grade + 1);
+        for (const id of new Set([gift?.id, recipe])) if (id) await learnRecipe(tx, player.user_id, id);
         await prepareGrade(tx, player.user_id);
         return { grade: player.grade + 1 };
       }),

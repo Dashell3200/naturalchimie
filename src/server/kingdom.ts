@@ -6,6 +6,7 @@ import { openChristmasBall, openGift } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
 import { cupPlace } from "./cup.ts";
 import type { Tx } from "./db.ts";
+import { dialogById } from "./dialogData.ts";
 import { availableDialogs, describeDialog } from "./dialogs.ts";
 import { enrolments, joinSchool, leaveSchool, leavingOffer } from "./enrolment.ts";
 import { HttpError } from "./errors.ts";
@@ -14,7 +15,7 @@ import { itemInfo, itemName, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
 import { noticeTired } from "./owl.ts";
-import { closedReason, findPlace, openPlaces, type Place } from "./places.ts";
+import { closedReason, findPlace, guideAt, openPlaces, type Place } from "./places.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
@@ -34,6 +35,8 @@ export type Way = {
   /** Points de déplacement depuis le lieu actuel, étapes comprises. */
   cost: number;
   blocked: string | null;
+  /** Dialogue de celui qui reçoit les visiteurs d'un lieu fermé. On y va sans fatigue, le temps de la conversation. */
+  visit: string | null;
   /** Étape précédente du trajet : le lieu actuel pour un voisin. */
   from: string;
   /** Chemin dessiné depuis l'étape précédente. */
@@ -51,9 +54,10 @@ function findWays(start: Place, facts: Facts): Way[] {
       const target = findPlace(move.to);
       const known = ways.get(move.to);
       if (known && !known.blocked && known.cost <= cost + move.cost) continue;
-      const blocked = closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : "Ce chemin est fermé.");
+      const visit = guideAt(target, facts);
+      const blocked = visit ? dialogById.get(visit)!.name || "Quelqu'un vous attend à l'entrée." : closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : "Ce chemin est fermé.");
       if (known && blocked) continue;
-      ways.set(move.to, { id: move.to, name: target.name, cost: cost + move.cost, blocked, from, road: move.road });
+      ways.set(move.to, { id: move.to, name: target.name, cost: cost + move.cost, blocked, visit, from, road: move.road });
     }
     here = [...ways.values()].filter((w) => !w.blocked && !done.has(w.id)).sort((a, b) => a.cost - b.cost)[0];
   }

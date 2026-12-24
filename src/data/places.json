@@ -14,7 +14,8 @@
   "closed": [
    {
     "condition": "!quest(bours)+!curquest(bours)",
-    "text": "Je devrais peut-être discuter avec Altus avant de partir je sais pas où..."
+    "text": "Je devrais peut-être discuter avec Altus avant de partir je sais pas où...",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -113,7 +114,8 @@
   "closed": [
    {
     "condition": "!quest(bours)",
-    "text": "Hum. Altus a dit que l'ENFA était \"au fond des jardins\"... ça a pas l'air d'être par là."
+    "text": "Hum. Altus a dit que l'ENFA était \"au fond des jardins\"... ça a pas l'air d'être par là.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -635,7 +637,8 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Oulala mais je suis où là ? Je vais plutôt faire demi-tour pour l'instant."
+    "text": "Oulala mais je suis où là ? Je vais plutôt faire demi-tour pour l'instant.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -735,7 +738,8 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant."
+    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -992,7 +996,8 @@
   "closed": [
    {
     "condition": "!reput(ap,-1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1148,7 +1153,8 @@
   "closed": [
    {
     "condition": "!reput(ap,-1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1300,19 +1306,23 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null
+    "text": null,
+    "dialog": "poap"
    },
    {
     "condition": "!curquest(schoo)+sch(gu)+!reput(ap,0)",
-    "text": "Deux gardes vous barrent le passage. Votre réputation auprès d'Audepint n'a pas l'air au beau fixe. Réputation « Neutre » requise."
+    "text": "Deux gardes vous barrent le passage. Votre réputation auprès d'Audepint n'a pas l'air au beau fixe. Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!curquest(schoo)+sch(ap)+!reput(ap,0)",
-    "text": "Il va falloir améliorer ta réputation si tu veux rentrer au manoir ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise."
+    "text": "Il va falloir améliorer ta réputation si tu veux rentrer au manoir ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(gu)+!sch(ap)+!reput(ap,1)",
-    "text": "Ouste. Ta mauvaise réputation est parvenue jusqu'aux oreilles de la famille Audepint, tu n'as rien à faire ici ! Réputation « Bien disposé » requise."
+    "text": "Ouste. Ta mauvaise réputation est parvenue jusqu'aux oreilles de la famille Audepint, tu n'as rien à faire ici ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1447,11 +1457,13 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,3)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,4)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Chouchou » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1535,11 +1547,13 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,0)",
-    "text": "Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise pour accéder aux dortoirs."
+    "text": "Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise pour accéder aux dortoirs.",
+    "dialog": null
    },
    {
     "condition": "!sch(ap)",
-    "text": "Tu n'as rien à faire dans ces dortoirs ! Hors d'ici immédiatement !"
+    "text": "Tu n'as rien à faire dans ces dortoirs ! Hors d'ici immédiatement !",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1593,7 +1607,8 @@
   "closed": [
    {
     "condition": null,
-    "text": "Ces appartements privés sont réservés au Chancelier de l'école. Il paraît qu'il y a tout le confort moderne à l'intérieur, même un chaudron pour soi."
+    "text": "Ces appartements privés sont réservés au Chancelier de l'école. Il paraît qu'il y a tout le confort moderne à l'intérieur, même un chaudron pour soi.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1640,11 +1655,13 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,2)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1708,7 +1725,8 @@
   "closed": [
    {
     "condition": "!reput(ap,1)",
-    "text": "Hors d'ici, la famille Audepint n'aime pas voir des freluquets dans ton genre sous ses fenêtres ! Une réputation « Bien disposé » envers Audepint est requise pour venir ici."
+    "text": "Hors d'ici, la famille Audepint n'aime pas voir des freluquets dans ton genre sous ses fenêtres ! Une réputation « Bien disposé » envers Audepint est requise pour venir ici.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -1872,11 +1890,13 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,2)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,3)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -2243,7 +2263,8 @@
   "closed": [
    {
     "condition": "!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -2395,7 +2416,8 @@
   "closed": [
    {
     "condition": "!reput(jz,-1)+!hascollection(cpoum)",
-    "text": null
+    "text": null,
+    "dialog": "nowaymonster"
    }
   ],
   "cauldron": false,
@@ -2551,11 +2573,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,0)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Neutre » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation Bien disposé requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation Bien disposé requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -2859,19 +2883,23 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null
+    "text": null,
+    "dialog": "pojz"
    },
    {
     "condition": "curquest(borne,1)",
-    "text": null
+    "text": null,
+    "dialog": "borneb"
    },
    {
     "condition": "!curquest(schoo)+sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -2991,11 +3019,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3139,11 +3169,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3235,11 +3267,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,0)",
-    "text": "Le dortoir est réservé aux étudiants qui bossent un minimum. Réputation « Neutre » envers Jeezara requise."
+    "text": "Le dortoir est réservé aux étudiants qui bossent un minimum. Réputation « Neutre » envers Jeezara requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)",
-    "text": "Tu n'as rien à faire dans ce dortoir ! Hors d'ici immédiatement !"
+    "text": "Tu n'as rien à faire dans ce dortoir ! Hors d'ici immédiatement !",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3335,7 +3369,8 @@
   "closed": [
    {
     "condition": null,
-    "text": "Intrus détecté ! ALERTE ! ALERTE !"
+    "text": "Intrus détecté ! ALERTE ! ALERTE !",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3411,11 +3446,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3506,7 +3543,8 @@
   "closed": [
    {
     "condition": null,
-    "text": "Tu n'es jamais venu ici. Cette porte n'existe pas. Regarde bien la lumière... Tes paupières sont lourdes..."
+    "text": "Tu n'es jamais venu ici. Cette porte n'existe pas. Regarde bien la lumière... Tes paupières sont lourdes...",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3553,11 +3591,13 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,4)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Chouchou » requise."
+    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3673,7 +3713,8 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant."
+    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -3837,7 +3878,8 @@
   "closed": [
    {
     "condition": "!reput(gm,-1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Condescendant » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4009,19 +4051,23 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null
+    "text": null,
+    "dialog": "pogm"
    },
    {
     "condition": "!curquest(schoo)+sch(gu)+!reput(gm,0)",
-    "text": "Ta réputation envers Gemini n'a pas l'air au beau fixe. Réputation « Neutre » requise."
+    "text": "Ta réputation envers Gemini n'a pas l'air au beau fixe. Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!curquest(schoo)+sch(gm)+!reput(gm,0)",
-    "text": "Il va falloir améliorer ta réputation si tu veux entrer dans l'école ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise."
+    "text": "Il va falloir améliorer ta réputation si tu veux entrer dans l'école ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(gm)+!sch(gm)+!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4092,11 +4138,13 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,0)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Neutre » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(gm)",
-    "text": "Le dortoir est réservé aux élèves Gemini !"
+    "text": "Le dortoir est réservé aux élèves Gemini !",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4143,11 +4191,13 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,2)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,3)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4255,7 +4305,8 @@
   "closed": [
    {
     "condition": "!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4415,11 +4466,13 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,2)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4495,11 +4548,13 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,3)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,4)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Chouchou » requise."
+    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4583,7 +4638,8 @@
   "closed": [
    {
     "condition": null,
-    "text": "Il semblait y avoir un chemin par là, mais après quelques mètres la forêt devient impénétrable. Mieux vaut faire demi tour."
+    "text": "Il semblait y avoir un chemin par là, mais après quelques mètres la forêt devient impénétrable. Mieux vaut faire demi tour.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4630,7 +4686,8 @@
   "closed": [
    {
     "condition": null,
-    "text": "Le chemin s'arrête brutalement au bord de la falaise... bizarre."
+    "text": "Le chemin s'arrête brutalement au bord de la falaise... bizarre.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4714,7 +4771,8 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Il fait chaud ici, j'ai dû m'égarer... Demi-tour !"
+    "text": "Il fait chaud ici, j'ai dû m'égarer... Demi-tour !",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4837,7 +4895,8 @@
   "closed": [
    {
     "condition": "sch(sk)+grade(sk,8)+!curquest(ska)",
-    "text": "Vous êtes un trop grand alchimiste pour dormir ici, voyons ! Votre place est dans les chambres Shari, à l'ouest."
+    "text": "Vous êtes un trop grand alchimiste pour dormir ici, voyons ! Votre place est dans les chambres Shari, à l'ouest.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -4884,7 +4943,8 @@
   "closed": [
    {
     "condition": "!reput(sk,-1)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Condescendant » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -5012,11 +5072,13 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null
+    "text": null,
+    "dialog": "posk"
    },
    {
     "condition": "!curquest(schoo)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -5245,11 +5307,13 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,0)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Neutre » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Neutre » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,1)",
-    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -5394,11 +5458,13 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,2)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,3)",
-    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -5502,11 +5568,13 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,1)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,2)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,
@@ -5798,11 +5866,13 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,3)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « A bras ouverts » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,4)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Chouchou » requise."
+    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "dialog": null
    }
   ],
   "cauldron": false,

@@ -76,7 +76,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
   const cover = talk.start ? (
     <Conversation start={talk.start} place={place.id} username={me.username} onChange={async () => { await Promise.all([reload(), refresh()]); }} onClose={talk.close} />
   ) : moving ? (
-    <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
+    <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onVisit={(dialog) => { setMoving(false); void talk.open(dialog); }} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
   ) : null;
   /** La page autour de l'image du lieu, avec le grimoire tout en bas dans la salle des chaudrons. */
   const layout = (stage: ReactNode, book: ReactNode) => (

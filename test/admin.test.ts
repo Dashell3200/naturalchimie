@@ -24,7 +24,7 @@ describe("mode admin", () => {
     const call = await player();
     await call("POST", "/api/admin", { on: true });
     expect((await call("POST", "/api/admin/quest")).status).toBe(409);
-    expect((await call("POST", "/api/admin/grade", { grade: 16 })).status).toBe(400);
+    expect((await call("POST", "/api/admin/grade", { grade: 20 })).status).toBe(400);
     expect((await call("POST", "/api/admin/grade", { grade: 12 })).status).toBe(204);
     expect((await call("POST", "/api/admin/place", { place: "gmsch" })).status).toBe(204);
     expect((await call("POST", "/api/admin/reputation", { school: "jz", points: -100 })).status).toBe(204);

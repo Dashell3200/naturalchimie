@@ -28,6 +28,7 @@ export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable
         <p>Vous gagnez maintenant <b>{up.elements} (+{up.more})</b> éléments à chaque partie.</p>
         <h1>Récompense</h1>
         <p>{up.recipes.length ? <>Choisissez <strong>une nouvelle recette</strong> dans la catégorie de votre choix, puis validez.</> : "Vous possédez déjà toutes les recettes de la Guilde."}</p>
+        {up.schoolRecipe && <p>Votre école vous offre aussi une de ses recettes : <strong>{up.schoolRecipe}</strong>.</p>}
         <p aria-live="polite">{recipe && <><strong>{recipe.name}</strong><br />{recipe.description}</>}</p>
       </div>
       <div className="pentagram">

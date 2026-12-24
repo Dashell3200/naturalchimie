@@ -256,6 +256,47 @@ describe("quêtes", () => {
       quest, { done: [], bag: {}, counts: {}, scores: {}, heard: {}, ...progress },
     ]);
 
+  it("fait visiter les quatre écoles depuis la carte pendant les portes ouvertes", async () => {
+    const call = unlimited(await newPlayer());
+    await kingdom(call);
+    await db.query("DELETE FROM player_quests");
+    await db.query("INSERT INTO quests_done (user_id, quest, last_day) SELECT 1, unnest(ARRAY['first', 'bours', 'grim', 'siflex']), current_date");
+    await put({ place_id: "apfbg" });
+    const seen = async () => (await kingdom(call)).ways.find((w: any) => w.id === "aphall");
+    expect((await seen())?.visit ?? null).toBeNull();
+    expect((await call("POST", "/api/talk", { dialog: "poap" })).status).toBe(409);
+    await start("schoo");
+    expect(await seen()).toMatchObject({ visit: "poap", blocked: "Portes ouvertes Audepint" });
+    expect((await call("POST", "/api/move", { to: "aphall" })).status).toBe(409);
+    for (const [dialog, scene] of [["poap", "aphall"], ["pojz", "jzlabo"], ["pogm", "gmsch"], ["posk", "skshar"]]) {
+      const { view } = await ok(call, "/api/talk", { dialog });
+      expect(view).toMatchObject({ dialog, scene });
+      await talk(call, dialog, { times: new Map(), blowUp: false });
+    }
+    expect((await kingdom(call)).place.id).toBe("apfbg"); // la visite ne déplace pas
+    // Venu de la Grande Place, on y retrouve l'organisateur en partant.
+    await put({ place_id: "agoraa" });
+    let { view } = await ok(call, "/api/talk", { dialog: "pogm" });
+    for (let n = 0; n < 40 && view.dialog === "pogm"; n++) {
+      const { choices } = view;
+      ({ view } = await ok(call, "/api/talk/answer", { choice: (choices.find((c: any) => c.id === "go") ?? choices[0]).id }));
+    }
+    expect(view).toMatchObject({ dialog: "po2", scene: null });
+  });
+
+  it("laisse retrouver les touristes dans le Labolodun, fermé à ce moment-là", async () => {
+    const call = unlimited(await player());
+    await put({ school: "jz" });
+    await transaction(db, (tx) => changeReputation(tx, 1, { jz: 20_000 }, "test"));
+    await start("borne", { done: [0] });
+    const next = openPlaces.find((p) => p.moves.some((m) => m.to === "jzlabo") && p.id !== "jzlabo")!;
+    await put({ place_id: next.id });
+    expect((await kingdom(call)).ways.find((w: any) => w.id === "jzlabo")).toMatchObject({ visit: "borneb" });
+    await talk(call, "borneb", { times: new Map(), blowUp: false });
+    await kingdom(call);
+    expect((await current()).progress.done).toContain(1);
+  });
+
   it("s'arrête dès que l'objectif est atteint, et compte la partie une seule fois", async () => {
     const call = await newPlayer();
     await db.query("INSERT INTO belongings (user_id, item) VALUES (1, 'goplay')");
