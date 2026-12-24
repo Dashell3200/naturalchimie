@@ -53,11 +53,11 @@ const formatTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { 
 
 type Props = {
   kingdom: Kingdom; avatar: string; busy: boolean;
-  onMove: (to: string, drink: boolean) => void; onTeleport: (teleporter: string) => void; onClose: () => void;
+  onMove: (to: string, drink: boolean) => void; onVisit: (dialog: string) => void; onTeleport: (teleporter: string) => void; onClose: () => void;
 };
 
 /** Carte du monde, refaite d'après le code et les dessins de map.swf : chaque lieu accessible est entouré de lumière. */
-export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose }: Props) {
+export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport, onClose }: Props) {
   const [shown, setShown] = useState<string | null>(null);
   const [tired, setTired] = useState<Way | null>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -97,13 +97,14 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
   const targets = new Set(quest ? (quest.end ? [quest.end.place?.id] : quest.goals.filter((g) => !g.done).map((g) => g.place?.id)) : []);
   const questWay = new Set([...targets].flatMap((id) => (id ? stagesTo(id).map((w) => w.id) : [])));
   const visible = kingdom.ways.filter((w) => byId.has(w.id) && byId.has(w.from));
-  const canReach = (way: Way) => !way.blocked && way.cost <= range;
+  const canReach = (way: Way) => way.visit !== null || (!way.blocked && way.cost <= range);
 
   const go = (id: string) => {
     const way = ways.get(id);
     if (id === here.id) return onClose();
     if (!way || !canReach(way) || busy) return;
-    if (way.cost > kingdom.energy) setTired(way);
+    if (way.visit) onVisit(way.visit);
+    else if (way.cost > kingdom.energy) setTired(way);
     else onMove(id, false);
   };
 
@@ -177,7 +178,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onTeleport, onClose 
         {shownPlace && (
           <div className="map-tip" style={{ left: tipCorner(shownPlace)[0], top: tipCorner(shownPlace)[1], width: TIP_WIDTH }}>
             <p>
-              {shownWay && canReach(shownWay) && <b>{shownWay.cost}</b>}
+              {shownWay && canReach(shownWay) && !shownWay.visit && <b>{shownWay.cost}</b>}
               {shownPlace.belt && <small>objets magiques</small>}
               {shownPlace.name}
               {shownWay?.blocked && <em>{shownWay.blocked}</em>}

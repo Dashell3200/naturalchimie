@@ -126,7 +126,7 @@ export type Me = {
   grade: number;
   gradeName: string;
   /** Niveau à valider en choisissant une recette, ou null. */
-  gradeUp: { name: string; elements: number; more: number; recipes: { id: string; name: string; category: string; categoryName: string; description: string }[] } | null;
+  gradeUp: { name: string; elements: number; more: number; recipes: { id: string; name: string; category: string; categoryName: string; description: string }[]; schoolRecipe: string | null } | null;
   /** null sans école */
   school: string | null;
   schoolClass: { id: number; name: string } | null;

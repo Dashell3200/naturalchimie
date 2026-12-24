@@ -67,10 +67,11 @@ describe("réputation", () => {
 });
 
 describe("niveaux", () => {
-  it("s'arrête au niveau 15, comme dans l'aide du jeu", () => {
+  it("s'arrête au niveau 19, le dernier que nomme l'archive", () => {
     expect(xpNeeded(14)).toBe(4650);
-    expect(xpNeeded(15)).toBeNull();
-    for (let grade = 0; grade <= 15; grade++) expect(gradeName(grade)).toBeTruthy();
+    expect(xpNeeded(15)).toBe(6400);
+    expect(xpNeeded(19)).toBeNull();
+    for (let grade = 0; grade <= 19; grade++) expect(gradeName(grade)).toBeTruthy();
   });
 });
 

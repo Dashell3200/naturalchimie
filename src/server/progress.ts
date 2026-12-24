@@ -3,14 +3,18 @@ import type { GameState } from "../engine/game.ts";
 import { elements, isQuestObject, itemInfo } from "./items.ts";
 import { findPlace, rewardFactors } from "./places.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
-import { drawRecipes, pickIndex, type RecipeFilter } from "./recipes.ts";
+import { drawRecipes, pickIndex, recipes, type RecipeFilter } from "./recipes.ts";
 import { playReputation, type ReputationGain, type Reputations } from "./schools.ts";
 import { reach } from "./titles.ts";
 import { change, type Player, type Quantities } from "./wallet.ts";
 
 // Valeurs de Data.hx dans l'archive.
-const ELEMENTS_WON = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22];
-const XP_FOR_GRADE = [0, 80, 80, 160, 250, 320, 400, 520, 670, 760, 890, 1060, 1250, 1875, 2900, 4650];
+const ELEMENTS_WON = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 28];
+/**
+ * L'archive s'arrête au niveau 15. Pour les quatre suivants, qu'elle nomme sans les ouvrir,
+ * chaque palier demande 1 750 points de plus que le précédent : l'écart entre les deux derniers connus.
+ */
+const XP_FOR_GRADE = [0, 80, 80, 160, 250, 320, 400, 520, 670, 760, 890, 1060, 1250, 1875, 2900, 4650, 6400, 8150, 9900, 11650];
 const AVERAGE_XP = 4.2;
 const AVERAGE_GOLD = 85;
 const REFERENCE_SCORE = 40_000;
@@ -20,7 +24,11 @@ const GRADES = [
   "Profane", "Aspirant", "Brave aspirant", "Aspirant confirmé", "Petit apprenti", "Apprenti", "Grand apprenti", "Presqualchimiste",
   "Alchimiste certifié", "Alchimiste certifié 2e niveau", "Alchimiste certifié 3e niveau", "Alchimiste certifié 4e niveau", "Alchimiste certifié 5e niveau",
   "Professeur", "Professeur des écoles", "Professeur 1er cycle",
+  "Professeur 2e cycle", "Professeur 3e cycle", "Professeur supérieur", "Alchimage",
 ];
+export const MAX_GRADE = GRADES.length - 1;
+/** Niveaux qui donnent en plus une recette de son école, d'après les notes de Data.hx. */
+const SCHOOL_RECIPE_GRADES = [17, 19];
 /** Un esprit d'école donne un élément de plus par partie. */
 export const SPIRIT_EFFECTS = ["apav", "gmav", "jzav", "skav"];
 
@@ -82,6 +90,13 @@ export async function prepareGrade(tx: Tx, userId: number): Promise<void> {
   const options: string[] = [];
   for (const category of RECIPE_CATEGORIES) options.push(...(await drawUnknownRecipes(tx, player, 1, { category })).map((r) => r.id));
   await tx.query("UPDATE players SET grade_choice = $2 WHERE user_id = $1", [userId, options]);
+}
+
+/** Recette que l'école offre à ce niveau : la première que le joueur n'a pas. */
+export async function schoolGift(tx: Tx, player: Player, grade: number) {
+  if (!SCHOOL_RECIPE_GRADES.includes(grade) || player.school === "gu") return null;
+  const known = await knownRecipes(tx, player.user_id);
+  return recipes.find((r) => r.school === player.school && r.sources.some((s) => s.way === "school") && !known.has(r.id)) ?? null;
 }
 
 export async function learnRecipe(tx: Tx, userId: number, recipe: string): Promise<void> {

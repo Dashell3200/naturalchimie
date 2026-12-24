@@ -98,7 +98,8 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 
 - **Gains d'une partie** : l'expérience et les kubors suivent la racine carrée du score, plafonnés. Voir `scoreGains` dans `src/server/progress.ts`.
 - **Départ** : trois sortes d'éléments en double et la recette Chlorophyzzz.
-- **Niveaux** : une recette à choisir par catégorie à chaque passage, niveau 15 au maximum, comme le dit l'aide du jeu.
+- **Niveaux** : une recette à choisir par catégorie à chaque passage, niveau 19 au maximum. Le jeu d'origine s'arrêtait au 15. Les titres et les éléments gagnés des niveaux 16 à 19 viennent de l'archive, qui les prévoyait. Leurs paliers d'expérience sont de ce remake : 1 750 points de plus à chaque fois. L'école offre une de ses recettes aux niveaux 17 et 19.
+- **Recettes jamais sorties** : Extra Vexillum, Cochonou, Wees-tee et Mouemolle étaient écrites mais désactivées dans l'archive. Elles se trouvent ici au hasard, comme les autres recettes de la Guilde, et Extra Vexillum est très rare.
 - **Réputation** : une partie rapporte de la réputation à l'école qui tient le lieu, selon le score. Jouer chez l'école adverse en retire à la vôtre. Les paliers viennent de l'archive, les montants par partie sont dans `src/server/schools.ts`.
 - **Apparence** : le personnage se choisit une fois, parmi les choix de départ du jeu d'origine. L'uniforme suit l'école et le niveau, avec une nouvelle tenue aux niveaux 4, 8, 11, 13 et 15, comme dans l'archive.
 - **Classes** : les coûts, les niveaux et le nombre de membres viennent de l'archive. Les luttes suivent le calendrier d'origine, trois semaines puis une de trêve (`src/server/race.ts`). Les savoirs, les récompenses et les points des ingrédients viennent de l'archive (`src/data/race.json`).

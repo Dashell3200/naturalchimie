@@ -1910,7 +1910,13 @@
    }
   ],
   "result": "win(5,0)",
-  "sources": []
+  "sources": [
+   {
+    "way": "random",
+    "weight": 5,
+    "condition": null
+   }
+  ]
  },
  {
   "id": "cpa",
@@ -5921,6 +5927,101 @@
    {
     "way": "random",
     "weight": 220,
+    "condition": null
+   }
+  ]
+ },
+ {
+  "id": "bnose",
+  "name": "Cochonou",
+  "school": "gu",
+  "category": "morph",
+  "description": "Modifie la forme du nez.",
+  "flavor": "",
+  "forbidden": false,
+  "questOnly": false,
+  "flash": false,
+  "needs": [
+   {
+    "item": "Elt(21)",
+    "quantity": 1
+   },
+   {
+    "item": "Elt(25)",
+    "quantity": 1
+   }
+  ],
+  "result": "avatar(9,1)",
+  "sources": [
+   {
+    "way": "random",
+    "weight": 280,
+    "condition": null
+   }
+  ]
+ },
+ {
+  "id": "amouth",
+  "name": "Wees-tee",
+  "school": "gu",
+  "category": "morph",
+  "description": "Modifie la forme de la bouche.",
+  "flavor": "",
+  "forbidden": false,
+  "questOnly": false,
+  "flash": false,
+  "needs": [
+   {
+    "item": "Elt(0)",
+    "quantity": 6
+   },
+   {
+    "item": "Elt(2)",
+    "quantity": 3
+   },
+   {
+    "item": "Elt(16)",
+    "quantity": 1
+   }
+  ],
+  "result": "avatar(10,0)",
+  "sources": [
+   {
+    "way": "random",
+    "weight": 200,
+    "condition": null
+   }
+  ]
+ },
+ {
+  "id": "bmouth",
+  "name": "Mouemolle",
+  "school": "gu",
+  "category": "morph",
+  "description": "Modifie la forme de la bouche.",
+  "flavor": "",
+  "forbidden": false,
+  "questOnly": false,
+  "flash": false,
+  "needs": [
+   {
+    "item": "Elt(1)",
+    "quantity": 5
+   },
+   {
+    "item": "Elt(6)",
+    "quantity": 2
+   },
+   {
+    "item": "Elt(20)",
+    "quantity": 1
+   }
+  ],
+  "result": "avatar(10,1)",
+  "sources": [
+   {
+    "way": "random",
+    "weight": 300,
     "condition": null
    }
   ]

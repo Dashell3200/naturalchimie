@@ -15,7 +15,7 @@ type RawPlace = {
   position: [number, number];
   event: number;
   condition: string | null;
-  closed: { condition: string | null; text: string | null }[];
+  closed: { condition: string | null; text: string | null; dialog: string | null }[];
   cauldron: boolean;
   rest: string | null;
   moves: { to: string; road: [number, number][] | null; cost: number; condition: string | null; visible: string | null }[];
@@ -80,6 +80,9 @@ export function closedReason(place: Place, facts: Facts): string | null {
   if (isTrue(place.condition, facts)) return null;
   return place.closed.find((c) => c.text && isTrue(c.condition, facts))?.text ?? "Ce lieu est fermé.";
 }
+
+/** Dialogue de celui qui reçoit à l'entrée d'un lieu fermé : visites des écoles, touristes du Labolodun, monstre du Boyau. */
+export const guideAt = (place: Place, facts: Facts): string | null => place.closed.find((c) => c.dialog && isTrue(c.condition, facts))?.dialog ?? null;
 
 /** Éléments gagnés plus souvent dans ce lieu : « Elt(3):2 » double les chances de l'élément 3. */
 export const rewardFactors = (id: string): Record<string, number> =>
