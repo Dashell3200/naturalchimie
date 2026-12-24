@@ -41,8 +41,8 @@ export const wornFace = (players: string) =>
 
 /** Numéros des écoles dans le jeu d'origine : ils choisissent les couleurs de l'uniforme. */
 const SCHOOL_COLORS: Record<School, number> = { gu: 0, gm: 1, ap: 2, sk: 3, jz: 4 };
-/** Premier niveau de chaque tenue : profane, aspirant, apprenti, presqualchimiste, alchimiste, professeur. */
-const OUTFIT_GRADES = [0, 1, 4, 7, 8, 13];
+/** Premier niveau de chacune des six tenues (GRADE_AVATAR, dans Data.hx). */
+const OUTFIT_GRADES = [0, 4, 8, 11, 13, 15];
 
 /** Apparence à montrer, avec l'uniforme de l'école et du niveau, sous la forme lue par `/api/avatars`. */
 export function avatarOf({ face, school, grade }: { face: number[]; school: School; grade: number }): string {
