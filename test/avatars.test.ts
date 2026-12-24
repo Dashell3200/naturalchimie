@@ -57,12 +57,9 @@ describe("dessin des personnages", () => {
 
   it("habille selon l'école et le niveau", () => {
     const uniform = (school: "gu" | "gm" | "ap" | "sk" | "jz", grade: number) => avatarOf({ face: plain, school, grade }).split(".").slice(2, 4).map(Number);
-    expect(uniform("gu", 0)).toEqual([0, 0]);
-    expect(uniform("gm", 3)).toEqual([1, 1]);
-    expect(uniform("ap", 4)).toEqual([2, 2]);
-    expect(uniform("sk", 7)).toEqual([3, 3]);
-    expect(uniform("jz", 12)).toEqual([4, 4]);
-    expect(uniform("jz", 15)).toEqual([4, 5]);
+    // La suite vient de GRADE_AVATAR, dans Data.hx.
+    expect(Array.from({ length: 16 }, (_, grade) => uniform("jz", grade)[1])).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5]);
+    expect((["gu", "gm", "ap", "sk", "jz"] as const).map((school) => uniform(school, 0)[0])).toEqual([0, 1, 2, 3, 4]);
   });
 
   it("ne tire au hasard que des apparences de départ", () => {
