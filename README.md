@@ -1,6 +1,6 @@
 # Naturalchimie
 
-Remake non commercial, pour navigateur, de Naturalchimie 2 (Motion Twin, 2010).
+Remake non commercial, pour navigateur, de Naturalchimie 2 (Motion Twin, 2010). COMPLETEMENT VIBESLOPÉ !!! A VOS RISQUES ET PERILS !
 
 Tout le jeu est là : le puzzle et ses modes, le chaudron, le royaume, les écoles, 177 quêtes, les classes et leur lutte, la coupe, le journal, les forums, les titres et les fêtes. Le site reprend l'habillage d'origine. Le serveur rejoue chaque partie pour calculer le score et les gains.
 
