@@ -68,8 +68,7 @@ function Home({ data, act, busy }: TabProps) {
   const missing = MIN_MEMBERS - data.members.length;
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await act("POST", "/api/class/presentation", { text: String(new FormData(event.currentTarget).get("text")) });
-    setEditing(false);
+    if (await act("POST", "/api/class/presentation", { text: String(new FormData(event.currentTarget).get("text")) })) setEditing(false);
   };
   return (
     <>
@@ -97,8 +96,7 @@ function Chest({ data, me, act, busy }: TabProps) {
   const give = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    await act("POST", "/api/class/chest", { gold: Number(new FormData(form).get("gold")) });
-    form.reset();
+    if (await act("POST", "/api/class/chest", { gold: Number(new FormData(form).get("gold")) })) form.reset();
   };
   const gifts = data.log.filter((l) => l.kind === "gold" || l.kind === "reputation");
   return (

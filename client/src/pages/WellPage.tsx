@@ -15,8 +15,9 @@ type State = NonNullable<RaceInfo["state"]>;
 type Objective = NonNullable<State["objective"]>;
 /** The hermetic well, under the Donjon K: you throw into it what the class goal asks for. */
 export function WellPage({ refresh }: { refresh: () => Promise<void> }) {
-  const { data: info, error, reload: reloadRace } = useApi<RaceInfo>("/api/class/race");
-  const { data: bag, reload: reloadBag } = useApi<Bag>("/api/inventory");
+  const { data: info, error: raceError, reload: reloadRace } = useApi<RaceInfo>("/api/class/race");
+  const { data: bag, error: bagError, reload: reloadBag } = useApi<Bag>("/api/inventory");
+  const error = raceError || bagError;
   const reload = async () => {
     await Promise.all([reloadRace(), reloadBag(), refresh()]);
   };

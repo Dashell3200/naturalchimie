@@ -41,7 +41,7 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
       ) : cover || !owned || !grimoire ? (
         cover || <div className="cauldron-room"><p className="hint">{error ? "" : t("common.loading")}</p></div>
       ) : (
-        <CauldronView owned={owned} keeper={grimoire.keeper} recipe={recipe} onBusy={setBusy} onDone={reload} onTalk={setTalk} />
+        <CauldronView owned={owned} keeper={grimoire.keeper} recipe={recipe} onPrepared={() => setRecipe(null)} onBusy={setBusy} onDone={reload} onTalk={setTalk} />
       )}
     </div>
   );
@@ -71,6 +71,8 @@ type ViewProps = {
   keeper: string | null;
   /** Recipe whose ingredients must be thrown in; a new object on each request. */
   recipe: { needs: KnownRecipe["needs"] } | null;
+  /** They are in: the same recipe must not come back when the cauldron is shown again. */
+  onPrepared: () => void;
   onBusy: (busy: boolean) => void;
   onDone: () => Promise<void>;
   onTalk: (view: DialogView) => void;
@@ -88,10 +90,12 @@ async function pictureOf(outcome: CauldronOutcome): Promise<HTMLImageElement | n
 /** Delay before the keeper speaks, in milliseconds: the explosion and the result come first. */
 const REMARK_DELAY = 1250;
 
-function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewProps) {
+function CauldronView({ owned, keeper, recipe, onPrepared, onBusy, onDone, onTalk }: ViewProps) {
   const [remark, setRemark] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<CauldronOutcome | null>(null);
   const [error, setError] = useState("");
+  /** Answer whose effects the page has not read yet. */
+  const pending = useRef<Promise<unknown> | null>(null);
 
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && itemInfo(id).cauldron));
 
@@ -103,7 +107,9 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
     onBusy(true);
     const drained = stage.brew();
     try {
-      const answer = await api<CauldronOutcome>("POST", "/api/cauldron", { ingredients: stage.drops });
+      const request = api<CauldronOutcome>("POST", "/api/cauldron", { ingredients: stage.drops });
+      pending.current = request;
+      const answer = await request;
       const picture = await pictureOf(answer).catch(() => null);
       await drained;
       stage.spend();
@@ -121,6 +127,7 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
       }
       if (answer.success && answer.result.type !== "keeper") void stage.setKeeper(keeper);
       stage.finish();
+      pending.current = null;
       await onDone();
       if (answer.success && answer.view) onTalk(answer.view);
     } catch (e) {
@@ -128,16 +135,23 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
       await drained;
       stage.settle();
       stage.finish();
+      pending.current = null;
       await onDone();
     }
     onBusy(false);
   };
   const cauldron = useCauldron("cauldron", { usable, keeper, onPull: pull, onBroken: setError });
   const { scene, state, loaded } = cauldron;
-  useEffect(() => () => onBusy(false), []);
+  useEffect(() => () => {
+    onBusy(false);
+    // Left while it was brewing: the scene is gone, but the ingredients are spent all the same.
+    void pending.current?.then(onDone, onDone);
+  }, []);
   useEffect(() => void (loaded && scene.current!.setKeeper(keeper)), [keeper, loaded]);
   useEffect(() => {
-    if (loaded && recipe) scene.current!.dropAll(recipe.needs);
+    if (!loaded || !recipe) return;
+    scene.current!.dropAll(recipe.needs);
+    onPrepared();
   }, [recipe, loaded]);
   // The keeper resumes their usual look as soon as you get back to work.
   useEffect(() => {

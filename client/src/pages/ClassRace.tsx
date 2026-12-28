@@ -11,14 +11,15 @@ import { Link } from "../router.tsx";
 type Props = { data: OwnClass; act: Act; busy: boolean };
 type State = NonNullable<RaceInfo["state"]>;
 type Need = NonNullable<State["objective"]>["needs"][number];
-type RaceProps = { info: RaceInfo; state: State; busy: boolean; run: (path: string, body?: object) => Promise<void>; can: (right: Right) => boolean };
+type RaceProps = { info: RaceInfo; state: State; busy: boolean; run: (path: string, body?: object) => Promise<boolean>; can: (right: Right) => boolean };
 
 /** Reads the class's race, and reloads it after each action. */
 function useRace({ act, busy }: Props) {
   const { data: info, error, reload } = useApi<RaceInfo>("/api/class/race");
   const run = async (path: string, body?: object) => {
-    await act("POST", `/api/class/${path}`, body);
+    const done = await act("POST", `/api/class/${path}`, body);
     await reload();
+    return done;
   };
   const props = info && { info, busy, run, can: (right: Right) => hasRight(info.rights, right) };
   return { props, loading: <Loading error={error} /> };
@@ -230,8 +231,7 @@ export function Wheels(props: Props) {
   const move = (line: number, by: number) => setLines(lines.map((n, i) => (i === line ? n + by : n)));
   const validate = async () => {
     if (!confirm(t("classes.spendWheelsConfirm", { count: spent }))) return;
-    await run("race/wheels", { lines });
-    setLines([0, 0, 0]);
+    if (await run("race/wheels", { lines })) setLines([0, 0, 0]);
   };
   return (
     <>
@@ -321,8 +321,7 @@ export function ReputationGift(props: Props) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
-    await race.run("chest/reputation", { target: values.get("target"), points: Number(values.get("points")) });
-    form.reset();
+    if (await race.run("chest/reputation", { target: values.get("target"), points: Number(values.get("points")) })) form.reset();
   };
   return (
     <form className="form" onSubmit={give}>
