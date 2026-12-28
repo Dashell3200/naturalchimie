@@ -54,6 +54,8 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Un jour, une heure, une durée | `calendar.ts` (serveur), `dates.ts` (affichage) |
 | Un tirage au hasard | `random.ts` ; avec `seeded` quand il vaut pour tout le royaume |
 | Une action d'une page, son attente, son erreur | `useAct` ou `useAction`, `Loading`, `Failure` (`requests.tsx`) |
+| Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |
+| Une couleur de la palette | sa variable dans `style.css` |
 | Une variable d'environnement | `config.ts` |
 
 `test/architecture.test.ts` refuse les cycles, les imports vers une couche interdite, une seconde écriture d'une table partagée, les copies de ces règles et les exports inutiles.

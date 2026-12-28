@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { WELL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Kingdom, Me } from "../../contract.ts";
-import { formatNumber, ItemIcon } from "../items.tsx";
+import { formatNumber, RareElements } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { Scene } from "../Stage.tsx";
@@ -104,7 +104,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           </p>
           <p className="plate-name"><img src={`/smileys/${school}.gif`} alt="" /> <span title={`${place.region}, ${place.ground}`}>{place.name}</span></p>
         </div>
-        {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici">{place.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}</p>}
+        {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici"><RareElements ids={place.rareElements} /></p>}
         <ul>
           <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : "Une partie coûte un pyram."} disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small>Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</small>}</li>
           <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>

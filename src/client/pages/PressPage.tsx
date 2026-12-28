@@ -4,6 +4,7 @@ import { useApi } from "../api.ts";
 import type { Me, PressItem } from "../../contract.ts";
 import { formatDate } from "../dates.ts";
 import { formatNumber, plural } from "../items.tsx";
+import { pressTitle } from "../community.tsx";
 import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
@@ -60,7 +61,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
           {items.map((item) => (
             <li key={item.id}>
               <div>
-                <strong>{item.kind === "article" ? item.title : `Petite annonce, ${plural(item.days!, "jour")}`}</strong>
+                <strong>{pressTitle(item)}</strong>
                 <p className="presentation">{item.kind === "ad" ? item.body : ARTICLE_RUBRICS[item.rubric!]}</p>
                 <p className="hint">{STATUS[item.status]}{item.publishedOn && ` le ${formatDate(item.publishedOn)}`}{item.status === "refused" && item.refusal && ` : ${item.refusal}`}</p>
               </div>

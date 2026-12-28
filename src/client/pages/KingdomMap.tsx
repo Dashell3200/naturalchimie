@@ -3,7 +3,7 @@ import { avatarUrl } from "../../avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
 import type { Kingdom, MapPlace, Way } from "../../contract.ts";
 import { hourOf } from "../dates.ts";
-import { ItemIcon } from "../items.tsx";
+import { ItemIcon, RareElements } from "../items.tsx";
 import { Link } from "../router.tsx";
 
 /** Taille du monde dans l'archive. L'image d'origine est un quart plus grande. */
@@ -184,7 +184,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
               {shownWay?.blocked && <em>{shownWay.blocked}</em>}
             </p>
             <div aria-label="Éléments rares de ce lieu">
-              {shownPlace.rareElements.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>))}
+              <RareElements ids={shownPlace.rareElements} />
             </div>
           </div>
         )}

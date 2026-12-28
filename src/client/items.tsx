@@ -62,3 +62,7 @@ export function ownedIngredients(bag: { items: Record<string, number>; questIngr
   for (const [id, n] of Object.entries(bag.questIngredients)) owned[id] = (owned[id] ?? 0) + n;
   return owned;
 }
+
+/** The rare elements of a place; those the player has not found yet stay hidden. */
+export const RareElements = ({ ids }: { ids: (string | null)[] }) =>
+  ids.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>));

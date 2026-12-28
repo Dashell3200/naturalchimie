@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, SMILEYS, splitSmileys, STAMP } from "../community.ts";
-import type { Perks } from "../contract.ts";
+import type { Perks, PressItem } from "../contract.ts";
+import { plural } from "./items.tsx";
 import { Link } from "./router.tsx";
 
 /** Adresse du profil d'un joueur. */
@@ -61,3 +62,6 @@ export function askReason(): string | null {
   const reason = prompt("Que faut-il signaler aux modérateurs ?")?.trim();
   return reason ? reason.slice(0, MAX_REASON) : null;
 }
+
+/** An article has a title; an ad is known by how long it runs. */
+export const pressTitle = (item: Pick<PressItem, "kind" | "title" | "days">) => (item.kind === "article" ? item.title : `Petite annonce, ${plural(item.days!, "jour")}`);

@@ -2,9 +2,8 @@ import type { FormEvent } from "react";
 import { ARTICLE_RUBRICS, MAX_REASON, REFUSALS } from "../../community.ts";
 import { useApi } from "../api.ts";
 import type { ModerationQueue } from "../../contract.ts";
-import { PlayerLink } from "../community.tsx";
+import { PlayerLink, pressTitle } from "../community.tsx";
 import { longTime } from "../dates.ts";
-import { plural } from "../items.tsx";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
@@ -36,7 +35,7 @@ export function ModerationPage() {
         {data.press.map((item) => (
           <li key={item.id}>
             <div>
-              <strong>{item.kind === "article" ? item.title : `Petite annonce, ${plural(item.days!, "jour")}`}</strong>
+              <strong>{pressTitle(item)}</strong>
               <p className="hint">{item.rubric !== null && `${ARTICLE_RUBRICS[item.rubric]}, `}de <PlayerLink name={item.author} />{item.className && ` pour la classe ${item.className}`}, le {longTime(item.at)}</p>
               <p className="presentation">{item.body}</p>
             </div>
