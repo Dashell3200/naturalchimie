@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SCHOOLS } from "../src/schoolNames.ts";
-import { Game, maxCol } from "../src/engine/game.ts";
-import type { Goal } from "../src/engine/goals.ts";
-import { transaction } from "../src/server/db.ts";
-import { dialogById, giverPlace, goalPlace } from "../src/server/dialogData.ts";
-import { isQuestObject } from "../src/server/items.ts";
-import { openPlaces } from "../src/server/places.ts";
-import { HOMEMADE } from "../src/server/progress.ts";
-import type { Quantities } from "../src/quantities.ts";
-import { recordPlay } from "../src/server/quests.ts";
-import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../src/server/questSteps.ts";
-import { occupied } from "../src/engine/grid.ts";
-import { encodeDrop, replay } from "../src/engine/replay.ts";
-import { recipeById, recipes } from "../src/server/recipes.ts";
-import { changeReputation } from "../src/server/schools.ts";
+import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
+import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
+import type { Goal } from "@naturalchimie/common/engine/goals.ts";
+import { transaction } from "../server/src/db.ts";
+import { dialogById, giverPlace, goalPlace } from "../server/src/dialogData.ts";
+import { isQuestObject } from "../server/src/items.ts";
+import { openPlaces } from "../server/src/places.ts";
+import { HOMEMADE } from "../server/src/progress.ts";
+import type { Quantities } from "@naturalchimie/common/quantities.ts";
+import { recordPlay } from "../server/src/quests.ts";
+import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../server/src/questSteps.ts";
+import { occupied } from "@naturalchimie/common/engine/grid.ts";
+import { encodeDrop, replay } from "@naturalchimie/common/engine/replay.ts";
+import { recipeById, recipes } from "../server/src/recipes.ts";
+import { changeReputation } from "../server/src/schools.ts";
 import { db, expectBalancedLedger, give, newPlayer, player, put, restart, type Call } from "./server.ts";
 
 const ok = async (call: Call, url: string, payload?: object) => {

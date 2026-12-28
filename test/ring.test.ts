@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBehind, Ring, RING_SIZE, TURN } from "../src/client/cauldron/ring.ts";
+import { isBehind, Ring, RING_SIZE, TURN } from "../client/src/cauldron/ring.ts";
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `Elt(${i})`);
 

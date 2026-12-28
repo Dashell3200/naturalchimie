@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AvatarData } from "../src/server/avatarDrawing.ts";
+import type { AvatarData } from "../server/src/avatarDrawing.ts";
 
 type Child = AvatarData["clips"][string][number][number];
 type Matrix = NonNullable<Child["at"]>;
@@ -289,5 +289,5 @@ visit(root);
 const keep = <T>(from: Record<string, T>) => Object.fromEntries(Object.entries(from).filter(([id]) => used.has(Number(id))));
 const data: AvatarData = { root, view, palettes, clips: keep(clips), shapes: keep(shapes) };
 const text = JSON.stringify(data);
-writeFileSync(new URL("../src/data/avatarMisc.json", import.meta.url), text);
+writeFileSync(new URL("../server/data/avatarMisc.json", import.meta.url), text);
 console.log(`${Object.keys(data.clips).length} assemblages, ${Object.keys(data.shapes).length} dessins, ${Math.round(text.length / 1024)} Ko`);

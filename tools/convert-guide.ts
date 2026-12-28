@@ -79,7 +79,7 @@ export function convertHelp(source: string) {
   /** Some illustrations cited by the archive have not been found. */
   const illustration = (head: string) => {
     const image = `/help/${attribute(head, "img").toLowerCase()}`;
-    return existsSync(join(import.meta.dirname, "../public", image)) ? image : undefined;
+    return existsSync(join(import.meta.dirname, "../client/public", image)) ? image : undefined;
   };
   const help = elements(xml, "h").flatMap(({ head, body }) => {
     const id = attribute(head, "id");

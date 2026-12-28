@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { Game, maxCol, type GameConfig, type Piece } from "../src/engine/game.ts";
-import { EMPTY, LIMIT, occupied, targetCell, type Cell } from "../src/engine/grid.ts";
-import { digFloor, findMission, hasBlocks, melt } from "../src/engine/modes.ts";
-import { encodeChoice, encodeDrop, replay, STOP } from "../src/engine/replay.ts";
-import { createRng } from "../src/engine/rng.ts";
-import { gameConfig, places } from "../src/server/places.ts";
+import { Game, maxCol, type GameConfig, type Piece } from "@naturalchimie/common/engine/game.ts";
+import { EMPTY, LIMIT, occupied, targetCell, type Cell } from "@naturalchimie/common/engine/grid.ts";
+import { digFloor, findMission, hasBlocks, melt } from "@naturalchimie/common/engine/modes.ts";
+import { encodeChoice, encodeDrop, replay, STOP } from "@naturalchimie/common/engine/replay.ts";
+import { createRng } from "@naturalchimie/common/engine/rng.ts";
+import { gameConfig, places } from "../server/src/places.ts";
 
 const base: GameConfig = {
   chain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],

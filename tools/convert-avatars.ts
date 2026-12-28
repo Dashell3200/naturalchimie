@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import type { AvatarData } from "../src/server/avatarDrawing.ts";
+import type { AvatarData } from "../server/src/avatarDrawing.ts";
 
 const [swfFile, svgFolder] = process.argv.slice(2);
 if (!svgFolder) throw new Error("usage : node tools/convert-avatars.ts <persos_lib.swf> <shapes/SVG>");
@@ -223,5 +223,5 @@ const missing = [...used].filter((id) => !clips[id] && !shapes[id]);
 if (missing.length) throw new Error(`dessins manquants : ${missing}`);
 const data: AvatarData = { root: root, view: [vx * vm[0] + vm[4], vy * vm[3] + vm[5], vw * vm[0], vh * vm[3]], palettes, clips: keep(clips), shapes: keep(shapes) };
 const text = JSON.stringify(data);
-writeFileSync(new URL("../src/data/avatar.json", import.meta.url), text);
+writeFileSync(new URL("../server/data/avatar.json", import.meta.url), text);
 console.log(`${Object.keys(data.clips).length} assemblages, ${Object.keys(data.shapes).length} dessins, ${Math.round(text.length / 1024)} Ko`);

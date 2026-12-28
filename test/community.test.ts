@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import recipes from "../src/data/recipes.json" with { type: "json" };
-import { INKS, SMILEYS, splitSmileys } from "../src/community.ts";
-import { transaction } from "../src/server/db.ts";
-import { composeEdition, readAds, readFrontPage } from "../src/server/press.ts";
+import recipes from "../server/data/recipes.json" with { type: "json" };
+import { INKS, SMILEYS, splitSmileys } from "@naturalchimie/common/community.ts";
+import { transaction } from "../server/src/db.ts";
+import { composeEdition, readAds, readFrontPage } from "../server/src/press.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 let altus: Call, brena: Call, modo: Call;

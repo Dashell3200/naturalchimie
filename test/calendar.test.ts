@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addDays, parisDay, parisHour, parisInstant, parisOffset } from "../src/server/calendar.ts";
-import { nextShift } from "../src/server/keeper.ts";
+import { addDays, parisDay, parisHour, parisInstant, parisOffset } from "../server/src/calendar.ts";
+import { nextShift } from "../server/src/keeper.ts";
 
 describe("calendar", () => {
   it("changes day at midnight in Paris, in winter and in summer", () => {

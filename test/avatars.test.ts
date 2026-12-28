@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { avatarUrl, isStartFace, START_CHOICES } from "../src/avatarParts.ts";
-import { drawAvatar, type AvatarData } from "../src/server/avatarDrawing.ts";
-import { avatarOf, randomFace } from "../src/server/face.ts";
-import { readData } from "../src/server/items.ts";
+import { avatarUrl, isStartFace, START_CHOICES } from "@naturalchimie/common/avatarParts.ts";
+import { drawAvatar, type AvatarData } from "../server/src/avatarDrawing.ts";
+import { avatarOf, randomFace } from "../server/src/face.ts";
+import { readData } from "../server/src/items.ts";
 import { app, client, db, newPlayer } from "./server.ts";
 
 const data = readData<AvatarData>("avatar");

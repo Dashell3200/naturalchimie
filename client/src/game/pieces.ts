@@ -1,0 +1,123 @@
+import { ColorMatrixFilter, Container } from "pixi.js";
+import { parseObject, type Cell } from "@naturalchimie/common/engine/grid.ts";
+import { cellItem } from "../items.tsx";
+import { pick } from "./motion.ts";
+import { blur, Clip } from "./swf.ts";
+
+export const CELL = 30;
+
+/** A cell drawn as in game.swf: its origin is the top left corner, and `body` grows from the centre. */
+export class Item extends Container {
+  readonly cell: Cell;
+  readonly body = new Container();
+  readonly #clip: Clip;
+  readonly #eye: Clip | null = null;
+  readonly #name: string;
+  /** Animated drawing of some items once in play. */
+  #alive: Clip | null = null;
+  #glow: Clip | null = null;
+  #pulse = 0;
+
+  constructor(cell: Cell, chain: number[]) {
+    super();
+    this.cell = cell;
+    const id = cellItem(cell, chain);
+    const { kind, arg } = parseObject(id);
+    const buried = kind === "DigReward";
+    this.#name = clipName(buried ? arg : id);
+    this.#clip = new Clip(this.#name);
+    this.#clip.position.set(-CELL / 2);
+    this.body.position.set(CELL / 2);
+    this.body.addChild(this.#clip);
+    this.addChild(this.body);
+    if (buried) {
+      // A dig find stays grey until it is uncovered.
+      const grey = new ColorMatrixFilter();
+      grey.desaturate();
+      this.#clip.filters = grey;
+    } else if (id === "Elt(5)") {
+      this.#clip.visible = false;
+      this.#eye = new Clip("eye");
+      const mirrored = pick(2) === 0;
+      this.#eye.position.set(mirrored ? 16 : -14.4, -18.2);
+      this.#eye.scale.x = mirrored ? -1 : 1;
+      this.body.addChild(this.#eye);
+    }
+  }
+
+  set light(amount: number) {
+    this.#clip.light = amount;
+    if (this.#eye) this.#eye.light = amount;
+    if (this.#alive) this.#alive.light = amount;
+  }
+
+  /** Darkens the cell, from 0 to 1. */
+  set shade(amount: number) {
+    this.body.tint = Math.round(255 * (1 - Math.min(amount, 1))) * 0x010101;
+  }
+
+  /** Coloured halo around the cell. */
+  set glow(color: number | null) {
+    this.#glow?.destroy({ children: true });
+    this.#glow = null;
+    if (color === null) return;
+    this.#glow = new Clip(this.#name, { white: true });
+    this.#glow.position.set(-CELL / 2);
+    this.#glow.tint = color;
+    this.#glow.filters = blur(5);
+    this.body.addChildAt(this.#glow, 0);
+  }
+
+  /** Once in play, the mentor's hand, the polarised bomb and the delayed-action charcleur come to life. */
+  wake() {
+    const alive = ALIVE[String(this.cell)];
+    if (!alive || this.#alive) return;
+    this.#show(alive.clip, alive.x, alive.y);
+  }
+
+  /** Mentor's hand: 2 open, 3 closed. */
+  pose(frame: 2 | 3) {
+    this.#show("hand", 0, 0, frame);
+  }
+
+  #show(name: string, x: number, y: number, frame = 1) {
+    this.#alive?.destroy({ children: true });
+    this.#alive = new Clip(name, { frame });
+    this.#alive.position.set(x, y);
+    this.addChild(this.#alive);
+    this.#clip.visible = false;
+  }
+
+  /** The eye looks around, then waits a moment before starting again. */
+  update(t: number) {
+    if (this.#alive && this.#alive.length > 3 && !this.#alive.play(t)) this.#alive.frame = 1;
+    if (this.#name.startsWith("Destroyer")) this.#throb(t);
+    if (!this.#eye) return;
+    if (this.#eye.frame === 1 && Math.random() > t / 200) return;
+    if (!this.#eye.play(t)) this.#eye.frame = 1;
+  }
+
+  /** Pink glow pulsing around destructive items. */
+  #throb(t: number) {
+    if (this.#pulse === 0) this.glow = 0xe61abd;
+    this.#pulse = Math.max(this.#pulse + 0.06 * t, 0.5);
+    if (Math.sin(this.#pulse) < 0.47) this.#pulse = 0.5;
+    if (this.#glow) this.#glow.alpha = Math.sin(this.#pulse);
+  }
+}
+
+const ALIVE: Record<string, { clip: string; x: number; y: number }> = {
+  MentorHand: { clip: "hand2", x: -1.9, y: -17.4 },
+  PolarBomb: { clip: "polar", x: 15, y: 15 },
+  "Grenade(1)": { clip: "grenade", x: -4, y: -13 },
+};
+
+function clipName(id: string): string {
+  const name = id.replace("CountBlock", "Block");
+  if (name === "Neutral" || name === "NowelBall") {
+    // Twenty skat heads and four different balls, drawn at random.
+    const n = 1 + pick(name === "Neutral" ? 20 : 4);
+    return n === 1 ? name : `${name}-${n}`;
+  }
+  return name;
+}

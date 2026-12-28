@@ -2,12 +2,12 @@
 import type { FastifyInstance } from "fastify";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, expect } from "vitest";
-import { Game, maxCol } from "../src/engine/game.ts";
-import { encodeChoice, encodeDrop, encodeUse } from "../src/engine/replay.ts";
-import { buildApp } from "../src/server/app.ts";
-import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
-import type { Quantities } from "../src/quantities.ts";
-import { change } from "../src/server/wallet.ts";
+import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
+import { encodeChoice, encodeDrop, encodeUse } from "@naturalchimie/common/engine/replay.ts";
+import { buildApp } from "../server/src/app.ts";
+import { connect, migrate, transaction, type Db } from "../server/src/db.ts";
+import type { Quantities } from "@naturalchimie/common/quantities.ts";
+import { change } from "../server/src/wallet.ts";
 
 // Without this, the test results would depend on the festival of the moment.
 process.env.SEASON ??= "none";

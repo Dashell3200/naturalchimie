@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "../src/server/app.ts";
+import { buildApp } from "../server/src/app.ts";
 import { config, db, expectBalancedLedger, newPlayer, origin, player } from "./server.ts";
 
 describe("mode admin", () => {

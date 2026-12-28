@@ -2,11 +2,11 @@ import { globSync, readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { TYPE, parse, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import { describe, expect, it } from "vitest";
-import { chooseLanguage, LANGUAGES } from "../src/client/language.ts";
+import { chooseLanguage, LANGUAGES } from "../client/src/language.ts";
 
 const REFERENCE = "fr";
-const domains = readdirSync(`src/translation/${REFERENCE}`).sort();
-const read = (code: string, file: string): Record<string, string> => JSON.parse(readFileSync(`src/translation/${code}/${file}`, "utf8"));
+const domains = readdirSync(`client/translation/${REFERENCE}`).sort();
+const read = (code: string, file: string): Record<string, string> => JSON.parse(readFileSync(`client/translation/${code}/${file}`, "utf8"));
 
 type Shape = { names: Set<string>; plurals: { name: string; cases: string[] }[]; selects: Set<string> };
 /** Arguments and tags of a message, wherever they are, and the cases of its plurals and choices. */
@@ -26,11 +26,11 @@ function shapeOf(elements: MessageFormatElement[], shape: Shape = { names: new S
 
 describe("translations", () => {
   it("has one folder for each language offered", () => {
-    expect(readdirSync("src/translation").sort()).toEqual(LANGUAGES.map(({ code }) => code).sort());
+    expect(readdirSync("client/translation").sort()).toEqual(LANGUAGES.map(({ code }) => code).sort());
   });
 
   it.each(LANGUAGES)("says everything in $name, with the same arguments", ({ code, locale }) => {
-    expect(readdirSync(`src/translation/${code}`).sort()).toEqual(domains);
+    expect(readdirSync(`client/translation/${code}`).sort()).toEqual(domains);
     // Millions and fractions have their own case in some languages: `other` serves them.
     const needed = new Intl.PluralRules(locale).resolvedOptions().pluralCategories.filter((category) => category !== "many" || ["ar", "ru"].includes(code));
     const wrong: string[] = [];
@@ -50,7 +50,7 @@ describe("translations", () => {
     expect(wrong).toEqual([]);
   });
 
-  const client = globSync("src/client/**/*.{ts,tsx}").map((file) =>
+  const client = globSync("client/src/**/*.{ts,tsx}").map((file) =>
     [file.replaceAll("\\", "/"), readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "")] as const);
 
   /** What follows `start`, up to the end of the call or element it is in. */

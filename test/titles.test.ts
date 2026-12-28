@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import help from "../src/data/help.json" with { type: "json" };
-import titles from "../src/data/titles.json" with { type: "json" };
-import { transaction } from "../src/server/db.ts";
-import { composeEdition } from "../src/server/press.ts";
-import { changeReputation } from "../src/server/schools.ts";
-import { christmasBallPlace, currentSeason } from "../src/server/seasons.ts";
-import { count, reach } from "../src/server/counters.ts";
+import help from "../client/data/help.json" with { type: "json" };
+import titles from "../server/data/titles.json" with { type: "json" };
+import { transaction } from "../server/src/db.ts";
+import { composeEdition } from "../server/src/press.ts";
+import { changeReputation } from "../server/src/schools.ts";
+import { christmasBallPlace, currentSeason } from "../server/src/seasons.ts";
+import { count, reach } from "../server/src/counters.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 let altus: Call, brena: Call;

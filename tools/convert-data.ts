@@ -11,7 +11,9 @@ import { convertStory } from "./convert-story.ts";
 
 const source = process.argv[2];
 if (!source) throw new Error("Indiquez le dossier Naturalchimie2/data de l'archive.");
-const outDir = join(import.meta.dirname, "../src/data");
+/** Each module keeps the data that it alone uses. */
+const MODULES: Record<string, string> = { elements: "common", objects: "common", places: "common", race: "common", help: "client" };
+const pathOf = (name: string) => join(import.meta.dirname, "..", MODULES[name] ?? "server", "data", `${name}.json`);
 
 type Node = Record<string, any>;
 const parser = new XMLParser({
@@ -211,14 +213,14 @@ const zooms = load("guildian.xml").guildian.g.flatMap((g: Node) => {
   return element ? [{ id: g.id, title: g.title, item: `Elt(${element})`, text: plain(g) }] : [];
 });
 
-writeFileSync(join(outDir, "help.json"), JSON.stringify(convertHelp(source), null, 1) + "\n");
+writeFileSync(pathOf("help"), JSON.stringify(convertHelp(source), null, 1) + "\n");
 const titles = convertTitles(source);
 
 const race = convertRace({ load, plain, int, check, items: new Set([...objectIds, ...elements.map((e: Node) => `Elt(${e.id})`)]) });
-writeFileSync(join(outDir, "race.json"), JSON.stringify(race, null, 1) + "\n");
+writeFileSync(pathOf("race"), JSON.stringify(race, null, 1) + "\n");
 console.log(`savoirs : ${race.knowledges.length}, récompenses : ${race.wheels.length}`);
 
 for (const [name, rows] of Object.entries({ people, quests, dialogs, dailyTexts, seasons, elements, objects, places, regions, recipes, collections, teleporters, merchants, zooms, titles, keepers })) {
-  writeFileSync(join(outDir, `${name}.json`), JSON.stringify(rows, null, 1) + "\n");
+  writeFileSync(pathOf(name), JSON.stringify(rows, null, 1) + "\n");
   console.log(`${name} : ${rows.length}`);
 }

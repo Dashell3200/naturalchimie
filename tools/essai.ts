@@ -6,7 +6,7 @@ import { homedir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import pg from "pg";
-import { build } from "vite";
+import { build, preview } from "vite";
 
 /** Outside the project: the trial accounts survive the download of a new version. */
 const HOME = process.env.ESSAI_DOSSIER ?? join(homedir(), "naturalchimie-essai");
@@ -86,18 +86,21 @@ if (!host) throw new Error("Aucun réseau local trouvé : connectez cet ordinate
 const port = await freePort(3000, host);
 
 console.log("Préparation du site…");
-await build({ logLevel: "error" });
+const site = { root: join(import.meta.dirname, "../client"), logLevel: "error" } as const;
+await build(site);
 const database = await startDatabase();
 if (!(await run(database.port, "postgres", "SELECT 1 FROM pg_database WHERE datname = 'naturalchimie'")).rowCount) {
   await run(database.port, "postgres", "CREATE DATABASE naturalchimie");
 }
 
+const apiPort = await freePort(3100, "127.0.0.1");
 const url = `http://${onNetwork ? host : "localhost"}:${port}`;
 // Enough pyrams to try for a long time, unless chosen otherwise.
 process.env.DAILY_TOKENS ??= "50";
 process.env.ADMIN_MODE ??= "1";
-Object.assign(process.env, { DATABASE_URL: urlOf(database.port, "naturalchimie"), HOST: host, PORT: String(port), PUBLIC_ORIGIN: url, LOG: "0" });
-const { stop } = await import("../src/server/main.ts");
+Object.assign(process.env, { DATABASE_URL: urlOf(database.port, "naturalchimie"), HOST: "127.0.0.1", PORT: String(apiPort), PUBLIC_ORIGIN: url, TRUST_PROXY: "1", LOG: "0" });
+const { stop } = await import("../server/src/main.ts");
+const pages = await preview({ ...site, preview: { host, port, strictPort: true, proxy: { "/api": { target: `http://127.0.0.1:${apiPort}`, xfwd: true } } } });
 // The first account created moderates, so that articles and reports can be tried too.
 await run(database.port, "naturalchimie", "UPDATE users SET moderator = true WHERE id = (SELECT min(id) FROM users)");
 
@@ -109,6 +112,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   process.on(signal, async () => {
     if (stopping) return;
     stopping = true;
+    await pages.close();
     await stop();
     await database.stop();
     process.exit(0);

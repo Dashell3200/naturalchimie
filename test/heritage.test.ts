@@ -1,12 +1,12 @@
 /** What the review of the original sources brought back: Chouettex visits, rankings, contacts, archives. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cupPlace, cupWeek } from "../src/server/cup.ts";
-import { recipes } from "../src/server/recipes.ts";
-import { transaction } from "../src/server/db.ts";
-import { sendFromGame } from "../src/server/messages.ts";
-import { questMoved, remindBeginner } from "../src/server/owl.ts";
-import { trocPlace } from "../src/server/troc.ts";
-import type { Player } from "../src/server/player.ts";
+import { cupPlace, cupWeek } from "../server/src/cup.ts";
+import { recipes } from "../server/src/recipes.ts";
+import { transaction } from "../server/src/db.ts";
+import { sendFromGame } from "../server/src/messages.ts";
+import { questMoved, remindBeginner } from "../server/src/owl.ts";
+import { trocPlace } from "../server/src/troc.ts";
+import type { Player } from "../server/src/player.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 const THURSDAY = new Date("2027-01-14T12:00:00Z");

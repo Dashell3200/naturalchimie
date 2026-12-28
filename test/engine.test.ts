@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { earlyEffect } from "../src/engine/artefacts.ts";
-import { Game, maxCol, pieceCells, type GameConfig, type Piece } from "../src/engine/game.ts";
-import { cellPoints, EMPTY, HEIGHT, LIMIT, WIDTH, type Cell } from "../src/engine/grid.ts";
-import { ACTIONS, encodeChoice, encodeDrop, encodeUse, playAction, replay } from "../src/engine/replay.ts";
+import { earlyEffect } from "@naturalchimie/common/engine/artefacts.ts";
+import { Game, maxCol, pieceCells, type GameConfig, type Piece } from "@naturalchimie/common/engine/game.ts";
+import { cellPoints, EMPTY, HEIGHT, LIMIT, WIDTH, type Cell } from "@naturalchimie/common/engine/grid.ts";
+import { ACTIONS, encodeChoice, encodeDrop, encodeUse, playAction, replay } from "@naturalchimie/common/engine/replay.ts";
 
 const config: GameConfig = {
   chain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],

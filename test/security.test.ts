@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "../src/server/app.ts";
-import { transaction } from "../src/server/db.ts";
+import { buildApp } from "../server/src/app.ts";
+import { transaction } from "../server/src/db.ts";
 import { client, config, db, newPlayer, origin, password, player } from "./server.ts";
 
 describe("sécurité du serveur", () => {
@@ -14,7 +14,15 @@ describe("sécurité du serveur", () => {
     await app.close();
   });
 
-  it("n'autorise que les scripts du jeu, et impose HTTPS quand le site l'utilise", async () => {
+  it("limite le nombre de requêtes, quelle que soit l'écriture de l'adresse", async () => {
+    const app = await buildApp(db, config);
+    for (let i = 0; i < 300; i++) await app.inject({ url: "/api/me" });
+    expect((await app.inject({ url: "/api/me" })).statusCode).toBe(429);
+    expect((await app.inject({ url: "/%61pi/me" })).statusCode).toBe(429);
+    await app.close();
+  });
+
+  it("ne laisse rien se charger depuis une réponse, et impose HTTPS quand le site l'utilise", async () => {
     const headersOf = async (address: string) => {
       const app = await buildApp(db, { ...config, origin: address });
       const { headers } = await app.inject({ url: "/api/me" });
@@ -22,8 +30,7 @@ describe("sécurité du serveur", () => {
       return headers;
     };
     const plain = await headersOf("http://localhost:3000");
-    expect(plain["content-security-policy"]).toContain("default-src 'self'");
-    expect(plain["content-security-policy"]).not.toMatch(/unsafe|\*|https?:/);
+    expect(plain["content-security-policy"]).toContain("default-src 'none'");
     expect(plain["strict-transport-security"]).toBeUndefined();
     expect((await headersOf("https://example.org"))["strict-transport-security"]).toContain("max-age=");
   });

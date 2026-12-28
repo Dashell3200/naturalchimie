@@ -5,27 +5,29 @@ Ce document décrit le code tel qu'il est. Les choix et leurs raisons sont dans 
 ## Vue d'ensemble
 
 ```
-        navigateur                                   serveur Node.js                 PostgreSQL
-┌──────────────────────────┐   JSON, cookie   ┌──────────────────────────┐   SQL   ┌────────────┐
-│ src/client               │ ───────────────> │ src/server               │ ──────> │ migrations/│
-│ React (pages), PixiJS    │                  │ Fastify, règles du monde │         └────────────┘
-└────────────┬─────────────┘                  └────────────┬─────────────┘
-             │              ┌───────────────┐              │
-             └────────────> │ src/engine    │ <────────────┘   règles du puzzle, déterministes
-             └────────────> │ src/*.ts      │ <────────────┘   contrat de l'API, limites, noms
-             └────────────> │ src/data      │ <────────────┘   données converties de l'archive
-                            └───────────────┘
+     navigateur                    nginx                  serveur Node.js              PostgreSQL
+┌──────────────────┐      ┌──────────────────┐ /api ┌──────────────────────┐  SQL  ┌────────────┐
+│ client/          │ ───> │ pages construites│ ───> │ server/              │ ────> │ server/    │
+│ React, PixiJS    │      │ (client/dist)    │      │ Fastify, règles      │       │ migrations │
+└────────┬─────────┘      └──────────────────┘      └──────────┬───────────┘       └────────────┘
+         │                ┌──────────────────┐                 │
+         └──────────────> │ common/          │ <───────────────┘   puzzle, contrat de l'API, limites, données
+                          └──────────────────┘
 ```
+
+Ce sont trois modules npm, chacun avec ses dépendances : le serveur n'installe ni React ni PixiJS. `common` s'importe par son nom, `@naturalchimie/common/…`.
 
 Le serveur rejoue chaque partie avec le même moteur que le navigateur : le score et les gains ne viennent jamais du client.
 
 | Dossier | Rôle | Peut importer |
 | --- | --- | --- |
-| `src/engine` | Règles du puzzle. Ni affichage, ni horloge, ni `Math.random` | lui-même |
-| `src/*.ts` | Ce que les deux côtés partagent : contrat de l'API, limites, noms | `engine`, `data` |
-| `src/server` | API, comptes, règles du monde, accès à la base | `engine`, partagé, `data` |
-| `src/client` | Pages React, scènes PixiJS et canvas | `engine`, partagé, `data` |
+| `common/src/engine` | Règles du puzzle. Ni affichage, ni horloge, ni `Math.random` | lui-même |
+| `common/src` | Ce que les deux côtés partagent : contrat de l'API, limites, noms | `engine` |
+| `server/src` | API, comptes, règles du monde, accès à la base | `common` |
+| `client/src` | Pages React, scènes PixiJS et canvas | `common` |
 | `tools` | Conversions de l'archive et lancement chez soi | tout, sauf `client` |
+
+Chaque module range ses données dans son dossier `data` ; celles que les deux côtés lisent sont dans `common/data`.
 
 ## Qui détient quel état
 
@@ -55,8 +57,8 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Un tirage au hasard | `random.ts` ; avec `seeded` quand il vaut pour tout le royaume |
 | Une action d'une page, son attente, son erreur | `useAct` ou `useAction`, `Loading`, `Failure` (`requests.tsx`) |
 | Une limite vérifiée par un formulaire et par l'API | `limits.ts`, `community.ts` (textes) ou `classRules.ts` |
-| Un texte de l'interface | `src/translation/<langue>/<domaine>.json`, dans les neuf langues, lu par `t` ou `<T>` (`client/i18n.tsx`) |
-| Une langue | `LANGUAGES` (`client/language.ts`) et son dossier dans `src/translation` |
+| Un texte de l'interface | `client/translation/<langue>/<domaine>.json`, dans les neuf langues, lu par `t` ou `<T>` (`client/i18n.tsx`) |
+| Une langue | `LANGUAGES` (`client/language.ts`) et son dossier dans `client/translation` |
 | Une date de fête | `seasonDates.ts`, avec la phrase du serveur ; `formatYearly` (`client/dates.ts`) l'écrit dans la langue du joueur |
 | Le coffre d'une classe | `changeChest` (`classes.ts`) |
 | Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |

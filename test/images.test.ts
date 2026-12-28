@@ -1,30 +1,30 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import help from "../src/data/help.json" with { type: "json" };
-import mapShapes from "../src/data/mapShapes.json" with { type: "json" };
-import { itemImage } from "../src/client/items.tsx";
-import { belongingImage, belongings } from "../src/server/belongings.ts";
-import { dialogs, faceOf } from "../src/server/dialogData.ts";
-import { SMILEYS } from "../src/community.ts";
-import { sceneImage } from "../src/client/Stage.tsx";
-import { elements, readData } from "../src/server/items.ts";
-import { openPlaces } from "../src/server/places.ts";
-import { keepers } from "../src/server/keeper.ts";
-import { recipes } from "../src/server/recipes.ts";
-import { merchants } from "../src/server/merchants.ts";
+import help from "../client/data/help.json" with { type: "json" };
+import mapShapes from "../client/data/mapShapes.json" with { type: "json" };
+import { itemImage } from "../client/src/items.tsx";
+import { belongingImage, belongings } from "../server/src/belongings.ts";
+import { dialogs, faceOf } from "../server/src/dialogData.ts";
+import { SMILEYS } from "@naturalchimie/common/community.ts";
+import { sceneImage } from "../client/src/Stage.tsx";
+import { elements, readData, readSharedData } from "../server/src/items.ts";
+import { openPlaces } from "../server/src/places.ts";
+import { keepers } from "../server/src/keeper.ts";
+import { recipes } from "../server/src/recipes.ts";
+import { merchants } from "../server/src/merchants.ts";
 
-const missing = (files: string[]) => files.filter((f) => !existsSync(`public${f}`));
+const missing = (files: string[]) => files.filter((f) => !existsSync(`client/public${f}`));
 
 describe("images", () => {
   it("dessine chaque élément et chaque objet", () => {
     // The joker only appears in recipes. « Sct » items are shown with the image of their knowledge.
-    const objects = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
+    const objects = readSharedData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
     expect(missing([...objects, ...elements.map((e) => `Elt(${e.id})`)].map(itemImage))).toEqual([]);
   });
 
   it("a le dessin animé de chaque case possible dans une partie", () => {
-    const { sprites } = JSON.parse(readFileSync("public/game/items.json", "utf8")) as { sprites: Record<string, unknown> };
-    const cells = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker");
+    const { sprites } = JSON.parse(readFileSync("client/public/game/items.json", "utf8")) as { sprites: Record<string, unknown> };
+    const cells = readSharedData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker");
     expect([...cells, "Neutral", "NowelBall", ...elements.map((e) => `Elt(${e.id})`)].filter((id) => !sprites[id])).toEqual([]);
   });
 
@@ -37,7 +37,7 @@ describe("images", () => {
   });
 
   it("a la carte de chaque résultat du chaudron et le visage de chaque réplique du gardien", () => {
-    const { sprites } = JSON.parse(readFileSync("public/cauldron/sheet.json", "utf8")) as { sprites: Record<string, unknown> };
+    const { sprites } = JSON.parse(readFileSync("client/public/cauldron/sheet.json", "utf8")) as { sprites: Record<string, unknown> };
     const numbers = recipes.flatMap(({ result }) => {
       switch (result.type) {
         case "add": return [`nitem_${result.quantity}`];

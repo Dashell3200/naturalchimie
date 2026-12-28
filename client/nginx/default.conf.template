@@ -1,0 +1,52 @@
+# Serves the pages and hands /api to the server. The official image fills the ${…} in from the environment at startup.
+
+# Behind another proxy, the visitor's address is the last one it wrote. Nobody else is believed.
+set_real_ip_from ${TRUSTED_PROXY};
+real_ip_header X-Forwarded-For;
+
+# Vite names these files after their content.
+map $uri $cache {
+  ~^/assets/.+\.\w+$ "public, max-age=31536000, immutable";
+  default    "no-cache";
+}
+# Every address without an extension is a page of the same application.
+map $uri $page {
+  ~\.\w+$   /absent;
+  default    /index.html;
+}
+map "${PUBLIC_ORIGIN}" $transport {
+  ~^https:   "max-age=31536000";
+  default    "";
+}
+
+server {
+  listen 8080;
+  server_tokens off;
+  root /usr/share/nginx/html;
+  client_max_body_size 16k;
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  location / {
+    try_files $uri $page =404;
+    # Only the game's own files, and no inline script, so an injected one would not run. PixiJS decodes images in workers it makes itself.
+    add_header Content-Security-Policy "default-src 'self'; worker-src blob:; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+    add_header Strict-Transport-Security $transport always;
+    add_header Cache-Control $cache;
+  }
+
+  # The server sets the headers of its own answers.
+  location /api/ {
+    # A name read again now and then: the server may come back at another address.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $server ${API_URL};
+    proxy_pass $server;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    # Whatever the visitor claimed is dropped.
+    proxy_set_header X-Forwarded-For $remote_addr;
+  }
+}

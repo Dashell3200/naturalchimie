@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { School } from "../src/schoolNames.ts";
-import { raceAt } from "../src/server/race.ts";
+import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { raceAt } from "../server/src/race.ts";
 import {
   contribute, drawObjective, isAccepted, isComplete, knowledgeBlocker, knowledgeById, knowledges, maxSteps, powerOf, reachedRewards, spyOn, wheelRewards, type Learned,
-} from "../src/server/raceRules.ts";
-import { recipeById } from "../src/server/recipes.ts";
-import { transaction } from "../src/server/db.ts";
-import { change } from "../src/server/wallet.ts";
+} from "../server/src/raceRules.ts";
+import { recipeById } from "../server/src/recipes.ts";
+import { transaction } from "../server/src/db.ts";
+import { change } from "../server/src/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, player, type Call } from "./server.ts";
 
 const RACE = new Date("2026-12-28T12:00:00Z");
