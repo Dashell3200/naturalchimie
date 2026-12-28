@@ -16,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["common", "server", "client/src", "client/vite.config.ts", "test", "tools"]
+  "include": ["source/common", "source/server", "source/client/src", "source/client/vite.config.ts", "test", "tools"]
 }

@@ -1,13 +1,13 @@
 import { french } from "./french.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { School } from "@naturalchimie/common/schools.ts";
-import { raceAt } from "../server/src/race.ts";
+import { raceAt } from "../source/server/src/race.ts";
 import {
   contribute, drawObjective, isAccepted, isComplete, knowledgeBlocker, knowledgeById, knowledges, maxSteps, powerOf, reachedRewards, spyOn, wheelRewards, type Learned,
-} from "../server/src/raceRules.ts";
-import { recipeById } from "../server/src/recipes.ts";
-import { transaction } from "../server/src/db.ts";
-import { change } from "../server/src/wallet.ts";
+} from "../source/server/src/raceRules.ts";
+import { recipeById } from "../source/server/src/recipes.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { change } from "../source/server/src/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, player, type Call } from "./server.ts";
 
 const RACE = new Date("2026-12-28T12:00:00Z");

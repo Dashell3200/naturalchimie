@@ -8,23 +8,23 @@
     "node": ">=22.18"
   },
   "workspaces": [
-    "common",
-    "server",
-    "client"
+    "source/common",
+    "source/server",
+    "source/client"
   ],
   "scripts": {
-    "dev:server": "npm run dev -w server",
-    "dev:client": "npm run dev -w client",
-    "build": "npm run build -w client",
-    "start": "npm start -w server",
-    "moderator": "npm run moderator -w server --",
+    "dev:server": "npm run dev -w source/server",
+    "dev:client": "npm run dev -w source/client",
+    "build": "npm run build -w source/client",
+    "start": "npm start -w source/server",
+    "moderator": "npm run moderator -w source/server --",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "verify": "npm run check && npm test && npm run build",
     "convert:avatars": "node tools/convert-avatars.ts",
     "convert:avatars-misc": "node tools/convert-avatars-misc.ts",
     "convert:map": "node tools/convert-map.ts",
-    "essai": "node tools/essai.ts"
+    "play": "node tools/play.ts"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

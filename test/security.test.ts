@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "../server/src/app.ts";
-import { transaction } from "../server/src/db.ts";
+import { buildApp } from "../source/server/src/app.ts";
+import { transaction } from "../source/server/src/db.ts";
 import { client, config, db, newPlayer, origin, password, player } from "./server.ts";
 
 describe("sécurité du serveur", () => {

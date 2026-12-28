@@ -1,13 +1,13 @@
 /** What the review of the original sources brought back: Chouettex visits, rankings, contacts, archives. */
 import { say } from "@naturalchimie/common/text.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cupPlace, cupWeek } from "../server/src/cup.ts";
-import { recipes } from "../server/src/recipes.ts";
-import { transaction } from "../server/src/db.ts";
-import { sendFromGame } from "../server/src/letters.ts";
-import { questMoved, remindBeginner } from "../server/src/owl.ts";
-import { trocPlace } from "../server/src/troc.ts";
-import type { Player } from "../server/src/player.ts";
+import { cupPlace, cupWeek } from "../source/server/src/cup.ts";
+import { recipes } from "../source/server/src/recipes.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { sendFromGame } from "../source/server/src/letters.ts";
+import { questMoved, remindBeginner } from "../source/server/src/owl.ts";
+import { barterPlace } from "../source/server/src/barter.ts";
+import type { Player } from "../source/server/src/player.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 const THURSDAY = new Date("2027-01-14T12:00:00Z");
@@ -121,7 +121,7 @@ describe("objets", () => {
   it("échange les courges contre une chouette d'or, pour les seuls maîtres des courges", async () => {
     vi.stubEnv("SEASON", "halow");
     const call = await player();
-    await put({ place_id: trocPlace() });
+    await put({ place_id: barterPlace() });
     expect(await visitors(call)).toContain("qpumpkintroc");
     const buy = () => call("POST", "/api/shops/troc/buy", { product: "trocpk", quantity: 1 });
     expect((await buy()).status).toBe(404);

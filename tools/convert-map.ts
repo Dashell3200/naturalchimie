@@ -6,10 +6,10 @@
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { openPlaces } from "../server/src/places.ts";
+import { openPlaces } from "../source/server/src/places.ts";
 
 const [swfFile, svgFolder] = process.argv.slice(2);
-if (!svgFolder) throw new Error("usage : node tools/convert-map.ts <mapData.swf> <shapes/SVG>");
+if (!svgFolder) throw new Error("usage: node tools/convert-map.ts <mapData.swf> <shapes/SVG>");
 const swf = inflateSync(readFileSync(swfFile).subarray(8));
 
 /** Exported symbols: name and number. Each contains a single shape, with no offset, numbered just before it. */
@@ -38,7 +38,7 @@ const places = Object.fromEntries(openPlaces.map(({ id }) => {
   return [id, outline(symbol - 1)];
 }));
 const STONES = [21, 22, 23, 24, 25];
-writeFileSync(new URL("../client/data/mapShapes.json", import.meta.url), JSON.stringify({ places, stones: STONES.map(outline) }, null, 1) + "\n");
-copyFileSync(svgOf(symbols.get("questico")! - 1), new URL("../client/public/map/quest.svg", import.meta.url));
-copyFileSync(svgOf(symbols.get("cupico")! - 1), new URL("../client/public/map/cup.svg", import.meta.url));
-console.log(`${Object.keys(places).length} lieux`);
+writeFileSync(new URL("../source/client/data/mapShapes.json", import.meta.url), JSON.stringify({ places, stones: STONES.map(outline) }, null, 1) + "\n");
+copyFileSync(svgOf(symbols.get("questico")! - 1), new URL("../source/client/public/map/quest.svg", import.meta.url));
+copyFileSync(svgOf(symbols.get("cupico")! - 1), new URL("../source/client/public/map/cup.svg", import.meta.url));
+console.log(`${Object.keys(places).length} places`);

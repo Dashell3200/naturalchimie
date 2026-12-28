@@ -6,10 +6,10 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import type { AvatarData } from "../server/src/avatarDrawing.ts";
+import type { AvatarData } from "../source/server/src/avatarDrawing.ts";
 
 const [swfFile, svgFolder] = process.argv.slice(2);
-if (!svgFolder) throw new Error("usage : node tools/convert-avatars.ts <persos_lib.swf> <shapes/SVG>");
+if (!svgFolder) throw new Error("usage: node tools/convert-avatars.ts <persos_lib.swf> <shapes/SVG>");
 const packed = readFileSync(swfFile);
 const swf = Buffer.concat([packed.subarray(0, 8), packed.toString("latin1", 0, 1) === "C" ? inflateSync(packed.subarray(8)) : packed.subarray(8)]);
 type Child = AvatarData["clips"][string][number][number];
@@ -104,7 +104,7 @@ function readClip(from: number, to: number): Child[][] {
     const depth = swf.readUInt16LE(p);
     p += 2;
     const placed: Placed = flags & 1 ? { ...shown.get(depth)! } : { id: 0 };
-    if (more & 8) throw new Error("classe importée inattendue");
+    if (more & 8) throw new Error("unexpected imported class");
     if (flags & 2) { placed.id = swf.readUInt16LE(p); p += 2; }
     const bits = new Bits(p);
     if (flags & 4) placed.at = readMatrix(bits);
@@ -113,7 +113,7 @@ function readClip(from: number, to: number): Child[][] {
     if (flags & 16) p += 2;
     if (flags & 32) { const stop = swf.indexOf(0, p); placed.name = swf.toString("latin1", p, stop); p = stop + 1; }
     if (flags & 64) placed.clip = swf.readUInt16LE(p);
-    if (p > end) throw new Error("calque illisible");
+    if (p > end) throw new Error("unreadable layer");
     shown.set(depth, placed);
   }
   return images;
@@ -205,7 +205,7 @@ const palettes = Array.from({ length: schools }, (_, school) => {
     }
   });
 });
-console.log("couleurs :", palettes.map((p) => p.map((c) => c.length).join(" ")));
+console.log("colors:", palettes.map((p) => p.map((c) => c.length).join(" ")));
 
 /** Keeps only what the character uses. */
 const used = new Set<number>();
@@ -220,8 +220,8 @@ const viewShape = clips[viewClip][0][0];
 const [vx, vy, vw, vh] = bounds.get(viewShape.id)!;
 const vm = viewShape.at ?? [1, 0, 0, 1, 0, 0];
 const missing = [...used].filter((id) => !clips[id] && !shapes[id]);
-if (missing.length) throw new Error(`dessins manquants : ${missing}`);
+if (missing.length) throw new Error(`missing drawings: ${missing}`);
 const data: AvatarData = { root: root, view: [vx * vm[0] + vm[4], vy * vm[3] + vm[5], vw * vm[0], vh * vm[3]], palettes, clips: keep(clips), shapes: keep(shapes) };
 const text = JSON.stringify(data);
-writeFileSync(new URL("../server/data/avatar.json", import.meta.url), text);
-console.log(`${Object.keys(data.clips).length} assemblages, ${Object.keys(data.shapes).length} dessins, ${Math.round(text.length / 1024)} Ko`);
+writeFileSync(new URL("../source/server/data/avatar.json", import.meta.url), text);
+console.log(`${Object.keys(data.clips).length} clips, ${Object.keys(data.shapes).length} drawings, ${Math.round(text.length / 1024)} KB`);

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { restAngle, sliceAt, startSpin, TICKS_PER_SECOND } from "../client/src/wheelMotion.ts";
-import { transaction } from "../server/src/db.ts";
-import { reread, type Player } from "../server/src/player.ts";
+import { restAngle, sliceAt, startSpin, TICKS_PER_SECOND } from "../source/client/src/wheelMotion.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { reread, type Player } from "../source/server/src/player.ts";
 import type { Prize } from "@naturalchimie/common/contract.ts";
 import { WHEEL_PLACE } from "@naturalchimie/common/landmarks.ts";
-import { spin } from "../server/src/wheel.ts";
+import { spin } from "../source/server/src/wheel.ts";
 import { client, db, expectBalancedLedger, finishedGame, give, password, player, put } from "./server.ts";
 
 const spinFor = (prize: Prize) => transaction(db, async (tx) => spin(tx, await reread(tx, { user_id: 1 } as Player), prize));

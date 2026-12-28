@@ -2,12 +2,12 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { firstFreeName, gameName } from "../server/src/accounts.ts";
-import { loadConfig } from "../server/src/config.ts";
-import { transaction } from "../server/src/db.ts";
-import { connectEternaltwin } from "../server/src/eternaltwin.ts";
-import { count } from "../server/src/counters.ts";
-import { buildCatalog, sendStatistics } from "../server/src/statistics.ts";
+import { firstFreeName, gameName } from "../source/server/src/accounts.ts";
+import { loadConfig } from "../source/server/src/config.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { connectEternaltwin } from "../source/server/src/eternaltwin.ts";
+import { count } from "../source/server/src/counters.ts";
+import { buildCatalog, sendStatistics } from "../source/server/src/statistics.ts";
 import { app, client, config, db, expectBalancedLedger, origin, player, restart } from "./server.ts";
 
 const ALICE = "7fc3c864-f379-4e08-8357-9804d3834161";

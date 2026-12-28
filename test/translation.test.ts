@@ -1,4 +1,4 @@
-import help from "../client/data/help.json" with { type: "json" };
+import help from "../source/client/data/help.json" with { type: "json" };
 import elements from "@naturalchimie/common/data/elements.json" with { type: "json" };
 import objects from "@naturalchimie/common/data/objects.json" with { type: "json" };
 import { ARTICLE_RUBRICS, REFUSALS } from "@naturalchimie/common/community.ts";
@@ -8,30 +8,30 @@ import {
 } from "@naturalchimie/common/names.ts";
 import { HIGHEST_RANK, LOWEST_RANK, SCHOOLS } from "@naturalchimie/common/schools.ts";
 import { say } from "@naturalchimie/common/text.ts";
-import dailyVariants from "../server/data/dailyVariants.json" with { type: "json" };
-import titles from "../server/data/titles.json" with { type: "json" };
-import zooms from "../server/data/zooms.json" with { type: "json" };
-import { belongings } from "../server/src/belongings.ts";
-import { dialogs } from "../server/src/dialogData.ts";
-import { keepers } from "../server/src/keeper.ts";
-import { merchants } from "../server/src/merchants.ts";
-import { places } from "../server/src/places.ts";
-import { MAX_GRADE } from "../server/src/progress.ts";
-import { quests } from "../server/src/questSteps.ts";
-import { describeKnowledge, knowledges, rewardSummary, wheelRewards } from "../server/src/raceRules.ts";
-import { RECIPE_CATEGORIES } from "../server/src/ranks.ts";
-import { recipes } from "../server/src/recipes.ts";
+import dailyVariants from "../source/server/data/dailyVariants.json" with { type: "json" };
+import titles from "../source/server/data/titles.json" with { type: "json" };
+import zooms from "../source/server/data/zooms.json" with { type: "json" };
+import { belongings } from "../source/server/src/belongings.ts";
+import { dialogs } from "../source/server/src/dialogData.ts";
+import { keepers } from "../source/server/src/keeper.ts";
+import { merchants } from "../source/server/src/merchants.ts";
+import { places } from "../source/server/src/places.ts";
+import { MAX_GRADE } from "../source/server/src/progress.ts";
+import { quests } from "../source/server/src/questSteps.ts";
+import { describeKnowledge, knowledges, rewardSummary, wheelRewards } from "../source/server/src/raceRules.ts";
+import { RECIPE_CATEGORIES } from "../source/server/src/ranks.ts";
+import { recipes } from "../source/server/src/recipes.ts";
 import { globSync, readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { TYPE, parse, type MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import { describe, expect, it } from "vitest";
-import { chooseLanguage, LANGUAGES } from "../client/src/language.ts";
+import { chooseLanguage, LANGUAGES } from "../source/client/src/language.ts";
 
 const REFERENCE = "fr";
-const domains = readdirSync(`client/translation/${REFERENCE}`).sort();
+const domains = readdirSync(`source/client/translation/${REFERENCE}`).sort();
 /** The stories of the original game, 500 KB in all. A language without one of these files shows it in French. */
 const STORIES = ["daily.json", "dialogs.json", "help.json", "items.json", "places.json", "quests.json", "recipes.json"];
-const read = (code: string, file: string): Record<string, string> => JSON.parse(readFileSync(`client/translation/${code}/${file}`, "utf8"));
+const read = (code: string, file: string): Record<string, string> => JSON.parse(readFileSync(`source/client/translation/${code}/${file}`, "utf8"));
 
 type Shape = { names: Set<string>; plurals: { name: string; cases: string[] }[]; selects: Set<string> };
 /** Arguments and tags of a message, wherever they are, and the cases of its plurals and choices. */
@@ -51,11 +51,11 @@ function shapeOf(elements: MessageFormatElement[], shape: Shape = { names: new S
 
 describe("translations", () => {
   it("has one folder for each language offered", () => {
-    expect(readdirSync("client/translation").sort()).toEqual(LANGUAGES.map(({ code }) => code).sort());
+    expect(readdirSync("source/client/translation").sort()).toEqual(LANGUAGES.map(({ code }) => code).sort());
   });
 
   it.each(LANGUAGES)("says everything in $name, with the same arguments", ({ code, locale }) => {
-    const translated = readdirSync(`client/translation/${code}`).sort();
+    const translated = readdirSync(`source/client/translation/${code}`).sort();
     expect([...new Set([...translated, ...STORIES])].sort()).toEqual(domains);
     // Millions and fractions have their own case in some languages: `other` serves them.
     const needed = new Intl.PluralRules(locale).resolvedOptions().pluralCategories.filter((category) => category !== "many" || ["ar", "ru"].includes(code));
@@ -79,8 +79,8 @@ describe("translations", () => {
   const sourcesOf = (files: string) => globSync(files).map((file) =>
     [file.replaceAll("\\", "/"), readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "")] as const);
 
-  const client = sourcesOf("client/src/**/*.{ts,tsx}");
-  const server = sourcesOf("{server,common}/src/**/*.ts");
+  const client = sourcesOf("source/client/src/**/*.{ts,tsx}");
+  const server = sourcesOf("source/{server,common}/src/**/*.ts");
 
   /** What follows `start`, up to the end of the call or element it is in. */
   const restOfCall = (source: string, start: number) => {
@@ -167,9 +167,7 @@ describe("translations", () => {
   });
 
   it("leaves no French in the server", () => {
-    /** Read in a terminal by whoever runs the game, never by a player. */
-    const TERMINAL = "server/src/moderator.ts";
-    const left = server.filter(([file]) => file !== TERMINAL).flatMap(([file, source]) =>
+    const left = server.flatMap(([file, source]) =>
       source.split("\n").filter((line) => /["`][^"`]*(?:[àâçéèêëîïôùûœÉÈÊ«]|\b(?:vous|votre|vos|une|les|des|est|pour|avec|pas)\b)/.test(line) && !/À-ÖØ/.test(line)).map((line) => `${file}: ${line.trim()}`));
     expect(left).toEqual([]);
   });

@@ -1,8 +1,8 @@
-/** nginx serves the pages: nothing but its configuration says what they may load. A real run is in .github/workflows/ci.yml. */
+/** nginx serves the pages: nothing but its configuration says what they may load. */
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-const template = readFileSync("client/nginx/default.conf.template", "utf8");
+const template = readFileSync("source/client/nginx/default.conf.template", "utf8");
 
 it("ne laisse les pages charger que les fichiers du jeu", () => {
   const [, policy] = /Content-Security-Policy "([^"]+)"/.exec(template)!;

@@ -1,0 +1,23 @@
+{
+  "name": "@naturalchimie/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "CC-BY-NC-SA-4.0",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --env-file=development.env --watch src/main.ts",
+    "start": "node --env-file-if-exists=../../.env src/main.ts",
+    "moderator": "node --env-file-if-exists=../../.env src/moderator.ts"
+  },
+  "dependencies": {
+    "@naturalchimie/common": "*",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.1",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@types/pg": "^8.23.1"
+  }
+}

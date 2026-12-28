@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { bestDrop } from "../client/src/game/demoMoves.ts";
+import { bestDrop } from "../source/client/src/game/demoMoves.ts";
 import { Game, type GameConfig } from "@naturalchimie/common/engine/game.ts";
 
 const CONFIG: GameConfig = { chain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], weights: [18, 18, 18, 18, 12, 8, 7, 5, 4, 1, 1, 0], pieces: [{ weight: 1, count: 2, mixed: null }], belt: [] };

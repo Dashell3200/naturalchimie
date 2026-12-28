@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { School } from "@naturalchimie/common/schools.ts";
-import { parisDay } from "../server/src/calendar.ts";
-import { cupPlace, cupWeek, weekStart } from "../server/src/cup.ts";
-import { transaction } from "../server/src/db.ts";
-import { elements } from "../server/src/items.ts";
-import { openPlaces } from "../server/src/places.ts";
-import { changeReputation } from "../server/src/schools.ts";
-import { trocDeals, trocPlace } from "../server/src/troc.ts";
-import { change } from "../server/src/wallet.ts";
+import { parisDay } from "../source/server/src/calendar.ts";
+import { cupPlace, cupWeek, weekStart } from "../source/server/src/cup.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { elements } from "../source/server/src/items.ts";
+import { openPlaces } from "../source/server/src/places.ts";
+import { changeReputation } from "../source/server/src/schools.ts";
+import { barterDeals, barterPlace } from "../source/server/src/barter.ts";
+import { change } from "../source/server/src/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 const NOW = new Date("2027-01-13T12:00:00Z"); // a Wednesday
@@ -149,7 +149,7 @@ describe("Troc Trotteur", () => {
     const price = new Map(elements.map((e) => [`Elt(${e.id})`, e.price]));
     for (let i = 0; i < 300; i++) {
       const day = new Date(NOW.getTime() + i * 86_400_000).toISOString().slice(0, 10);
-      const deals = trocDeals(day);
+      const deals = barterDeals(day);
       expect(deals).toHaveLength(4);
       for (const { item, quantity, wants: [wants] } of deals) {
         expect(wants.item).not.toBe(item);
@@ -158,16 +158,16 @@ describe("Troc Trotteur", () => {
         expect(ratio, `${day} ${item} contre ${wants.item}`).toBeLessThan(2);
       }
     }
-    expect(new Set(Array.from({ length: 60 }, (_, i) => trocPlace(`2027-03-${i}`))).size).toBeGreaterThan(5);
+    expect(new Set(Array.from({ length: 60 }, (_, i) => barterPlace(`2027-03-${i}`))).size).toBeGreaterThan(5);
   });
 
   it("échange des éléments une fois par jour, là où il se trouve", async () => {
     const call = await pupil("Altus", "ap");
-    const place = trocPlace("2027-01-13");
-    expect((await news(call)).troc.id).toBe(place);
+    const place = barterPlace("2027-01-13");
+    expect((await news(call)).barter.id).toBe(place);
     await put({ place_id: place });
     expect((await call("GET", "/api/kingdom")).body.shops).toContainEqual(expect.objectContaining({ id: "troc" }));
-    const [deal] = trocDeals("2027-01-13");
+    const [deal] = barterDeals("2027-01-13");
     const buy = () => call("POST", "/api/shops/troc/buy", { product: deal.id, quantity: 1 });
     expect((await buy()).status).toBe(409);
     const [want] = deal.wants;

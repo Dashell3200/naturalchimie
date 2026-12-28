@@ -1,12 +1,12 @@
 import { titleName } from "@naturalchimie/common/names.ts";
 import { french } from "./french.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import help from "../client/data/help.json" with { type: "json" };
-import { transaction } from "../server/src/db.ts";
-import { composeEdition } from "../server/src/press.ts";
-import { changeReputation } from "../server/src/schools.ts";
-import { christmasBallPlace, currentSeason } from "../server/src/seasons.ts";
-import { count, reach } from "../server/src/counters.ts";
+import help from "../source/client/data/help.json" with { type: "json" };
+import { transaction } from "../source/server/src/db.ts";
+import { composeEdition } from "../source/server/src/press.ts";
+import { changeReputation } from "../source/server/src/schools.ts";
+import { christmasBallPlace, currentSeason } from "../source/server/src/seasons.ts";
+import { count, reach } from "../source/server/src/counters.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 let altus: Call, brena: Call;

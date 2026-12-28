@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import recipes from "../server/data/recipes.json" with { type: "json" };
+import recipes from "../source/server/data/recipes.json" with { type: "json" };
 import { INKS, SMILEYS, splitSmileys } from "@naturalchimie/common/community.ts";
 import { say } from "@naturalchimie/common/text.ts";
-import { transaction } from "../server/src/db.ts";
-import { sendFromGame } from "../server/src/letters.ts";
-import { composeEdition, readAds, readFrontPage } from "../server/src/press.ts";
+import { transaction } from "../source/server/src/db.ts";
+import { sendFromGame } from "../source/server/src/letters.ts";
+import { composeEdition, readAds, readFrontPage } from "../source/server/src/press.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 let altus: Call, brena: Call, modo: Call;

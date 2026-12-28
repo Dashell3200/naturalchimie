@@ -150,7 +150,7 @@ describe("objets magiques", () => {
     game.drop({ col: 0, rotation: 0 });
     expect(game.state.choice).toMatchObject({ by: id });
     expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("a choice is expected");
-    expect(() => game.choose(41)).toThrow("choix invalide");
+    expect(() => game.choose(41)).toThrow("invalid choice");
     expect(bottom(useObject(id, before, 0, choices)).slice(0, after.length)).toEqual(after);
     expect(game.state.over).toBe(false);
   });

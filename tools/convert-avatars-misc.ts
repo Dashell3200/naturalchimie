@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AvatarData } from "../server/src/avatarDrawing.ts";
+import type { AvatarData } from "../source/server/src/avatarDrawing.ts";
 
 type Child = AvatarData["clips"][string][number][number];
 type Matrix = NonNullable<Child["at"]>;
@@ -17,7 +17,7 @@ type Point = [number, number];
 type Segment = { from: Point; to: Point; control?: Point };
 
 const folder = process.argv[2];
-if (!folder) throw new Error("usage : node tools/convert-avatars-misc.ts <dossier extrait>");
+if (!folder) throw new Error("usage: node tools/convert-avatars-misc.ts <extracted folder>");
 const round = (n: number, digits = 4) => Number(n.toFixed(digits));
 
 /** Reading of Adobe's XML, which has neither entities nor useful text outside attributes. */
@@ -55,7 +55,7 @@ function matrixOf(node: Node): Matrix {
   return [round(read("a", 1)), round(read("b")), round(read("c")), round(read("d", 1)), round(read("tx"), 2), round(read("ty"), 2)];
 }
 
-/** Coordinate in twentieths of a pixel: decimal, or `#hexadécimal.fraction` on 24 and 8 bits. */
+/** Coordinate in twentieths of a pixel: decimal, or `#hexadecimal.fraction` on 24 and 8 bits. */
 function coordinate(text: string): number {
   if (!text.startsWith("#")) return Number(text);
   const [whole, fraction = "0"] = text.slice(1).split(".");
@@ -69,7 +69,7 @@ function segmentsOf(edges: string): Segment[] {
   // « S » followed by a digit notes a selection in the editor.
   for (const [, kind, values] of edges.replace(/S\d/g, "").matchAll(/([!|[])([^!|[]*)/g)) {
     const n = values.trim().split(/\s+/).map(coordinate);
-    if (n.some(Number.isNaN)) throw new Error(`tracé illisible : ${values}`);
+    if (n.some(Number.isNaN)) throw new Error(`unreadable outline: ${values}`);
     if (kind === "|") segments.push({ from: pen, to: [n[0], n[1]] });
     if (kind === "[") segments.push({ from: pen, control: [n[0], n[1]], to: [n[2], n[3]] });
     pen = kind === "[" ? [n[2], n[3]] : [n[0], n[1]];
@@ -105,7 +105,7 @@ function fillOf(style: Node): Partial<Path> {
     return alpha(paint) < 1 ? { fill: color, opacity: alpha(paint) } : { fill: color };
   }
   const radial = paint.tag === "RadialGradient";
-  if (!radial && paint.tag !== "LinearGradient") throw new Error(`remplissage inconnu : ${paint.tag}`);
+  if (!radial && paint.tag !== "LinearGradient") throw new Error(`unknown fill: ${paint.tag}`);
   // A Flash gradient occupies a square of 32768 twentieths of a pixel, which its matrix puts in place.
   const HALF = 819.2;
   const m = inside(paint, "matrix", "Matrix")?.attributes ?? {};
@@ -188,7 +188,7 @@ function childrenOf(elements: Node[], next: Node[], progress: number, turn: numb
         const [cos, sin] = [Math.cos(turn * progress), Math.sin(turn * progress)];
         at = [round(cos), round(sin), round(-sin), round(cos), at[4], at[5]];
       }
-    } else throw new Error(`élément inconnu : ${node.tag}`);
+    } else throw new Error(`unknown element: ${node.tag}`);
     if (at.join() !== IDENTITY) child.at = at;
     return [child];
   });
@@ -199,7 +199,7 @@ function blend(from: Path[], to: Path[], a: Matrix, b: Matrix, progress: number)
   const numbers = (path: Path, m: Matrix) => path.d.match(/-?[\d.]+/g)!.map((n, i) => Number(n) * (i % 2 ? m[3] : m[0]) + (i % 2 ? m[5] : m[4]));
   return from.map((path, i) => {
     const [start, end] = [numbers(path, a), numbers(to[i], b)];
-    if (path.d.replace(/[-\d. ]+/g, "") !== to[i].d.replace(/[-\d. ]+/g, "")) throw new Error("contours différents");
+    if (path.d.replace(/[-\d. ]+/g, "") !== to[i].d.replace(/[-\d. ]+/g, "")) throw new Error("outlines differ");
     let at = 0;
     return { ...path, d: path.d.replace(/-?[\d.]+/g, () => String(round(start[at] + (end[at] - start[at++]) * progress, 2))) };
   });
@@ -213,7 +213,7 @@ function clipOf(name: string): number {
   const layers = all(symbols.get(name), "timeline", "DOMTimeline", "layers").filter((l) => l.attributes.layerType !== "guide");
   const every = all(symbols.get(name), "timeline", "DOMTimeline", "layers");
   const length = Math.max(...layers.flatMap((l) => all(l, "frames").map((f) => Number(f.attributes.index) + Number(f.attributes.duration ?? 1))));
-  if (!(length > 0)) throw new Error(`symbole illisible : ${name}`);
+  if (!(length > 0)) throw new Error(`unreadable symbol: ${name}`);
   clips[id] = Array.from({ length }, (_, at) => {
     const contentOf = (layer: Node) => {
       const frames = all(layer, "frames");
@@ -231,7 +231,7 @@ function clipOf(name: string): number {
       const own = contentOf(layer);
       if (layer.attributes.layerType !== "mask") { image.push(...own); continue; }
       const cut = layers.toReversed().filter((l) => l.attributes.parentLayerIndex === String(every.indexOf(layer))).flatMap(contentOf);
-      if (own.length > 1) throw new Error("masque en plusieurs morceaux");
+      if (own.length > 1) throw new Error("mask in several pieces");
       if (own.length && cut.length) image.push({ ...own[0], masks: cut.length }, ...cut);
     }
     return image;
@@ -268,7 +268,7 @@ const palettes = Array.from({ length: 5 }, (_, school) => {
     }
   });
 });
-console.log("couleurs :", palettes.map((p) => p.map((c) => c.length).join(" ")));
+console.log("colors:", palettes.map((p) => p.map((c) => c.length).join(" ")));
 
 const root = clipOf("alchemist");
 const viewClip = clipOf("____misc____/cadre");
@@ -289,5 +289,5 @@ visit(root);
 const keep = <T>(from: Record<string, T>) => Object.fromEntries(Object.entries(from).filter(([id]) => used.has(Number(id))));
 const data: AvatarData = { root, view, palettes, clips: keep(clips), shapes: keep(shapes) };
 const text = JSON.stringify(data);
-writeFileSync(new URL("../server/data/avatarMisc.json", import.meta.url), text);
-console.log(`${Object.keys(data.clips).length} assemblages, ${Object.keys(data.shapes).length} dessins, ${Math.round(text.length / 1024)} Ko`);
+writeFileSync(new URL("../source/server/data/avatarMisc.json", import.meta.url), text);
+console.log(`${Object.keys(data.clips).length} clips, ${Object.keys(data.shapes).length} drawings, ${Math.round(text.length / 1024)} KB`);
