@@ -124,6 +124,13 @@ describe("architecture", () => {
     expect(answers.filter((type) => type !== "T" && !new RegExp(`\\b${type}\\b`).test(server))).toEqual([]);
   });
 
+  it("installs in production what the game imports, and nothing else", () => {
+    const packages = files.filter((file) => file.startsWith("src/")).flatMap((file) => imports.get(file)!)
+      .filter((path) => !/^(?:node:|src\/)/.test(path) && !path.endsWith(".json"))
+      .map((path) => path.split("/").slice(0, path.startsWith("@") ? 2 : 1).join("/"));
+    expect(Object.keys(JSON.parse(readFileSync("package.json", "utf8")).dependencies).sort()).toEqual([...new Set(packages)].sort());
+  });
+
   it("names the type of every answer the browser reads", () => {
     expect(files.filter((file) => layerOf(file) === "client" && /[=?:(]\s*await api\(/.test(sources.get(file)!))).toEqual([]);
   });
