@@ -32,10 +32,25 @@ import type { App } from "./routes.ts";
 import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
+/** What a page may load: only the game's own files. No inline script, so an injected one would not run. */
+const CONTENT_POLICY = [
+  "default-src 'self'",
+  // PixiJS decodes images in workers it makes itself.
+  "worker-src blob:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' data: blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const CLIENT = join(import.meta.dirname, "../../dist");
 
 export async function buildApp(db: Db, config: ServerConfig, client = CLIENT) {
-  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, logger: config.log }) as App;
+  // Only the proxy in front of the server is believed: visitors can write any address before the one it adds.
+  const trustProxy = config.trustProxy && ((_address: string, hop: number) => hop === 0);
+  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy, logger: config.log }) as App;
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
@@ -56,6 +71,8 @@ export async function buildApp(db: Db, config: ServerConfig, client = CLIENT) {
       "x-content-type-options": "nosniff",
       "referrer-policy": "same-origin",
       "x-frame-options": "DENY",
+      "content-security-policy": CONTENT_POLICY,
+      ...(config.origin.startsWith("https:") && { "strict-transport-security": "max-age=31536000" }),
     });
     if (request.url.startsWith("/api/")) reply.header("cache-control", "no-store");
     // Another site must not be able to act on behalf of a logged-in player.

@@ -43,7 +43,7 @@ Pour développer, lancez `npm run dev:server` et `npm run dev:client` dans deux 
 | `ADMIN_MODE` | `1` ouvre le mode admin à tous les joueurs. Réservé aux essais chez soi, jamais sur un site public | désactivé |
 | `SEASON` | Force une saison, par exemple `halow` pour Halloween | selon la date |
 | `LOG` | `0` pour ne rien écrire dans le terminal | activé |
-| `TRUST_PROXY` | `1` seulement derrière un proxy de confiance, pour lire la vraie adresse IP | désactivé |
+| `TRUST_PROXY` | `1` seulement derrière un proxy de confiance, pour lire la vraie adresse IP : la dernière de `X-Forwarded-For`, celle qu'il ajoute | désactivé |
 
 ## Tests
 

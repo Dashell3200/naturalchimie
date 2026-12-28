@@ -1,3 +1,4 @@
+import "pixi.js/unsafe-eval"; // despite its name: PixiJS without eval, which the content policy forbids
 import { Application, ColorMatrixFilter, Container, Graphics, Sprite, Text, type Renderer } from "pixi.js";
 import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from "../../engine/game.ts";
 import { cellPoints, HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
