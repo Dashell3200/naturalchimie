@@ -4,7 +4,7 @@ import { MAX_MESSAGE, MAX_RECIPIENTS, MAX_SUBJECT, MIN_SUBJECT } from "@naturalc
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import { AllowAgain } from "../AllowAgain.tsx";
 import { api, useApi } from "../api.ts";
-import type { Blacklist, Contact, LetterList, LetterWithBody, Me, NewThread, Thread, ThreadList } from "../answers.ts";
+import type { Blacklist, Contact, Letter, MailList, Me, NewThread, Thread } from "../answers.ts";
 import { Pager, PlayerLink, RichText } from "../community.tsx";
 import { CommunityText } from "../CommunityText.tsx";
 import { longTime } from "../dates.ts";
@@ -15,13 +15,12 @@ import { hasEternaltwin } from "../signIn.ts";
 
 type Refresh = () => Promise<void>;
 type Props = { tab: string; to: string; me: Me; refresh: Refresh; recount: Refresh };
-/** Addresses: /messages, /messages/archives, /messages/contacts, /messages/ecrire[/pseudo], /messages/<fil>, and /messages/courrier[/numéro] for the letters from the game. */
-export function MessagesPage({ tab: asked, to, me, refresh, recount }: Props) {
+/** Addresses: /messages, /messages/archives, /messages/contacts, /messages/ecrire[/pseudo], /messages/<fil>, and /messages/courrier/<numéro> for a letter from the game. */
+export function MessagesPage({ tab, to, me, refresh, recount }: Props) {
   // Without Eternaltwin, only the game writes.
-  const tab = !hasEternaltwin && asked !== "contacts" ? "courrier" : asked;
   const tabs = [
-    ...(hasEternaltwin ? [["", t("community.inbox")], ["archives", t("community.archives")]] : []),
-    ["courrier", t("community.gameMail")],
+    ["", t("community.inbox")],
+    ...(hasEternaltwin ? [["archives", t("community.archives")]] : []),
     ["contacts", t("community.contacts")],
     ...(hasEternaltwin ? [["ecrire", t("community.write")]] : []),
   ];
@@ -33,29 +32,29 @@ export function MessagesPage({ tab: asked, to, me, refresh, recount }: Props) {
       </nav>
       {tab === "ecrire" ? <Writer to={to} />
         : tab === "contacts" ? <Contacts />
-        : tab === "courrier" ? (to ? <Letter key={to} id={to} refresh={refresh} /> : <Letters />)
-        : tab === "" || tab === "archives" ? <Threads key={tab} folder={tab ? "archive" : "inbox"} />
+        : tab === "courrier" ? <LetterView key={to} id={to} refresh={refresh} />
+        : tab === "" || tab === "archives" ? <Mails key={tab} folder={tab ? "archive" : "inbox"} />
         : <ThreadView key={tab} id={tab} me={me} recount={recount} />}
     </section>
   );
 }
 
-function Threads({ folder }: { folder: "inbox" | "archive" }) {
+function Mails({ folder }: { folder: "inbox" | "archive" }) {
   const [page, setPage] = useState(1);
-  const { data, error } = useApi<ThreadList>(`/api/threads?folder=${folder}&page=${page}`);
+  const { data, error } = useApi<MailList>(`/api/mail?folder=${folder}&page=${page}`);
   if (!data) return <Loading error={error} />;
-  if (!data.allowed) return <AllowAgain>{t("community.allowMessages")}</AllowAgain>;
   return (
     <>
-      {data.threads.length === 0 && <p>{t("community.noMessage")}</p>}
+      {!data.allowed && <AllowAgain>{t("community.allowMessages")}</AllowAgain>}
+      {data.allowed && data.items.length === 0 && <p>{t("community.noMessage")}</p>}
       <ul className="topics">
-        {data.threads.map((thread) => (
-          <li key={thread.id} className={thread.unread ? "unread" : undefined}>
+        {data.items.map(({ id, title, people, unread, at }) => (
+          <li key={id} className={unread ? "unread" : undefined}>
             <div>
-              <Link href={`/messages/${thread.id}`}>{thread.title}</Link>{thread.unread > 0 && <small> {t("community.newMark")}</small>}
-              <p className="hint">{thread.people.map((person) => person.name).join(", ")}</p>
+              <Link href={people ? `/messages/${id}` : `/messages/courrier/${id}`}>{title}</Link>{unread && <small> {t("community.newMark")}</small>}
+              <p className="hint">{people ? people.map((person) => person.name).join(", ") : t("community.journalName")}</p>
             </div>
-            <p className="hint">{longTime(thread.lastAt)}</p>
+            <p className="hint">{longTime(at)}</p>
           </li>
         ))}
       </ul>
@@ -134,39 +133,24 @@ function ThreadView({ id, me, recount }: { id: string; me: Me; recount: Refresh 
   );
 }
 
-function Letters() {
-  const [page, setPage] = useState(1);
-  const { data, error } = useApi<LetterList>(`/api/letters?page=${page}`);
-  if (!data) return <Loading error={error} />;
-  return (
-    <>
-      {data.letters.length === 0 && <p>{t("community.noMessage")}</p>}
-      <ul className="topics">
-        {data.letters.map((letter) => (
-          <li key={letter.id} className={letter.read ? undefined : "unread"}>
-            <div>
-              <Link href={`/messages/courrier/${letter.id}`}>{letter.subject}</Link>{!letter.read && <small> {t("community.newMark")}</small>}
-            </div>
-            <p className="hint">{longTime(letter.at)}</p>
-          </li>
-        ))}
-      </ul>
-      <Pager page={data.page} pages={data.pages} onPage={setPage} />
-    </>
-  );
-}
-
-function Letter({ id, refresh }: { id: string; refresh: Refresh }) {
-  const { data: letter, error: loadError } = useApi<LetterWithBody>(`/api/letters/${id}`);
-  const { act, busy, error } = useAct(async () => navigate("/messages/courrier"));
+function LetterView({ id, refresh }: { id: string; refresh: Refresh }) {
+  const { data: letter, error: loadError } = useApi<Letter>(`/api/letters/${id}`);
+  const { act, busy, error } = useAct(async () => navigate("/messages"));
   // Reading changes the number of unread messages in the menu.
   useEffect(() => { if (letter) void refresh(); }, [letter, refresh]);
   if (!letter) return <Loading error={loadError} />;
   return (
     <>
       <h2>{letter.subject}</h2>
-      <p className="hint">{t("community.mailHeading", { date: longTime(letter.at) })}</p>
-      <p className="presentation"><RichText text={letter.body} /></p>
+      <ol className="posts">
+        <li>
+          <strong>{t("community.journalName")}</strong>
+          <div>
+            <time className="hint" dateTime={letter.at}>{longTime(letter.at)}</time>
+            <p><RichText text={letter.body} /></p>
+          </div>
+        </li>
+      </ol>
       <Failure text={error} />
       <p className="actions"><button disabled={busy} onClick={() => confirm(t("community.deleteMessageConfirm")) && act("DELETE", `/api/letters/${id}`)}>{t("common.delete")}</button></p>
     </>

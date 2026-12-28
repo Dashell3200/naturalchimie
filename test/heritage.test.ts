@@ -58,7 +58,7 @@ describe("visites", () => {
     expect(await answer(call, "ok")).toBeNull();
     expect(await visitors(call)).not.toContain("newMsg");
     await transaction(db, (tx) => sendFromGame(tx, 1, say("events.adPublished.subject"), say("events.adPublished.body")));
-    await get(call, "/api/letters");
+    await get(call, "/api/mail");
     expect(await visitors(call)).not.toContain("newMsg");
   });
 

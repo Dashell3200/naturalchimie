@@ -81,7 +81,7 @@ function Player({ me, unread, onLogout }: { me: Me; unread: Unread; onLogout: ()
         <Link href="/classe" className="class-link" title={t("common.class")}><span>{t("common.class")}</span></Link>
       </nav>
       <p className="account">
-        <Link href={me.unread && !unread.threads ? "/messages/courrier" : "/messages"} className={messages ? "unread" : undefined}>{messages > 0 ? t("common.unreadMessages", { count: messages }) : t("common.messages")}</Link>{" "}
+        <Link href="/messages" className={messages ? "unread" : undefined}>{messages > 0 ? t("common.unreadMessages", { count: messages }) : t("common.messages")}</Link>{" "}
         {hasEternaltwin && <><Link href="/notifications" className={unread.notifications ? "unread" : undefined}>{unread.notifications > 0 ? t("common.unreadNotifications", { count: unread.notifications }) : t("common.notifications")}</Link>{" "}</>}
         {me.moderator && <Link href="/moderation">{t("common.moderation")}</Link>}{" "}
         {me.admin !== null && <Link href="/admin">{me.admin ? t("common.adminModeOn") : t("common.adminMode")}</Link>}{" "}

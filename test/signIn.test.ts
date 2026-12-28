@@ -22,10 +22,15 @@ const names = new Map<string, string>();
 let asked: { path: string; authorization?: string; body: any }[] = [];
 let down = false;
 /** What the player allows: they may untick any of it. */
+/** The game's sub-forums there, with their languages. */
+let sections: object[] = [];
+const section = (id: string, key: string, display_name: string, order = 0) => ({ id, key, display_name, order, threads: { count: 21 } });
 const EVERYTHING = { forum_write: true, messages_write: true, notifications_read: true };
 let allowed: Partial<typeof EVERYTHING> = EVERYTHING;
 /** Withdrawn since, on Eternaltwin. */
 let withdrawn = "";
+/** Threads in place of the usual one. */
+let inbox: object[] | null = null;
 let revoked = false;
 let provider: Server;
 
@@ -54,7 +59,7 @@ beforeAll(async () => {
     if (path.startsWith("/api/v1/activity/")) return answer(204);
     const writes = request.method === "POST";
     const ours = { key: "naturalchimie" };
-    if (path === "/api/v1/forum/sections/naturalchimie") return answer(200, { children: [{ id: ELSEWHERE, display_name: "Un peu d'aide", order: 1, threads: { count: 0 } }, { id: FORUM, display_name: "La marmite", order: 0, threads: { count: 21 } }] });
+    if (path === "/api/v1/forum/sections/naturalchimie") return answer(200, { children: sections });
     if (path === `/api/v1/forum/sections/${FORUM}` || path === `/api/v1/forum/sections/${ELSEWHERE}`) {
       if (writes) return body.title === "Muet" ? answer(403, {}) : answer(200, { id: TOPIC });
       return answer(200, {
@@ -63,9 +68,13 @@ beforeAll(async () => {
       });
     }
     const thread = {
-      id: TOPIC, title: "Dimanche", last_message_at: AT, self: { is_archived: false, unread_count: 2 },
+      id: TOPIC, title: "Dimanche", last_message_at: AT, self: { is_archived: false, is_pinned: false, unread_count: 2 },
       participants: [{ user: user(ALICE), is_removed: false }, { user: user(ZOE), is_removed: false }, { user: user(BOB), is_removed: true }],
     };
+    if (path === "/api/v1/messages/threads" && inbox && !writes) {
+      const [offset, limit] = ["offset", "limit"].map((name) => Number(new URL(request.url!, "http://x").searchParams.get(name)));
+      return answer(200, { count: inbox.length, items: inbox.slice(offset, offset + limit).map((change) => ({ ...thread, ...change })) });
+    }
     if (path === "/api/v1/messages/threads") return writes ? (body.recipients.includes(ZOE) ? answer(409, {}) : answer(200, { thread, refused: body.recipients.slice(1) })) : answer(200, { count: 1, items: [thread] });
     if (path === `/api/v1/messages/threads/${TOPIC}`) {
       if (request.method !== "GET") return answer(request.method === "DELETE" ? 204 : 200, {});
@@ -96,6 +105,7 @@ beforeEach(async () => {
   down = false;
   allowed = EVERYTHING;
   withdrawn = "";
+  inbox = null;
   revoked = false;
   config.eternaltwin = { uri: "https://eternaltwin.example", api: `http://127.0.0.1:${(provider.address() as AddressInfo).port}`, clientId: "naturalchimie@clients", clientSecret: "secret", forumCategory: "naturalchimie" };
   await restart();
@@ -226,7 +236,8 @@ describe("connexion par Eternaltwin", () => {
 
   it("lit et écrit sur les sous-forums d'Eternaltwin, au nom du joueur", async () => {
     const alice = await enter(ALICE);
-    expect((await alice("GET", "/api/community")).body).toEqual([{ id: FORUM, name: "La marmite", topics: 21 }, { id: ELSEWHERE, name: "Un peu d'aide", topics: 0 }]);
+    sections = [section(ELSEWHERE, "na_help", "Un peu d'aide", 1), section(FORUM, "na_talk_en", "La marmite")];
+    expect((await alice("GET", "/api/community")).body).toEqual([{ id: FORUM, name: "La marmite", topics: 21 }, { id: ELSEWHERE, name: "Un peu d'aide", topics: 21 }]);
     expect((await alice("GET", `/api/community/forums/${FORUM}`)).body).toEqual({
       name: "La marmite", url: `https://eternaltwin.example/forum/sections/${FORUM}`, writing: "yes", page: 1, pages: 2,
       topics: [{ id: TOPIC, title: "Bienvenue", pinned: true, locked: false, answers: 12, lastAuthor: "Alice", lastAt: AT }],
@@ -253,11 +264,21 @@ describe("connexion par Eternaltwin", () => {
     expect((await browserOf("")("GET", "/api/community")).status).toBe(401);
   });
 
+  it("mène chacun aux forums de sa langue, ou à défaut aux anglais", async () => {
+    const alice = await enter(ALICE);
+    sections = [section("1", "na_talk_fr", "Blabla"), section("2", "na_talk_en", "Talk"), section("3", "na_help_en", "Help", 1), section("4", "na_help_ja", "ヘルプ", 1), section("5", "na_news", "Annonces", 2), section("6", "na_only_fr", "Entre nous", 3)];
+    const names = async (language: string) => (await alice("GET", `/api/community?language=${language}`)).body.map((forum: { name: string }) => forum.name);
+    expect(await names("fr")).toEqual(["Blabla", "Help", "Annonces", "Entre nous"]);
+    expect(await names("ja")).toEqual(["Talk", "ヘルプ", "Annonces"]);
+    expect(await names("de")).toEqual(["Talk", "Help", "Annonces"]);
+    expect((await alice("GET", "/api/community?language=../x")).status).toBe(400);
+  });
+
   it("montre les fils de messages, et y écrit au nom du joueur", async () => {
     const alice = await enter(ALICE);
     await signIn(BOB);
     const people = [{ name: "Alice", plays: true }, { name: "Zoé !", plays: false }];
-    expect((await alice("GET", "/api/threads?folder=archive")).body).toEqual({ allowed: true, page: 1, pages: 1, threads: [{ id: TOPIC, title: "Dimanche", people, unread: 2, archived: false, lastAt: AT }] });
+    expect((await alice("GET", "/api/mail?folder=archive")).body).toEqual({ allowed: true, page: 1, pages: 1, items: [{ id: TOPIC, title: "Dimanche", people, unread: true, pinned: false, at: AT }] });
     expect((await alice("GET", `/api/threads/${TOPIC}`)).body).toMatchObject({
       people, canWrite: true, url: `https://eternaltwin.example/messages/${TOPIC}`,
       messages: [{ number: 1, author: people[0], html: "<em>Oui</em>" }, { number: 2, author: null, html: null }],
@@ -272,6 +293,20 @@ describe("connexion par Eternaltwin", () => {
     expect((await alice("POST", `/api/threads/${TOPIC}`, { body: "Encore" })).status).toBe(429);
     expect((await alice("DELETE", `/api/threads/${TOPIC}`)).status).toBeLessThan(300);
     expect(asked.at(-1)).toMatchObject({ path: `/api/v1/messages/threads/${TOPIC}`, ...asAlice });
+  });
+
+  it("range les lettres du jeu parmi les fils, chacune une seule fois", async () => {
+    const alice = await enter(ALICE);
+    const at = (day: number) => new Date(Date.UTC(2026, 0, 1) + (day - 1) * 86_400_000).toISOString();
+    // One old pinned thread, then one a day from the 40th back to the 1st.
+    inbox = [0, ...Array.from({ length: 40 }, (_, i) => 40 - i)].map((day) => ({ title: `J${day}`, last_message_at: at(day), self: { is_archived: false, is_pinned: day === 0, unread_count: 0 } }));
+    for (const day of [-5, 1.5, 21.5, 22.5, 50]) await db.query("INSERT INTO letters (user_id, told, created_at) VALUES (1, $1, $2)", [{ subject: { say: `L${day}` }, body: { say: "x" } }, at(day)]);
+    const pages = [];
+    for (const page of [1, 2, 3, 4]) pages.push((await alice("GET", `/api/mail?page=${page}`)).body.items.map(({ title, people }: any) => (people ? title : title.say)));
+    const days = (from: number, to: number) => Array.from({ length: from - to + 1 }, (_, i) => `J${from - i}`);
+    expect(pages).toEqual([["J0", "L50", ...days(40, 23), "L22.5", "J22"], ["L21.5", ...days(21, 2)], ["L1.5", "J1", "L-5"], []]);
+    allowed = {};
+    expect((await (await enter(ALICE))("GET", "/api/mail")).body).toMatchObject({ allowed: false, items: { length: 5 } });
   });
 
   it("n'écrit ni à soi-même, ni à un inconnu, ni à qui n'en veut pas", async () => {
@@ -312,9 +347,9 @@ describe("connexion par Eternaltwin", () => {
     expect((await bob("GET", "/api/notifications")).body.allowed).toBe(false);
     expect((await bob("GET", "/api/notifications/unread")).body).toEqual({ notifications: 0, threads: 0 });
     expect(asked).toEqual([]);
-    expect((await bob("GET", "/api/threads")).body.allowed).toBe(true);
+    expect((await bob("GET", "/api/mail")).body.allowed).toBe(true);
     withdrawn = "/api/v1/messages";
-    expect((await bob("GET", "/api/threads")).body.allowed).toBe(false);
+    expect((await bob("GET", "/api/mail")).body.allowed).toBe(false);
     allowed = EVERYTHING;
     const alice = await enter(ALICE);
     revoked = true;

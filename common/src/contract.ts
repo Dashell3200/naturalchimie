@@ -447,11 +447,15 @@ export type TopicView = {
 };
 /** `plays`: known here, by their name in the game. */
 export type Person = { name: string; plays: boolean };
-/** A private thread of Eternaltwin. `allowed`: the player lets the game read and write them. */
-type ThreadSummary = { id: string; title: string; people: Person[]; unread: number; archived: boolean; lastAt: string };
-export type ThreadList = { allowed: boolean; threads: ThreadSummary[]; page: number; pages: number };
-/** The last messages, or those before one of them. `html`: see CommunityTopic, null for a hidden message. */
-export type Thread = ThreadSummary & { url: string; canWrite: boolean; messages: { number: number; author: Person | null; at: string; html: string | null }[] };
+/** A line of the inbox: a private thread of Eternaltwin, or a letter from the game, without `people`. */
+export type Mail = { id: string; title: Text | string; people: Person[] | null; unread: boolean; pinned: boolean; at: string };
+/** `allowed`: the player lets the game read and write their threads. */
+export type MailList = { allowed: boolean; items: Mail[]; page: number; pages: number };
+/** A private thread, with its last messages or those before one of them. `html`: see CommunityTopic, null for a hidden message. */
+export type Thread = {
+  id: string; title: string; people: Person[]; unread: number; archived: boolean; url: string; canWrite: boolean;
+  messages: { number: number; author: Person | null; at: string; html: string | null }[];
+};
 /** `refused`: names of those who do not want this thread. */
 export type NewThread = { id: string; refused: string[] };
 export type NotificationKind = "FriendRequest" | "FriendAccepted" | "Message" | "MessageHidden" | "ForumReply" | "ForumQuote" | "ActivityLike" | "ActivityComment";
@@ -460,11 +464,9 @@ type Notification = { id: string; kind: NotificationKind; actor: Person | null; 
 export type NotificationList = { allowed: boolean; items: Notification[]; page: number; pages: number };
 export type Unread = { notifications: number; threads: number };
 /** A letter from the game. */
-export type Letter = { id: number; subject: Text; at: string; read: boolean };
-export type LetterWithBody = Letter & { body: Text };
+export type Letter = { subject: Text; body: Text; at: string };
 /** Names of the players this one no longer wants to hear from. */
 export type Blacklist = string[];
-export type LetterList = { letters: Letter[]; page: number; pages: number };
 export type PressItem = {
   id: number;
   kind: "article" | "ad";

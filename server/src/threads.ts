@@ -1,6 +1,6 @@
 /** Private messages: the threads of Eternaltwin, where the player is known by their name in the game. */
 import { MAX_MESSAGE, MAX_RECIPIENTS, MAX_SUBJECT } from "@naturalchimie/common/community.ts";
-import type { NewThread, Person, Thread, ThreadList } from "@naturalchimie/common/contract.ts";
+import type { NewThread, Person, Thread } from "@naturalchimie/common/contract.ts";
 import { say } from "@naturalchimie/common/text.ts";
 import { memberOf, playersAmong } from "./accounts.ts";
 import { allowed, type AsMember } from "./asMember.ts";
@@ -9,7 +9,7 @@ import type { Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import type { Eternaltwin, Member } from "./eternaltwin.ts";
 import { findUser } from "./player.ts";
-import { byUuid, flag, integer, list, object, oneOf, optional, pageNumber, USERNAME, withDefault, writing, type App } from "./routes.ts";
+import { byUuid, flag, integer, list, object, optional, USERNAME, writing, type App } from "./routes.ts";
 
 const writeLimit = { rateLimit: { max: 20, timeWindow: "1 minute" } };
 
@@ -20,14 +20,6 @@ export async function introduce(db: Db, members: (Member | null)[]): Promise<(me
 }
 
 export function registerThreads(app: App, db: Db, asPlayer: AsPlayer, asMember: AsMember, eternaltwin: Eternaltwin) {
-  app.get("/api/threads", { schema: { querystring: object({ folder: withDefault(oneOf(["inbox", "archive"]), "inbox"), page: withDefault(pageNumber, 1) }) } }, (request) =>
-    asMember<ThreadList>(request, "messages_write", async (token) => {
-      if (!token) return { allowed: false, threads: [], page: 1, pages: 1 };
-      const { threads, ...paging } = await eternaltwin.readThreads(token, request.query.folder, request.query.page);
-      const person = await introduce(db, threads.flatMap((thread) => thread.people));
-      return { allowed: true, ...paging, threads: threads.map((thread) => ({ ...thread, people: thread.people.map(person) })) };
-    }));
-
   app.get("/api/threads/:id", { schema: { params: byUuid, querystring: object({ before: optional(integer(1)) }) } }, (request) =>
     asMember<Thread>(request, "messages_write", async (token) => {
       const thread = await eternaltwin.readThread(allowed(token), request.params.id, request.query.before);

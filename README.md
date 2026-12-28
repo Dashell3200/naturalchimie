@@ -50,13 +50,25 @@ Tous les réglages sont dans `.env` ; `.env.example` décrit les plus utiles, le
 | `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3001` |
 | `ETERNALTWIN_URI`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` | Le serveur Eternaltwin, et ce qui y identifie le jeu | obligatoires en production |
 | `ETERNALTWIN_API` | Adresse d'Eternaltwin pour le serveur, si elle diffère | `ETERNALTWIN_URI` |
-| `ETERNALTWIN_FORUM` | Catégorie du jeu dans le forum d'Eternaltwin : ses sous-forums s'affichent dans le jeu | `naturalchimie` |
+| `ETERNALTWIN_FORUM` | Catégorie du jeu dans le forum d'Eternaltwin : ses sous-forums s'affichent dans le jeu (voir ci-dessous) | `naturalchimie` |
 | `PASSWORD_LOGIN` | `1` ouvre les comptes par mot de passe. Mis par `npm run dev:server` et `Jouer`, refusé en production | désactivé |
 | `DAILY_TOKENS` | Pyrams disponibles chaque jour | `5` |
 | `ADMIN_MODE` | `1` ouvre le mode admin à tous les joueurs. Réservé aux essais chez soi, jamais sur un site public | désactivé |
 | `SEASON` | Force une saison, par exemple `halow` pour Halloween | selon la date |
 | `LOG` | `0` pour ne rien écrire dans le terminal | activé |
 | `TRUST_PROXY` | `1` seulement derrière un proxy de confiance, pour lire la vraie adresse IP : la dernière de `X-Forwarded-For`, celle qu'il ajoute | désactivé |
+
+### Forums par langue
+
+Les sous-forums se créent sur Eternaltwin, par le propriétaire de l'application : page d'édition, onglet « Forum ». Le jeu les affiche aussitôt, sans réglage. La fin de la clé donne la langue :
+
+| Clé | Qui le voit |
+| --- | --- |
+| `na_aide_fr` | les joueurs en français |
+| `na_aide_en` | les joueurs en anglais, et ceux dont la langue n'a pas encore ce forum |
+| `na_annonces` | tout le monde |
+
+Langues : `en`, `zh`, `hi`, `es`, `ar`, `fr`, `de`, `ru`, `ja`, `ko`. Un forum qui n'existe qu'en français n'apparaît pas aux autres.
 
 ## Tests
 
@@ -102,7 +114,7 @@ Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose s
 - `client/data/mapShapes.json`, `client/public/map` : contours des lieux, pierres des chemins et drapeaux de la carte, tirés de `mapData.swf` (même dépôt que `client/public/objects`) par `npm run convert:map -- <mapData.swf> <formes SVG exportées par JPEXS>`. Un trajet peut traverser plusieurs lieux ouverts : le joueur paie la somme des étapes les moins chères.
 - `client/public/font` : petits chiffres d'origine des récompenses. Seuls le 0 et le 1 de l'expérience ont été retrouvés : les autres reprennent la forme de ceux des kubors.
 - `client/public/fonts` : [Pirata One](https://fonts.google.com/specimen/Pirata+One) (licence OFL, jointe) pour les titres du livre de recettes ; la police d'origine n'est pas libre.
-- `server/migrations` : schéma de la base. Une migration publiée ne se modifie plus.
+- `server/migrations` : schéma de la base. `001_schema.sql` la crée en entier ; chaque changement s'ajoute ensuite dans un nouveau fichier, et un fichier publié ne se modifie plus.
 
 **Changer une règle :** une partie en cours est rejouée depuis son premier coup. Un changement de règle doit donc augmenter `RULES_VERSION` et prévoir le sort des parties commencées avec l'ancienne version : celle-ci est notée avec la partie, mais le moteur ne sait rejouer que les règles actuelles.
 

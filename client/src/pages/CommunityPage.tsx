@@ -8,6 +8,7 @@ import { Pager } from "../community.tsx";
 import { CommunityText } from "../CommunityText.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
+import { language } from "../language.ts";
 import { Failure, useAct, useAction } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 import { Waiting } from "./Waiting.tsx";
@@ -20,7 +21,7 @@ const NoWriting = ({ writing }: { writing: Community["writing"] }) =>
 
 /** Their list, among the other forums. */
 export function CommunityForums() {
-  const { data, error } = useApi<CommunityForum[]>("/api/community");
+  const { data, error } = useApi<CommunityForum[]>(`/api/community?language=${language.code}`);
   return (
     <>
       <h2>{t("community.sharedForums")}</h2>

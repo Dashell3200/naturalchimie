@@ -1,5 +1,5 @@
 /** What the game asks of the Eternaltwin server: who signs in, its forum, private messages and notifications, and the statistics it shows on profiles. */
-import type { Community, CommunityForum, CommunityTopic, CreatedElsewhere, NotificationKind, Unread } from "@naturalchimie/common/contract.ts";
+import type { Community, CommunityTopic, CreatedElsewhere, NotificationKind, Unread } from "@naturalchimie/common/contract.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
 import type { EternaltwinConfig } from "./config.ts";
 
@@ -22,13 +22,13 @@ type Section = {
   id: string; display_name: string; parent: { key: string | null } | null; self: { can_create_thread: boolean };
   threads: Page<{ id: string; title: string; is_pinned: boolean; is_locked: boolean; posts: { count: number }; last_post?: { ctime: string; author?: Author } }>;
 };
-type Category = { children: { id: string; display_name: string; order: number; threads: { count: number } }[] };
+type Category = { children: { id: string; key: string | null; display_name: string; order: number; threads: { count: number } }[] };
 type Topic = {
   id: string; title: string; section: Pick<Section, "id" | "display_name" | "parent">; self: { can_post: boolean };
   posts: Page<{ id: string; number: number; ctime: string; author: Author; revisions: { last: { content: { html: string } | null; moderation: { html: string } | null } } }>;
 };
 type PrivateThread = {
-  id: string; title: string; last_message_at: string; participants: { user: unknown; is_removed: boolean }[]; self: { is_archived: boolean; unread_count: number };
+  id: string; title: string; last_message_at: string; participants: { user: unknown; is_removed: boolean }[]; self: { is_archived: boolean; is_pinned: boolean; unread_count: number };
 };
 type PrivateMessages = { thread: PrivateThread; can_write: boolean; messages: { number: number; author: unknown; created_at: string; html: string | null }[] };
 type RawNotification = {
@@ -63,7 +63,7 @@ function readMember(value: unknown): Member {
 const bearer = <T extends string | null>(token: T) => (token === null ? undefined : `Bearer ${token}`);
 const nameOf = (author: Author | undefined) => author?.user?.display_name.current.value ?? null;
 const summary = ({ id, title, last_message_at, participants, self }: PrivateThread) => ({
-  id, title, people: participants.filter(({ is_removed }) => !is_removed).map(({ user }) => readMember(user)), unread: self.unread_count, archived: self.is_archived, lastAt: last_message_at,
+  id, title, people: participants.filter(({ is_removed }) => !is_removed).map(({ user }) => readMember(user)), unread: self.unread_count, archived: self.is_archived, pinned: self.is_pinned, lastAt: last_message_at,
 });
 /** The page of the site where each kind of notification leads. Those of a kind to come are left out. */
 const NOTIFIED: Record<NotificationKind, (item: RawNotification, actor: Member | null) => string> = {
@@ -127,9 +127,10 @@ export function connectEternaltwin(config: EternaltwinConfig, origin: string) {
     /** The member as they are now, by their public page. */
     readMember: async (id: string) => readMember(await ask("GET", `/api/v1/users/${encodeURIComponent(id)}`)),
 
-    async readForums(token: string | null): Promise<CommunityForum[]> {
+    /** The key ends with the language of the forum, like `na_help_fr`: Eternaltwin itself knows only five. */
+    async readForums(token: string | null) {
       const { children } = (await ask("GET", `/api/v1/forum/sections/${encodeURIComponent(config.forumCategory)}?limit=1`, bearer(token))) as Category;
-      return children.sort((a, b) => a.order - b.order).map(({ id, display_name, threads }) => ({ id, name: display_name, topics: threads.count }));
+      return children.sort((a, b) => a.order - b.order).map(({ id, key, display_name, threads }) => ({ id, key: key ?? id, name: display_name, topics: threads.count }));
     },
 
     async readForum(id: string, number: number, token: string | null): Promise<Community> {
@@ -185,9 +186,17 @@ export function connectEternaltwin(config: EternaltwinConfig, origin: string) {
       await ask("POST", `/api/v1/forum/threads/${id}`, bearer(token), { body });
     },
 
+    /** `since` and `until`: the time this page covers, for what the game places between the threads. The pinned ones come first, whatever their date. */
     async readThreads(token: string, folder: "inbox" | "archive", number: number) {
-      const { count, items } = (await ask("GET", `/api/v1/messages/threads?folder=${folder === "archive" ? "Archive" : "Inbox"}&limit=${THREADS_PER_PAGE}&offset=${(number - 1) * THREADS_PER_PAGE}`, bearer(token))) as Page<PrivateThread>;
-      return { threads: items.map(summary), page: number, pages: pageCount(count, THREADS_PER_PAGE) };
+      const first = (number - 1) * THREADS_PER_PAGE;
+      const before = Math.min(first, 1);
+      const { count, items } = (await ask("GET", `/api/v1/messages/threads?folder=${folder === "archive" ? "Archive" : "Inbox"}&limit=${THREADS_PER_PAGE + before}&offset=${first - before}`, bearer(token))) as Page<PrivateThread>;
+      const threads = items.map(summary);
+      const previous = threads.splice(0, before)[0];
+      const last = threads.at(-1);
+      const until = !before || previous?.pinned ? "infinity" : previous?.lastAt ?? "-infinity";
+      const since = first + threads.length >= count || !last ? "-infinity" : last.pinned ? "infinity" : last.lastAt;
+      return { threads, since, until, page: number, pages: pageCount(count, THREADS_PER_PAGE) };
     },
     /** Without `before`, the last messages. */
     async readThread(token: string, id: string, before?: number) {

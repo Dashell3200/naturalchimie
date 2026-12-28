@@ -121,19 +121,19 @@ describe("Forums", () => {
 /** A letter from the game to player 2. */
 const letter = () => transaction(db, (tx) => sendFromGame(tx, 2, say("events.adPublished.subject"), say("events.adPublished.body")));
 
-describe("Courrier du jeu", () => {
+describe("Lettres du jeu", () => {
   it("arrive non lu, puis se lit et se supprime, par son destinataire seulement", async () => {
     await letter();
     expect((await get(brena, "/api/me")).unread).toBe(1);
-    const { letters: [{ id, subject, read }] } = await get(brena, "/api/letters");
-    expect([subject, read]).toEqual(["Guildian Express : annonce publiée", false]);
+    const { items: [{ id, title, unread }] } = await get(brena, "/api/mail");
+    expect([title, unread]).toEqual(["Guildian Express : annonce publiée", true]);
     expect((await altus("GET", `/api/letters/${id}`)).status).toBe(404);
     expect((await get(brena, "/api/me")).unread).toBe(1);
     expect((await get(brena, `/api/letters/${id}`)).body).toContain("annonce");
     expect((await get(brena, "/api/me")).unread).toBe(0);
     expect((await altus("DELETE", `/api/letters/${id}`)).status).toBe(404);
     expect((await brena("DELETE", `/api/letters/${id}`)).status).toBe(204);
-    expect((await get(brena, "/api/letters")).letters).toEqual([]);
+    expect((await get(brena, "/api/mail")).items).toEqual([]);
   });
 
   it("tient les contacts et la liste noire", async () => {
@@ -200,8 +200,8 @@ describe("Articles et petites annonces", () => {
     await compose("2027-03-01");
     for (const day of ["2027-03-01", "2027-03-05"]) expect((await read(day)).article).toMatchObject({ title: "Bien jouer", author: "Altus", publishedOn: "2027-03-01" });
     expect((await read("2027-02-28")).article).toBeNull();
-    const { letters } = await get(altus, "/api/letters");
-    expect(letters.map((m: any) => m.subject)).toEqual(["Guildian Express : article publié", "Guildian Express : article accepté"]);
+    const { items } = await get(altus, "/api/mail");
+    expect(items.map((m: any) => m.title)).toEqual(["Guildian Express : article publié", "Guildian Express : article accepté"]);
   });
 
   it("publie un seul article par jour, dans l'ordre des accords", async () => {
