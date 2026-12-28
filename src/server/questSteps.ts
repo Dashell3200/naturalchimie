@@ -4,7 +4,7 @@ import { parseCondition } from "./conditions.ts";
 import { readData } from "./items.ts";
 import type { PlayChanges } from "./places.ts";
 import type { School } from "./schools.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 type Common = {
   title?: string;

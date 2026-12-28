@@ -16,11 +16,15 @@ import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
 import { noticeTired } from "./owl.ts";
 import { closedReason, findPlace, guideAt, openPlaces, type Place } from "./places.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import { maxEnergy, recover } from "./energy.ts";
+import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
+import { change } from "./wallet.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
-import { count } from "./titles.ts";
-import { change, goTo, maxEnergy, recover, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
 const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");

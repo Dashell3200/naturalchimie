@@ -11,8 +11,10 @@ import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { PUMPKIN_DEAL, trocDeals, trocPlace, type Deal } from "./troc.ts";
-import { count } from "./titles.ts";
-import { addPocket, change, readInventory, type AsPlayer, type Player } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import type { Player } from "./player.ts";
+import { addPocket, change, readInventory } from "./wallet.ts";
 
 type RawProduct = {
   id: string;

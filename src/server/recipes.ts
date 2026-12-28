@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { readData } from "./items.ts";
 import type { School } from "./schools.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 type Way = "random" | "school" | "black" | "quest" | "race" | "secretrace";
 export type Recipe = {

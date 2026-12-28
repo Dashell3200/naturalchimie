@@ -3,7 +3,8 @@ import type { FastifyInstance } from "fastify";
 import { MAX_REASON } from "../community.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import type { AsPlayer, Player } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import type { Player } from "./player.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_MUTE_DAYS = 365;

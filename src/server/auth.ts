@@ -7,9 +7,9 @@ import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
 import { welcome } from "./progress.ts";
+import { lockPlayer } from "./asPlayer.ts";
 import { startPrologue } from "./quests.ts";
 import { findSponsor } from "./sponsors.ts";
-import { lockPlayer } from "./wallet.ts";
 
 const SESSION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;

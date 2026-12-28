@@ -4,8 +4,11 @@ import type { FastifyInstance } from "fastify";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
-import { count } from "./titles.ts";
-import { addPocket, change, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import type { Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
+import { addPocket, change, readInventory } from "./wallet.ts";
 
 export const WHEEL_PLACE = "chouet";
 const OWL = "GodFather";

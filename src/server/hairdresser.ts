@@ -1,7 +1,8 @@
 /** Chez Surtouffe : trois coupes standard et quatre à la mode. */
 import type { Tx } from "./db.ts";
-import { count } from "./titles.ts";
-import { change, type Player } from "./wallet.ts";
+import { count } from "./counters.ts";
+import type { Player } from "./player.ts";
+import { change } from "./wallet.ts";
 
 const HAIR = 7;
 const PRICE = 1500;

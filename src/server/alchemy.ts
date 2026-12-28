@@ -1,6 +1,7 @@
 import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import type { Brew } from "../contract.ts";
 import { savedElement } from "./classRace.ts";
 import type { Tx } from "./db.ts";
 import { talkAfterRecipe } from "./dialogs.ts";
@@ -10,11 +11,14 @@ import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
 import { keeperFace, keeperOnDuty, remarkOn } from "./keeper.ts";
 import { findPlace } from "./places.ts";
 import { learnRecipe, prepareGrade, schoolGift, xpNeeded } from "./progress.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import { isKeeperAway, type Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
+import { change, readBelt, readInventory } from "./wallet.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
-import { count } from "./titles.ts";
-import { change, isKeeperAway, readBelt, readInventory, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 
 /** Compteur de titres de chaque catégorie de recettes. */
 const CATEGORY_COUNTERS: Record<string, string> = { elem: "relem", morph: "rcos", cloth: "rvest", object: "rcomb", stupid: "rstup" };
@@ -30,28 +34,6 @@ for (const { result } of recipes) {
   if (element && !elements[Number(element[1])]) throw new Error(`élément inconnu : ${result.item}`);
   if (result.type === "spirit" && !SPIRIT_HOURS[result.effect]) throw new Error(`effet inconnu : ${result.effect}`);
 }
-
-export type CauldronOutcome =
-  | { success: false }
-  | {
-      success: true;
-      recipe: string;
-      recipeId: string;
-      category: string;
-      /** Vrai si le joueur connaissait déjà la recette. */
-      wasKnown: boolean;
-      /** Vrai si le gardien a confisqué le résultat d'une recette interdite. */
-      confiscated: boolean;
-      /** `detail` nomme le smiley, la couleur ou l'effet produit. */
-      result: { type: Result["type"]; text: string; items: Quantities; detail: string | null };
-      /** Catégorie qui vient de gagner un point de rang. */
-      rankPoint: string | null;
-      rankUp: { category: string; rank: string } | null;
-      /** Vrai si la quête suivie demandait cette transmutation. */
-      forQuest: boolean;
-      /** Élément rendu par un savoir de la classe. */
-      saved: string | null;
-    };
 
 /** Objets produits par une recette, connus d'avance. */
 const productsOf = ({ result }: Recipe): Quantities => (result.type === "add" && itemInfo(result.item) ? { [result.item]: result.quantity } : {});
@@ -71,7 +53,7 @@ async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, 
 }
 
 /** Jette les ingrédients dans le chaudron. Ils sont perdus dans tous les cas. */
-export async function brew(tx: Tx, player: Player, ingredients: Quantities, random: (n: number) => number = randomInt): Promise<CauldronOutcome> {
+export async function brew(tx: Tx, player: Player, ingredients: Quantities, random: (n: number) => number = randomInt): Promise<Brew> {
   const userId = player.user_id;
   const active = await currentQuest(tx, player.user_id);
   const lent = lentRecipes(active);

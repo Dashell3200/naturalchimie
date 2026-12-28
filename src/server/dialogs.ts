@@ -13,10 +13,14 @@ import { keeperOnDuty } from "./keeper.ts";
 import { acceptTonic, followToAltus } from "./owl.ts";
 import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
-import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest, type Notice } from "./quests.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import type { Notice } from "../contract.ts";
+import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
+import { addQuantities, type Quantities } from "../quantities.ts";
+import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
+import { change } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
-import { addQuantities, change, goTo, requireNoPlay, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
 import { WHEEL_PLACE } from "./wheel.ts";
 
 /** Dialogue de chaque gardien des chaudrons, et dialogues qui suivent deux recettes de quête. */

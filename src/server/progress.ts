@@ -1,12 +1,15 @@
+import type { ReputationGain } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import type { GameState } from "../engine/game.ts";
 import { elements, isQuestObject, itemInfo } from "./items.ts";
 import { findPlace, rewardFactors } from "./places.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { drawRecipes, pickIndex, recipes, type RecipeFilter } from "./recipes.ts";
-import { playReputation, type ReputationGain, type Reputations } from "./schools.ts";
-import { reach } from "./titles.ts";
-import { change, type Player, type Quantities } from "./wallet.ts";
+import { playReputation, type Reputations } from "./schools.ts";
+import { reach } from "./counters.ts";
+import type { Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
+import { change } from "./wallet.ts";
 
 // Valeurs de Data.hx dans l'archive.
 const ELEMENTS_WON = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 28];

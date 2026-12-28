@@ -1,4 +1,6 @@
+import type { ReputationGain } from "../contract.ts";
 import type { Tx } from "./db.ts";
+import { sendGift } from "./gifts.ts";
 import { LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "../schoolNames.ts";
 
 export { SCHOOLS, type School };
@@ -36,9 +38,8 @@ export const reputationList = (reputations: Reputations) =>
   });
 
 /** Écoles touchées par des gains, avec le rang qu'elles accordent désormais au joueur. */
-export const reputationGains = (reputations: Reputations, gains: Partial<Reputations>) =>
+export const reputationGains = (reputations: Reputations, gains: Partial<Reputations>): ReputationGain[] =>
   reputationList(reputations).flatMap(({ id, name, rank, rankName, percent }) => (gains[id] ? [{ school: id, name, gained: gains[id], rank, rankName, percent }] : []));
-export type ReputationGain = ReturnType<typeof reputationGains>[number];
 
 /** Réputation gagnée ou perdue après une partie dans un lieu tenu par `place`. */
 export function playReputation(school: School, place: School, factor: number): Partial<Reputations> {
@@ -73,7 +74,7 @@ export async function changeReputation(tx: Tx, userId: number, deltas: Partial<R
       [userId, school, delta],
     );
     const rank = reputationRank(points);
-    if (rank > reputationRank(points - delta)) await tx.query("INSERT INTO gifts (user_id, cause, gift) VALUES ($1, $2, $3)", [userId, `reputation:${school}`, { rank }]);
+    if (rank > reputationRank(points - delta)) await sendGift(tx, [userId], `reputation:${school}`, { rank });
     await tx.query("INSERT INTO ledger (user_id, item, delta, cause) VALUES ($1, $2, $3, $4)", [userId, `reputation:${school}`, delta, cause]);
   }
 }

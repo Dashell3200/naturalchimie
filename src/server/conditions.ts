@@ -2,7 +2,7 @@ import { ofSchool } from "../schoolNames.ts";
 import { categoryName } from "./ranks.ts";
 import { rankName, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
 import { readData } from "./items.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 /**
  * Conditions écrites dans les données d'origine, par exemple « (sch(ap)+reput(ap,1))|reput(ap,2) » :

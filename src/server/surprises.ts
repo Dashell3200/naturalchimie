@@ -3,7 +3,9 @@ import type { Tx } from "./db.ts";
 import { itemName } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { pickIndex } from "./recipes.ts";
-import { change, type Player, type Quantities } from "./wallet.ts";
+import type { Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
+import { change } from "./wallet.ts";
 
 // Contenu des caisses surprises, d'après Data.openSurprise. `size` vaut 0 (caisse) ou 1 (grosse caisse).
 const KINDS = [

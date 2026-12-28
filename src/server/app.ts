@@ -24,10 +24,10 @@ import { registerNews } from "./news.ts";
 import { registerRankings } from "./rankings.ts";
 import { registerPlays } from "./plays.ts";
 import { registerPress } from "./press.ts";
+import { actingAsPlayer } from "./asPlayer.ts";
 import { registerQuests } from "./quests.ts";
-import { registerSponsors } from "./sponsors.ts";
 import { registerTitles } from "./titles.ts";
-import { actingAsPlayer } from "./wallet.ts";
+import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
 export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {

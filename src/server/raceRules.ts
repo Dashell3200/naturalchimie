@@ -1,7 +1,7 @@
 /** Règles de la lutte des classes, sans base de données : objectifs, savoirs, échanges et paliers de récompenses. */
 import { itemInfo, readData } from "./items.ts";
 import type { School } from "./schools.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 export type Need = { item: string; quantity: number; given: number };
 export type Knowledge = {

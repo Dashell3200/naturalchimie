@@ -7,12 +7,13 @@ import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
 import { OPEN_DAYS_PLACE } from "./places.ts";
+import { count } from "./counters.ts";
+import { requireNoPlay, type Player } from "./player.ts";
 import { CHOOSING_SCHOOL } from "./quests.ts";
+import { change } from "./wallet.ts";
 import {
   changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationRank, SCHOOLS, welcomeReputation, type School,
 } from "./schools.ts";
-import { count } from "./titles.ts";
-import { change, requireNoPlay, type Player } from "./wallet.ts";
 
 /** Le gardien du donjon s'occupe des départs. */
 const LEAVING_PLACE = "kirvie";

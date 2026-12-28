@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { restAngle, sliceAt, startSpin, TICKS_PER_SECOND } from "../src/client/wheelMotion.ts";
 import { transaction } from "../src/server/db.ts";
-import { reread, type Player } from "../src/server/wallet.ts";
+import { reread, type Player } from "../src/server/player.ts";
 import { spin, WHEEL_PLACE, type Prize } from "../src/server/wheel.ts";
 import { client, db, expectBalancedLedger, finishedGame, give, password, player, put } from "./server.ts";
 

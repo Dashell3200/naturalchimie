@@ -11,7 +11,7 @@ import { closedReason, openPlaces } from "./places.ts";
 import type { Quest, QuestGoal, QuestStory } from "./questSteps.ts";
 import { isForbidden, recipeById, recipes } from "./recipes.ts";
 import { OPPONENTS } from "./schools.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 type Texts = { name: string; begin: string; title: string; end: string };
 const texts = readData<Texts[][]>("dailyTexts");

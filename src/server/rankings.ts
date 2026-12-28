@@ -4,7 +4,7 @@ import { cupWeek, weekStart } from "./cup.ts";
 import { findUser } from "./moderation.ts";
 import { openPlaces, placeName } from "./places.ts";
 import type { School } from "./schools.ts";
-import type { AsPlayer } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
 
 const PER_PAGE = 20;
 const EVERYWHERE = "partout";

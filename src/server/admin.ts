@@ -2,10 +2,13 @@
 import type { FastifyInstance } from "fastify";
 import { HttpError } from "./errors.ts";
 import { places, findPlace } from "./places.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { maxEnergy } from "./energy.ts";
+import { goTo, requireNoPlay } from "./player.ts";
 import { completeQuest } from "./quests.ts";
+import { change } from "./wallet.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, isSchool, readReputations } from "./schools.ts";
-import { change, goTo, maxEnergy, requireNoPlay, type AsPlayer } from "./wallet.ts";
 import { MAX_GRADE } from "./progress.ts";
 
 const MAX_REPUTATION = 20_000;

@@ -9,7 +9,8 @@ import { findUser, reasonSchema, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
 import { gradeName } from "./progress.ts";
 import type { School } from "./schools.ts";
-import type { AsPlayer, Player } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import type { Player } from "./player.ts";
 
 const PER_PAGE = 20;
 /** Assez pour discuter, trop peu pour inonder tout le royaume. */

@@ -6,7 +6,8 @@ import { Game, maxCol } from "../src/engine/game.ts";
 import { encodeChoice, encodeDrop, encodeUse } from "../src/engine/replay.ts";
 import { buildApp } from "../src/server/app.ts";
 import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
-import { change, type Quantities } from "../src/server/wallet.ts";
+import type { Quantities } from "../src/quantities.ts";
+import { change } from "../src/server/wallet.ts";
 
 // Sans cela, le résultat des tests dépendrait de la fête du moment.
 process.env.SEASON ??= "none";

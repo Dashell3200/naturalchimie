@@ -7,7 +7,9 @@ import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { sendFromGame } from "./messages.ts";
 import { isModerator, requireModerator, requireVoice } from "./moderation.ts";
-import { change, type AsPlayer, type Player } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import type { Player } from "./player.ts";
+import { change } from "./wallet.ts";
 
 const MAX_DRAFTS = 20;
 /** Annonces montrées le même jour. Les autres attendent leur tour. */

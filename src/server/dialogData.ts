@@ -2,7 +2,7 @@ import { parseCondition } from "./conditions.ts";
 import { readData } from "./items.ts";
 import { questById, type QuestGoal } from "./questSteps.ts";
 import type { School } from "./schools.ts";
-import type { Quantities } from "./wallet.ts";
+import type { Quantities } from "../quantities.ts";
 
 /** Une réplique d'un personnage, et ce qui se passe quand on l'entend. */
 type Phase = {

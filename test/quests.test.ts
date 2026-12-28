@@ -6,13 +6,13 @@ import { dialogById, giverPlace, goalPlace } from "../src/server/dialogData.ts";
 import { isQuestObject } from "../src/server/items.ts";
 import { openPlaces } from "../src/server/places.ts";
 import { HOMEMADE } from "../src/server/progress.ts";
+import type { Quantities } from "../src/quantities.ts";
 import { recordPlay } from "../src/server/quests.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../src/server/questSteps.ts";
 import { occupied } from "../src/engine/grid.ts";
 import { encodeDrop, replay } from "../src/engine/replay.ts";
 import { recipeById, recipes } from "../src/server/recipes.ts";
 import { changeReputation, SCHOOLS } from "../src/server/schools.ts";
-import type { Quantities } from "../src/server/wallet.ts";
 import { db, expectBalancedLedger, give, newPlayer, player, put, restart, type Call } from "./server.ts";
 
 const ok = async (call: Call, url: string, payload?: object) => {

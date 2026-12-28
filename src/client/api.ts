@@ -6,7 +6,9 @@ import type { School } from "../schoolNames.ts";
 import type { LogDetails, LogKind } from "../server/classes.ts";
 import type { Way } from "../server/kingdom.ts";
 import type { DialogView } from "../server/dialogs.ts";
-import type { Notice, PlayReport, QuestView } from "../server/quests.ts";
+import type { Brew, KeeperRemark, Notice, ReputationGain } from "../contract.ts";
+import type { Quantities } from "../quantities.ts";
+import type { PlayReport, QuestView } from "../server/quests.ts";
 
 export type RaceTime = { season: number; running: boolean; until: string };
 export type ClassList = {
@@ -88,7 +90,7 @@ export type OwnClass = {
   log: ClassLogLine[];
 };
 
-export type { DialogView, Notice, QuestView, Way };
+export type { DialogView, Notice, Quantities, QuestView, ReputationGain, Way };
 export type QuestList = { quests: QuestView[]; max: number };
 export type Talk = { view: DialogView | null; quest: QuestView | null };
 
@@ -110,7 +112,6 @@ export type Play = {
   /** Ce que la partie a apporté à la quête suivie. */
   questReport: PlayReport | null;
 };
-export type Quantities = Record<string, number>;
 export type Me = {
   username: string;
   /** À donner au composant Avatar. */
@@ -173,11 +174,7 @@ export type KnownRecipe = {
   rankChance: number;
 };
 export type Grimoire = { total: number; cauldronHere: boolean; keeper: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
-export type KeeperRemark = { text: string; face: string | null };
-export type CauldronOutcome =
-  | { success: false; remark: KeeperRemark | null }
-  | { success: true; remark: KeeperRemark | null; recipe: string; confiscated: boolean; result: { type: string; text: string; items: Quantities; detail: string | null }; rankPoint: string | null; rankUp: { category: string; rank: string } | null; forQuest: boolean; view?: DialogView | null };
-export type ReputationGain = { school: string; name: string; gained: number; rank: number; rankName: string; percent: number };
+export type CauldronOutcome = Brew & { remark: KeeperRemark | null; view?: DialogView | null };
 export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null; percent: number };
 export type MapPlace = { id: string; name: string; school: School; position: [number, number]; belt: boolean; rareElements: (string | null)[] };
 export type Kingdom = {

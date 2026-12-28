@@ -8,7 +8,7 @@ import { HttpError } from "./errors.ts";
 import { readData } from "./items.ts";
 import type { FaceChange } from "./recipes.ts";
 import type { School } from "./schools.ts";
-import type { AsPlayer } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
 
 export const randomFace = () => START_CHOICES.map((n) => (n ? randomInt(n) : 0));
 

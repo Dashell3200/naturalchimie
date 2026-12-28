@@ -7,7 +7,9 @@ import { matchRecipe, recipes, type Recipe } from "../src/server/recipes.ts";
 import { prepareGrade } from "../src/server/progress.ts";
 import { changeReputation } from "../src/server/schools.ts";
 import { openSurprise } from "../src/server/surprises.ts";
-import { change, lockPlayer, type Quantities } from "../src/server/wallet.ts";
+import { lockPlayer } from "../src/server/asPlayer.ts";
+import type { Quantities } from "../src/quantities.ts";
+import { change } from "../src/server/wallet.ts";
 import { client, db, expectBalancedLedger, finishedGame, give, password, player as newPlayer, player, put, restart } from "./server.ts";
 
 describe("comptes", () => {

@@ -6,7 +6,7 @@ import { transaction } from "../src/server/db.ts";
 import { sendFromGame } from "../src/server/messages.ts";
 import { questMoved, remindBeginner } from "../src/server/owl.ts";
 import { trocPlace } from "../src/server/troc.ts";
-import type { Player } from "../src/server/wallet.ts";
+import type { Player } from "../src/server/player.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 const THURSDAY = new Date("2027-01-14T12:00:00Z");

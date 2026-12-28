@@ -3,11 +3,11 @@ import { pickWeighted } from "../engine/rng.ts";
 import type { Mode } from "../engine/modes.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
+import type { Player } from "./player.ts";
 import { findPlace, openPlaces, placeName } from "./places.ts";
 import { dayNumber } from "./race.ts";
 import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
 import { seeded } from "./seeded.ts";
-import type { Player } from "./wallet.ts";
 
 // Valeurs de Data.hx et de l'aide du jeu.
 export const CUP_GRADE = 4;

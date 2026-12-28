@@ -9,8 +9,11 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { SCHOOLS, type School } from "./schools.ts";
-import { count } from "./titles.ts";
-import { change, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import type { Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
+import { change } from "./wallet.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Une classe toute neuve peut recruter même pendant la lutte. */

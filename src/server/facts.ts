@@ -8,7 +8,8 @@ import { readCurrentStep } from "./questSteps.ts";
 import { rankOf } from "./ranks.ts";
 import { readReputations } from "./schools.ts";
 import { currentSeason } from "./seasons.ts";
-import { readInventory, type Player } from "./wallet.ts";
+import type { Player } from "./player.ts";
+import { readInventory } from "./wallet.ts";
 
 /** Chouettex relance les absents de la coupe le jeudi. */
 const CUP_REMINDER_DAY = 4;

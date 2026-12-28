@@ -9,8 +9,10 @@ import { isModerator, reasonSchema, report, requireModerator, requireVoice } fro
 import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
 import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
-import { count, titleName } from "./titles.ts";
-import { change, type AsPlayer, type Player } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count, titleName } from "./counters.ts";
+import type { Player } from "./player.ts";
+import { change } from "./wallet.ts";
 
 const TOPICS_PER_PAGE = 20;
 const POSTS_PER_PAGE = 15;

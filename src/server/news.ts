@@ -16,7 +16,7 @@ import { christmasBallPlace, currentSeason } from "./seasons.ts";
 import type { School } from "./schools.ts";
 import { seeded } from "./seeded.ts";
 import { trocPlace } from "./troc.ts";
-import type { AsPlayer } from "./wallet.ts";
+import type { AsPlayer } from "./asPlayer.ts";
 
 const SCORES_SHOWN = 5;
 /** Chaque mode de jeu, sous son nom de l'époque, et le lieu où il se joue. */

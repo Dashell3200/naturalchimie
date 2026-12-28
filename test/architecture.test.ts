@@ -1,0 +1,82 @@
+/** Rules the code must keep as it grows. They read the imports, never run them. See docs/architecture.md. */
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, posix } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const listFiles = (folder: string): string[] =>
+  readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = `${folder}/${entry.name}`;
+    return entry.isDirectory() ? listFiles(path) : /\.tsx?$/.test(path) ? [path] : [];
+  });
+const files = [...listFiles("src"), ...listFiles("tools")];
+const sources = new Map(files.map((file) => [file, readFileSync(file, "utf8")]));
+
+/** Every import counts, type-only ones included: a type that travels both ways ties two modules just as much. */
+const IMPORT = /(?:^|\n)\s*(?:import|export)\s(?:[^;"]*?\sfrom\s+)?"([^"]+)"|\bimport\("([^"]+)"\)/g;
+const imports = new Map(
+  files.map((file) => [
+    file,
+    [...sources.get(file)!.matchAll(IMPORT)].map((m) => m[1] ?? m[2]).map((path) => (path.startsWith(".") ? posix.join(dirname(file), path) : path)),
+  ]),
+);
+
+type Layer = "engine" | "shared" | "server" | "client" | "tools";
+const layerOf = (file: string): Layer => {
+  const [root, folder, ...rest] = file.split("/");
+  if (root === "tools") return "tools";
+  return rest.length === 0 ? "shared" : (folder as Layer);
+};
+/** What each layer may import, itself aside. Data files are open to all. */
+const MAY_IMPORT: Record<Layer, Layer[]> = {
+  engine: [],
+  shared: ["engine"],
+  server: ["engine", "shared"],
+  client: ["engine", "shared", "server"],
+  tools: ["engine", "shared", "server"],
+};
+
+/** Groups of modules that need each other, directly or not. */
+function findCycles(): string[][] {
+  const cycles: string[][] = [];
+  const order = new Map<string, number>();
+  const low = new Map<string, number>();
+  const stack: string[] = [];
+  const visit = (file: string) => {
+    order.set(file, order.size);
+    low.set(file, order.get(file)!);
+    stack.push(file);
+    for (const next of imports.get(file)!) {
+      if (!imports.has(next)) continue;
+      if (!order.has(next)) visit(next);
+      if (stack.includes(next)) low.set(file, Math.min(low.get(file)!, low.get(next)!));
+    }
+    if (low.get(file) !== order.get(file)) return;
+    const group = stack.splice(stack.indexOf(file));
+    if (group.length > 1) cycles.push(group.sort());
+  };
+  for (const file of files) if (!order.has(file)) visit(file);
+  return cycles;
+}
+
+describe("architecture", () => {
+  it("sees the imports", () => {
+    expect(imports.get("src/server/wallet.ts")).toContain("src/server/counters.ts");
+  });
+
+  it("has no dependency cycle", () => {
+    expect(findCycles()).toEqual([]);
+  });
+
+  it("only lets layers import the ones below them", () => {
+    const wrong = files.flatMap((file) =>
+      imports.get(file)!.filter((path) => imports.has(path) && layerOf(path) !== layerOf(file) && !MAY_IMPORT[layerOf(file)].includes(layerOf(path))).map((path) => `${file} -> ${path}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("keeps the engine deterministic and free of libraries", () => {
+    const engine = files.filter((file) => layerOf(file) === "engine");
+    expect(engine.filter((file) => /Math\.random\(|\bDate[.(]|\bdocument\.|\bwindow\./.test(sources.get(file)!))).toEqual([]);
+    expect(engine.flatMap((file) => imports.get(file)!.filter((path) => !path.startsWith("src/")))).toEqual([]);
+  });
+});

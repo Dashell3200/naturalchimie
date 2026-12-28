@@ -3,10 +3,10 @@ import type { FastifyInstance } from "fastify";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
+import type { AsPlayer } from "./asPlayer.ts";
 import { sendGift } from "./gifts.ts";
 import { gradeName } from "./progress.ts";
 import type { School } from "./schools.ts";
-import type { AsPlayer } from "./wallet.ts";
 
 /** Parties terminées par le filleul. L'archive donne 0, 20 et 100 : la première demande ici une vraie partie. */
 export const SPONSOR_STEPS = [1, 20, 100];

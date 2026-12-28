@@ -5,7 +5,7 @@ import { transaction } from "../src/server/db.ts";
 import { composeEdition } from "../src/server/press.ts";
 import { changeReputation } from "../src/server/schools.ts";
 import { christmasBallPlace, currentSeason } from "../src/server/seasons.ts";
-import { count, reach } from "../src/server/titles.ts";
+import { count, reach } from "../src/server/counters.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 let altus: Call, brena: Call;

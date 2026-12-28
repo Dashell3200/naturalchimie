@@ -12,19 +12,23 @@ import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { CTHULHU, readFacts } from "./facts.ts";
-import { claimGifts } from "./gifts.ts";
+import { lockPlayer } from "./asPlayer.ts";
+import { count, reach, readTitles, titleName } from "./counters.ts";
+import { maxEnergy } from "./energy.ts";
+import { claimGifts } from "./giftDelivery.ts";
+import { reread, type Player } from "./player.ts";
+import { addQuantities, type Quantities } from "../quantities.ts";
+import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
+import { change, readBelt, readInventory } from "./wallet.ts";
 import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
 import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, elementsWon, gradeName, prepareGrade, schoolGift, SPIRIT_EFFECTS, xpNeeded, type Gains } from "./progress.ts";
-import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
 import { categoryName, rankList } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, readReputations, reputationGains, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
-import { count, readTitles, reach, titleName } from "./titles.ts";
 import { thankSponsor } from "./sponsors.ts";
-import { addQuantities, change, lockPlayer, maxEnergy, readBelt, readInventory, type Player, type Quantities, reread } from "./wallet.ts";
 
 const MAX_ACTIONS = 20_000;
 /** L'Aurificateur Portatif Alchimique : un score à battre un peu au-dessus de la moyenne, et des kubors en plus. Ces deux nombres sont choisis pour ce remake. */

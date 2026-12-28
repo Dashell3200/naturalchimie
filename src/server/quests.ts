@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
+import type { Notice } from "../contract.ts";
 import { questBonus } from "./classRace.ts";
 import { drawDailyQuest } from "./dailyQuests.ts";
 import type { Tx } from "./db.ts";
@@ -15,9 +16,12 @@ import { placeName, type PlayChanges } from "./places.ts";
 import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./progress.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
-import { changeReputation, readReputations, reputationGains, type ReputationGain, type School } from "./schools.ts";
-import { count } from "./titles.ts";
-import { addPocket, addQuantities, change, reread, type AsPlayer, type Player, type Quantities } from "./wallet.ts";
+import { changeReputation, readReputations, reputationGains, type School } from "./schools.ts";
+import type { AsPlayer } from "./asPlayer.ts";
+import { count } from "./counters.ts";
+import { reread, type Player } from "./player.ts";
+import { addQuantities, type Quantities } from "../quantities.ts";
+import { addPocket, change } from "./wallet.ts";
 
 /** Souvenir laissé par Altus tant que le joueur n'a pas choisi son école. */
 export const CHOOSING_SCHOOL = "chsch";
@@ -31,13 +35,6 @@ const SCORE_GAMES = 10;
 const FIRST_SCORE = 3000;
 const SCORE_LIMITS = [2000, 40_000];
 
-/** Ce qui vient de se passer dans une quête, à montrer au joueur. */
-/** Le texte peut mettre des mots **en gras**. */
-export type Notice = {
-  title?: string; text: string; rewards?: string[]; items?: Quantities;
-  /** Fin d'une quête : ses gains chiffrés sont montrés à part. */
-  quest?: { name: string; xp: number; gold: number; reputations: ReputationGain[] };
-};
 export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress; current: boolean };
 
 export const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;

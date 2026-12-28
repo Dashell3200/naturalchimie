@@ -1,7 +1,9 @@
 /** Chouettex rend visite aux joueurs : débutant égaré, alchimiste épuisé, courrier. */
 import type { Tx } from "./db.ts";
 import { FIRST_QUEST } from "./conditions.ts";
-import { change, goTo, requireNoPlay, type Player, type Quantities } from "./wallet.ts";
+import { goTo, requireNoPlay, type Player } from "./player.ts";
+import type { Quantities } from "../quantities.ts";
+import { change } from "./wallet.ts";
 
 const ALTUS_PLACE = "grenie";
 /** Le sifflet marque la fin des débuts : son porteur sait se débrouiller. */

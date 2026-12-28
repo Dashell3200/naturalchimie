@@ -124,7 +124,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Score demandé par une quête** : il suit la moyenne des dix dernières parties normales, entre 2 000 et 40 000 points.
 - **Halloween** : du 25 octobre au 7 novembre.
 - **Noël** : du 1er décembre au 4 janvier. Les boules de Noël changent de lieu chaque jour. Le Poum Noël offre un cadeau et une photo par apparence, et le journal tire une photo au sort chaque jour (`src/server/christmas.ts`).
-- **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné à la fin du dimanche, avec les résultats de la coupe (`src/server/titles.ts`).
+- **Titres** : les noms et les paliers viennent de l'archive (`src/data/titles.json`). Les compteurs commencent à zéro avec cette version. Le premier de la semaine d'un mode est désigné à la fin du dimanche, avec les résultats de la coupe (`src/server/cup.ts`).
 - **Chouette Roue de la Chance** : les douze cases viennent de l'archive et ont toutes la même chance. Le nombre de potions du lot (cinq) et le choix de l'élément rare (un des deux derniers de sa famille) sont de ce remake (`src/server/wheel.ts`).
 - **Parrainage** : l'archive donne trois étapes, 0, 20 et 100, sans dire de quoi. Ce sont ici des parties terminées par le filleul, et la première étape demande une vraie partie (`src/server/sponsors.ts`). Chacune rapporte une chouette d'or au parrain.
 - **Coiffeur** : l'archive ne dit pas quelle réponse donne quelle coupe. Elles suivent ici l'ordre des dessins (`src/server/hairdresser.ts`).
