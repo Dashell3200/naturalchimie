@@ -70,8 +70,8 @@ Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose s
 - `server/src` : API, comptes, sessions et parties.
 - `client/nginx` : configuration du serveur des pages, dont ce qu'une page a le droit de charger.
 - `client/src` : interface React et affichage PixiJS.
-- `client/translation` : textes de l'interface, par langue puis par domaine. Le français sert de référence et `npm test` signale tout oubli.
-- `common/data`, `server/data`, `client/data` : éléments, objets, lieux, recettes et marchands convertis depuis l'archive par `npm run convert -- <Naturalchimie2/data>`.
+- `client/translation` : tous les textes du jeu, par langue puis par domaine. Le français sert de référence et `npm test` signale tout oubli. Le serveur n'envoie que des clés. Les longs récits d'origine n'existent encore qu'en français. Les images qui contiennent du texte sont listées dans [docs/images-a-traduire.md](docs/images-a-traduire.md).
+- `common/data`, `server/data`, `client/data` : éléments, objets, lieux, recettes et marchands tirés de l'archive de Motion Twin. Leurs convertisseurs ont fini leur travail et restent dans l'historique de git.
 - `client/public/objects`, `client/public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
 - `server/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`server/src/avatarDrawing.ts`).
 - `server/data/avatarMisc.json` : les métamorphoses (courgesprits, bonhomme de neige, livre, fantôme, squelette, fée), tirées de `Naturalchimie2/fla/persos/library/avatar_misc.fla` par `npm run convert:avatars-misc -- <dossier extrait>`. Ce fichier est un zip de fichiers XML, à extraire d'abord.

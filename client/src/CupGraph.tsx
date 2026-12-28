@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { School } from "@naturalchimie/common/schoolNames.ts";
-import type { News } from "@naturalchimie/common/contract.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
+import type { News } from "./answers.ts";
 import { weekdayName } from "./dates.ts";
 import { t } from "./i18n.tsx";
 

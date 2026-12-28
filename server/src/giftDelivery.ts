@@ -1,24 +1,24 @@
 /** Delivery of gifts won while away (end of the cup, class rewards) and announcement of reputation rises. */
+import { recipeWon, reputationName, schoolName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { SNOWMAN } from "./christmas.ts";
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { acquire } from "./belongings.ts";
 import { count, describeTitle } from "./counters.ts";
 import type { Gift } from "./gifts.ts";
 import type { Notice } from "@naturalchimie/common/contract.ts";
-import { plural } from "./items.ts";
 import type { Player } from "./player.ts";
 import { addQuantities, type Quantities } from "@naturalchimie/common/quantities.ts";
 import { change } from "./wallet.ts";
 import type { Tx } from "./db.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
-import { recipeById } from "./recipes.ts";
-import { changeReputation, rankName, type Reputations } from "./schools.ts";
+import { changeReputation, type Reputations } from "./schools.ts";
 
 /** Announcement made to the player, based on the start of the cause: « class:award » comes from the class. */
-const ANNOUNCEMENTS: Record<string, { title: string; text: string }> = {
-  class: { title: "Lutte des classes", text: "Votre classe vous fait gagner ceci. L'historique de la classe donne les détails." },
-  photo: { title: "La photo de Noël du jour !", text: "Votre photo souvenir a été tirée au sort et fait la une du journal ! Le Guildian Express vous félicite de ce magnifique coup de pot." },
-  cup: { title: "Coupe des écoles", text: "Votre score de la semaine dernière compte parmi les meilleurs de la coupe. Toute votre école en parle !" },
+const ANNOUNCEMENTS: Record<string, { title: Text; text: Text }> = {
+  class: { title: say("events.gift.class.title"), text: say("events.gift.class.text") },
+  photo: { title: say("events.gift.photo.title"), text: say("events.gift.photo.text") },
+  cup: { title: say("events.gift.cup.title"), text: say("events.gift.cup.text") },
 };
 
 /** Delivers pending gifts. As with quests, the response to the player must contain the announcements. */
@@ -29,7 +29,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
   );
   const ranks = new Map(rows.flatMap(({ cause, gift }): [School, number][] => (gift.rank === undefined ? [] : [[cause.split(":")[1] as School, gift.rank]])));
   const notices: Notice[] = [...ranks].map(([school, rank]) => ({
-    text: `Nouvelle réputation obtenue : **${rankName(rank)}** avec **${SCHOOLS[school]}** !\nDe nouveaux lieux et objets vous sont accessibles dans le royaume.`,
+    text: say("events.newRank", { rank: reputationName(rank), school: schoolName(school) }),
   }));
   for (const [kind, announcement] of Object.entries(ANNOUNCEMENTS)) {
     const gifts = rows.filter((r) => r.cause.startsWith(`${kind}:`));
@@ -42,7 +42,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
     await acquire(tx, player.user_id, "gfcall");
   }
   for (const { gift: { thrower } } of rows) {
-    if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour ${SNOWMAN.hours} heures.` });
+    if (thrower) notices.push({ title: say("events.snowballedTitle"), text: say("events.snowballed", { name: thrower, hours: SNOWMAN.hours }) });
   }
   for (const { gift: { title } } of rows) if (title) notices.push({ text: describeTitle(title) });
   const counts = rows.flatMap(({ gift }) => (gift.counts ? [gift.counts] : []));
@@ -54,7 +54,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
 async function receive(tx: Tx, player: Player, gifts: { cause: string; gift: Gift }[]) {
   let all: Quantities = {};
   const reputation: Partial<Reputations> = {};
-  const rewards: string[] = [];
+  const rewards: Text[] = [];
   for (const { cause, gift } of gifts) {
     if (gift.items) {
       await change(tx, player.user_id, gift.items, cause);
@@ -64,14 +64,14 @@ async function receive(tx: Tx, player: Player, gifts: { cause: string; gift: Gif
       await changeReputation(tx, player.user_id, gift.reputation, cause);
       for (const [school, points] of Object.entries(gift.reputation) as [School, number][]) reputation[school] = (reputation[school] ?? 0) + points;
     }
-    const recipe = gift.recipe ? recipeById.get(gift.recipe) : gift.randomRecipe && (await drawUnknownRecipes(tx, player, 1, gift.randomRecipe))[0];
+    const recipe = gift.recipe ?? (gift.randomRecipe && (await drawUnknownRecipes(tx, player, 1, gift.randomRecipe))[0]?.id);
     if (recipe) {
-      await learnRecipe(tx, player.user_id, recipe.id);
-      rewards.push(`Recette : ${recipe.name}`);
+      await learnRecipe(tx, player.user_id, recipe);
+      rewards.push(recipeWon(recipe));
     }
   }
   const { tokens, ...items } = all;
-  if (tokens) rewards.unshift(plural(tokens, "pyram"));
-  for (const [school, points] of Object.entries(reputation)) rewards.push(`${points} points de réputation : ${SCHOOLS[school as School]}`);
+  if (tokens) rewards.unshift(say("events.pyrams", { n: tokens }));
+  for (const [school, points] of Object.entries(reputation)) rewards.push(say("events.reputationPoints", { n: points, school: schoolName(school as School) }));
   return { rewards, items };
 }

@@ -32,9 +32,9 @@ for (let p = Math.ceil((5 + 4 * (swf[0] >> 3)) / 8) + 4; p < swf.length; ) {
 const svgOf = (id: number) => join(svgFolder, `${id}.svg`);
 const outline = (id: number) => [...readFileSync(svgOf(id), "utf8").matchAll(/<path d="([^"]*)"/g)].map(([, d]) => d.replace(/\.0(?!\d)/g, "")).join(" ");
 
-const places = Object.fromEntries(openPlaces.map(({ id, name }) => {
+const places = Object.fromEntries(openPlaces.map(({ id }) => {
   const symbol = symbols.get(id);
-  if (!symbol) throw new Error(`contour absent : ${name}`);
+  if (!symbol) throw new Error(`no outline for ${id}`);
   return [id, outline(symbol - 1)];
 }));
 const STONES = [21, 22, 23, 24, 25];

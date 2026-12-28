@@ -1,4 +1,4 @@
-import type { RaceTime } from "@naturalchimie/common/contract.ts";
+import type { RaceTime } from "./answers.ts";
 import { formatDay } from "./dates.ts";
 import { t } from "./i18n.tsx";
 

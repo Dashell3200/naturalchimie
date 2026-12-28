@@ -1,4 +1,6 @@
 /** Players' articles and classified ads in the Guildian Express. */
+import { refusalName, rubricName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import type { Created, News, PressItem } from "@naturalchimie/common/contract.ts";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "@naturalchimie/common/community.ts";
 import { drawPhoto } from "./christmas.ts";
@@ -16,7 +18,6 @@ const MAX_DRAFTS = 20;
 /** Ads shown on the same day. The others wait their turn. */
 const ADS_SHOWN = 8;
 const ARCHIVES_KEPT = 60;
-const FROM = "Guildian Express";
 
 type Press = {
   id: number; user_id: number; class_id: number | null; published_on: string | null;
@@ -39,7 +40,7 @@ async function findOwn(tx: Tx, player: Player, id: number): Promise<Press> {
     const schoolClass = await ownClass(tx, player, "scribe");
     if (schoolClass.id === item.class_id) return item;
   } else if (item?.user_id === player.user_id) return item;
-  throw new HttpError(404, "Vous ne pouvez pas accéder à cet article ou cette annonce.");
+  throw new HttpError(404, say("errors.notYourText"));
 }
 
 /**
@@ -59,10 +60,10 @@ export async function composeEdition(tx: Tx, day: string): Promise<void> {
       [day, kind, count],
     )).rows;
   for (const article of await publish("article", 1)) {
-    await sendFromGame(tx, article.user_id, `${FROM} : article publié`, `Bonne nouvelle, votre article « ${article.title} » fait aujourd'hui la une du Guildian Express !`);
+    await sendFromGame(tx, article.user_id, say("events.articlePublished.subject"), say("events.articlePublished.body", { title: article.title }));
   }
   for (const ad of await publish("ad", ADS_SHOWN - (await readAds(tx, day)).length)) {
-    await sendFromGame(tx, ad.user_id, `${FROM} : annonce publiée`, "Bonne nouvelle, une de vos petites annonces est parue aujourd'hui dans le Guildian Express !");
+    await sendFromGame(tx, ad.user_id, say("events.adPublished.subject"), say("events.adPublished.body"));
   }
 }
 
@@ -84,13 +85,13 @@ export async function readFrontPage(tx: Tx, day: string): Promise<News["article"
      WHERE kind = 'article' AND status = 'published' AND published_on <= $1 ORDER BY press.published_on DESC, press.id DESC LIMIT 1`,
     [day],
   );
-  return article ? { id: article.id, rubric: ARTICLE_RUBRICS[article.rubric!], title: article.title, body: article.body, author: article.author, publishedOn: article.published_on! } : null;
+  return article ? { id: article.id, rubric: rubricName(article.rubric!), title: article.title, body: article.body, author: article.author, publishedOn: article.published_on! } : null;
 }
 
 export function registerPress(app: App, asPlayer: AsPlayer) {
   const kind = <const K extends string>(value: K) => oneOf([value]);
   const draft = either(
-    object({ kind: kind("article"), rubric: integer(0, ARTICLE_RUBRICS.length - 1), title: writing(MAX_ARTICLE_TITLE), body: writing(MAX_ARTICLE) }),
+    object({ kind: kind("article"), rubric: integer(0, ARTICLE_RUBRICS - 1), title: writing(MAX_ARTICLE_TITLE), body: writing(MAX_ARTICLE) }),
     object({ kind: kind("ad"), days: oneOf(AD_PRICES.map((p) => p.days)), body: writing(MAX_AD), forClass: optional(flag) }),
   );
   type Draft = ValueOf<typeof draft>;
@@ -111,7 +112,7 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
       const d = request.body;
       const classId = d.kind === "ad" && d.forClass ? (await ownClass(tx, player, "scribe")).id : null;
       const { rows: [{ n }] } = await tx.query<{ n: string }>("SELECT count(*) AS n FROM press WHERE user_id = $1 AND status IN ('draft', 'refused')", [player.user_id]);
-      if (Number(n) >= MAX_DRAFTS) throw new HttpError(409, "Vous avez trop de brouillons. Effacez-en avant d'écrire à nouveau.");
+      if (Number(n) >= MAX_DRAFTS) throw new HttpError(409, say("errors.tooManyDrafts"));
       const { rows } = await tx.query<{ id: number }>("INSERT INTO press (user_id, class_id, kind, rubric, title, body, days) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id", [player.user_id, classId, d.kind, ...values(d)]);
       return rows[0];
     });
@@ -121,8 +122,8 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
   app.post("/api/press/:id", { schema: { params: byId, body: draft } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const item = await findOwn(tx, player, request.params.id);
-      if (item.kind !== request.body.kind) throw new HttpError(422, "Un article ne devient pas une annonce.");
-      if (item.status !== "draft" && item.status !== "refused") throw new HttpError(409, "Ce texte est déjà parti au journal.");
+      if (item.kind !== request.body.kind) throw new HttpError(422, say("errors.articleNotAd"));
+      if (item.status !== "draft" && item.status !== "refused") throw new HttpError(409, say("errors.alreadySubmitted"));
       await tx.query("UPDATE press SET rubric = $2, title = $3, body = $4, days = $5, status = 'draft' WHERE id = $1", [item.id, ...values(request.body)]);
     });
   });
@@ -131,9 +132,9 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       requireVoice(player);
       const item = await findOwn(tx, player, request.params.id);
-      if (item.status !== "draft") throw new HttpError(409, item.status === "refused" ? "Corrigez d'abord ce texte." : "Ce texte est déjà parti au journal.");
+      if (item.status !== "draft") throw new HttpError(409, item.status === "refused" ? say("errors.fixFirst") : say("errors.alreadySubmitted"));
       const { rows: [{ n }] } = await tx.query<{ n: string }>("SELECT count(*) AS n FROM press WHERE user_id = $1 AND kind = $2 AND status = 'submitted'", [player.user_id, item.kind]);
-      if (Number(n) >= MAX_SUBMITTED) throw new HttpError(409, `Le comité de publication a déjà ${MAX_SUBMITTED} de vos textes à lire. Attendez sa réponse.`);
+      if (Number(n) >= MAX_SUBMITTED) throw new HttpError(409, say("errors.tooManySubmitted", { n: MAX_SUBMITTED }));
       if (item.kind === "ad") {
         const gold = adPrice(item.days!)!;
         await pay(tx, item, -gold);
@@ -159,26 +160,19 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
 
   app.post(
     "/api/moderation/press/:id",
-    { schema: { params: byId, body: object({ accept: flag, refusal: optional(integer(0, REFUSALS.length - 1)), note: optional(text(MAX_REASON)) }) } },
+    { schema: { params: byId, body: object({ accept: flag, refusal: optional(integer(0, REFUSALS - 1)), note: optional(text(MAX_REASON)) }) } },
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         await requireModerator(tx, player);
         const { accept, refusal = 0, note = "" } = request.body;
         const { rows: [item] } = await tx.query<Press>(`SELECT ${COLUMNS} FROM press WHERE id = $1 AND status = 'submitted' FOR UPDATE`, [request.params.id]);
-        if (!item) throw new HttpError(409, "Un autre modérateur a déjà répondu.");
-        const what = item.kind === "ad" ? "annonce" : "article";
-        const quoted = item.kind === "ad" ? `Votre petite annonce « ${item.body} »` : `Votre article « ${item.title} »`;
-        const reason = [REFUSALS[refusal], note.trim()].filter(Boolean).join(" ");
-        await tx.query("UPDATE press SET status = $2, refusal = $3, decided_at = now() WHERE id = $1", [item.id, accept ? "accepted" : "refused", accept ? null : reason]);
-        if (accept) {
-          await sendFromGame(tx, item.user_id, `${FROM} : ${what} accepté${item.kind === "ad" ? "e" : ""}`, `${quoted} vient d'être validé${item.kind === "ad" ? "e" : ""} par le comité de publication. Vous serez informé de sa parution par un message.`);
-          return;
-        }
-        if (item.kind === "ad") await pay(tx, item, adPrice(item.days!)!);
-        await sendFromGame(
-          tx, item.user_id, `${FROM} : ${what} refusé${item.kind === "ad" ? "e" : ""}`,
-          `${quoted} n'a pas été retenu${item.kind === "ad" ? "e" : ""} par le comité de publication pour la raison suivante :\n\n${reason}\n\n${item.kind === "ad" ? "Les kubors dépensés ont été remboursés. Vous pouvez la corriger et la" : "Vous pouvez le corriger et le"} proposer à nouveau.`,
-        );
+        if (!item) throw new HttpError(409, say("errors.alreadyAnswered"));
+        const reason = note.trim() ? say("events.refusal", { reason: refusalName(refusal), note: note.trim() }) : refusalName(refusal);
+        const quoted = { title: item.kind === "ad" ? item.body : item.title };
+        const answer = `events.${item.kind}${accept ? "Accepted" : "Refused"}`;
+        await tx.query("UPDATE press SET status = $2, refusal = $3, decided_at = now() WHERE id = $1", [item.id, accept ? "accepted" : "refused", accept ? null : JSON.stringify(reason)]);
+        if (!accept && item.kind === "ad") await pay(tx, item, adPrice(item.days!)!);
+        await sendFromGame(tx, item.user_id, say(`${answer}.subject`), say(`${answer}.body`, accept ? quoted : { ...quoted, reason }));
       });
     },
   );

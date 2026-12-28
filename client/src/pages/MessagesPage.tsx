@@ -3,7 +3,7 @@ import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "@naturalchimie/common/community.ts";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import { useApi } from "../api.ts";
-import type { Contact, Mail, Mailbox, Perks } from "@naturalchimie/common/contract.ts";
+import type { Contact, Mail, Mailbox, MailWithBody, Perks } from "../answers.ts";
 import { askReason, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
@@ -105,7 +105,7 @@ function Contacts() {
 }
 
 function Reader({ id, refresh }: { id: string; refresh: () => Promise<void> }) {
-  const { data: mail, error: loadError } = useApi<Mail & { body: string }>(`/api/messages/${id}`);
+  const { data: mail, error: loadError } = useApi<MailWithBody>(`/api/messages/${id}`);
   const { act, busy, error } = useAct(async () => {});
   const [done, setDone] = useState("");
   // Reading changes the number of unread messages in the menu.

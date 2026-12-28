@@ -1,3 +1,4 @@
+import { say } from "@naturalchimie/common/text.ts";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyError } from "fastify";
@@ -38,13 +39,13 @@ export async function buildApp(db: Db, config: ServerConfig) {
   const app = Fastify({ bodyLimit: 16 * 1024, trustProxy, logger: config.log }) as App;
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
-    if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
+    if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.text });
     // PostgreSQL has no room for the character of code zero in a text.
     const status = error.code === "22021" || error.code === "22P05" ? 400 : error.statusCode ?? 500;
-    if (status === 429) return reply.code(429).send({ error: "Trop de tentatives. Réessayez dans quelques minutes." });
-    if (status < 500) return reply.code(status).send({ error: "Requête invalide." });
+    if (status === 429) return reply.code(429).send({ error: say("errors.tooManyRequests") });
+    if (status < 500) return reply.code(status).send({ error: say("errors.badRequest") });
     request.log.error(error);
-    return reply.code(500).send({ error: "Une erreur est survenue. Réessayez." });
+    return reply.code(500).send({ error: say("errors.failure") });
   });
 
   // An action with nothing to answer returns nothing.
@@ -64,7 +65,7 @@ export async function buildApp(db: Db, config: ServerConfig) {
     // Another site must not be able to act on behalf of a logged-in player.
     const { origin } = request.headers;
     if (request.method !== "GET" && request.method !== "HEAD" && origin && origin !== config.origin) {
-      throw new HttpError(403, "Origine refusée.");
+      throw new HttpError(403, say("errors.badOrigin"));
     }
   });
 
@@ -95,6 +96,6 @@ export async function buildApp(db: Db, config: ServerConfig) {
   registerSponsors(app, asPlayer);
   if (config.adminMode) registerAdmin(app, asPlayer);
 
-  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: "Introuvable." }));
+  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: say("errors.notFound") }));
   return app;
 }

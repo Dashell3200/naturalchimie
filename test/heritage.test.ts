@@ -1,4 +1,5 @@
 /** What the review of the original sources brought back: Chouettex visits, rankings, contacts, archives. */
+import { say } from "@naturalchimie/common/text.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cupPlace, cupWeek } from "../server/src/cup.ts";
 import { recipes } from "../server/src/recipes.ts";
@@ -51,12 +52,12 @@ describe("visites", () => {
 
   it("annonce le courrier, puis se tait", async () => {
     const call = await player();
-    await transaction(db, (tx) => sendFromGame(tx, 1, "Bonjour", "Du nouveau"));
+    await transaction(db, (tx) => sendFromGame(tx, 1, say("events.adPublished.subject"), say("events.adPublished.body")));
     expect(await visitors(call)).toContain("newMsg");
     await talk(call, "newMsg");
     expect(await answer(call, "ok")).toBeNull();
     expect(await visitors(call)).not.toContain("newMsg");
-    await transaction(db, (tx) => sendFromGame(tx, 1, "Bonjour", "Encore"));
+    await transaction(db, (tx) => sendFromGame(tx, 1, say("events.adPublished.subject"), say("events.adPublished.body")));
     await get(call, "/api/messages");
     expect(await visitors(call)).not.toContain("newMsg");
   });

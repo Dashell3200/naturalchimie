@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, messageOf } from "./api.ts";
 import { t } from "./i18n.tsx";
-import type { Me } from "@naturalchimie/common/contract.ts";
+import type { Me } from "./answers.ts";
 import { Notices } from "./Notices.tsx";
 import { PageBoundary } from "./PageBoundary.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";

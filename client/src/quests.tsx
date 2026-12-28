@@ -1,4 +1,4 @@
-import type { QuestView } from "@naturalchimie/common/contract.ts";
+import type { QuestView } from "./answers.ts";
 import { t } from "./i18n.tsx";
 import { ItemIcon, itemInfo } from "./items.tsx";
 

@@ -1,5 +1,7 @@
 /** Forums: the Grande place one, one per school and one per class. */
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import { gradeName, placeName, reputationName, schoolName, titleName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
 import type { Created, ForumList, ForumTopics, TopicView } from "@naturalchimie/common/contract.ts";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
@@ -10,12 +12,10 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { readPerks, requireColor, spendSmileys } from "./forumPerks.ts";
 import { isModerator, REASON, report, requireModerator, requireVoice } from "./moderation.ts";
-import { placeName } from "./places.ts";
-import { gradeName } from "./progress.ts";
 import { byId, flag, object, optional, orNull, pageNumber, text, writing, type App } from "./routes.ts";
-import { rankName, readReputations, reputationRank, type Reputations } from "./schools.ts";
+import { readReputations, reputationRank, type Reputations } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
-import { count, titleName } from "./counters.ts";
+import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
 
 const TOPICS_PER_PAGE = 20;
@@ -26,14 +26,14 @@ const FRIEND_RANK = 3;
 /** The Boule à papote opens the forums from anywhere. */
 const ANYWHERE = "papote";
 
-type Forum = { id: string; name: string; description: string; place: string | null; school?: School };
+type Forum = { id: string; name: Text; description: Text; place: string | null; school?: School };
 // Places and descriptions from forumgroup.xml and the game's help.
 const FORUMS: Forum[] = [
-  { id: "general", name: "Grande place", description: "Vous vous joignez à la foule pour engager la conversation.", place: "agoraa" },
+  { id: "general", name: say("events.forum.general.name"), description: say("events.forum.general.description"), place: "agoraa" },
   ...([["gm", "gmsch"], ["ap", "aphall"], ["sk", "sktupu"], ["jz", "jzboy"]] as [School, string][]).map(([school, place]) => ({
-    id: school, school, place, name: `Forum ${SCHOOLS[school]}`, description: `Forum réservé aux membres de l'école ${SCHOOLS[school]}... et aux alchimistes qu'ils apprécient.`,
+    id: school, school, place, name: say("events.forum.school.name", { school: schoolName(school) }), description: say("events.forum.school.description", { school: schoolName(school) }),
   })),
-  { id: "class", name: "Forum privé", description: "Forum réservé aux membres de votre classe.", place: null },
+  { id: "class", name: say("events.forum.class.name"), description: say("events.forum.class.description"), place: null },
 ];
 /** Forum found in a place, for the kingdom page. */
 export const forumAt = (place: string) => FORUMS.find((f) => f.place === place)?.id ?? null;
@@ -49,19 +49,19 @@ async function visit(tx: Tx, player: Player): Promise<Visitor> {
 }
 
 /** Why the player cannot read this forum, and why they cannot write in it. null: they can. */
-function accessTo(forum: Forum, player: Player, visitor: Visitor): { read: string | null; write: string | null } {
+function accessTo(forum: Forum, player: Player, visitor: Visitor): { read: Text | null; write: Text | null } {
   if (forum.id === "class") {
-    const blocked = visitor.schoolClass ? null : "Il faut appartenir à une classe.";
+    const blocked = visitor.schoolClass ? null : say("errors.forumClass");
     return { read: blocked, write: blocked };
   }
   if (visitor.moderator) return { read: null, write: null };
-  const away = visitor.anywhere || player.place_id === forum.place ? null : `Rendez-vous à ${placeName(forum.place!)}, ou procurez-vous une Boule à papote.`;
+  const away = visitor.anywhere || player.place_id === forum.place ? null : say("errors.forumAway", { place: placeName(forum.place!) });
   const { school } = forum;
   if (!school || player.school === school) return { read: away, write: away };
   const isFriend = reputationRank(visitor.reputations[school]) >= FRIEND_RANK;
   return {
-    read: isFriend ? away : `Réputation « ${rankName(FRIEND_RANK)} » demandée auprès de cette école.`,
-    write: `Seuls les élèves de l'école ${SCHOOLS[school]} écrivent ici.`,
+    read: isFriend ? away : say("errors.forumFriends", { rank: reputationName(FRIEND_RANK) }),
+    write: say("errors.forumPupils", { school: schoolName(school) }),
   };
 }
 
@@ -69,7 +69,7 @@ type Topic = { id: number; forum: string; class_id: number | null; title: string
 
 async function enter(tx: Tx, player: Player, id: string) {
   const forum = FORUMS.find((f) => f.id === id);
-  if (!forum) throw new HttpError(404, "Ce forum n'existe pas.");
+  if (!forum) throw new HttpError(404, say("errors.unknownForum"));
   const visitor = await visit(tx, player);
   const access = accessTo(forum, player, visitor);
   if (access.read) throw new HttpError(403, access.read);
@@ -77,14 +77,14 @@ async function enter(tx: Tx, player: Player, id: string) {
 }
 async function findTopic(tx: Tx, player: Player, id: number) {
   const { rows: [topic] } = await tx.query<Topic>("SELECT * FROM topics WHERE id = $1", [id]);
-  if (!topic) throw new HttpError(404, "Cette discussion n'existe plus.");
+  if (!topic) throw new HttpError(404, say("errors.goneTopic"));
   const place = await enter(tx, player, topic.forum);
-  if (topic.class_id !== place.classId) throw new HttpError(404, "Cette discussion n'existe plus.");
+  if (topic.class_id !== place.classId) throw new HttpError(404, say("errors.goneTopic"));
   return { topic, ...place };
 }
 async function findPost(tx: Tx, player: Player, id: number) {
   const { rows: [post] } = await tx.query<{ id: number; topic_id: number; user_id: number | null }>("SELECT id, topic_id, user_id FROM posts WHERE id = $1 AND removed_by IS NULL", [id]);
-  if (!post) throw new HttpError(404, "Ce message n'existe plus.");
+  if (!post) throw new HttpError(404, say("errors.goneMessage"));
   return { post, ...(await findTopic(tx, player, post.topic_id)) };
 }
 
@@ -92,7 +92,7 @@ async function findPost(tx: Tx, player: Player, id: number) {
 async function write(tx: Tx, player: Player, topicId: number, body: string, color: string | null): Promise<void> {
   requireVoice(player);
   const { rows: [{ recent }] } = await tx.query<{ recent: string }>("SELECT count(*) AS recent FROM posts WHERE user_id = $1 AND created_at > now() - interval '1 hour'", [player.user_id]);
-  if (Number(recent) >= MAX_POSTS_PER_HOUR) throw new HttpError(429, "Vous avez beaucoup écrit. Réessayez dans une heure.");
+  if (Number(recent) >= MAX_POSTS_PER_HOUR) throw new HttpError(429, say("errors.tooManyPosts"));
   if (color !== null) {
     await requireColor(tx, player.user_id, color);
   }
@@ -121,7 +121,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       );
       return FORUMS.filter((f) => f.id !== "class" || visitor.schoolClass).map((f) => {
         const about = rows.find((r) => r.forum === f.id);
-        return { id: f.id, name: f.id === "class" ? `${f.name} : ${visitor.schoolClass!.name}` : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), unread: Number(about?.unread ?? 0), lastAt: about?.last.toISOString() ?? null };
+        return { id: f.id, name: f.id === "class" ? say("events.forum.class.named", { name: visitor.schoolClass!.name }) : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), unread: Number(about?.unread ?? 0), lastAt: about?.last.toISOString() ?? null };
       });
     }),
   );
@@ -185,10 +185,10 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       await tx.query("INSERT INTO topic_reads (user_id, topic_id) VALUES ($1, $2) ON CONFLICT (user_id, topic_id) DO UPDATE SET read_at = now()", [player.user_id, topic.id]);
       return {
         id: topic.id, title: topic.title, pinned: topic.pinned, locked: topic.locked, forum: { id: forum.id, name: forum.name }, page: at, pages,
-        moderator: visitor.moderator, writeBlocked: access.write ?? (topic.locked && !visitor.moderator ? "Cette discussion est fermée." : null), perks: await readPerks(tx, player),
+        moderator: visitor.moderator, writeBlocked: access.write ?? (topic.locked && !visitor.moderator ? say("errors.topicClosed") : null), perks: await readPerks(tx, player),
         posts: rows.map((r) => ({
           id: r.id, body: r.removed_by ? null : r.body, removedBy: r.removed_by, color: r.color, at: r.created_at.toISOString(), mine: r.user_id === player.user_id,
-          author: r.user_id === null ? null : { username: r.username, avatar: avatarOf(r), title: titleName(r.title) ?? gradeName(r.grade), school: r.school, moderator: r.moderator },
+          author: r.user_id === null ? null : { username: r.username, avatar: avatarOf(r), title: r.title ? titleName(r.title) : gradeName(r.grade), school: r.school, moderator: r.moderator },
         })),
       };
     }),
@@ -201,7 +201,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       await asPlayer(request, async (tx, player) => {
         const { topic, access, visitor } = await findTopic(tx, player, request.params.id);
         if (access.write) throw new HttpError(403, access.write);
-        if (topic.locked && !visitor.moderator) throw new HttpError(409, "Cette discussion est fermée.");
+        if (topic.locked && !visitor.moderator) throw new HttpError(409, say("errors.topicClosed"));
         await write(tx, player, topic.id, request.body.body, request.body.color ?? null);
       });
     },
@@ -228,7 +228,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
         return;
       }
       const { post } = await findPost(tx, player, request.params.id);
-      if (post.user_id !== player.user_id) throw new HttpError(403, "Ce message n'est pas le vôtre.");
+      if (post.user_id !== player.user_id) throw new HttpError(403, say("errors.notYourMessage"));
       await tx.query("UPDATE posts SET removed_by = 'author' WHERE id = $1", [post.id]);
     });
   });
@@ -239,7 +239,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         const { post } = await findPost(tx, player, request.params.id);
-        if (post.user_id === player.user_id) throw new HttpError(409, "Ce message est le vôtre : vous pouvez l'effacer.");
+        if (post.user_id === player.user_id) throw new HttpError(409, say("errors.yourMessage"));
         await report(tx, player, { post: post.id }, request.body.reason);
       });
     },

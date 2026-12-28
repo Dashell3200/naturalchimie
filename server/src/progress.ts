@@ -24,13 +24,7 @@ const AVERAGE_GOLD = 85;
 const REFERENCE_SCORE = 40_000;
 const MAX_FACTOR = 2.5;
 
-const GRADES = [
-  "Profane", "Aspirant", "Brave aspirant", "Aspirant confirmé", "Petit apprenti", "Apprenti", "Grand apprenti", "Presqualchimiste",
-  "Alchimiste certifié", "Alchimiste certifié 2e niveau", "Alchimiste certifié 3e niveau", "Alchimiste certifié 4e niveau", "Alchimiste certifié 5e niveau",
-  "Professeur", "Professeur des écoles", "Professeur 1er cycle",
-  "Professeur 2e cycle", "Professeur 3e cycle", "Professeur supérieur", "Alchimage",
-];
-export const MAX_GRADE = GRADES.length - 1;
+export const MAX_GRADE = ELEMENTS_WON.length - 1;
 /** Levels that also give a recipe from their school, according to the notes in Data.hx. */
 const SCHOOL_RECIPE_GRADES = [17, 19];
 /** A school spirit gives one more element per play. */
@@ -38,7 +32,6 @@ export const SPIRIT_EFFECTS = ["apav", "gmav", "jzav", "skav"];
 
 /** Number of elements won in each play. */
 export const elementsWon = (grade: number) => ELEMENTS_WON[grade];
-export const gradeName = (grade: number) => GRADES[grade];
 /** Experience to gather to reach the next level, or null at the last level. */
 export const xpNeeded = (grade: number): number | null => XP_FOR_GRADE[grade + 1] ?? null;
 

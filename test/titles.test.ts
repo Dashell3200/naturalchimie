@@ -1,6 +1,7 @@
+import { titleName } from "@naturalchimie/common/names.ts";
+import { french } from "./french.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import help from "../client/data/help.json" with { type: "json" };
-import titles from "../server/data/titles.json" with { type: "json" };
 import { transaction } from "../server/src/db.ts";
 import { composeEdition } from "../server/src/press.ts";
 import { changeReputation } from "../server/src/schools.ts";
@@ -49,7 +50,7 @@ describe("Titres", () => {
     expect((await altus("POST", "/api/me/title", { title: "quest:60" })).status).toBe(409);
     expect((await altus("POST", "/api/me/title", { title: "rien:1" })).status).toBe(409);
     expect((await altus("POST", "/api/me/title", { title: "quest:15" })).status).toBe(204);
-    const name = titles.find((t) => t.id === "quest")!.titles[0].name;
+    const name = french(titleName("quest:15"));
     expect((await brena("GET", "/api/players/Altus")).body).toMatchObject({ title: { id: "quest:15", name }, goals: [{ value: 20, next: 60, won: [{ id: "quest:15", name }] }] });
     expect((await altus("POST", "/api/me/title", { title: null })).status).toBe(204);
     expect((await brena("GET", "/api/players/Altus")).body.title).toBeNull();

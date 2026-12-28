@@ -1,12 +1,12 @@
+import { reputationName, schoolName } from "@naturalchimie/common/names.ts";
 import type { Reputation, ReputationGain } from "@naturalchimie/common/contract.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
-import { LEAVING_LOSS, LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import { LEAVING_LOSS, LOWEST_RANK, SCHOOLS, type School } from "@naturalchimie/common/schools.ts";
 
-export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id);
-const ALL = Object.keys(SCHOOLS) as School[];
+export const isSchool = (id: string): id is School => (SCHOOLS as readonly string[]).includes(id);
 /** The four schools, without the Guild. */
-export const TRUE_SCHOOLS = ALL.filter((s) => s !== "gu");
+export const TRUE_SCHOOLS = SCHOOLS.filter((s) => s !== "gu");
 
 /** Each school has an opposing school. The Guild is neutral. */
 export const OPPONENTS: Partial<Record<School, School>> = { ap: "gm", gm: "ap", jz: "sk", sk: "jz" };
@@ -23,15 +23,14 @@ export type Reputations = Record<School, number>;
 
 /** From -3 (« Paria ») to 5 (« Pistonné »). Zero is « Neutre ». */
 export const reputationRank = (points: number) => REPUTATION_CAPS.filter((cap) => points >= cap).length + LOWEST_RANK;
-export const rankName = (rank: number) => RANK_NAMES[rank - LOWEST_RANK];
 
 export const reputationList = (reputations: Reputations): (Reputation & { id: School })[] =>
-  ALL.map((id) => {
+  SCHOOLS.map((id) => {
     const rank = reputationRank(reputations[id]);
     const [floor, next] = [REPUTATION_CAPS[rank - LOWEST_RANK - 1] ?? 0, REPUTATION_CAPS[rank - LOWEST_RANK] ?? null];
     /** Distance covered between this rank and the next. */
     const percent = next === null ? 100 : Math.min(100, Math.max(0, Math.floor((100 * (reputations[id] - floor)) / (next - floor))));
-    return { id, name: SCHOOLS[id], points: reputations[id], rank, rankName: rankName(rank), next, percent };
+    return { id, name: schoolName(id), points: reputations[id], rank, rankName: reputationName(rank), next, percent };
   });
 
 /** Schools affected by gains, with the rank they now grant the player. */

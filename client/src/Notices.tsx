@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listenNotices } from "./api.ts";
 import { t } from "./i18n.tsx";
-import type { Notice } from "@naturalchimie/common/contract.ts";
+import type { Notice } from "./answers.ts";
 import { ItemList } from "./items.tsx";
 import { Inline } from "./Markup.tsx";
 import { navigate, usePath } from "./router.tsx";

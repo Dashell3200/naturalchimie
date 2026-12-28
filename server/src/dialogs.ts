@@ -1,5 +1,7 @@
 /** Conversations with characters. The server keeps the current line and checks each answer. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { placeName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { WHEEL_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { acquire, lose } from "./belongings.ts";
 import { takePhoto } from "./christmas.ts";
@@ -13,7 +15,7 @@ import { HttpError } from "./errors.ts";
 import { CTHULHU, readFacts } from "./facts.ts";
 import { keeperOnDuty } from "./keeper.ts";
 import { acceptTonic, followToAltus } from "./owl.ts";
-import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places.ts";
+import { findPlace, guideAt, OPEN_DAYS_PLACE, places } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { DialogView, Notice, Reply, WithNotices, DialogPage } from "@naturalchimie/common/contract.ts";
@@ -52,22 +54,25 @@ export function availableDialogs(player: Player, facts: Facts, active: ActiveQue
 export const describeDialog = ({ dialog, forQuest }: { dialog: Dialog; forQuest: boolean }) => ({
   id: dialog.id,
   // Some dialogues have a working name, never shown in the original game.
-  name: forQuest && dialog.auto ? dialog.person ?? "Quelqu'un vous attend" : dialog.name || dialog.person || "Quelqu'un vous parle",
+  name: forQuest && dialog.auto ? dialog.person ?? say("events.someoneWaits") : dialog.name ?? dialog.person ?? say("events.someoneTalks"),
   forQuest,
   auto: dialog.auto,
 });
 
 /** What the player has in front of them. */
 
+/** A line of a dialogue, or a choice the player has: some call them by their name. */
+const line = (dialog: Dialog, id: string, facts: Facts) => say(`dialogs.${dialog.id}.${id}`, { user: facts.username });
+
 function choicesOf(dialog: Dialog, phase: string, facts: Facts): DialogView["choices"] {
-  if (phase === OPENING) return ["begin", LEAVE].filter((id) => dialog.links[id]).map((id) => ({ id, text: dialog.links[id].text }));
+  if (phase === OPENING) return ["begin", LEAVE].filter((id) => dialog.links[id]).map((id) => ({ id, text: line(dialog, `answer.${id}`, facts) }));
   const { next = [], go } = dialog.phases[phase];
-  if (go?.startsWith("dialog:") || go === "recall") return [{ id: CONTINUE, text: "Continuer" }];
+  if (go?.startsWith("dialog:") || go === "recall") return [{ id: CONTINUE, text: say("common.continue") }];
   const choices = next.flatMap((id) => {
     const link = dialog.links[id];
-    return !link ? [{ id, text: "Continuer" }] : isTrue(link.condition, facts) ? [{ id, text: link.text }] : [];
+    return !link ? [{ id, text: say("common.continue") }] : isTrue(link.condition, facts) ? [{ id, text: line(dialog, `answer.${id}`, facts) }] : [];
   });
-  if (choices.length && dialog.links[LEAVE] && !next.includes(LEAVE)) choices.push({ id: LEAVE, text: dialog.links[LEAVE].text });
+  if (choices.length && dialog.links[LEAVE] && !next.includes(LEAVE)) choices.push({ id: LEAVE, text: line(dialog, `answer.${LEAVE}`, facts) });
   return choices;
 }
 
@@ -109,8 +114,8 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
   const offers = phase?.quests ? await questOffers(tx, await reread(tx, player), facts, phase.quests) : null;
   return {
     dialog: dialog.id,
-    person: dialog.person ?? dialog.name,
-    text: phase?.text.replaceAll("::user::", facts.username) ?? "",
+    person: dialog.person ?? dialog.name ?? say("events.someoneTalks"),
+    text: phase && !phase.silent ? line(dialog, phaseId, facts) : null,
     narration: phase?.narration ?? false,
     scene: GUIDES.has(dialog.id) ? dialog.place : null,
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
@@ -127,9 +132,9 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
 async function visitSchool(tx: Tx, player: Player, school: string) {
   await requireNoPlay(tx, player);
   const place = ENROLMENT_PLACES[school as School];
-  if (!place || !canVisitSchools(player, await readFacts(tx, player))) throw new HttpError(409, "Ce téléporteur ne marche que pendant les portes ouvertes.");
+  if (!place || !canVisitSchools(player, await readFacts(tx, player))) throw new HttpError(409, say("errors.openDaysOver"));
   await goTo(tx, player, place);
-  return `Le téléporteur vous dépose à destination : ${placeName(place)}.`;
+  return say("events.teleported", { place: placeName(place) });
 }
 
 const answer = async (tx: Tx, before: Player, view: DialogView | null, notices: Notice[] = []): Promise<WithNotices<Reply>> => {
@@ -157,7 +162,7 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       // Katarina is not in the place's list: one talks to her from her wheel's page.
       if (player.place_id === WHEEL_PLACE) available.push({ dialog: dialogById.get("wheel")!, forQuest: false });
       const found = available.find(({ dialog }) => dialog.id === request.body.dialog);
-      if (!found) throw new HttpError(409, "Cette personne n'est pas disponible ici.");
+      if (!found) throw new HttpError(409, say("errors.personAway"));
       const { dialog } = found;
       return answer(tx, player, await enter(tx, player, dialog, dialog.links.begin ? OPENING : "begin", active));
     }),
@@ -168,12 +173,12 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       const { choice } = request.body;
       const { rows: [row] } = await tx.query<{ dialog: string; phase: string }>("SELECT dialog, phase FROM conversations WHERE user_id = $1", [player.user_id]);
       const dialog = row && dialogById.get(row.dialog);
-      if (!dialog) throw new HttpError(409, "La conversation est terminée.");
+      if (!dialog) throw new HttpError(409, say("errors.conversationOver"));
       const { active } = await settleQuest(tx, player);
       if (dialog.kind === "quest" && !expectedDialogs(active, player.place_id).includes(dialog)) {
-        throw new HttpError(409, "La conversation est terminée.");
+        throw new HttpError(409, say("errors.conversationOver"));
       }
-      if (!choicesOf(dialog, row.phase, await readFacts(tx, player)).some((c) => c.id === choice)) throw new HttpError(409, "Cette réponse n'est pas possible.");
+      if (!choicesOf(dialog, row.phase, await readFacts(tx, player)).some((c) => c.id === choice)) throw new HttpError(409, say("errors.badAnswer"));
       const link = dialog.links[choice];
       const go = choice === CONTINUE ? dialog.phases[row.phase].go! : link?.go;
       // Once the visit is over, the open day organizer only expects those who came from the Grande Place.
@@ -189,7 +194,7 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       if (link && !link.to) {
         await endConversation(tx, player.user_id);
         const text = go?.startsWith("enrol:") ? await visitSchool(tx, player, go.slice(6)) : null;
-        return answer(tx, player, null, text ? [{ title: "Portes ouvertes", text }] : []);
+        return answer(tx, player, null, text ? [{ title: say("events.openDays"), text }] : []);
       }
       return answer(tx, player, await enter(tx, player, dialog, link?.to ?? choice, active));
     }),

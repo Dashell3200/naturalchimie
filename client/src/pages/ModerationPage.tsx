@@ -1,11 +1,12 @@
+import { refusalName, rubricName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { MAX_USERNAME, MAX_MUTE_DAYS } from "@naturalchimie/common/limits.ts";
-import { ARTICLE_RUBRICS, MAX_REASON, REFUSALS } from "@naturalchimie/common/community.ts";
+import { MAX_REASON, REFUSALS } from "@naturalchimie/common/community.ts";
 import { useApi } from "../api.ts";
-import type { ModerationQueue } from "@naturalchimie/common/contract.ts";
+import type { ModerationQueue } from "../answers.ts";
 import { PlayerLink, pressTitle } from "../community.tsx";
 import { longTime } from "../dates.ts";
-import { t, T } from "../i18n.tsx";
+import { t, T, told } from "../i18n.tsx";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
@@ -38,12 +39,12 @@ export function ModerationPage() {
           <li key={item.id}>
             <div>
               <strong>{pressTitle(item)}</strong>
-              <p className="hint">{item.rubric !== null && `${ARTICLE_RUBRICS[item.rubric]}, `}<T id="staff.pressSignature" values={{ inClass: item.className ? "yes" : "no", author: <PlayerLink name={item.author} />, className: item.className, date: longTime(item.at) }} /></p>
+              <p className="hint">{item.rubric !== null && `${told(rubricName(item.rubric))}, `}<T id="staff.pressSignature" values={{ inClass: item.className ? "yes" : "no", author: <PlayerLink name={item.author} />, className: item.className, date: longTime(item.at) }} /></p>
               <p className="presentation">{item.body}</p>
             </div>
             <form className="tools" onSubmit={(event) => refuse(event, item.id)}>
               <button type="button" className="primary" disabled={busy} onClick={() => act("POST", `/api/moderation/press/${item.id}`, { accept: true })}>{t("common.accept")}</button>
-              <select name="refusal" aria-label={t("staff.refusalReason")}>{REFUSALS.map((r, i) => <option key={r} value={i}>{r}</option>)}</select>
+              <select name="refusal" aria-label={t("staff.refusalReason")}>{Array.from({ length: REFUSALS }, (_, i) => <option key={i} value={i}>{told(refusalName(i))}</option>)}</select>
               <input name="note" aria-label={t("staff.noteLabel")} placeholder={t("staff.note")} maxLength={MAX_REASON} />
               <button disabled={busy}>{t("staff.refuse")}</button>
             </form>

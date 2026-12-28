@@ -1,1092 +1,488 @@
 [
  {
   "id": "quest",
-  "name": "Quêtes accomplies",
   "titles": [
-   {
-    "at": 15,
-    "name": "Un coup de main c'est sympa"
-   },
-   {
-    "at": 60,
-    "name": "Grand résolveur de tracas"
-   },
-   {
-    "at": 120,
-    "name": "Le royaume lui doit tout"
-   },
-   {
-    "at": 200,
-    "name": "Sauveur de l'humanité"
-   }
+   15,
+   60,
+   120,
+   200
   ]
  },
  {
   "id": "rdone",
-  "name": "Recettes réussies",
   "titles": [
-   {
-    "at": 20,
-    "name": "Faiseurs de recettes"
-   },
-   {
-    "at": 80,
-    "name": "Spécialiste ès transmutation"
-   },
-   {
-    "at": 150,
-    "name": "Résident de la salle des chaudrons"
-   },
-   {
-    "at": 300,
-    "name": "Transmuteur universel"
-   }
+   20,
+   80,
+   150,
+   300
   ]
  },
  {
   "id": "rfail",
-  "name": "Recettes ratées",
   "titles": [
-   {
-    "at": 3,
-    "name": "Alchimiste distrait"
-   },
-   {
-    "at": 10,
-    "name": "Pas les yeux en face des trous"
-   },
-   {
-    "at": 50,
-    "name": "Mister Bean du chaudron"
-   },
-   {
-    "at": 150,
-    "name": "Plus grand gâchis de l'alchimie moderne"
-   }
+   3,
+   10,
+   50,
+   150
   ]
  },
  {
   "id": "rconf",
-  "name": "Recettes confisquées",
   "titles": [
-   {
-    "at": 1,
-    "name": "Flagrant délit"
-   },
-   {
-    "at": 5,
-    "name": "Alchimiste récidiviste"
-   },
-   {
-    "at": 30,
-    "name": "Un règlement ? Quel règlement ?"
-   }
+   1,
+   5,
+   30
   ]
  },
  {
   "id": "rforb",
-  "name": "Recettes de guilde interdites réussies",
   "titles": [
-   {
-    "at": 2,
-    "name": "Petit canaillou"
-   },
-   {
-    "at": 10,
-    "name": "Arsène Lupin des chaudrons"
-   },
-   {
-    "at": 50,
-    "name": "Génie du mal"
-   }
+   2,
+   10,
+   50
   ]
  },
  {
   "id": "cten",
-  "name": "Top Ten de son école pour la Coupe",
   "titles": [
-   {
-    "at": 1,
-    "name": "Alchimiste combatif"
-   },
-   {
-    "at": 5,
-    "name": "Une valeur sûre"
-   },
-   {
-    "at": 20,
-    "name": "Combattant acharné"
-   },
-   {
-    "at": 50,
-    "name": "Psychopathe du classement"
-   }
+   1,
+   5,
+   20,
+   50
   ]
  },
  {
   "id": "cbest",
-  "name": "Premier du classement de la Coupe des écoles",
   "titles": [
-   {
-    "at": 1,
-    "name": "Vainqueur de la Coupe"
-   },
-   {
-    "at": 3,
-    "name": "Maradona de la potion verte"
-   },
-   {
-    "at": 10,
-    "name": "Tellement fortiche que ça fatigue tout le monde"
-   },
-   {
-    "at": 50,
-    "name": "Légende du royaume"
-   }
+   1,
+   3,
+   10,
+   50
   ]
  },
  {
   "id": "schang",
-  "name": "Changements d'école",
   "titles": [
-   {
-    "at": 2,
-    "name": "Alchimiste indécis"
-   },
-   {
-    "at": 5,
-    "name": "Celui-là. Non... celui-ci. Euh, attendez un peu..."
-   },
-   {
-    "at": 15,
-    "name": "Bon c'est fini oui ?"
-   }
+   2,
+   5,
+   15
   ]
  },
  {
   "id": "zone",
-  "name": "Lieux visités",
   "titles": [
-   {
-    "at": 20,
-    "name": "Randonneur premier dan"
-   },
-   {
-    "at": 26,
-    "name": "Docteur Livingstone, je présume ?"
-   },
-   {
-    "at": 34,
-    "name": "Flagada Jones, je lui ai tout appris."
-   }
+   20,
+   26,
+   34
   ]
  },
  {
   "id": "chaine",
-  "name": "Chaînes alchimiques dévoilées",
   "titles": [
-   {
-    "at": 5,
-    "name": "Dévoileur de mystères"
-   },
-   {
-    "at": 15,
-    "name": "Jusqu'au boutiste !"
-   },
-   {
-    "at": 30,
-    "name": "Grand ordonnateur des éléments"
-   }
+   5,
+   15,
+   30
   ]
  },
  {
   "id": "opa",
-  "name": "Potions de vigueur avalées",
   "titles": [
-   {
-    "at": 30,
-    "name": "Plus haut. Plus loin. Plus vite."
-   },
-   {
-    "at": 100,
-    "name": "Boire un petit coup c'est agréable"
-   },
-   {
-    "at": 250,
-    "name": "Une petite dernière pour la route"
-   },
-   {
-    "at": 1000,
-    "name": "Mes pieds sont pas plats, ils sont usés"
-   }
+   30,
+   100,
+   250,
+   1000
   ]
  },
  {
   "id": "kubor",
-  "name": "Plus grande fortune jamais possédée",
   "titles": [
-   {
-    "at": 5000,
-    "name": "Alchimiste épargnant"
-   },
-   {
-    "at": 30000,
-    "name": "Le Kubor, c'est ma grande passion"
-   },
-   {
-    "at": 150000,
-    "name": "Super Picsou Géant"
-   },
-   {
-    "at": 600000,
-    "name": "Plus grande fortune d'après le Guildian Express"
-   }
+   5000,
+   30000,
+   150000,
+   600000
   ]
  },
  {
   "id": "ksell",
-  "name": "Kubors gagnés en vendant des trucs",
   "titles": [
-   {
-    "at": 1000,
-    "name": "Vendeur à la sauvette"
-   },
-   {
-    "at": 4000,
-    "name": "Fibre commerciale intégrale"
-   },
-   {
-    "at": 12000,
-    "name": "Où est le cadeau que tu m'as offert ? Euh..."
-   }
+   1000,
+   4000,
+   12000
   ]
  },
  {
   "id": "msg",
-  "name": "Messages postés",
   "titles": [
-   {
-    "at": 100,
-    "name": "Papoteur impénitent"
-   },
-   {
-    "at": 500,
-    "name": "Eh ben moi je pense que..."
-   },
-   {
-    "at": 2000,
-    "name": "Teneur de crachoir depuis 1524"
-   },
-   {
-    "at": 10000,
-    "name": "Qui n'a pas vu mes amygdales ?"
-   }
+   100,
+   500,
+   2000,
+   10000
   ]
  },
  {
   "id": "obj",
-  "name": "Objets magiques utilisés en jeu",
   "titles": [
-   {
-    "at": 10,
-    "name": "Alchimiste suréquipé"
-   },
-   {
-    "at": 40,
-    "name": "Castor junior de la pépite d'or"
-   },
-   {
-    "at": 150,
-    "name": "Gogogadgetobjetmagique !"
-   }
+   10,
+   40,
+   150
   ]
  },
  {
   "id": "rhave",
-  "name": "Recettes possédées",
   "titles": [
-   {
-    "at": 15,
-    "name": "Collectionneur de recettes"
-   },
-   {
-    "at": 50,
-    "name": "Encyclopédie sur pattes"
-   },
-   {
-    "at": 120,
-    "name": "Je sais tout ! Tout ! Mouahahahah !"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "rcos",
-  "name": "Recettes cosmétiques réussies",
   "titles": [
-   {
-    "at": 15,
-    "name": "Alchimiste coquet"
-   },
-   {
-    "at": 50,
-    "name": "J'vous jure, tout est vrai ! 100% naturel !"
-   },
-   {
-    "at": 120,
-    "name": "Alchimiste bien conservé. Et sans formol !"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "relem",
-  "name": "Recettes élémentaires réussies",
   "titles": [
-   {
-    "at": 15,
-    "name": "Adepte des bidouilles d'éléments"
-   },
-   {
-    "at": 50,
-    "name": "Appelez-moi Watson"
-   },
-   {
-    "at": 120,
-    "name": "Seigneur des éléments"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "rvest",
-  "name": "Recettes vestimentaires réussies",
   "titles": [
-   {
-    "at": 15,
-    "name": "Fashion attitude forever"
-   },
-   {
-    "at": 50,
-    "name": "La mode, c'est moi"
-   },
-   {
-    "at": 120,
-    "name": "I'm in ur dressingz, trying ur cloozes !"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "rcomb",
-  "name": "Recettes de combat réussies",
   "titles": [
-   {
-    "at": 15,
-    "name": "On est jamais trop bien équipé"
-   },
-   {
-    "at": 50,
-    "name": "Mais pourquoi est-il aussi méchant ?"
-   },
-   {
-    "at": 120,
-    "name": "Fabriquant d'armes depuis 1509"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "rstup",
-  "name": "Recettes d'inutilité publique réussies",
   "titles": [
-   {
-    "at": 15,
-    "name": "Alchimiste futile"
-   },
-   {
-    "at": 50,
-    "name": "Et vous trouvez ça drôle ?"
-   },
-   {
-    "at": 120,
-    "name": "Spécialiste en machins idiots"
-   }
+   15,
+   50,
+   120
   ]
  },
  {
   "id": "skat",
-  "name": "Skats pulvérisés",
   "titles": [
-   {
-    "at": 200,
-    "name": "Exterminateur junior"
-   },
-   {
-    "at": 1000,
-    "name": "Monstre sans coeur"
-   },
-   {
-    "at": 5000,
-    "name": "Skavalier de la Skapocalypse"
-   }
+   200,
+   1000,
+   5000
   ]
  },
  {
   "id": "block",
-  "name": "Pyrite détruite",
   "titles": [
-   {
-    "at": 200,
-    "name": "Casseur de caillou"
-   },
-   {
-    "at": 1000,
-    "name": "Déboucheur alchimique diplômé"
-   },
-   {
-    "at": 5000,
-    "name": "J'avoue, Jéricho c'est ma faute"
-   }
+   200,
+   1000,
+   5000
   ]
  },
  {
   "id": "eor",
-  "name": "Pépites d'or récupérées",
   "titles": [
-   {
-    "at": 5,
-    "name": "Des pépites plein les yeux"
-   },
-   {
-    "at": 30,
-    "name": "Orpailleur patenté"
-   },
-   {
-    "at": 1000,
-    "name": "La pierre philosophale, c'est moi"
-   }
+   5,
+   30,
+   1000
   ]
  },
  {
   "id": "eabys",
-  "name": "Abyssonnes récupérées",
   "titles": [
-   {
-    "at": 5,
-    "name": "Pas peur de se mouiller"
-   },
-   {
-    "at": 30,
-    "name": "Alchimiste des abysses"
-   },
-   {
-    "at": 100,
-    "name": "Commandant Cousteau"
-   }
+   5,
+   30,
+   100
   ]
  },
  {
   "id": "emag",
-  "name": "Magmas récupérés",
   "titles": [
-   {
-    "at": 5,
-    "name": "Attention, c'est chaud"
-   },
-   {
-    "at": 30,
-    "name": "Pyromane avéré"
-   },
-   {
-    "at": 100,
-    "name": "J'vais vous faire une bonne flambée moi, z'allez voir"
-   }
+   5,
+   30,
+   100
   ]
  },
  {
   "id": "eprim",
-  "name": "Primoterres récupérées",
   "titles": [
-   {
-    "at": 5,
-    "name": "Ami de la nature"
-   },
-   {
-    "at": 30,
-    "name": "Motoculteur alchimique"
-   },
-   {
-    "at": 100,
-    "name": "Casse-croûte terrestre"
-   }
+   5,
+   30,
+   100
   ]
  },
  {
   "id": "evort",
-  "name": "Coeurs de vortex récupérés",
   "titles": [
-   {
-    "at": 5,
-    "name": "Alchimiste qui décoiffe"
-   },
-   {
-    "at": 30,
-    "name": "Maître des vents"
-   },
-   {
-    "at": 100,
-    "name": "Wind waker inside"
-   }
+   5,
+   30,
+   100
   ]
  },
  {
   "id": "echro",
-  "name": "Chroniums récupérés",
   "titles": [
-   {
-    "at": 5,
-    "name": "Maître chronophage"
-   },
-   {
-    "at": 30,
-    "name": "Joueur hardcore officiel"
-   },
-   {
-    "at": 100,
-    "name": "Légende vivante du royaume"
-   }
+   5,
+   30,
+   100
   ]
  },
  {
   "id": "adyn",
-  "name": "Dynamites utilisées",
   "titles": [
-   {
-    "at": 4,
-    "name": "Artificier amateur"
-   },
-   {
-    "at": 15,
-    "name": "Demolition man"
-   },
-   {
-    "at": 50,
-    "name": "J'ai un rencard samedi avec Brenda ! Wouhou !"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "agren",
-  "name": "Charcleurs utilisés",
   "titles": [
-   {
-    "at": 4,
-    "name": "Petit mais costaud"
-   },
-   {
-    "at": 15,
-    "name": "Petite frappe chirurgicale"
-   },
-   {
-    "at": 50,
-    "name": "Fan absolu de Torgul Schrap"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "apick",
-  "name": "Mains du mentor et Patchinkrops utilisés",
   "titles": [
-   {
-    "at": 4,
-    "name": "Je veux ça et rien d'autre !"
-   },
-   {
-    "at": 15,
-    "name": "Kleptomane alchimique"
-   },
-   {
-    "at": 50,
-    "name": "J'ai des goûts très très très précis, vous savez"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "adolly",
-  "name": "Dollyxirs utilisés",
   "titles": [
-   {
-    "at": 4,
-    "name": "Par deux c'est mieux"
-   },
-   {
-    "at": 15,
-    "name": "Docteur, je vois double"
-   },
-   {
-    "at": 50,
-    "name": "Une pépite achetée, la deuxième offerte !"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "araz",
-  "name": "Razkrölls utilisés",
   "titles": [
-   {
-    "at": 4,
-    "name": "Jamais content"
-   },
-   {
-    "at": 15,
-    "name": "C'était mieux avant..."
-   },
-   {
-    "at": 50,
-    "name": "I can't get nooooo satisfaction"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "awomb",
-  "name": "Branle-bas de wombats utilisés",
   "titles": [
-   {
-    "at": 4,
-    "name": "Ami des bêtes"
-   },
-   {
-    "at": 15,
-    "name": "Chef de meute"
-   },
-   {
-    "at": 50,
-    "name": "Eleveur de wombats depuis 1542"
-   }
+   4,
+   15,
+   50
   ]
  },
  {
   "id": "gfcas",
-  "name": "Casquettes Chouettex récupérées",
   "titles": [
-   {
-    "at": 1,
-    "name": "Chouette parrain"
-   },
-   {
-    "at": 10,
-    "name": "Ras la casquette !"
-   },
-   {
-    "at": 100,
-    "name": "Supporter officiel Chouettex"
-   }
+   1,
+   10,
+   100
   ]
  },
  {
   "id": "hair",
-  "name": "Visite chez Surtouffe",
   "titles": [
-   {
-    "at": 2,
-    "name": "On fait comme d'habitude ?"
-   },
-   {
-    "at": 10,
-    "name": "Parce que je le vaux bien"
-   },
-   {
-    "at": 50,
-    "name": "Oscar Surtouffe, mon ami pour la vie"
-   }
+   2,
+   10,
+   50
   ]
  },
  {
   "id": "pumpk",
-  "name": "Courgesprits récupérées",
   "titles": [
-   {
-    "at": 500,
-    "name": "Alchimiste à la main verte"
-   },
-   {
-    "at": 5000,
-    "name": "Roi de la binette"
-   },
-   {
-    "at": 50000,
-    "name": "Du jus de courge dans les veines"
-   }
+   500,
+   5000,
+   50000
   ]
  },
  {
   "id": "xmph",
-  "name": "Nombre de photos souvenirs prises",
   "titles": [
-   {
-    "at": 2,
-    "name": "Petit malin"
-   },
-   {
-    "at": 10,
-    "name": "Accro de la magouille"
-   },
-   {
-    "at": 35,
-    "name": "Super transformiste"
-   }
+   2,
+   10,
+   35
   ]
  },
  {
   "id": "xmbn",
-  "name": "Nombre de boules de Noël récupérées",
   "titles": [
-   {
-    "at": 5,
-    "name": "Alchimiste de Noël"
-   },
-   {
-    "at": 50,
-    "name": "C'est joli ces petits machins"
-   },
-   {
-    "at": 300,
-    "name": "Quelqu'un aurait un très très gros sapin ?"
-   }
+   5,
+   50,
+   300
   ]
  },
  {
   "id": "xmch",
-  "name": "Nombre de chocolats avalés",
   "titles": [
-   {
-    "at": 5,
-    "name": "Slurp Miam Crunch"
-   },
-   {
-    "at": 20,
-    "name": "Ch'est gras mais ch'est bon"
-   },
-   {
-    "at": 100,
-    "name": "Je... J'me sens pas super bien, là..."
-   }
+   5,
+   20,
+   100
   ]
  },
  {
   "id": "xmsm",
-  "name": "Nombre de transformations en bonhomme de neige",
   "titles": [
-   {
-    "at": 1,
-    "name": "Ah c'est malin. Très drôle. Très amusant..."
-   },
-   {
-    "at": 15,
-    "name": "J'ai fffff-rrrr-fr froiiiid-d-d !"
-   },
-   {
-    "at": 250,
-    "name": "Vivement le printemps, c'est moi qui vous le dit !"
-   }
+   1,
+   15,
+   250
   ]
  },
  {
   "id": "rssch",
-  "name": "Participations à la lutte des classes avec la même école",
   "titles": [
-   {
-    "at": 3,
-    "name": "Mon école, c'est ma grande passion."
-   }
+   3
   ]
  },
  {
   "id": "rsjz",
-  "name": "Participations à la lutte des classes avec Jeezara",
   "titles": [
-   {
-    "at": 10,
-    "name": "Jeezara, tu l'aimes ou tu la quittes."
-   },
-   {
-    "at": 50,
-    "name": "Jeezara et moi, c'est pour la vie !"
-   }
+   10,
+   50
   ]
  },
  {
   "id": "rsap",
-  "name": "Participations à la lutte des classes avec Audepint",
   "titles": [
-   {
-    "at": 10,
-    "name": "Audepint, tu l'aimes ou tu la quittes."
-   },
-   {
-    "at": 50,
-    "name": "Audepint et moi, c'est pour la vie !"
-   }
+   10,
+   50
   ]
  },
  {
   "id": "rssk",
-  "name": "Participations à la lutte des classes avec Shang-Kah",
   "titles": [
-   {
-    "at": 10,
-    "name": "Shang-Kah, tu l'aimes ou tu la quittes."
-   },
-   {
-    "at": 50,
-    "name": "Shang-Kah et moi, c'est pour la vie !"
-   }
+   10,
+   50
   ]
  },
  {
   "id": "rsgm",
-  "name": "Participations à la lutte des classes avec Gemini",
   "titles": [
-   {
-    "at": 10,
-    "name": "Gemini, tu l'aimes ou tu la quittes."
-   },
-   {
-    "at": 50,
-    "name": "Gemini et moi, c'est pour la vie !"
-   }
+   10,
+   50
   ]
  },
  {
   "id": "rnbing",
-  "name": "Nombre d'ingrédients donnés au puits hermétique",
   "titles": [
-   {
-    "at": 100,
-    "name": "J'ai fait un voeu, au cas où..."
-   },
-   {
-    "at": 1000,
-    "name": "J'vais te sauver, royaume adoré !"
-   },
-   {
-    "at": 20000,
-    "name": "On va bien finir par reboucher ce trou..."
-   }
+   100,
+   1000,
+   20000
   ]
  },
  {
   "id": "rnbobj",
-  "name": "Nombre d'objectifs finalisés",
   "titles": [
-   {
-    "at": 1,
-    "name": "C'est moi qui l'ai fait !"
-   },
-   {
-    "at": 10,
-    "name": "Un petit pas pour moi, un grand pas pour mon école"
-   },
-   {
-    "at": 50,
-    "name": "Un travail d'équipe, mais heureusement que je suis là."
-   }
+   1,
+   10,
+   50
   ]
  },
  {
   "id": "rbestc",
-  "name": "Nombre de fois 'meilleure classe de la lutte'",
   "titles": [
-   {
-    "at": 1,
-    "name": "La planète peut nous dire merci !"
-   },
-   {
-    "at": 5,
-    "name": "La classe internationale"
-   },
-   {
-    "at": 50,
-    "name": "Anobli par la Guilde pour service rendu à la nation"
-   }
+   1,
+   5,
+   50
   ]
  },
  {
   "id": "rdonk",
-  "name": "Nombre de kubors donnés à la classe",
   "titles": [
-   {
-    "at": 1000,
-    "name": "T'as pas 2 kubors ?"
-   },
-   {
-    "at": 10000,
-    "name": "Fournisseur officiel de Kubors"
-   },
-   {
-    "at": 100000,
-    "name": "Et hop, je déduis tout ça de mes impôts !"
-   }
+   1000,
+   10000,
+   100000
   ]
  },
  {
   "id": "rdonr",
-  "name": "Quantité de réputation donnée à la classe",
   "titles": [
-   {
-    "at": 100,
-    "name": "Trafiquant d'influence"
-   },
-   {
-    "at": 1200,
-    "name": "Au village, sans prétention, j'ai mauvaise réputation"
-   },
-   {
-    "at": 10000,
-    "name": "Gourou alchimique"
-   }
+   100,
+   1200,
+   10000
   ]
  },
  {
   "id": "rtp",
-  "name": "Utilisation du téléporteur vers le puits hermétique",
   "titles": [
-   {
-    "at": 3,
-    "name": "J'arrive tout de suite, monsieur Spock !"
-   },
-   {
-    "at": 50,
-    "name": "Shazam !"
-   },
-   {
-    "at": 250,
-    "name": "M m mais non c c'est p-pas d-d-dangereux pour la s-santé"
-   }
+   3,
+   50,
+   250
   ]
  },
  {
   "id": "agrte",
-  "name": "Charcleurs téléguidés utilisés",
   "titles": [
-   {
-    "at": 1,
-    "name": "Sans maîtrise, la puissance n'est rien"
-   },
-   {
-    "at": 15,
-    "name": "Prends-ça, pépite d'or ! Euh non, attendez..."
-   },
-   {
-    "at": 50,
-    "name": "Ca ne marche pas avec les casse-pieds, dommage..."
-   }
+   1,
+   15,
+   50
   ]
  },
  {
   "id": "apelu",
-  "name": "Peluchards utilisés",
   "titles": [
-   {
-    "at": 1,
-    "name": "Ami des bêtes. Les skats hein, pas mes collègues."
-   },
-   {
-    "at": 15,
-    "name": "J'en fais des vidéos que je poste partout !"
-   },
-   {
-    "at": 50,
-    "name": "L'exterminateur me déteste"
-   }
+   1,
+   15,
+   50
   ]
  },
  {
   "id": "aslid",
-  "name": "Pendulors et Turbulors utilisés",
   "titles": [
-   {
-    "at": 1,
-    "name": "Un peu plus à droite... Encore... Voilà"
-   },
-   {
-    "at": 15,
-    "name": "Roi de la glissade"
-   },
-   {
-    "at": 50,
-    "name": "Je finis un rubik's cube les yeux fermés !"
-   }
+   1,
+   15,
+   50
   ]
  },
  {
   "id": "wmiss",
-  "name": "Premier au classement de la semaine du mode 'Mission'",
   "titles": [
-   {
-    "at": 1,
-    "name": "Je vois des jardiniers morts"
-   },
-   {
-    "at": 10,
-    "name": "Directeur du Climatex"
-   }
+   1,
+   10
   ]
  },
  {
   "id": "wdig",
-  "name": "Premier au classement de la semaine du mode 'Tais-toi et creuse'",
   "titles": [
-   {
-    "at": 1,
-    "name": "Alchimiste des profondeurs"
-   },
-   {
-    "at": 10,
-    "name": "Just one more block..."
-   }
+   1,
+   10
   ]
  },
  {
   "id": "wice",
-  "name": "Premier au classement de la semaine du mode 'Ice Attack'",
   "titles": [
-   {
-    "at": 1,
-    "name": "Ils sont pas frais, mes éléments ? !"
-   },
-   {
-    "at": 10,
-    "name": "Un petit glaçon ? - Juste un seau, merci."
-   }
+   1,
+   10
   ]
  },
  {
   "id": "wwind",
-  "name": "Premier au classement de la semaine du mode 'Vents stellaires'",
   "titles": [
-   {
-    "at": 1,
-    "name": "Mistral gagnant !"
-   },
-   {
-    "at": 10,
-    "name": "C'est moi, l'ouragan des éléments"
-   }
+   1,
+   10
   ]
  },
  {
   "id": "wdflt",
-  "name": "Premier au classement général de la semaine",
   "titles": [
-   {
-    "at": 1,
-    "name": "Cette semaine, c'est moi l'chef !"
-   },
-   {
-    "at": 10,
-    "name": "Moi, je fais partie du gratin des alchimistes"
-   },
-   {
-    "at": 30,
-    "name": "Etre le meilleur, c'est pas sorcier."
-   }
+   1,
+   10,
+   30
   ]
  }
 ]

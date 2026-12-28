@@ -51,15 +51,16 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Besoin | Endroit unique |
 | --- | --- |
 | Une route | `app.post(url, { schema }, (request) => asPlayer<Réponse>(request, …))`, schéma écrit avec `routes.ts` |
-| Une réponse de l'API | son type dans `contract.ts`, importé des deux côtés |
-| Une erreur montrée au joueur | `throw new HttpError(code, message)` |
+| Une réponse de l'API | son type dans `contract.ts` ; le navigateur le lit traduit, par `answers.ts` |
+| Une erreur montrée au joueur | `throw new HttpError(code, say("errors.…"))` et sa clé dans `errors.json` |
+| Un nom du jeu (objet, lieu, quête, école…) | `names.ts` (`common`) et `names.json` |
 | Un jour, une heure, une durée | `calendar.ts` (serveur), `dates.ts` (affichage) |
 | Un tirage au hasard | `random.ts` ; avec `seeded` quand il vaut pour tout le royaume |
 | Une action d'une page, son attente, son erreur | `useAct` ou `useAction`, `Loading`, `Failure` (`requests.tsx`) |
 | Une limite vérifiée par un formulaire et par l'API | `limits.ts`, `community.ts` (textes) ou `classRules.ts` |
-| Un texte de l'interface | `client/translation/<langue>/<domaine>.json`, dans les neuf langues, lu par `t` ou `<T>` (`client/i18n.tsx`) |
+| Un texte | `client/translation/<langue>/<domaine>.json`, dans les dix langues, lu par `t` ou `<T>` (`client/i18n.tsx`), ou envoyé par le serveur avec `say` (`text.ts`) |
 | Une langue | `LANGUAGES` (`client/language.ts`) et son dossier dans `client/translation` |
-| Une date de fête | `seasonDates.ts`, avec la phrase du serveur ; `formatYearly` (`client/dates.ts`) l'écrit dans la langue du joueur |
+| Une date de fête | `seasonDates.ts` ; `formatYearly` (`client/dates.ts`) l'écrit dans la langue du joueur |
 | Le coffre d'une classe | `changeChest` (`classes.ts`) |
 | Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |
 | Une couleur de la palette | sa variable dans `style.css` |

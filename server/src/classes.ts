@@ -1,13 +1,15 @@
 /** Classes: groups of 5 to 20 players from the same school, with a shared chest. */
+import { schoolName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import {
   ALL_RIGHTS, APPLICATION_COST, APPLICATION_GRADE, CLASS_NAME, CREATION_COST, CREATION_GRADE, hasRight, MAX_DELEGATES, MAX_MEMBERS, MAX_PRESENTATION,
-  MIN_MEMBERS, RIGHTS, type Right,
+  MIN_MEMBERS, type Right,
 } from "@naturalchimie/common/classRules.ts";
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { LEAVING_DELAY_DAYS, MAX_CLASS_NAME, MIN_CLASS_NAME, NEW_CLASS_HOURS } from "@naturalchimie/common/classRules.ts";
 import type { ClassList, Created, LogDetails, LogKind, OwnClass, PublicClass } from "@naturalchimie/common/contract.ts";
 import type { Db, Tx } from "./db.ts";
-import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
+import { DAY_MS, HOUR_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import { requireVoice } from "./moderation.ts";
 import { avatarOf, wornFace } from "./face.ts";
@@ -35,7 +37,7 @@ type Chest = Pick<SchoolClass, "gold" | "guild_reputation" | "school_reputation"
 export async function changeChest(tx: Tx, classId: number, deltas: Partial<Chest>): Promise<void> {
   for (const [column, delta] of Object.entries(deltas)) {
     const { rowCount } = await tx.query(`UPDATE classes SET ${column} = ${column} + $2 WHERE id = $1 AND ${column} + $2 >= 0`, [classId, delta]);
-    if (!rowCount) throw new HttpError(409, `Le coffre de la classe n'a pas assez de ${column === "gold" ? "kubors" : "réputation"}.`);
+    if (!rowCount) throw new HttpError(409, say(column === "gold" ? "errors.chestKubors" : "errors.chestReputation"));
   }
 }
 
@@ -48,27 +50,27 @@ export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
   )).rows;
 
 /** Why this class accepts nobody, or null. */
-function recruitingBlocker(schoolClass: SchoolClass, members: number): string | null {
-  if (members >= MAX_MEMBERS) return "Cette classe est complète.";
-  if (!schoolClass.recruiting) return "Cette classe ne recrute pas.";
+function recruitingBlocker(schoolClass: SchoolClass, members: number): Text | null {
+  if (members >= MAX_MEMBERS) return say("errors.classFull");
+  if (!schoolClass.recruiting) return say("errors.classClosed");
   if (raceAt().running && members >= MIN_MEMBERS && Date.now() - schoolClass.created_at.getTime() >= NEW_CLASS_HOURS * HOUR_MS) {
-    return `Pendant la lutte des classes, seules les classes de moins de ${MIN_MEMBERS} membres ou créées il y a moins de ${NEW_CLASS_HOURS} heures recrutent.`;
+    return say("errors.raceRecruiting", { members: MIN_MEMBERS, hours: NEW_CLASS_HOURS });
   }
   return null;
 }
 
 /** Why this player cannot join any class, or null. */
-async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<string | null> {
-  if (player.school === "gu") return "Il faut appartenir à une école d'alchimie.";
-  if (player.grade < grade) return `Il faut être au moins niveau ${grade}.`;
+async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<Text | null> {
+  if (player.school === "gu") return say("errors.needsSchool");
+  if (player.grade < grade) return say("errors.needsGrade", { grade });
   const { rows: [taken] } = await tx.query<{ member: boolean; applied: boolean }>(
     "SELECT EXISTS (SELECT 1 FROM class_members WHERE user_id = $1) AS member, EXISTS (SELECT 1 FROM class_applications WHERE user_id = $1) AS applied",
     [player.user_id],
   );
-  if (taken.member) return "Vous êtes déjà dans une classe.";
-  if (taken.applied) return "Vous avez déjà une candidature en attente.";
+  if (taken.member) return say("errors.inClass");
+  if (taken.applied) return say("errors.applied");
   if (player.no_class_until && player.no_class_until > new Date()) {
-    return `Vous avez quitté votre classe pendant la lutte. Vous pourrez en rejoindre une autre le ${formatMoment(player.no_class_until)}.`;
+    return say("errors.leftDuringRace", { when: { sayMoment: player.no_class_until.toISOString() } });
   }
   return null;
 }
@@ -85,20 +87,20 @@ export async function findOwnClass(tx: Tx, player: Player, lock = false): Promis
 
 export async function ownClass(tx: Tx, player: Player, right?: Right): Promise<SchoolClass> {
   const own = await findOwnClass(tx, player, true);
-  if (!own) throw new HttpError(409, "Vous n'êtes dans aucune classe.");
-  if (right && !hasRight(own.rights, right)) throw new HttpError(403, `Il faut être ${RIGHTS[right].name.toLowerCase()} pour cela.`);
+  if (!own) throw new HttpError(409, say("errors.noClass"));
+  if (right && !hasRight(own.rights, right)) throw new HttpError(403, say("errors.needsRight", { right }));
   return own.schoolClass;
 }
 
 async function findClass(tx: Tx, id: number, lock = false): Promise<SchoolClass> {
   const { rows } = await tx.query<SchoolClass>(`SELECT * FROM classes WHERE id = $1${lock ? " FOR UPDATE" : ""}`, [id]);
-  if (!rows[0]) throw new HttpError(404, "Cette classe n'existe pas.");
+  if (!rows[0]) throw new HttpError(404, say("errors.unknownClass"));
   return rows[0];
 }
 
 export const findMember = (members: Member[], username: string): Member => {
   const member = members.find((m) => m.username.toLowerCase() === username.toLowerCase());
-  if (!member) throw new HttpError(404, "Ce joueur n'est pas dans votre classe.");
+  if (!member) throw new HttpError(404, say("errors.notInYourClass"));
   return member;
 };
 
@@ -123,7 +125,7 @@ async function leaveClass(tx: Tx, player: Player): Promise<void> {
     await tx.query("DELETE FROM classes WHERE id = $1", [schoolClass.id]);
     return;
   }
-  if (!others.some((m) => m.rights.includes("delegate"))) throw new HttpError(409, "Une classe doit toujours avoir un délégué. Nommez-en un autre avant de partir.");
+  if (!others.some((m) => m.rights.includes("delegate"))) throw new HttpError(409, say("errors.lastDelegateLeaving"));
   await tx.query("DELETE FROM class_members WHERE user_id = $1", [player.user_id]);
   if (raceAt().running) await tx.query("UPDATE players SET no_class_until = $2 WHERE user_id = $1", [player.user_id, new Date(Date.now() + LEAVING_DELAY_DAYS * DAY_MS)]);
   await log(tx, schoolClass.id, player, "left");
@@ -163,7 +165,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
 
   app.post("/api/classes", { schema: { body: object({ name: text(40) }) } }, async (request, reply) => {
     const name = request.body.name.trim().normalize("NFC").replace(/ +/g, " ");
-    if (!CLASS_NAME.test(name)) throw new HttpError(400, `Le nom compte de ${MIN_CLASS_NAME} à ${MAX_CLASS_NAME} caractères : lettres, chiffres, espaces, tirets et apostrophes.`);
+    if (!CLASS_NAME.test(name)) throw new HttpError(400, say("errors.className", { min: MIN_CLASS_NAME, max: MAX_CLASS_NAME }));
     const id = await asPlayer(request, async (tx, player) => {
       requireVoice(player);
       const blocked = await playerBlocker(tx, player, CREATION_GRADE);
@@ -172,7 +174,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         "INSERT INTO classes (name, school, created_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id",
         [name, player.school, new Date()],
       );
-      if (!created) throw new HttpError(409, "Une classe du même nom existe déjà.");
+      if (!created) throw new HttpError(409, say("errors.classNameTaken"));
       await change(tx, player.user_id, { gold: -CREATION_COST }, `class:create:${created.id}`);
       await tx.query("INSERT INTO class_members (user_id, class_id, rights, joined_at) VALUES ($1, $2, '{delegate}', $3)", [player.user_id, created.id, new Date()]);
       await log(tx, created.id, player, "created");
@@ -189,7 +191,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         id: schoolClass.id,
         name: schoolClass.name,
         school: schoolClass.school,
-        schoolName: SCHOOLS[schoolClass.school],
+        schoolName: schoolName(schoolClass.school),
         grade: schoolClass.grade,
         victories: schoolClass.victories,
         presentation: schoolClass.presentation,
@@ -202,7 +204,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
 
   const applicationBlocker = async (tx: Tx, player: Player, schoolClass: SchoolClass, members: number) =>
     (await playerBlocker(tx, player, APPLICATION_GRADE)) ??
-    (player.school === schoolClass.school ? recruitingBlocker(schoolClass, members) : `Cette classe est réservée à l'école ${SCHOOLS[schoolClass.school]}.`);
+    (player.school === schoolClass.school ? recruitingBlocker(schoolClass, members) : say("errors.otherSchoolClass", { school: schoolName(schoolClass.school) }));
 
   app.post("/api/classes/:id/apply", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
@@ -217,13 +219,13 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
   /** Cancels an application, or closes one that was refused. */
   app.delete("/api/classes/application", async (request) => {
     const closed = await asPlayer(request, closeApplication);
-    if (!closed) throw new HttpError(404, "Vous n'avez pas de candidature.");
+    if (!closed) throw new HttpError(404, say("errors.noApplication"));
   });
 
   app.get("/api/class", (request) =>
     asPlayer<OwnClass>(request, async (tx, player) => {
       const own = await findOwnClass(tx, player);
-      if (!own) throw new HttpError(404, "Vous n'êtes dans aucune classe.");
+      if (!own) throw new HttpError(404, say("errors.noClass"));
       const { schoolClass, rights } = own;
       const members = await readMembers(tx, schoolClass.id);
       const { rows: lines } = await tx.query<{ id: number; kind: LogKind; author: string | null; target: string | null; gold: number | null; details: LogDetails | null; created_at: Date }>(
@@ -283,7 +285,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
           "SELECT user_id FROM class_applications JOIN users ON id = user_id WHERE class_id = $1 AND NOT refused AND lower(username) = lower($2) FOR UPDATE OF class_applications",
           [schoolClass.id, request.params.username],
         );
-        if (!applicant) throw new HttpError(404, "Cette candidature n'existe plus.");
+        if (!applicant) throw new HttpError(404, say("errors.goneApplication"));
         if (!request.body.accept) {
           await tx.query("UPDATE class_applications SET refused = true WHERE user_id = $1", [applicant.user_id]);
           return;
@@ -307,8 +309,8 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         const members = await readMembers(tx, id);
         const member = findMember(members, request.params.username);
         const delegates = members.filter((m) => (m === member ? rights : m.rights).includes("delegate")).length;
-        if (delegates === 0) throw new HttpError(409, "Une classe doit toujours avoir un délégué. Nommez-en un autre d'abord.");
-        if (delegates > MAX_DELEGATES) throw new HttpError(409, `Une classe a ${MAX_DELEGATES} délégués au maximum.`);
+        if (delegates === 0) throw new HttpError(409, say("errors.lastDelegate"));
+        if (delegates > MAX_DELEGATES) throw new HttpError(409, say("errors.maxDelegates", { n: MAX_DELEGATES }));
         await tx.query("UPDATE class_members SET rights = $2 WHERE user_id = $1", [member.user_id, rights]);
         await log(tx, id, player, "rights", { target: member.user_id });
       });
@@ -319,8 +321,8 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player, "delegate");
       const member = findMember(await readMembers(tx, id), request.params.username);
-      if (member.user_id === player.user_id) throw new HttpError(409, "Pour partir vous-même, quittez la classe.");
-      if (member.rights.includes("delegate")) throw new HttpError(409, "Retirez-lui d'abord le rôle de délégué.");
+      if (member.user_id === player.user_id) throw new HttpError(409, say("errors.leaveInstead"));
+      if (member.rights.includes("delegate")) throw new HttpError(409, say("errors.fireDelegate"));
       await tx.query("DELETE FROM class_members WHERE user_id = $1", [member.user_id]);
       await log(tx, id, player, "fired", { target: member.user_id });
     });

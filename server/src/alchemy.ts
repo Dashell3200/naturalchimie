@@ -1,3 +1,5 @@
+import { amountOf, categoryName, itemName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { acquire, lose } from "./belongings.ts";
 import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
@@ -9,7 +11,7 @@ import { talkAfterRecipe } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
 import { giveSmileys, giveColor } from "./forumPerks.ts";
-import { elements, isQuestObject, itemInfo, itemName, elementOf, plural } from "./items.ts";
+import { elements, isQuestObject, itemInfo, elementOf } from "./items.ts";
 import { keeperFace, keeperOnDuty, nextShift, remarkOn } from "./keeper.ts";
 import { findPlace } from "./places.ts";
 import { learnRecipe, prepareGrade, schoolGift, xpNeeded } from "./progress.ts";
@@ -20,7 +22,7 @@ import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { amounts, integer, ITEM, object, orNull, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
-import { categoryName, rankChance, rankList, rankOf, readRanks } from "./ranks.ts";
+import { rankChance, rankList, rankOf, readRanks } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 
 /** Title counter of each recipe category. */
@@ -32,11 +34,11 @@ const beltLimit = (item: string) => ({ Empty: 4, PolarBomb: 2 })[item] ?? 1;
 for (const { result } of recipes) {
   // An error in the data must stop the server at startup, not a recipe in progress.
   if (result.type === "add") {
-    if (!itemInfo(result.item)?.inventory) throw new Error(`résultat hors inventaire : ${result.item}`);
+    if (!itemInfo(result.item)?.inventory) throw new Error(`result outside the inventory: ${result.item}`);
     const element = elementOf(result.item);
-    if (element !== null && !elements[element]) throw new Error(`élément inconnu : ${result.item}`);
+    if (element !== null && !elements[element]) throw new Error(`unknown element: ${result.item}`);
   }
-  if (result.type === "spirit" && !SPIRIT_HOURS[result.effect]) throw new Error(`effet inconnu : ${result.effect}`);
+  if (result.type === "spirit" && !SPIRIT_HOURS[result.effect]) throw new Error(`unknown effect: ${result.effect}`);
 }
 
 /** Items produced by a recipe, known in advance. */
@@ -50,7 +52,7 @@ async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, 
   else {
     const stock = await readInventory(tx, userId);
     const reserved = Object.keys(fromBag).find((item) => (stock[item] ?? 0) < ingredients[item]);
-    if (reserved) throw new HttpError(409, `Gardez cet objet pour la recette de votre quête : ${itemName(reserved)}.`);
+    if (reserved) throw new HttpError(409, say("errors.keepForQuest", { item: itemName(reserved) }));
   }
   const paid = Object.entries(ingredients).map(([item, n]) => [item, (forQuest ? fromBag[item] ?? 0 : 0) - n]);
   await change(tx, userId, Object.fromEntries(paid), "cauldron");
@@ -117,13 +119,13 @@ function detailOf(result: Result): string | null {
   }
 }
 
-async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string | null, confiscated: boolean, kept: Quantities): Promise<{ text: string; items: Quantities }> {
+async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string | null, confiscated: boolean, kept: Quantities): Promise<{ text: Text; items: Quantities }> {
   const userId = player.user_id;
   const { result } = recipe;
   const cause = `recipe:${recipe.id}`;
   // A free ingredient that is not an element gives a random result.
   const jokerId = joker === null ? 0 : elementOf(joker) ?? randomInt(27);
-  const onlyText = (text: string) => ({ text, items: {} });
+  const onlyText = (text: Text) => ({ text, items: {} });
   const newFace = (changes: FaceChange[]) =>
     // The floating pyram keeps its shape: only its color follows the free ingredient.
     changeFace(player.face, changes, (part) => (recipe.id === "scthat" && part !== 25 ? 0 : jokerId));
@@ -133,16 +135,16 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       const item = result.item === "Destroyer(null)" ? `Destroyer(${jokerId})` : result.item;
       const items = { [item]: result.quantity };
       if (!confiscated) await change(tx, userId, { [item]: result.quantity - (kept[item] ?? 0) }, cause);
-      return { text: `${result.quantity} × ${itemName(item)}`, items };
+      return { text: amountOf(result.quantity, item), items };
     }
     case "win": {
       const items = Object.fromEntries(Object.entries({ tokens: result.tokens, gold: result.gold }).filter(([, n]) => n > 0));
       if (!confiscated) await change(tx, userId, items, cause);
-      return { text: result.gold ? `${result.gold} kubors` : plural(result.tokens, "pyram"), items };
+      return { text: result.gold ? say("events.kubors", { n: result.gold }) : say("events.pyrams", { n: result.tokens }), items };
     }
     case "face":
       if (!confiscated) await tx.query("UPDATE players SET face = $2 WHERE user_id = $1", [userId, newFace(result.changes)]);
-      return onlyText("Votre apparence a changé.");
+      return onlyText(say("events.faceChanged"));
     case "spirit":
       if (!confiscated) {
         await tx.query("DELETE FROM player_effects WHERE user_id = $1 AND effect = ANY($2)", [userId, Object.keys(SPIRIT_HOURS)]);
@@ -150,24 +152,24 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
           userId, result.effect, new Date(Date.now() + SPIRIT_HOURS[result.effect] * HOUR_MS), newFace(result.changes),
         ]);
       }
-      return onlyText(`Vous êtes transformé pour ${SPIRIT_HOURS[result.effect] / 24} jours.`);
+      return onlyText(say("events.transformed", { days: SPIRIT_HOURS[result.effect] / 24 }));
     case "smiley":
       if (!confiscated) {
         await giveSmileys(tx, userId, result.name, result.quantity);
       }
-      return onlyText(`${result.quantity} smileys pour le forum.`);
+      return onlyText(say("events.smileys", { n: result.quantity }));
     case "color":
       if (!confiscated) {
         await giveColor(tx, userId, result.name, result.days);
       }
-      return onlyText("Une nouvelle couleur d'écriture pour le forum.");
+      return onlyText(say("events.newInk"));
     case "keeper":
       // The keeper returns at the next changing of the guard.
       await tx.query("UPDATE players SET keeper_away_until = $2 WHERE user_id = $1", [userId, nextShift()]);
-      return onlyText("Le gardien des chaudrons s'est absenté. Personne ne surveille vos recettes.");
+      return onlyText(say("events.keeperLeft"));
     case "kaboom":
       await lose(tx, userId, CTHULHU);
-      return onlyText("L'entité démoniaque est bannie.");
+      return onlyText(say("events.banished"));
   }
 }
 
@@ -192,14 +194,14 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { position, item } = request.body;
-        if (position >= player.belt_size) throw new HttpError(409, "Cette poche n'est pas encore débloquée.");
+        if (position >= player.belt_size) throw new HttpError(409, say("errors.pocketLocked"));
         await tx.query("DELETE FROM belt_slots WHERE user_id = $1 AND position = $2", [player.user_id, position]);
         if (item) {
           const { items, belt } = await bag(tx, player);
           const worn = belt.filter((b) => b === item).length;
-          if (!itemInfo(item)?.playable) throw new HttpError(422, "Cet objet ne s'utilise pas pendant une partie.");
-          if ((items[item] ?? 0) <= worn) throw new HttpError(409, "Vous n'avez pas assez de cet objet.");
-          if (worn >= beltLimit(item)) throw new HttpError(409, "Vous ne pouvez pas en emporter davantage.");
+          if (!itemInfo(item)?.playable) throw new HttpError(422, say("errors.notPlayable"));
+          if ((items[item] ?? 0) <= worn) throw new HttpError(409, say("errors.notEnough"));
+          if (worn >= beltLimit(item)) throw new HttpError(409, say("errors.tooManyCarried"));
           await tx.query("INSERT INTO belt_slots (user_id, position, item) VALUES ($1, $2, $3)", [player.user_id, position, item]);
         }
         return bag(tx, player);
@@ -221,8 +223,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
             const recipe = recipeById.get(id)!;
             const { name, school, category, description, flavor, needs, result } = recipe;
             return { id, name, school, category: categoryName(category), description, flavor, needs, result: result.type === "add" ? { item: result.item, quantity: result.quantity } : null, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school), rankChance: rankChance(uses) };
-          })
-          .sort((a, b) => Number(b.lent) - Number(a.lent) || a.name.localeCompare(b.name, "fr")),
+          }),
       };
     }),
   );
@@ -235,9 +236,9 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
         const { ingredients } = request.body;
         for (const item of Object.keys(ingredients)) {
           const info = itemInfo(item);
-          if (!info?.cauldron || !info.inventory) throw new HttpError(422, "Cet objet ne va pas dans le chaudron.");
+          if (!info?.cauldron || !info.inventory) throw new HttpError(422, say("errors.notIngredient"));
         }
-        if (!findPlace(player.place_id).cauldron) throw new HttpError(409, "Il n'y a pas de chaudron ici. Allez à la salle des chaudrons, au Donjon K.");
+        if (!findPlace(player.place_id).cauldron) throw new HttpError(409, say("errors.noCauldron"));
         const keeper = keeperOnDuty(player, (await currentQuest(tx, player.user_id))?.quest.id ?? null);
         const outcome = await brew(tx, player, ingredients);
         return { ...outcome, remark: remarkOn(keeper, outcome), ...(outcome.success && outcome.forQuest && (await talkAfterRecipe(tx, player, outcome.recipeId))) };
@@ -252,8 +253,8 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
       asPlayer(request, async (tx, player) => {
         const { recipe } = request.body;
         const options = player.grade_choice;
-        if (!options) throw new HttpError(409, "Il vous faut plus d'expérience pour passer au niveau suivant.");
-        if (options.length ? !recipe || !options.includes(recipe) : recipe) throw new HttpError(422, "Choisissez une des recettes proposées.");
+        if (!options) throw new HttpError(409, say("errors.needsXp"));
+        if (options.length ? !recipe || !options.includes(recipe) : recipe) throw new HttpError(422, say("errors.chooseRecipe"));
         await tx.query("UPDATE players SET grade = grade + 1, grade_choice = NULL WHERE user_id = $1", [player.user_id]);
         await change(tx, player.user_id, { xp: -xpNeeded(player.grade)! }, `grade:${player.grade + 1}`);
         // Before the chosen recipe, so as to offer the one the page announced.

@@ -2,11 +2,3 @@
 
 /** Dates chosen for this remake. The archive only gives the end of Christmas, January 4. */
 export const SEASON_DATES = { halow: { from: "10-25", to: "11-07" }, xmas: { from: "12-01", to: "01-04" } };
-
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-/** "12-01" gives « 1er décembre ». */
-const inWords = (date: string) => {
-  const [month, day] = date.split("-").map(Number);
-  return `${day === 1 ? "1er" : day} ${MONTHS[month - 1]}`;
-};
-export const periodOf = (id: keyof typeof SEASON_DATES) => `du ${inWords(SEASON_DATES[id].from)} au ${inWords(SEASON_DATES[id].to)}`;

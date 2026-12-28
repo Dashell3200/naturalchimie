@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.ts";
-import type { DialogView, Kingdom, Reply, DialogPage } from "@naturalchimie/common/contract.ts";
+import type { DialogView, Kingdom, Reply, DialogPage } from "./answers.ts";
 import { profileOf } from "./community.tsx";
 import { t, type TextId } from "./i18n.tsx";
 import { ItemList } from "./items.tsx";

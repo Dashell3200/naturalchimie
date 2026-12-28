@@ -1,5 +1,7 @@
 /** What players see of themselves and of others: their own state, their public page, and all their data on request. */
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import { categoryName, gradeName, placeName, schoolName, titleName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import type { Me, Profile, WithNotices } from "@naturalchimie/common/contract.ts";
 import { belongingImage, belongings, readBelongings } from "./belongings.ts";
 import { classOf } from "./classes.ts";
@@ -10,7 +12,7 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { CTHULHU, readFacts } from "./facts.ts";
 import type { AsPlayer } from "./asPlayer.ts";
-import { readTitles, titleName } from "./counters.ts";
+import { readTitles } from "./counters.ts";
 import { maxEnergy } from "./energy.ts";
 import { claimGifts } from "./giftDelivery.ts";
 import { reread } from "./player.ts";
@@ -18,9 +20,9 @@ import { isDone, nextSteps, settleQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
 import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
-import { closedReason, findPlace, placeName } from "./places.ts";
-import { elementsWon, gradeName, schoolGift, xpNeeded } from "./progress.ts";
-import { categoryName, rankList, readRanks } from "./ranks.ts";
+import { closedReason, findPlace } from "./places.ts";
+import { elementsWon, schoolGift, xpNeeded } from "./progress.ts";
+import { rankList, readRanks } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { readReputations, reputationList } from "./schools.ts";
 import { activePlay, nextPlay, publicPlay } from "./plays.ts";
@@ -64,7 +66,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
               schoolRecipe,
             }
           : null,
-        school: player.school === "gu" ? null : SCHOOLS[player.school],
+        school: player.school === "gu" ? null : schoolName(player.school),
         schoolClass: await classOf(tx, userId),
         place: placeName(player.place_id),
         playBlocked: closedReason(findPlace(player.place_id), facts),
@@ -105,7 +107,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
         forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
         topicsAndPosts: await one("SELECT title AS topic, body, removed_by, posts.created_at FROM posts JOIN topics ON topics.id = topic_id WHERE user_id = $1 ORDER BY posts.id"),
         messages: await one(
-          `SELECT s.username AS sender, r.username AS recipient, subject, body, m.created_at FROM messages m LEFT JOIN users s ON s.id = sender_id LEFT JOIN users r ON r.id = recipient_id
+          `SELECT s.username AS sender, r.username AS recipient, subject, body, told, m.created_at FROM messages m LEFT JOIN users s ON s.id = sender_id LEFT JOIN users r ON r.id = recipient_id
            WHERE (sender_id = $1 AND NOT sender_deleted) OR (recipient_id = $1 AND NOT recipient_deleted) ORDER BY m.id`,
         ),
         blocked: await one("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1"),
@@ -125,7 +127,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
       [request.params.username],
     );
     const user = rows[0];
-    if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
+    if (!user) throw new HttpError(404, say("errors.unknownPlayer"));
     const [ranks, schoolClass, goals, owned] = await Promise.all([
       readRanks(db, user.id),
       classOf(db, user.id),
@@ -138,12 +140,12 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
       grade: user.grade,
       gradeName: gradeName(user.grade),
       elementsWon: elementsWon(user.grade),
-      title: user.title ? { id: user.title, name: titleName(user.title)! } : null,
+      title: user.title ? { id: user.title, name: titleName(user.title) } : null,
       goals,
       dedication: user.dedication,
       collection: belongings.filter((b) => owned.has(b.id)).map((b) => ({ ...b, image: belongingImage(b.id) })),
       schoolId: user.school,
-      school: user.school === "gu" ? null : SCHOOLS[user.school],
+      school: user.school === "gu" ? null : schoolName(user.school),
       schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),
       ranks: rankList(ranks),

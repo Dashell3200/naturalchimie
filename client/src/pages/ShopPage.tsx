@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { MAX_LOTS } from "@naturalchimie/common/limits.ts";
 import { api, useApi } from "../api.ts";
-import type { Product, Purchase, Shop } from "@naturalchimie/common/contract.ts";
+import type { Product, Purchase, Shop } from "../answers.ts";
 import { Price } from "../Digits.tsx";
 import { t, T } from "../i18n.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";
@@ -34,7 +34,7 @@ function productOffer(p: Product, shop: Shop): Offer {
   return {
     id: p.id,
     name: p.name,
-    description: p.item ? itemInfo(p.item).description : p.description,
+    description: p.item ? itemInfo(p.item).description : p.description ?? "",
     picture: p.item ? <ItemIcon id={p.item} label={false} /> : p.image && <img src={p.image} alt="" />,
     lot: p.quantity,
     tokens: p.tokens,

@@ -1,5 +1,5 @@
 /** Motion of the Lucky Owl Wheel, taken from Wheel.hx: angles in radians, and 32 steps per second. */
-import type { Prize } from "@naturalchimie/common/contract.ts";
+import type { Prize } from "./answers.ts";
 
 export const TICKS_PER_SECOND = 32;
 const TAU = 2 * Math.PI;

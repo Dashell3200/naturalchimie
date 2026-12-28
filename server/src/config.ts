@@ -13,10 +13,10 @@ export type ServerConfig = {
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
-  if (!env.DATABASE_URL) throw new Error("DATABASE_URL est obligatoire.");
+  if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
   const port = Number(env.PORT ?? 3000);
   const dailyTokens = Number(env.DAILY_TOKENS ?? 5);
-  if (!Number.isInteger(dailyTokens) || dailyTokens < 1) throw new Error("DAILY_TOKENS doit être un entier positif.");
+  if (!Number.isInteger(dailyTokens) || dailyTokens < 1) throw new Error("DAILY_TOKENS must be a positive integer.");
   const origin = new URL(env.PUBLIC_ORIGIN ?? `http://localhost:${port}`).origin;
   return {
     databaseUrl: env.DATABASE_URL,

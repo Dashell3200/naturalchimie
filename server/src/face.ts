@@ -1,7 +1,8 @@
+import { say } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { isStartFace, RANK, SCHOOL, START_CHOICES } from "@naturalchimie/common/avatarParts.ts";
 import { drawAvatar, type AvatarData } from "./avatarDrawing.ts";
 import { HttpError } from "./errors.ts";
@@ -83,9 +84,9 @@ export function registerFaces(app: App, asPlayer: AsPlayer) {
     { schema: { body: object({ face: list(integer(), { minItems: START_CHOICES.length, maxItems: START_CHOICES.length }) }) } },
     async (request) => {
       const { face } = request.body;
-      if (!isStartFace(face)) throw new HttpError(400, "Cette apparence n'est pas proposée aux nouveaux joueurs.");
+      if (!isStartFace(face)) throw new HttpError(400, say("errors.badFace"));
       await asPlayer(request, async (tx, player) => {
-        if (player.face_chosen) throw new HttpError(409, "Vous avez déjà choisi votre personnage.");
+        if (player.face_chosen) throw new HttpError(409, say("errors.faceChosen"));
         await tx.query("UPDATE players SET face = $2, face_chosen = true WHERE user_id = $1", [player.user_id, face]);
       });
     },

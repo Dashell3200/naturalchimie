@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Notice } from "@naturalchimie/common/contract.ts";
-import { t } from "./i18n.tsx";
+import type { Notice } from "./answers.ts";
+import { t, told } from "./i18n.tsx";
 
 export class ApiError extends Error {
   /** 0 when the server could not be reached. */
@@ -31,7 +31,7 @@ export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, bod
   } catch {
     throw new ApiError(0, t("common.errorOffline"));
   }
-  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  const data = response.status === 204 ? null : told(await response.json().catch(() => null));
   if (!response.ok) throw new ApiError(response.status, data?.error ?? t("common.errorUnknown"));
   if (data?.notices?.length) noticeListeners.forEach((listener) => listener(data.notices));
   return data as T;

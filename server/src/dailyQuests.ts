@@ -2,7 +2,8 @@
  * Daily quests of the schools. Their texts, their eight types and their base rewards come from the archive;
  * the draw itself was in the lost server code and has been rewritten.
  */
-import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
+import { say } from "@naturalchimie/common/text.ts";
+import { placeName, schoolName } from "@naturalchimie/common/names.ts";
 import type { Facts } from "./conditions.ts";
 import { readData } from "./items.ts";
 import { closedReason, openPlaces } from "./places.ts";
@@ -12,8 +13,8 @@ import { isForbidden, recipeById, recipes } from "./recipes.ts";
 import { OPPONENTS } from "./schools.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 
-type Texts = { name: string; begin: string; title: string; end: string };
-const texts = readData<Texts[][]>("dailyTexts");
+/** How many ways there are to tell each type of quest. */
+const variants = readData<number[]>("dailyVariants");
 
 // Data.hx: rewards of a randomly drawn quest, before the effect of difficulty.
 const BASE = { xp: 12, gold: 80, reputation: 6 };
@@ -25,7 +26,6 @@ const ELEMENTS: { common: [number, number]; rare: number; rareCount: number }[] 
   { common: [6, 4], rare: 1, rareCount: 2 },
   { common: [7, 4], rare: 2, rareCount: 3 },
 ];
-const POSITIONS = ["9e", "10e", "11e"];
 /** Types from the archive. */
 const TYPE = { createThere: 0, create: 1, scoreThere: 2, score: 3, chain: 4, lentRecipe: 5, transmute: 6, repeatRecipe: 7 };
 /** Vorace's quest always asks for a score to beat in a specific place. */
@@ -51,7 +51,7 @@ export function drawDailyQuest(quest: Quest, userId: number, day: string, facts:
     return t !== TYPE.repeatRecipe || mine.length > 0;
   });
   const type = pickOne(types);
-  const text = pickOne(texts[type]);
+  const variant = rng.next(variants[type]);
 
   const elements = (): Quantities => {
     const { common, rare, rareCount } = ELEMENTS[difficulty];
@@ -61,18 +61,18 @@ export function drawDailyQuest(quest: Quest, userId: number, day: string, facts:
   };
   const recipe = pickOne(type === TYPE.lentRecipe ? lent : type === TYPE.transmute ? products : mine.length ? mine : lent);
   const times = 2 + difficulty;
-  const words: Record<string, string> = {
-    zone: place.name,
-    pos: POSITIONS[difficulty],
-    recipe: `« ${recipe.name} »`,
-    x: String(times),
-    sch: facts.school === "gu" ? "notre école" : SCHOOLS[facts.school],
-    opp: SCHOOLS[OPPONENTS[facts.school] ?? "ap"],
+  const values = {
+    zone: placeName(place.id),
+    pos: say(`daily.position.${difficulty}`),
+    recipe: say("daily.recipe", { recipe: recipe.name }),
+    x: times,
+    sch: facts.school === "gu" ? say("daily.ourSchool") : schoolName(facts.school),
+    opp: schoolName(OPPONENTS[facts.school] ?? "ap"),
   };
-  const fill = (source: string) => source.replace(/::(\w+)::/g, (_, word) => words[word]).replace(/\s*:$/, ".").replace(/ \)/g, ")").trim();
+  const tell = (part: "name" | "begin" | "title" | "end") => say(`daily.${type}.${variant}.${part}`, values);
 
   const goal = (): QuestGoal => {
-    const title = fill(text.title);
+    const title = tell("title");
     switch (type) {
       case TYPE.createThere: return { type: "create", title, place: place.id, items: elements() };
       case TYPE.create: return { type: "create", title, items: elements() };
@@ -82,7 +82,7 @@ export function drawDailyQuest(quest: Quest, userId: number, day: string, facts:
       case TYPE.lentRecipe: return { type: "cauldron", title, recipe: recipe.id, times: 1, lent: true, collect: true };
       case TYPE.transmute: {
         const { result } = recipeById.get(recipe.id)!;
-        if (result.type !== "add") throw new Error("résultat inattendu");
+        if (result.type !== "add") throw new Error("unexpected result");
         return { type: "transmute", title, items: { [result.item]: result.quantity * (1 + difficulty) } };
       }
       default: return { type: "cauldron", title, recipe: recipe.id, times };
@@ -90,9 +90,9 @@ export function drawDailyQuest(quest: Quest, userId: number, day: string, facts:
   };
   const factor = REWARD_FACTORS[difficulty];
   return {
-    name: quest.name || text.name,
-    begin: { text: fill(text.begin) },
-    end: { text: fill(text.end) },
+    name: quest.named ? quest.name : tell("name"),
+    begin: { text: tell("begin") },
+    end: { text: tell("end") },
     goals: [goal()],
     rewards: [
       ...quest.rewards,

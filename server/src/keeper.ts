@@ -1,4 +1,5 @@
 /** The cauldron keeper: who is on duty, and what they say about a recipe. */
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import type { Brew, KeeperRemark } from "@naturalchimie/common/contract.ts";
@@ -7,9 +8,21 @@ import { faceOf } from "./dialogData.ts";
 import { readData } from "./items.ts";
 import { isKeeperAway, type Player } from "./player.ts";
 
-type Remark = { text: string; frame: string; effect?: string; category?: string };
+type Remark = { text: Text; frame: string; effect?: string; category?: string };
 type Keeper = { id: string; look: string; forbidden: Remark; fail: Remark; luck: Remark; goOut: Remark[]; success: Remark[] };
-export const keepers = readData<Keeper[]>("keepers");
+/** In the data, a remark is without its text. */
+type Untold<T> = T extends Remark ? Omit<T, "text"> : T extends Remark[] ? Omit<Remark, "text">[] : T;
+export const keepers = readData<{ [K in keyof Keeper]: Untold<Keeper[K]> }[]>("keepers").map((keeper): Keeper => {
+  const told = (remark: Omit<Remark, "text">, key: string): Remark => ({ ...remark, text: say(`keepers.${keeper.id}.${key}`) });
+  return {
+    ...keeper,
+    forbidden: told(keeper.forbidden, "forbidden"),
+    fail: told(keeper.fail, "fail"),
+    luck: told(keeper.luck, "luck"),
+    goOut: keeper.goOut.map((remark, i) => told(remark, `goOut.${i}`)),
+    success: keeper.success.map((remark, i) => told(remark, `success.${i}`)),
+  };
+});
 
 /** The newcomer takes their first lesson with a keeper who is there just for them. */
 const LESSON_QUEST = "grim";
@@ -40,7 +53,7 @@ export const keeperFace = (keeper: Keeper | null) => keeper && faceOf(keeper.loo
 /** What the keeper throws out after a transmutation, with their expression. */
 export function remarkOn(keeper: Keeper | null, brew: Brew, random: (n: number) => number = randomInt): KeeperRemark | null {
   if (!keeper) return null;
-  const say = (remark: Remark | undefined) => remark && { text: remark.text, face: faceOf(keeper.look, remark.frame) };
+  const shown = (remark: Remark | undefined) => remark && { text: remark.text, face: faceOf(keeper.look, remark.frame) };
   const chosen = () => {
     if (!brew.success) return random(REMARK_ODDS) === 0 ? keeper.fail : undefined;
     if (brew.confiscated) return keeper.forbidden;
@@ -49,5 +62,5 @@ export function remarkOn(keeper: Keeper | null, brew: Brew, random: (n: number) 
     const fitting = keeper.success.filter((r) => !r.category || r.category === brew.category);
     return fitting.length && random(REMARK_ODDS) === 0 ? fitting[random(fitting.length)] : undefined;
   };
-  return say(chosen()) ?? null;
+  return shown(chosen()) ?? null;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SEASON_DATES } from "@naturalchimie/common/seasonDates.ts";
 import { useApi } from "../api.ts";
-import type { Me, News } from "@naturalchimie/common/contract.ts";
+import type { Me, News } from "../answers.ts";
 import { PlayerLink } from "../community.tsx";
 import { formatDay, formatFullDay, formatYearly } from "../dates.ts";
 import { ScoreDigits } from "../Digits.tsx";

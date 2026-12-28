@@ -191,7 +191,7 @@ describe("classes", () => {
     await boss("POST", "/api/class/applicants/Bella", { accept: true });
     vi.setSystemTime(RACE);
     await bella("POST", "/api/class/leave");
-    expect((await bella("GET", `/api/classes/${id}`)).body.applicationBlocked).toContain("4 janvier 2027");
+    expect((await bella("GET", `/api/classes/${id}`)).body.applicationBlocked).toContain("4 janv. 2027");
     vi.setSystemTime(new Date(RACE.getTime() + 7 * 24 * 60 * 60 * 1000 + 1000));
     expect((await bella("GET", `/api/classes/${id}`)).body.applicationBlocked).toBeNull();
   });

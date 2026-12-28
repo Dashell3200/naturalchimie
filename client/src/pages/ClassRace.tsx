@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { hasRight, type Right, STEPS_BY_SCHOOL_RANK } from "@naturalchimie/common/classRules.ts";
 import { useApi } from "../api.ts";
-import type { OwnClass, RaceInfo, RaceScores } from "@naturalchimie/common/contract.ts";
+import type { OwnClass, RaceInfo, RaceScores } from "../answers.ts";
 import { RaceBanner } from "../classes.tsx";
 import { t, T, type TextId } from "../i18n.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";

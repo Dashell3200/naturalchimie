@@ -1,12 +1,13 @@
+import { reputationName } from "@naturalchimie/common/names.ts";
 import { useState } from "react";
 import { MAX_DEDICATION } from "@naturalchimie/common/community.ts";
 import { useApi } from "../api.ts";
-import type { Contact, Me, Profile, Rank, Reputation } from "@naturalchimie/common/contract.ts";
+import type { Contact, Me, Profile, Rank, Reputation } from "../answers.ts";
 import { RichText } from "../community.tsx";
-import { t, T } from "../i18n.tsx";
+import { t, T, told } from "../i18n.tsx";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
-import { LOWEST_RANK, RANK_NAMES } from "@naturalchimie/common/schoolNames.ts";
+import { HIGHEST_RANK, LOWEST_RANK } from "@naturalchimie/common/schools.ts";
 import { ReputationBar } from "../schools.tsx";
 
 /** Test tubes of the original rack, from left to right: position and liquid of each category. */
@@ -42,7 +43,7 @@ const RankTip = ({ name: school, rank, points, next }: Reputation) => (
   <div className="tip" role="tooltip"><div>
     <p><T id="player.reputationPoints" values={{ school, points, more: next === null ? "no" : "yes", next: next ?? 0 }} /></p>
     <ul>
-      {RANK_NAMES.map((name, i) => ({ name, value: i + LOWEST_RANK })).reverse().map(({ name, value }) => (
+      {Array.from({ length: HIGHEST_RANK - LOWEST_RANK + 1 }, (_, i) => HIGHEST_RANK - i).map((value) => ({ value, name: told(reputationName(value)) })).map(({ value, name }) => (
         <li key={name} className={value > 2 ? "high" : value < 0 ? "low" : undefined}>{value} {value === rank ? <strong>{name}</strong> : name}</li>
       ))}
     </ul>

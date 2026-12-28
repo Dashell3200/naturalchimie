@@ -103,7 +103,7 @@ describe("fin de partie", () => {
     game.drop({ col: 0, rotation: 1 });
     expect(game.state.grid[0][LIMIT]).toBe(2);
     expect(game.state.over).toBe(true);
-    expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("partie terminée");
+    expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("the play is over");
   });
 
   it("continue si une réaction fait repasser sous la limite", () => {
@@ -149,7 +149,7 @@ describe("objets magiques", () => {
     const game = setup(before, [id]);
     game.drop({ col: 0, rotation: 0 });
     expect(game.state.choice).toMatchObject({ by: id });
-    expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("un choix est attendu");
+    expect(() => game.drop({ col: 0, rotation: 0 })).toThrow("a choice is expected");
     expect(() => game.choose(41)).toThrow("choix invalide");
     expect(bottom(useObject(id, before, 0, choices)).slice(0, after.length)).toEqual(after);
     expect(game.state.over).toBe(false);
@@ -282,7 +282,7 @@ describe("objets magiques", () => {
     const [next] = game.state.queue;
     game.use(0);
     expect(game.state.queue).toEqual([["Dynamit(1)"], next]);
-    expect(() => game.use(0)).toThrow("poche vide");
+    expect(() => game.use(0)).toThrow("empty pocket");
     game.use(1);
     expect(game.state.queue).toHaveLength(1);
     expect(game.state.queue[0]).toHaveLength(2);

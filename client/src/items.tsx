@@ -1,19 +1,24 @@
 import elements from "@naturalchimie/common/data/elements.json" with { type: "json" };
 import objects from "@naturalchimie/common/data/objects.json" with { type: "json" };
 import type { Cell } from "@naturalchimie/common/engine/grid.ts";
-import { t } from "./i18n.tsx";
+import { itemName } from "@naturalchimie/common/names.ts";
+import { t, textOf, told } from "./i18n.tsx";
 
-type Item = { id: string; name: string; description: string; help: string | null; cauldron: boolean; playable: boolean; action?: string | null };
-const items = new Map<string, Item>([
-  ...elements.map((e): [string, Item] => {
+type ItemData = { id: string; cauldron: boolean; playable: boolean; action?: string | null };
+const items = new Map<string, ItemData>([
+  ...elements.map((e): [string, ItemData] => {
     const id = `Elt(${e.id})`;
-    return [id, { id, name: e.name, description: e.description, help: null, cauldron: true, playable: false, action: e.action }];
+    return [id, { id, cauldron: true, playable: false, action: e.action }];
   }),
-  ...objects.map((o): [string, Item] => [o.id, o]),
+  ...objects.map((o): [string, ItemData] => [o.id, o]),
 ]);
 const order = [...items.keys()];
 
-export const itemInfo = (id: string): Item => items.get(id) ?? { id, name: id, description: "", help: null, cauldron: false, playable: false };
+/** An item with its texts. An unknown one has none. */
+export function itemInfo(id: string) {
+  const { cauldron, playable, action } = items.get(id) ?? { cauldron: false, playable: false, action: null };
+  return { id, cauldron, playable, action, name: told(itemName(id)), description: textOf(`items.${id}.description`) ?? "", help: textOf(`items.${id}.help`) };
+}
 const isElementItem = (id: string) => id.startsWith("Elt(");
 export const byOrder = (a: string, b: string) => order.indexOf(a) - order.indexOf(b);
 export const cellItem = (cell: Cell, chain: number[]) => (typeof cell === "number" ? `Elt(${chain[cell]})` : cell);

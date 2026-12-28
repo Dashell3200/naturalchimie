@@ -1,4 +1,4 @@
-import type { Me } from "@naturalchimie/common/contract.ts";
+import type { Me } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { Link } from "../router.tsx";
 

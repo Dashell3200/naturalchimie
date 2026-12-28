@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, useApi } from "../api.ts";
-import type { QuestList, QuestView } from "@naturalchimie/common/contract.ts";
+import type { QuestList, QuestView } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { ItemList } from "../items.tsx";
 import { QuestGoals } from "../quests.tsx";

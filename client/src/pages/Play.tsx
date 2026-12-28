@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, messageOf } from "../api.ts";
 import { t } from "../i18n.tsx";
-import type { Me, Play } from "@naturalchimie/common/contract.ts";
+import type { Me, Play } from "../answers.ts";
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
 import { Failure, useAction } from "../requests.tsx";

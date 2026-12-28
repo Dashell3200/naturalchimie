@@ -1,7 +1,8 @@
-import { periodOf } from "@naturalchimie/common/seasonDates.ts";
-import { ofSchool, SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
-import { categoryName } from "./ranks.ts";
-import { rankName, reputationRank, type Reputations } from "./schools.ts";
+import { belongingName, categoryName, ofSchool, questName, reputationName, schoolName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import { SEASON_DATES } from "@naturalchimie/common/seasonDates.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
+import { reputationRank, type Reputations } from "./schools.ts";
 import { readData } from "./items.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 
@@ -22,7 +23,7 @@ export const FIRST_QUEST = "first";
 export function parseCondition(source: string): Condition {
   let at = 0;
   const fail = (): never => {
-    throw new Error(`condition invalide au caractère ${at} : ${source}`);
+    throw new Error(`invalid condition at character ${at}: ${source}`);
   };
   const single = (): Condition => {
     if (source[at] === "!") {
@@ -119,32 +120,40 @@ export function isTrue(condition: Condition | null, facts: Facts): boolean {
   return TESTS[condition.test](facts, ...condition.args);
 }
 
-const collectionNames = new Map(readData<{ id: string; name: string }[]>("collections").map((c) => [c.id, c.name]));
-const questNames = new Map(readData<{ id: string; name: string }[]>("quests").map((q) => [q.id, q.name]));
-const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
+const unnamed = new Set(readData<{ id: string; generated: boolean; named?: boolean }[]>("quests").filter((q) => q.generated && !q.named).map((q) => q.id));
+/** Most quests drawn at random are only named once drawn. */
+export const nameOfQuest = (id: string) => (unnamed.has(id) ? say("names.schoolQuest") : questName(id));
 
-/** Says in French what the player lacks, or null if the condition has nothing useful to teach them. */
-export function explain(condition: Condition | null, facts: Facts): string | null {
+const isKnown = (text: Text | null) => text !== null;
+/** One sentence out of several, or null without any. */
+const gathered = (texts: (Text | null)[], join: (texts: Text[]) => Text): Text | null => {
+  const known = texts.filter(isKnown);
+  return known.length > 1 ? join(known) : known[0] ?? null;
+};
+const during = (key: string, { from, to }: { from: string; to: string }) => say(key, { from: { sayYearly: from }, to: { sayYearly: to } });
+
+/** Says what the player lacks, or null if the condition has nothing useful to teach them. */
+export function explain(condition: Condition | null, facts: Facts): Text | null {
   if (!condition || "not" in condition) return null;
-  if ("all" in condition) return condition.all.map((c) => (isTrue(c, facts) ? null : explain(c, facts))).filter(Boolean).join(" et ") || null;
+  if ("all" in condition) return gathered(condition.all.map((c) => (isTrue(c, facts) ? null : explain(c, facts))), (sayAll) => ({ sayAll }));
   if ("any" in condition) {
     // Part of the rule targets the pupils of a school, the other the visitors: show only the player's.
     const [own, others] = condition.any;
     const school = "test" in own && ["sch", "fsch", "grade"].includes(own.test) ? own.args[0] : null;
     if (school) return explain(facts.school === school ? own : others, facts) ?? explain(own, facts);
-    return condition.any.map((c) => explain(c, facts)).filter(Boolean).join(" ou ") || null;
+    return gathered(condition.any.map((c) => explain(c, facts)), (sayAny) => ({ sayAny }));
   }
   const { test, args } = condition;
-  const name = SCHOOLS[args[0] as School];
+  const school = args[0] as School;
   switch (test) {
-    case "sch": return `être élève de l'école ${name}`;
-    case "grade": return args[0] ? `être élève de l'école ${name} et niveau ${args[1]}` : `être niveau ${args[1]}`;
-    case "reput": return `réputation « ${rankName(Number(args[1]))} » auprès ${ofSchool(args[0] as School)}`;
-    case "fsch": return `être élève de l'école ${name}, niveau ${args[1]}, avec la réputation « ${rankName(Number(args[2]))} »`;
-    case "quest": return `avoir terminé la quête « ${questName(args[0])} »`;
-    case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
-    case "hascollection": return `posséder : ${collectionNames.get(args[0]) ?? args[0]}`;
-    case "worldmod": return args[0] === "xmas" ? `attendre Noël, ${periodOf("xmas")}` : `attendre la fête d'Halloween, ${periodOf("halow")}`;
+    case "sch": return say("errors.ifSchool", { school: schoolName(school) });
+    case "grade": return args[0] ? say("errors.ifSchoolGrade", { school: schoolName(school), grade: args[1] }) : say("errors.ifGrade", { grade: args[1] });
+    case "reput": return say("errors.ifReputation", { rank: reputationName(args[1]), school: ofSchool(school) });
+    case "fsch": return say("errors.ifSchoolGradeReputation", { school: schoolName(school), grade: args[1], rank: reputationName(args[2]) });
+    case "quest": return say("errors.ifQuest", { quest: nameOfQuest(args[0]) });
+    case "rank": return say("errors.ifRank", { rank: args[1], category: categoryName(args[0]) });
+    case "hascollection": return say("errors.ifOwned", { item: belongingName(args[0]) });
+    case "worldmod": return args[0] === "xmas" ? during("errors.ifChristmas", SEASON_DATES.xmas) : during("errors.ifHalloween", SEASON_DATES.halow);
     default: return null;
   }
 }

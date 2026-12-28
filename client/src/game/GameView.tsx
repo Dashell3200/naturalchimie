@@ -4,7 +4,7 @@ import { replay } from "@naturalchimie/common/engine/replay.ts";
 import { gathered } from "@naturalchimie/common/engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "@naturalchimie/common/engine/modes.ts";
 import { api } from "../api.ts";
-import type { Play } from "@naturalchimie/common/contract.ts";
+import type { Play } from "../answers.ts";
 import { formatNumber, t, type TextId } from "../i18n.tsx";
 import { cellItem, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useHeldNotices } from "../Notices.tsx";

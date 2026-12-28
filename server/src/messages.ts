@@ -1,7 +1,9 @@
 /** Private messages between players, and messages from the game. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { gradeName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
-import type { Contact, Mail, Mailbox } from "@naturalchimie/common/contract.ts";
+import type { Contact, Mail, Mailbox, MailWithBody } from "@naturalchimie/common/contract.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "@naturalchimie/common/community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -11,7 +13,6 @@ import { REASON, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
 import { eraseUnseen } from "./mailbox.ts";
 import { findUser } from "./player.ts";
-import { gradeName } from "./progress.ts";
 import { byId, flag, integer, object, oneOf, USERNAME, withDefault, writing, type App } from "./routes.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
@@ -23,16 +24,18 @@ const MAX_PER_HOUR = 30;
 const SPAM_MINUTES = 10;
 const MAX_CONTACTS = 200;
 
-export async function sendFromGame(tx: Tx, userId: number, subject: string, body: string): Promise<void> {
-  await tx.query("INSERT INTO messages (from_game, recipient_id, subject, body) VALUES (true, $1, $2, $3)", [userId, subject, body]);
+/** What the game writes, in every language. The messages it sent before that have a subject and a body in French. */
+type Told = { subject: Text; body: Text };
+export async function sendFromGame(tx: Tx, userId: number, subject: Text, body: Text): Promise<void> {
+  await tx.query("INSERT INTO messages (from_game, recipient_id, told) VALUES (true, $1, $2)", [userId, { subject, body } satisfies Told]);
   await announceMessage(tx, userId);
 }
 
 export const countUnread = async (db: Db | Tx, userId: number) =>
   Number((await db.query<{ n: string }>("SELECT count(*) AS n FROM messages WHERE recipient_id = $1 AND NOT recipient_deleted AND read_at IS NULL", [userId])).rows[0].n);
 
-type Row = { id: number; mine: boolean; from_game: boolean; other: string | null; subject: string; body: string; created_at: Date; read_at: Date | null; archived: boolean };
-const describe = (m: Row): Mail => ({ archived: m.archived && !m.mine, id: m.id, sent: m.mine, fromGame: m.from_game, other: m.other, subject: m.subject, at: m.created_at.toISOString(), read: m.read_at !== null });
+type Row = { id: number; mine: boolean; from_game: boolean; other: string | null; subject: string; body: string; told: Told | null; created_at: Date; read_at: Date | null; archived: boolean };
+const describe = (m: Row): Mail => ({ archived: m.archived && !m.mine, id: m.id, sent: m.mine, fromGame: m.from_game, other: m.other, subject: m.told?.subject ?? m.subject, at: m.created_at.toISOString(), read: m.read_at !== null });
 
 async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
   const { rows } = await tx.query<Row>(
@@ -41,7 +44,7 @@ async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
      WHERE m.id = $1 AND ((sender_id = $2 AND NOT sender_deleted) OR (recipient_id = $2 AND NOT recipient_deleted))`,
     [id, player.user_id],
   );
-  if (!rows[0]) throw new HttpError(404, "Ce message n'existe plus.");
+  if (!rows[0]) throw new HttpError(404, say("errors.goneMessage"));
   return rows[0];
 }
 
@@ -65,11 +68,11 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/messages/:id", { schema: { params: byId } }, (request) =>
-    asPlayer<Mail & { body: string }>(request, async (tx, player) => {
+    asPlayer<MailWithBody>(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await messagesSeen(tx, player.user_id);
       if (!message.mine) await tx.query("UPDATE messages SET read_at = coalesce(read_at, now()) WHERE id = $1", [message.id]);
-      return { ...describe(message), body: message.body };
+      return { ...describe(message), body: message.told?.body ?? message.body };
     }),
   );
 
@@ -80,16 +83,16 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
       await asPlayer(request, async (tx, player) => {
         requireVoice(player);
         const to = await findUser(tx, request.body.to);
-        if (to.id === player.user_id) throw new HttpError(409, "Vous ne pouvez pas vous écrire à vous-même.");
+        if (to.id === player.user_id) throw new HttpError(409, say("errors.writeSelf"));
         const { rows: [limits] } = await tx.query<{ blocked: boolean; recent: string; repeated: boolean }>(
           `SELECT EXISTS (SELECT 1 FROM player_blocks WHERE user_id = $2 AND blocked_id = $1) AS blocked,
              (SELECT count(*) FROM messages WHERE sender_id = $1 AND created_at > now() - interval '1 hour') AS recent,
              EXISTS (SELECT 1 FROM messages WHERE sender_id = $1 AND body = $3 AND created_at > now() - make_interval(mins => $4)) AS repeated`,
           [player.user_id, to.id, request.body.body.trim(), SPAM_MINUTES],
         );
-        if (limits.blocked) throw new HttpError(403, "Ce joueur ne souhaite pas recevoir vos messages.");
-        if (Number(limits.recent) >= MAX_PER_HOUR) throw new HttpError(429, "Vous avez envoyé beaucoup de messages. Réessayez dans une heure.");
-        if (limits.repeated) throw new HttpError(409, "Votre message n'a pas été envoyé. L'envoi de plusieurs messages similaires dans un court laps de temps n'est pas autorisé.");
+        if (limits.blocked) throw new HttpError(403, say("errors.wontRead"));
+        if (Number(limits.recent) >= MAX_PER_HOUR) throw new HttpError(429, say("errors.tooManyMessages"));
+        if (limits.repeated) throw new HttpError(409, say("errors.repeatedMessage"));
         await spendSmileys(tx, player, request.body.body);
         await tx.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES ($1, $2, $3, $4)", [player.user_id, to.id, request.body.subject.trim(), request.body.body.trim()]);
         await announceMessage(tx, to.id);
@@ -111,7 +114,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         const message = await findMessage(tx, player, request.params.id);
-        if (message.mine) throw new HttpError(409, "Seul un message reçu s'archive.");
+        if (message.mine) throw new HttpError(409, say("errors.archiveReceived"));
         await tx.query("UPDATE messages SET archived = $2 WHERE id = $1", [message.id, request.body.archived]);
       });
     },
@@ -149,10 +152,10 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         const other = await findUser(tx, request.body.username);
-        if (other.id === player.user_id) throw new HttpError(409, "Vous êtes déjà votre meilleur contact.");
+        if (other.id === player.user_id) throw new HttpError(409, say("errors.contactSelf"));
         if (!request.body.contact) return void (await tx.query("DELETE FROM contacts WHERE user_id = $1 AND contact_id = $2", [player.user_id, other.id]));
         const { rows: [{ n }] } = await tx.query<{ n: number }>("SELECT count(*)::int AS n FROM contacts WHERE user_id = $1", [player.user_id]);
-        if (n >= MAX_CONTACTS) throw new HttpError(409, "Votre liste de contacts est pleine.");
+        if (n >= MAX_CONTACTS) throw new HttpError(409, say("errors.contactsFull"));
         await tx.query("DELETE FROM player_blocks WHERE user_id = $1 AND blocked_id = $2", [player.user_id, other.id]);
         await tx.query("INSERT INTO contacts (user_id, contact_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [player.user_id, other.id]);
       });
@@ -165,7 +168,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         const message = await findMessage(tx, player, request.params.id);
-        if (message.mine || message.from_game) throw new HttpError(409, "Seul un message reçu d'un joueur se signale.");
+        if (message.mine || message.from_game) throw new HttpError(409, say("errors.reportReceived"));
         await report(tx, player, { message: message.id }, request.body.reason);
       });
     },
@@ -177,7 +180,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     async (request) => {
       await asPlayer(request, async (tx, player) => {
         const other = await findUser(tx, request.body.username);
-        if (other.id === player.user_id) throw new HttpError(409, "Vous ne pouvez pas vous bloquer vous-même.");
+        if (other.id === player.user_id) throw new HttpError(409, say("errors.blockSelf"));
         if (request.body.blocked) await tx.query("DELETE FROM contacts WHERE user_id = $1 AND contact_id = $2", [player.user_id, other.id]);
         await tx.query(
           request.body.blocked ? "INSERT INTO player_blocks (user_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING" : "DELETE FROM player_blocks WHERE user_id = $1 AND blocked_id = $2",

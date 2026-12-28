@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WHEEL_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { api, useApi } from "../api.ts";
-import type { Me, Spin, Wheel } from "@naturalchimie/common/contract.ts";
+import type { Me, Spin, Wheel } from "../answers.ts";
 import { t, T, type TextId } from "../i18n.tsx";
 import { ItemIcon } from "../items.tsx";
 import { pick } from "../random.ts";

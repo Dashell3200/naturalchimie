@@ -1,16 +1,19 @@
+import { recipeName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { readData } from "./items.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 
 type Way = "random" | "school" | "black" | "quest" | "race" | "secretrace";
 export type Recipe = {
   id: string;
-  name: string;
+  name: Text;
   school: string;
   category: string;
-  description: string;
-  flavor: string;
+  description: Text;
+  /** A longer story, when the original game tells one. */
+  flavor: Text | null;
   forbidden: boolean;
   questOnly: boolean;
   flash: boolean;
@@ -38,13 +41,13 @@ function parseResult(source: string): Result {
   const [, name, args] = /^(\w+)\((.*)\)$/.exec(source) ?? [];
   const numbers = (count: number) => {
     const values = args.split(",").map(Number);
-    if (values.length !== count || !values.every(Number.isInteger)) throw new Error(`résultat invalide : ${source}`);
+    if (values.length !== count || !values.every(Number.isInteger)) throw new Error(`invalid result: ${source}`);
     return values;
   };
   const faces = (parts: string[]) =>
     parts.flatMap((part) => {
       const result = parseResult(part);
-      if (result.type !== "face") throw new Error(`résultat invalide : ${source}`);
+      if (result.type !== "face") throw new Error(`invalid result: ${source}`);
       return result.changes;
     });
 
@@ -86,15 +89,14 @@ function parseResult(source: string): Result {
     case "keepergoout": return { type: "keeper", effect: args };
     case "kaboom": return { type: "kaboom", effect: args };
   }
-  throw new Error(`résultat inconnu : ${source}`);
+  throw new Error(`unknown result: ${source}`);
 }
 
-// Colours of the outfits mentioned in the descriptions. Those of the schools will come with them (step 3).
-const GUILD_COLORS = ["blanc", "gris", "beige", "marron"];
-
-export const recipes: Recipe[] = readData<(Omit<Recipe, "result"> & { result: string })[]>("recipes").map((r) => ({
+export const recipes: Recipe[] = readData<(Omit<Recipe, "name" | "description" | "flavor" | "result"> & { flavor?: true; result: string })[]>("recipes").map((r) => ({
   ...r,
-  description: r.description.replace(/::c_(\d)::/g, (_, i) => GUILD_COLORS[Number(i)]),
+  name: recipeName(r.id),
+  description: say(`recipes.${r.id}.description`),
+  flavor: r.flavor ? say(`recipes.${r.id}.flavor`) : null,
   result: parseResult(r.result),
 }));
 export const recipeById = new Map(recipes.map((r) => [r.id, r]));

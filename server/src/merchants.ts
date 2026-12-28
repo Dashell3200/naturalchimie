@@ -1,3 +1,5 @@
+import { amountOf, itemName, recipeWon, shopName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { MAX_LOTS } from "@naturalchimie/common/limits.ts";
 import type { Purchase, Shop } from "@naturalchimie/common/contract.ts";
 import { acquire, belongingImage, belongingInfo } from "./belongings.ts";
@@ -8,7 +10,7 @@ import { readFacts } from "./facts.ts";
 import type { Tx } from "./db.ts";
 import { faceOf } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
-import { itemInfo, itemName, readData, plural } from "./items.ts";
+import { itemInfo, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe, knownRecipes } from "./progress.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
@@ -43,15 +45,15 @@ type RawMerchant = {
 };
 
 /** Articles whose content is not a plain item. */
-const SPECIALS: Record<string, { name: string; description: string; category?: string; belonging?: string; pocket?: true }> = {
-  RandomRecipe: { name: "Recette au hasard", description: "Une recette que vous n'avez pas encore, toutes catégories confondues." },
-  RandomElem: { name: "Recette élémentaire au hasard", description: "Une recette pour créer des éléments.", category: "elem" },
-  RandomMorph: { name: "Recette cosmétique au hasard", description: "Une recette pour transformer son corps.", category: "morph" },
-  RandomStupid: { name: "Recette d'inutilité publique au hasard", description: "Une recette inclassable.", category: "stupid" },
-  RandomCloth: { name: "Recette vestimentaire au hasard", description: "Une recette pour changer de tenue.", category: "cloth" },
-  RandomObject: { name: "Recette de combat alchimique au hasard", description: "Une recette pour créer un objet magique.", category: "object" },
-  SlotA: { name: "Poche de ceinture", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotb", pocket: true },
-  SlotB: { name: "Poche de ceinture des transmuteurs", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotrk", pocket: true },
+const SPECIALS: Record<string, { name: Text; description: Text; category?: string; belonging?: string; pocket?: true }> = {
+  RandomRecipe: { name: say("events.special.RandomRecipe.name"), description: say("events.special.RandomRecipe.description") },
+  RandomElem: { name: say("events.special.RandomElem.name"), description: say("events.special.RandomElem.description"), category: "elem" },
+  RandomMorph: { name: say("events.special.RandomMorph.name"), description: say("events.special.RandomMorph.description"), category: "morph" },
+  RandomStupid: { name: say("events.special.RandomStupid.name"), description: say("events.special.RandomStupid.description"), category: "stupid" },
+  RandomCloth: { name: say("events.special.RandomCloth.name"), description: say("events.special.RandomCloth.description"), category: "cloth" },
+  RandomObject: { name: say("events.special.RandomObject.name"), description: say("events.special.RandomObject.description"), category: "object" },
+  SlotA: { name: say("events.special.SlotA.name"), description: say("events.special.SlotA.description"), belonging: "slotb", pocket: true },
+  SlotB: { name: say("events.special.SlotB.name"), description: say("events.special.SlotB.description"), belonging: "slotrk", pocket: true },
 };
 /** The transmuter sells under the name « Pa » the socks that add a movement point. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
@@ -78,7 +80,7 @@ export const merchants = readData<RawMerchant[]>("merchants")
     condition: m.condition ? parseCondition(m.condition) : null,
     buys: sellableItems(m.sell.products).map(({ item, lot }) => {
       const price = itemInfo(item)?.price;
-      if (!price) throw new Error(`objet sans prix chez ${m.id} : ${item}`);
+      if (!price) throw new Error(`item without a price at ${m.id}: ${item}`);
       return { item, lot, gold: Math.max(1, Math.trunc(price * m.sell.ratio)) };
     }),
     products: m.products.filter((p) => isSoldNow(p) && p.type !== "troc").map((p) => ({
@@ -98,19 +100,19 @@ function recipeImage(category: string) {
 }
 
 /** Displayed name, and what the player owns permanently after the purchase. */
-function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null; image: string | null } {
+function describeProduct(merchant: string, p: RawProduct): { name: Text; description: Text | null; belonging: string | null; image: string | null } {
   const belonging = merchant === SOCKS.merchant && p.id === SOCKS.id ? SOCKS.belonging : p.type === "col" || p.type === "fx" ? p.id : null;
   if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging, image: belongingImage(belonging) };
   if (p.type === "special") {
     const special = SPECIALS[p.id];
-    if (!special) throw new Error(`article inconnu chez ${merchant} : ${p.id}`);
+    if (!special) throw new Error(`unknown product at ${merchant} : ${p.id}`);
     return { name: special.name, description: special.description, belonging: special.belonging ?? null, image: special.category ? recipeImage(special.category) : `/shop/${special.pocket ? "slot" : "recipe_random"}.png` };
   }
   if (p.type === "recipe") {
-    const { name, description, category } = recipeById.get(p.id)!;
-    return { name: `Recette : ${name}`, description, belonging: null, image: recipeImage(category) };
+    const { description, category } = recipeById.get(p.id)!;
+    return { name: recipeWon(p.id), description, belonging: null, image: recipeImage(category) };
   }
-  return { name: itemName(p.id), description: "", belonging: null, image: null };
+  return { name: itemName(p.id), description: null, belonging: null, image: null };
 }
 
 /** null for Chouettex, who delivers everywhere. */
@@ -118,25 +120,26 @@ const placeOf = (m: Merchant) => (m.id === TROC ? trocPlace() : m.place);
 const isHere = (m: Merchant, player: Player) => [null, player.place_id].includes(placeOf(m));
 /** Trade of the day, presented as a free article paid for in elements. */
 const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
-  id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null, image: null,
+  id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: null, belonging: null, image: null,
 });
 /** The archive only shows the pumpkin trade during the festival, to those who have taken on a pumpkin's appearance. */
 const pumpkinProduct: Product = {
   ...dealProduct(PUMPKIN_DEAL),
   visible: parseCondition(readData<RawMerchant[]>("merchants").find((m) => m.id === TROC)!.products.find((p) => p.id === PUMPKIN_DEAL.id)!.visible!),
 };
+const missing = (reason: Text | null) => (reason ? say("errors.locked", { reason }) : say("errors.notYet"));
 const lockedReason = (condition: Condition | null, facts: Facts) =>
-  isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
+  isTrue(condition, facts) ? null : missing(explain(condition, facts));
 
 /** Shops of the place. Chouettex delivers everywhere: its icon is already at the top of every page. */
 export const listShops = (player: Player, facts: Facts) =>
   merchants
     .filter((m) => m.id !== "chx" && isHere(m, player))
-    .map((m) => ({ id: m.id, name: m.name, closed: lockedReason(m.condition, facts) }));
+    .map((m) => ({ id: m.id, name: shopName(m.id), closed: lockedReason(m.condition, facts) }));
 
 async function openShop(tx: Tx, player: Player, id: string) {
   const merchant = merchants.find((m) => m.id === id);
-  if (!merchant || !isHere(merchant, player)) throw new HttpError(404, "Cette boutique n'est pas ici.");
+  if (!merchant || !isHere(merchant, player)) throw new HttpError(404, say("errors.noShopHere"));
   const facts = await readFacts(tx, player);
   const closed = lockedReason(merchant.condition, facts);
   if (closed) throw new HttpError(409, closed);
@@ -166,8 +169,8 @@ async function showShop(tx: Tx, player: Player, id: string): Promise<Shop> {
   const items = await readInventory(tx, player.user_id);
   return {
     id: merchant.id,
-    name: merchant.name,
-    intro: merchant.intro,
+    name: shopName(merchant.id),
+    intro: say(`shops.${merchant.id}`),
     // Chouettex serves everywhere: you receive it wherever you are.
     place: placeOf(merchant) ?? player.place_id,
     face: faceOf(merchant.look),
@@ -190,11 +193,11 @@ async function showShop(tx: Tx, player: Player, id: string): Promise<Shop> {
   };
 }
 
-/** Gives the article and returns a sentence saying what the player received. */
-async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<string> {
+/** Gives the article and says what the player received. */
+async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<Text> {
   if (p.belonging) {
     await acquire(tx, player.user_id, p.belonging);
-    if (SPECIALS[p.id]?.pocket && !(await addPocket(tx, player.user_id))) throw new HttpError(409, "Votre ceinture a déjà toutes ses poches.");
+    if (SPECIALS[p.id]?.pocket && !(await addPocket(tx, player.user_id))) throw new HttpError(409, say("errors.allPockets"));
     return p.name;
   }
   if (p.type === "recipe") {
@@ -203,12 +206,12 @@ async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cau
   }
   if (p.type === "special") {
     const [recipe] = await drawUnknownRecipes(tx, player, 1, { category: SPECIALS[p.id].category });
-    if (!recipe) throw new HttpError(409, "Vous possédez déjà toutes les recettes de ce genre.");
+    if (!recipe) throw new HttpError(409, say("errors.allRecipes"));
     await learnRecipe(tx, player.user_id, recipe.id);
-    return `Recette : ${recipe.name}`;
+    return recipeWon(recipe.id);
   }
   await change(tx, player.user_id, { [p.item!]: p.quantity * quantity }, cause);
-  return `${p.quantity * quantity} × ${p.name}`;
+  return amountOf(p.quantity * quantity, p.item!);
 }
 
 export function registerMerchants(app: App, asPlayer: AsPlayer) {
@@ -224,12 +227,12 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
       const { id } = request.params;
       const { quantity } = request.body;
       const found = (await openShop(tx, player, id)).products.find((p) => p.product.id === request.body.product);
-      if (!found) throw new HttpError(404, "Cet article n'est pas en vente ici.");
+      if (!found) throw new HttpError(404, say("errors.notSold"));
       const { product, owned, locked, left } = found;
-      if (owned) throw new HttpError(409, "Vous l'avez déjà.");
+      if (owned) throw new HttpError(409, say("errors.alreadyOwned"));
       if (locked) throw new HttpError(409, locked);
-      if (quantity > (product.type === "art" ? product.max : 1)) throw new HttpError(422, `Pas plus de ${product.max} à la fois.`);
-      if (left !== null && quantity > left) throw new HttpError(409, "Il n'y en a plus pour aujourd'hui. Revenez demain !");
+      if (quantity > (product.type === "art" ? product.max : 1)) throw new HttpError(422, say("errors.tooManyAtOnce", { n: product.max }));
+      if (left !== null && quantity > left) throw new HttpError(409, say("errors.soldOut"));
       const cause = `shop:${id}:${product.id}`;
       await change(tx, player.user_id, { tokens: -product.tokens * quantity, gold: -product.gold * quantity }, cause);
       if (product.wants) await change(tx, player.user_id, Object.fromEntries(product.wants.map((w) => [w.item, -w.quantity])), cause);
@@ -249,11 +252,11 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
       const { id } = request.params;
       const { item, quantity } = request.body;
       const offer = (await openShop(tx, player, id)).merchant.buys.find((b) => b.item === item);
-      if (!offer) throw new HttpError(409, "Ce marchand ne reprend pas cet objet.");
+      if (!offer) throw new HttpError(409, say("errors.notBought"));
       const gold = offer.gold * quantity;
       await change(tx, player.user_id, { [item]: -offer.lot * quantity, gold }, `sell:${id}`);
       await count(tx, player.user_id, { ksell: gold });
-      return { received: plural(gold, "kubor"), shop: await showShop(tx, player, id) };
+      return { received: say("events.kubors", { n: gold }), shop: await showShop(tx, player, id) };
     }),
   );
 }

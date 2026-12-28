@@ -1,5 +1,5 @@
 import { useApi } from "../api.ts";
-import type { Me, Sponsored } from "@naturalchimie/common/contract.ts";
+import type { Me, Sponsored } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { PlayerLink } from "../community.tsx";
 import { t, T } from "../i18n.tsx";

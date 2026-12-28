@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { parisDay } from "../server/src/calendar.ts";
 import { cupPlace, cupWeek, weekStart } from "../server/src/cup.ts";
 import { transaction } from "../server/src/db.ts";

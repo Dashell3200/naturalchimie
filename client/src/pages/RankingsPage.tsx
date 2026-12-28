@@ -1,12 +1,13 @@
+import { schoolName } from "@naturalchimie/common/names.ts";
 import { useState } from "react";
 import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
-import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
+import { SCHOOLS } from "@naturalchimie/common/schools.ts";
 import { useApi } from "../api.ts";
-import type { Rankings } from "@naturalchimie/common/contract.ts";
+import type { Rankings } from "../answers.ts";
 import { PlayerLink } from "../community.tsx";
 import { dateOf } from "../dates.ts";
 import { ScoreDigits } from "../Digits.tsx";
-import { t } from "../i18n.tsx";
+import { t, told } from "../i18n.tsx";
 import { navigate } from "../router.tsx";
 
 const PERIODS = [
@@ -33,8 +34,8 @@ export function RankingsPage({ place }: { place: string }) {
         <label>{t("player.placeLabel")}{" "}
           <select key={data ? "ready" : "waiting"} value={place} onChange={(e) => navigate(`/journal/classement/${e.target.value}`, { replace: true })}>
             <option value="partout">{t("player.everywhere")}</option>
-            {Object.entries(SCHOOLS).map(([id, name]) => (
-              <optgroup key={id} label={name}>{data?.places.filter((p) => p.school === id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+            {SCHOOLS.map((id) => (
+              <optgroup key={id} label={told(schoolName(id))}>{data?.places.filter((p) => p.school === id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
             ))}
           </select>
         </label>
@@ -54,7 +55,7 @@ export function RankingsPage({ place }: { place: string }) {
                 {data.scores.map((s) => (
                   <tr key={s.position} className={s.highlight ? "mine" : undefined}>
                     <td>{s.position}</td>
-                    <td><span className="scorer"><img src={`/smileys/${s.school}Small.gif`} alt="" title={t("common.schoolName", { school: SCHOOLS[s.school] })} /> <PlayerLink name={s.username} /></span></td>
+                    <td><span className="scorer"><img src={`/smileys/${s.school}Small.gif`} alt="" title={t("common.schoolName", { school: told(schoolName(s.school)) })} /> <PlayerLink name={s.username} /></span></td>
                     <td title={t("player.achievedOn", { date: dateOf(s.at) })}><ScoreDigits value={s.score} /></td>
                     <td>{s.place}</td>
                   </tr>

@@ -1,13 +1,14 @@
 /** Shape of quests, and order in which their steps open. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import type { Tx } from "./db.ts";
-import { parseCondition } from "./conditions.ts";
+import { nameOfQuest, parseCondition } from "./conditions.ts";
 import { readData } from "./items.ts";
 import type { PlayChanges } from "./places.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 
 type Common = {
-  title?: string;
+  title?: Text;
   /** Hides the following steps until this one is cleared. */
   step?: boolean;
   /** The player must find the place on their own. */
@@ -23,8 +24,8 @@ export type QuestGoal = Common &
     | { type: "score"; ratio: number; play?: PlayChanges }
     | { type: "cauldron"; recipe: string; times: number; lent?: boolean; collect?: boolean }
     | { type: "transmute"; items: Quantities }
-    | { type: "use"; items?: Quantities; questItems?: Quantities; gold?: number; questGive?: Quantities; action: string; text: string }
-    | { type: "message"; action: string; text: string; auto?: boolean }
+    | { type: "use"; items?: Quantities; questItems?: Quantities; gold?: number; questGive?: Quantities; action: Text; text: Text }
+    | { type: "message"; action: Text; text: Text; auto?: boolean }
     | { type: "effect"; effect: string; present: boolean }
   );
 type QuestReward =
@@ -37,13 +38,18 @@ type QuestReward =
 
 /** What changes from one day to the next for a randomly drawn quest. */
 export type QuestStory = {
-  name: string;
-  begin: { text: string; give?: Quantities; noEffect?: string };
-  end: { text: string; place?: string; auto?: boolean };
+  name: Text;
+  begin: { text: Text; give?: Quantities; noEffect?: string };
+  end: { text: Text; place?: string; auto?: boolean };
   goals: QuestGoal[];
   rewards: QuestReward[];
 };
-type RawQuest = QuestStory & {
+/** In the data, a step only says whether it has a title of its own. */
+type RawGoal = QuestGoal extends infer G ? (G extends QuestGoal ? Omit<G, "title" | "action" | "text"> & { title?: boolean } : never) : never;
+type RawQuest = Omit<QuestStory, "name" | "begin" | "end" | "goals"> & {
+  begin: Omit<QuestStory["begin"], "text">;
+  end: Omit<QuestStory["end"], "text">;
+  goals: RawGoal[];
   id: string;
   from: string;
   condition: string | null;
@@ -53,6 +59,8 @@ type RawQuest = QuestStory & {
   daily: boolean;
   /** Drawn at random every day. */
   generated: boolean;
+  /** Drawn at random, but always under the same name. */
+  named?: boolean;
   /** Cannot be abandoned. */
   locked: boolean;
 };
@@ -72,7 +80,18 @@ export type Progress = {
 };
 
 const optional = (source: string | null) => (source ? parseCondition(source) : null);
-export const quests = readData<RawQuest[]>("quests").map((q) => ({ ...q, condition: optional(q.condition), visible: optional(q.visible) }));
+/** Adds the keys of its texts to a quest of the data. */
+const withTexts = ({ id, begin, end, goals }: RawQuest): Pick<QuestStory, "name" | "begin" | "end" | "goals"> => ({
+  name: nameOfQuest(id),
+  begin: { ...begin, text: say(`quests.${id}.begin`) },
+  end: { ...end, text: say(`quests.${id}.end`) },
+  goals: goals.map((goal, i) => {
+    const tell = (part: string) => say(`quests.${id}.goal.${i}.${part}`);
+    const acts = goal.type === "use" || goal.type === "message";
+    return { ...goal, title: goal.title ? tell("title") : undefined, ...(acts && { action: tell("action"), text: tell("text") }) } as QuestGoal;
+  }),
+});
+export const quests = readData<RawQuest[]>("quests").map((q) => ({ ...q, ...withTexts(q), condition: optional(q.condition), visible: optional(q.visible) }));
 export type Quest = (typeof quests)[number];
 export const questById = new Map(quests.map((q) => [q.id, q]));
 

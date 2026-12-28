@@ -1,7 +1,6 @@
 [
  {
   "id": "first",
-  "name": "Prouver sa valeur",
   "from": "altus",
   "condition": null,
   "visible": null,
@@ -9,18 +8,15 @@
   "daily": false,
   "generated": false,
   "locked": true,
-  "begin": {
-   "text": "La première chose à faire, c'est vérifier que tu connais les bases de l'alchimie. Pour ça, lance une partie et crée un Foloeil."
-  },
+  "begin": {},
   "end": {
-   "text": "Parfait !",
    "place": "grenie",
    "auto": true
   },
   "goals": [
    {
     "type": "create",
-    "title": "Créer un Foloeil dans une partie d'alchimie.",
+    "title": true,
     "items": {
      "Elt(5)": 1
     },
@@ -42,7 +38,6 @@
  },
  {
   "id": "bours",
-  "name": "La bourse d'étude",
   "from": "altus",
   "condition": "quest(first)",
   "visible": null,
@@ -50,12 +45,8 @@
   "daily": false,
   "generated": false,
   "locked": true,
-  "begin": {
-   "text": "La formation d'alchimiste donne droit à une bourse, mais ça fait longtemps que j'ai plus un sou à donner aux étudiants... Il faut que tu ailles la chercher à l'ENFA."
-  },
-  "end": {
-   "text": "C'est tout ce qu'ils t'ont donné ? Ils sont de plus en plus radins chaque année à l'ENFA, dis donc. Heureusement qu'il y a la boule à papote dans le paquet. De mon temps ça valait cher ce machin... Maintenant tout le monde en a une."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -63,13 +54,13 @@
    },
    {
     "type": "talk",
-    "title": "Aller à l'ENFA récupérer la bourse d'étude.",
+    "title": true,
     "step": true,
     "dialog": "boursb"
    },
    {
     "type": "create",
-    "title": "Créer un Oxyde dans une partie d'alchimie, à l'ENFA.",
+    "title": true,
     "place": "enfagu",
     "items": {
      "Elt(8)": 1
@@ -80,7 +71,7 @@
    },
    {
     "type": "talk",
-    "title": "Prendre la bourse",
+    "title": true,
     "dialog": "boursc"
    }
   ],
@@ -93,7 +84,6 @@
  },
  {
   "id": "grim",
-  "name": "Mon grimoire, mon meilleur ami",
   "from": "altus",
   "condition": "quest(bours)",
   "visible": null,
@@ -101,12 +91,8 @@
   "daily": false,
   "generated": false,
   "locked": true,
-  "begin": {
-   "text": "Il faut que tu ailles chercher ton grimoire ! Pas de grimoire, pas d'alchimie sérieuse possible !"
-  },
-  "end": {
-   "text": "Tu as vu la salle des chaudrons ? Impressionnant, hein ? Maintenant que tu as ton grimoire, prends cette recette. Moi je la connais par coeur."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -114,13 +100,13 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre au donjon K et demander un grimoire",
+    "title": true,
     "step": true,
     "dialog": "grimb"
    },
    {
     "type": "cauldron",
-    "title": "Monter à la salle des chaudrons pour tester la recette Chlorophyzzz",
+    "title": true,
     "recipe": "feuila",
     "times": 1
    }
@@ -138,7 +124,6 @@
  },
  {
   "id": "siflex",
-  "name": "Un sifflet super chouette",
   "from": "altus",
   "condition": "quest(bours)",
   "visible": null,
@@ -146,12 +131,8 @@
   "daily": false,
   "generated": false,
   "locked": true,
-  "begin": {
-   "text": "Il y a un truc qui te serait très utile, c'est un sifflet Chouettex ! En plus j'ai un colis à aller chercher chez eux, alors si tu pouvais en profiter pour me le ramener..."
-  },
-  "end": {
-   "text": "Mon colis ! Super ! Quoi ?...50 kubors ? Eh ben heureusement que tu étais là, vu comme je suis à sec j'étais pas prêt de l'avoir tout seul ce colis. Tiens, voilà tout ce que j'ai."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -159,12 +140,12 @@
    },
    {
     "type": "talk",
-    "title": "Aller chercher un sifflet au siège de Chouettex, sur la côte Ouest.",
+    "title": true,
     "dialog": "sifleb"
    },
    {
     "type": "talk",
-    "title": "Récupérer le colis d'Altus",
+    "title": true,
     "dialog": "siflec"
    }
   ],
@@ -177,7 +158,6 @@
  },
  {
   "id": "schoo",
-  "name": "Les 4 écoles alchimiques",
   "from": "altus",
   "condition": "quest(grim)+quest(siflex)+sch(gu)",
   "visible": null,
@@ -185,11 +165,8 @@
   "daily": false,
   "generated": false,
   "locked": true,
-  "begin": {
-   "text": "Tu as tout ton matériel, il est de temps de choisir ton école d'alchimie. Les choses sérieuses commencent !"
-  },
+  "begin": {},
   "end": {
-   "text": "Parfait. j'espère pour tes professeurs que tu feras honneur à ton école.",
    "auto": true
   },
   "goals": [
@@ -199,16 +176,14 @@
    },
    {
     "type": "effect",
-    "title": "Aller à la Grande Place pour participer aux portes ouvertes et rejoindre une école.",
+    "title": true,
     "step": true,
     "effect": "chsch",
     "present": false
    },
    {
     "type": "message",
-    "title": "Rejoindre une école",
-    "action": "Inscription réussie",
-    "text": "Félicitations ! Tu viens de t'inscrire à une école d'alchimie ! Quête accomplie.",
+    "title": true,
     "auto": true
    }
   ],
@@ -221,7 +196,6 @@
  },
  {
   "id": "bafaa",
-  "name": "Test qualitatif : Pistonide",
   "from": "bafa",
   "condition": "grade(,4)",
   "visible": null,
@@ -229,12 +203,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Une des missions du Bureau de Validation des Objets Magiques est la veille qualitative des objets en circulation. Pour cela, rien de mieux qu'un étudiant désoeuvré! La grande question étant : mais c'est quoi une veille qualitative ?"
-  },
-  "end": {
-   "text": "Bien. Je note ta réussite dans les statistiques. Voilà ta récompense."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -242,7 +212,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 5 Oxydes en une seule alchimie à la Grande Place. Ils doivent être présents en jeu à la fin de l'alchimie pour être créés.",
+    "title": true,
     "place": "agoraa",
     "items": {
      "Elt(8)": 5
@@ -277,7 +247,6 @@
  },
  {
   "id": "bafab",
-  "name": "Test qualitatif : Charcleur à retardement",
   "from": "bafa",
   "condition": "quest(bafaa)",
   "visible": null,
@@ -285,16 +254,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le test suivant concerne le charcleur à retardement. Hum... Va le tester à Tirésias, c'est déjà en mauvais état donc tu ne risques pas de casser grand chose."
-  },
-  "end": {
-   "text": "J'entendais les explosions jusqu'ici, j'espère que tu n'as pas fait trop de dégâts !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 6 Couivres en une seule alchimie au bourg de Tirésias. Ils doivent être présents en jeu à la fin de l'alchimie pour être créés.",
+    "title": true,
     "place": "jztire",
     "items": {
      "Elt(9)": 6
@@ -330,7 +295,6 @@
  },
  {
   "id": "bafac",
-  "name": "Test qualitatif : Réglisse Delorean",
   "from": "bafa",
   "condition": "quest(bafab)",
   "visible": null,
@@ -338,16 +302,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Si tu aimes bien les tests qualitatifs, il m'en reste encore quelques-uns ! Le suivant est à l'orée du bois et teste la réglisse de Delorean. Un test difficile !"
-  },
-  "end": {
-   "text": "Bon travail ! Et puisque tu as réussi, la famille Delorean (qui comme chacun sait commercialise la réglisse du même nom) t'offre ces potions de vigueur et une réglisse promotionnelle. Ils sponsorisent ce test qualitatif..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 3 mercurules en une seule alchimie à l'orée du bois. Elles doivent être présentes en jeu à la fin de l'alchimie pour être créées.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "Elt(10)": 3
@@ -388,7 +348,6 @@
  },
  {
   "id": "bafad",
-  "name": "Test qualitatif : Dynamite Bomberman",
   "from": "bafa",
   "condition": "quest(bafac)",
   "visible": null,
@@ -396,16 +355,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Maintenant la dynamite Bomberman. Le major Domou a demandé que ce test soit réalisé au Faubourg Audepint, ça l'aide bien pour ses problèmes de pyrite."
-  },
-  "end": {
-   "text": "Parfait, la dynamite bomberman est validée."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 6 Slamines en une seule alchimie au faubourg Audepint. Elles doivent être présentes en jeu à la fin de l'alchimie pour être créées.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Elt(25)": 6
@@ -440,7 +395,6 @@
  },
  {
   "id": "bafae",
-  "name": "Test qualitatif : Souche de poirier",
   "from": "bafa",
   "condition": "quest(bafad)",
   "visible": null,
@@ -448,16 +402,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le dernier test disponible pour l'instant ! Tiens, drôle de test... c'est bien la première fois que je vois autant d'éléments à créer pour réussir."
-  },
-  "end": {
-   "text": "Bonne nouvelle, on dirait que les souches de poirier que j'ai en stock ont germé. Tu as donc droit à quelques graines bonus pour ta réussite ! Par contre il faudra que j'aille signaler que les locaux du BAFA sont trop humides..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 12 Cranos en une seule alchimie à l'école Tupuri. Ils doivent être présents en jeu à la fin de l'alchimie pour être créés.",
+    "title": true,
     "place": "sktupu",
     "items": {
      "Elt(6)": 12
@@ -498,7 +448,6 @@
  },
  {
   "id": "bafaf",
-  "name": "Le mystère du Chtrucmuchenul",
   "from": "bafa",
   "condition": "quest(bafae)",
   "visible": null,
@@ -506,12 +455,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il y a un problème au BAFA depuis quelques temps. J'aurais besoin de toi pour essayer de le résoudre."
-  },
-  "end": {
-   "text": "C'est incroyable, il n'a pas dû dessaoûler depuis plus de 2 semaines, enfermé dans son petit bureau ! Il faut qu'on trouve un moyen de l'aider, pour son bien et celui du système administratif... J'ai encore reçu 3 nouvelles recettes appelées Chtrucmuchenul ce matin !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -520,19 +465,19 @@
    },
    {
     "type": "talk",
-    "title": "Enquêter auprès de l'agent Pirlotte, au BAFA",
+    "title": true,
     "step": true,
     "dialog": "bafafb"
    },
    {
     "type": "talk",
-    "title": "Se rendre au Kromlech du Penkrack avec les 6 bouteilles vides consignées",
+    "title": true,
     "step": true,
     "dialog": "bafafc"
    },
    {
     "type": "collect",
-    "title": "Créer 6 bières Geminish Regular dans une alchimie au kromlech. Pour chaque bière, assembler en jeu 2 potions jaunes, 1 rosée et une potion vide",
+    "title": true,
     "place": "gmkrom",
     "items": {
      "QuestObj(geminishregular)": 6
@@ -548,18 +493,16 @@
    },
    {
     "type": "talk",
-    "title": "Apporter 12 Couivres au Kromlech pour terminer la Geminish Red artisanale",
+    "title": true,
     "dialog": "bafafd"
    },
    {
     "type": "use",
-    "title": "Apporter le pack de 6 Geminish au BAFA, à monsieur 25-678-9",
+    "title": true,
     "place": "gubafa",
     "questItems": {
      "QuestObj(geminishred)": 6
-    },
-    "action": "Donner le pack",
-    "text": "Ahah ! L'objet du délit est donc... hein ? Une vulgaire potion orange ? C'est louche. Voyons voir... Snif snif ? Bark ! Ca sent la bière ! Pire, ça sent la Géminish Red ! La bière couivrée hallucinatoire de Gémini ! Je comprends mieux les délires de Pirlotte."
+    }
    }
   ],
   "rewards": [
@@ -580,7 +523,6 @@
  },
  {
   "id": "bafag",
-  "name": "Un remède pour Pirlotte",
   "from": "bafa",
   "condition": "quest(bafaf)",
   "visible": null,
@@ -588,12 +530,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je connais la recette d'une potion miracle anti-gueule de bois. On va la concocter pour l'agent Pirlotte, ça devrait le remettre en selle."
-  },
-  "end": {
-   "text": "Parfait, je garde les Catz le temps que tu trouves le reste des ingrédients."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -601,7 +539,7 @@
    },
    {
     "type": "collect",
-    "title": "Trouver 3 Catz à la Ziggourat d'or, pendant une alchimie. Attention, les individus esseulés ont tendance à se montrer timides.",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Catz": 3
@@ -629,7 +567,6 @@
  },
  {
   "id": "bafah",
-  "name": "Un ingrédient nauséabond",
   "from": "bafa",
   "condition": "quest(bafag)",
   "visible": null,
@@ -637,12 +574,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le 2e ingrédient du remède est à aller chercher chez Chouettex. Ils en ont forcément, c'est de la euh... de la fiente de chouette. Une dizaine de kilos suffirait."
-  },
-  "end": {
-   "text": "On te sentait arriver depuis que tu as passé le donjon K. Je ne te demande pas si tu as réussi ta mission..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -650,7 +583,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre chez Chouette-Ex pour demander de la fiente de Chouettex",
+    "title": true,
     "dialog": "bafahb"
    }
   ],
@@ -672,7 +605,6 @@
  },
  {
   "id": "bafai",
-  "name": "Un peu de doigté",
   "from": "bafa",
   "condition": "quest(bafah)",
   "visible": null,
@@ -680,12 +612,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le dernier ingrédient va nécessiter un certain savoir-faire pour être récupéré sans encombres..."
-  },
-  "end": {
-   "text": "Excellent, plus qu'à fabriquer la potion !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -693,21 +621,17 @@
    },
    {
     "type": "use",
-    "title": "Tendre un piège au monstre qui garde l'entrée de l'école Jeezara. Le piège nécessite 30 Foloeils et 1 charcleur à retardement",
+    "title": true,
     "place": "jzdoor",
     "items": {
      "Elt(5)": 30,
      "Grenade(1)": 1
-    },
-    "action": "Tendre le piège",
-    "text": "Vous posez les Foleils en petit tas à une dizaine de mètres du monstre et filez vous cacher dans les fourrés. Les narines du monstre commencent à frémir, il se dirige vers les Foleils ! Pendant que vous l'entendez baffrer, vous placez rapidement le charcleur à retardement à côté de l'entrée de Jeezara. Tout est prêt !"
+    }
    },
    {
     "type": "message",
-    "title": "Récupérer l'épiderme de dessous de pieds monstrueux",
-    "place": "jzdoor",
-    "action": "Surveiller le monstre",
-    "text": "Après un dernier rot, le monstre revient à sa place.... Avant de s'enfuir en hurlant en se tenant le pied gauche ! Vous récupérez vite fait quelques morceaux d'épiderme qui volètent autour de vous... Attention aux petites verrues qui dépassent."
+    "title": true,
+    "place": "jzdoor"
    }
   ],
   "rewards": [
@@ -728,7 +652,6 @@
  },
  {
   "id": "bafaj",
-  "name": "Jusqu'à la dernière goutte",
   "from": "bafa",
   "condition": "quest(bafai)",
   "visible": null,
@@ -737,20 +660,17 @@
   "generated": false,
   "locked": false,
   "begin": {
-   "text": "J'ai retrouvé la recette, elle s'appelle Palermolle ! Tiens, je te la donne avec les ingrédients. Quand tu auras fabriqué la potion, va l'apporter à Pirlotte. Et vérifie bien qu'il la boit, hein.",
    "give": {
     "QuestObj(cage)": 3,
     "QuestObj(fiente)": 1,
     "QuestObj(epid)": 1
    }
   },
-  "end": {
-   "text": "Fantastique, j'ai reçu une recette qui ne s'appelle pas \"Chtrucmuchenul\" ! Pour te remercier, en voilà un exemplaire. Le nom est pas super mais bon... il y a du progrès."
-  },
+  "end": {},
   "goals": [
    {
     "type": "cauldron",
-    "title": "Utiliser la recette Palermolle pour créer la potion anti-gueule de bois",
+    "title": true,
     "recipe": "qpaler",
     "times": 1,
     "lent": true,
@@ -758,7 +678,7 @@
    },
    {
     "type": "talk",
-    "title": "Apporter la potion anti-gueule de bois à Albéric Pirlotte, au BAFA.",
+    "title": true,
     "dialog": "bafaja"
    }
   ],
@@ -784,7 +704,6 @@
  },
  {
   "id": "bafal",
-  "name": "Un cadeau bien utile",
   "from": "bafa",
   "condition": "quest(bafaj)+!fx(slotq)",
   "visible": null,
@@ -792,12 +711,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Après tout ce que tu as fait, tu as bien mérité une récompense spéciale !"
-  },
-  "end": {
-   "text": "Comme promis, voilà ta poche de ceinture. Elle te permet d'utiliser tes propres objets magiques pendant tes alchimies, notamment à la coupe des écoles. Fais-en bon usage !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -805,13 +720,11 @@
    },
    {
     "type": "use",
-    "title": "Apporter 3 pépites d'or au BAFA pour récupérer une poche de ceinture.",
+    "title": true,
     "place": "gubafa",
     "items": {
      "Elt(11)": 3
-    },
-    "action": "Donner 3 Pépites d'or",
-    "text": "Attends, je recompte. Les bons comptes font les bons amis. Alors... 1 pépite. 2 pépites.... 3 pépites ! Le compte y est !"
+    }
    }
   ],
   "rewards": [
@@ -831,7 +744,6 @@
  },
  {
   "id": "bafak",
-  "name": "Une petite fête",
   "from": "bafa",
   "condition": "quest(bafaj)",
   "visible": null,
@@ -839,23 +751,19 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai une petite fête ce soir, est-ce que tu pourrais me rapporter un pack de 6 Geminish Red ? Il faut que j'amène la boisson. Je crois qu'une boutique vend des potions vides à Sharrukin."
-  },
-  "end": {
-   "text": "Parfait, juste à temps pour l'apéro !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Créer 6 bières Geminish Regular dans une alchimie. Pour chaque bière, assembler en jeu 2 potions jaunes, 1 rosée et une potion vide",
+    "title": true,
     "items": {
      "QuestObj(geminishregular)": 6
     }
    },
    {
     "type": "use",
-    "title": "Ajouter 12 Couivres aux Geminish Regular pour faire un pack de Geminish Red",
+    "title": true,
     "items": {
      "Elt(9)": 12
     },
@@ -864,9 +772,7 @@
     },
     "questGive": {
      "QuestObj(geminishred)": 6
-    },
-    "action": "Ajouter les 12 Couivres",
-    "text": "Et hop, un pack de 6 garanti artisanal !"
+    }
    }
   ],
   "rewards": [
@@ -887,7 +793,6 @@
  },
  {
   "id": "biaca",
-  "name": "Coup de main express",
   "from": "biactol",
   "condition": null,
   "visible": null,
@@ -895,12 +800,8 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Si tu me donnes un coup de main pour boucler la prochaine édition du journal, je devrais pouvoir te faire profiter d'une promo. Ca t'intéresse ?"
-  },
-  "end": {
-   "text": "Bon boulot ! Je m'occupe d'apporter ce compte-rendu à nos journalistes pour qu'ils le recop... euh, débutent leur enquête d'investigation. Voilà pour toi : trois potions de vigueur généreusement ponctionnées sur le budget du Guildian Express !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -908,7 +809,7 @@
    },
    {
     "type": "collect",
-    "title": "Récupérer 10 encriers au Guildian Express pendant vos alchimies. Quand un encrier apparaît, une transmutation à côté suffit pour le récupérer.",
+    "title": true,
     "place": "guexpr",
     "items": {
      "QuestObj(ink)": 10
@@ -919,13 +820,11 @@
    },
    {
     "type": "use",
-    "title": "Donner les 10 encriers à Emile, au Guildian Express",
+    "title": true,
     "place": "guexpr",
     "questItems": {
      "QuestObj(ink)": 10
-    },
-    "action": "Donner les 10 encriers",
-    "text": "Merci. Je m'occuperai d'amener ça aux rotatives tout à l'heure."
+    }
    },
    {
     "type": "talk",
@@ -934,7 +833,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Mega Mouise à la salle des chaudrons en suivant la recette ajoutée au grimoire.",
+    "title": true,
     "recipe": "qloose",
     "times": 1,
     "lent": true,
@@ -965,7 +864,6 @@
  },
  {
   "id": "borna",
-  "name": "Installation cryptique",
   "from": "borgne",
   "condition": "sch(jz)",
   "visible": null,
@@ -973,19 +871,13 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ta première tâche consiste à rejoindre le dortoir commun situé dans la crypte du Boyau. Pose tes affaires et repose toi si tu as besoin de points de déplacement. Rapproche toi ensuite d'un borgne d'information pour accéder à la seconde tâche."
-  },
-  "end": {
-   "text": "Etudiant installé avec succès. Mise à jour de l'élève en cours..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "message",
-    "title": "Aller poser ses affaires au dortoir commun. C'est juste après le Boyau central.",
-    "place": "jzhome",
-    "action": "Poser ses affaires",
-    "text": "Te voilà chez toi, choisis ta niche funéraire. Pourquoi ne pas faire un petit somme histoire de tester le marbre et de se reposer un peu ?"
+    "title": true,
+    "place": "jzhome"
    }
   ],
   "rewards": [
@@ -1002,7 +894,6 @@
  },
  {
   "id": "bornb",
-  "name": "Requête urgente",
   "from": "borgne",
   "condition": "quest(borna)|(!sch(jz)+reput(jz,1))",
   "visible": null,
@@ -1010,16 +901,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le mentor Aj'ur a besoin d'éléments pour une recherche urgente : Il a eu une idée de recette au saut du lit et veut absolument la tester. Un étudiant est demandé pour remplir cette tâche."
-  },
-  "end": {
-   "text": "Ces éléments semblent corrects. Requête complétée. Merci beaucoup."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer les éléments suivants. Chaque élément présent à la fin d'une partie sera collecté. On trouve des Charbonides à Tiresias et des Rosées à l'entrée du boyau.",
+    "title": true,
     "items": {
      "Elt(7)": 5,
      "Elt(16)": 2,
@@ -1045,7 +932,6 @@
  },
  {
   "id": "bornc",
-  "name": "Bazar au Boyau",
   "from": "borgne",
   "condition": "quest(bornb)",
   "visible": null,
@@ -1053,16 +939,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Aïe. Aïe. Alerte ! La cage principale des cobayes skats de l'école a été brisée ! Ils se répandent partout dans le Boyau central ! On signale également des skats roses ! Une éradication totale est demandée !"
-  },
-  "end": {
-   "text": "Alerte terminée. Tous les étudiants peuvent reprendre leurs activités normales. Sauf celui dont la recette a liquéfié les barreaux de la cage des skats et qui est attendu par le mentor Mortgage au labo..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 50 skats et 12 skats roses échappés au Boyau central. Attention, l'espèce rose est insensible à la transmutation des potions !",
+    "title": true,
     "place": "jzboy",
     "items": {
      "QuestObj(pickSkat)": 50,
@@ -1097,7 +979,6 @@
  },
  {
   "id": "bornd",
-  "name": "Deux RazKrölls pour le mentor, deux !",
   "from": "borgne",
   "condition": "quest(bornc)",
   "visible": null,
@@ -1105,16 +986,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le mentor Vorgoon recherche un étudiant pour une course à la salle des chaudrons. Il faut aller faire cette recette expérimentale et lui ramener les résultats. Il ajoute que l'étudiant qui s'en occupera aura droit à sa clémence expresse aux prochains examens. Il me charge aussi de te dire que la Glaise se trouve au Nord de la capitale. S'il te manque des ingrédients, le mieux est de jouer des parties d'alchimie pour les récupérer."
-  },
-  "end": {
-   "text": "Parfait. Je te note sur la liste des étudiants à ne pas saquer au prochain contrôle."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "cauldron",
-    "title": "Se rendre à la salle des chaudrons pour faire la recette Jeez-Contraulzhède. Rapporter les résultats au Boyau central.",
+    "title": true,
     "recipe": "qaraz",
     "times": 1,
     "lent": true,
@@ -1139,7 +1016,6 @@
  },
  {
   "id": "borne",
-  "name": "Visite indésirable",
   "from": "borgne",
   "condition": "quest(bornc)",
   "visible": null,
@@ -1148,33 +1024,30 @@
   "generated": false,
   "locked": false,
   "begin": {
-   "text": "Le mentor Oxyss Mortgage vient de décréter l'état d'urgence ! Un contingent de touristes a pénétré dans l'école en déjouant tous les systèmes de sécurité ! Va voir le mentor Mortgage à l'entrée du Boyau, vite !",
    "noEffect": "borne"
   },
-  "end": {
-   "text": "Bon boulot, les touristes se sont enfuis dès que j'ai lâché la meute. Il en reste un ou deux dans les couloirs mais j'ai lancé le monstre gardien à leur poursuite. Vu comme je lui ai remonté les bretelles je pense qu'il ne va en faire qu'une bouchée !"
-  },
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Aller voir le mentor Mortgage à l'entrée du Boyau.",
+    "title": true,
     "dialog": "bornea"
    },
    {
     "type": "effect",
-    "title": "Retrouver les touristes dans l'école et essayer de comprendre comment ils sont arrivés là.",
+    "title": true,
     "effect": "borne",
     "present": true
    },
    {
     "type": "talk",
-    "title": "Retourner voir le mentor Mortgage pour lui raconter ce que l'on a découvert.",
+    "title": true,
     "step": true,
     "dialog": "bornec"
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Tsunammifère pour créer une horde de Wombats.",
+    "title": true,
     "recipe": "qborne",
     "times": 1,
     "lent": true,
@@ -1182,13 +1055,11 @@
    },
    {
     "type": "use",
-    "title": "Apporter la horde de Wombats au mentor Oxyss Mortgage à l'entrée du Boyau",
+    "title": true,
     "place": "jzdoor",
     "questItems": {
      "Wombat": 40
-    },
-    "action": "Donner les 40 Wombats",
-    "text": "Voilà une brave petite horde de Wombats. Le temps de les énerver un peu et je les balance dans le Labolodun. On devrait voir passer du touriste affolé dans pas longtemps. Je te retrouve au Boyau central juste après."
+    }
    }
   ],
   "rewards": [
@@ -1209,7 +1080,6 @@
  },
  {
   "id": "lapa",
-  "name": "Vous avez dit Vorace ?",
   "from": "lapin",
   "condition": "grade(,5)",
   "visible": null,
@@ -1217,12 +1087,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai reçu cette pub ce matin ! C'est du délire !"
-  },
-  "end": {
-   "text": "Bon travail, maintenant on sait à quelle porte frapper. 2, allée de la ziggourat... Mmmh, ça m'étonne pas. Encore la faute d'un jeezariste !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -1230,7 +1096,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette des 'feuillets jaunes' fournie pour obtenir l'adresse du cabinet Vorace.",
+    "title": true,
     "recipe": "qcoord",
     "times": 1,
     "lent": true,
@@ -1255,7 +1121,6 @@
  },
  {
   "id": "lapb",
-  "name": "C'est une blague ?",
   "from": "lapin",
   "condition": "quest(lapa)",
   "visible": null,
@@ -1263,35 +1128,29 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon. rends-toi à la Ziggourat d'or pour trouver ce cabinet Vorace. Reviens me voir dès que tu as leurs explications sur cette sale blague."
-  },
-  "end": {
-   "text": "Quoi ? Un promoteur ? Avec les écoles d'alchimie ? Mais c'est pire que ce que j'imaginais !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la Ziggourat d'or pour obtenir des infos auprès du cabinet Vorace.",
+    "title": true,
     "step": true,
     "dialog": "lapba"
    },
    {
     "type": "create",
-    "title": "Créer 5 Pépites d'or toutes fraîches pour Hektor Vorace, comme preuve de solvabilité.",
+    "title": true,
     "items": {
      "Elt(11)": 5
     }
    },
    {
     "type": "use",
-    "title": "Donner les pépites à Hektor Vorace, à la Ziggourat.",
+    "title": true,
     "place": "jzzig",
     "questItems": {
      "Elt(11)": 5
-    },
-    "action": "Donner les 5 pépites",
-    "text": "Ahr très bien. On peut discuter entre personnes solvables, il semblerait."
+    }
    },
    {
     "type": "talk",
@@ -1316,7 +1175,6 @@
  },
  {
   "id": "lapc",
-  "name": "Un témoin crucial",
   "from": "lapin",
   "condition": "quest(lapb)",
   "visible": null,
@@ -1324,27 +1182,23 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu as dis qu'ils ont scellé leur accord dans le grenier aux alchimites ? Il faut enquêter là-bas, le vieil Altus a peut-être entendu quelque chose."
-  },
-  "end": {
-   "text": "Tu as des infos, excellent ! Alors voyons voir... Dis donc c'est écrit super petit ce papier, quelle idée !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre au grenier aux alchimistes pour interroger Altus à propos de l'accord secret.",
+    "title": true,
     "dialog": "lapca"
    },
    {
     "type": "talk",
-    "title": "Chercher un témoin au grenier, car Altus n'a rien vu.",
+    "title": true,
     "step": true,
     "dialog": "lapcb"
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette de contrebande Parmenator Frelatus pour l'alchimite",
+    "title": true,
     "step": true,
     "recipe": "qconta",
     "times": 1,
@@ -1353,17 +1207,15 @@
    },
    {
     "type": "use",
-    "title": "Rapporter le résultat de la recette à l'alchimite du grenier.",
+    "title": true,
     "place": "grenie",
     "questItems": {
      "Teleport": 10
-    },
-    "action": "Donner les Aztèquéporteurs",
-    "text": "Grnx. Merci. Voilà la seconde recette à faire."
+    }
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette de contrebande Bisquerage pour l'alchimite",
+    "title": true,
     "step": true,
     "recipe": "qcontb",
     "times": 1,
@@ -1372,17 +1224,15 @@
    },
    {
     "type": "use",
-    "title": "Rapporter le résultat de la recette à l'alchimite du grenier.",
+    "title": true,
     "place": "grenie",
     "questItems": {
      "GodFather": 5
-    },
-    "action": "Donner les Chouettes d'or.",
-    "text": "Grnx. Merci encore. Tiens, voilà la dernière recette à réaliser."
+    }
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette de contrebande Multiplex Ambidextrus pour les alchimites",
+    "title": true,
     "step": true,
     "recipe": "qcontc",
     "times": 1,
@@ -1391,7 +1241,7 @@
    },
    {
     "type": "talk",
-    "title": "Donner les mains du mentor l'alchimite du grenier.",
+    "title": true,
     "dialog": "lapcc"
    }
   ],
@@ -1419,7 +1269,6 @@
  },
  {
   "id": "lapd",
-  "name": "Travail de sape",
   "from": "lapin",
   "condition": "quest(lapc)",
   "visible": null,
@@ -1427,12 +1276,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Maintenant qu'on sait qui fait quoi, il est temps de passer à l'action !"
-  },
-  "end": {
-   "text": "Audepint accepte d'abandonner le projet ? C'est parfait ! Et j'avais raison : tu vois bien que maître Enguerrand est sympathique et compréhensif."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -1440,13 +1285,13 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre au manoir Audepint pour convaincre Maître Enguerrand de renoncer à l'accord avec le cabinet Vorace",
+    "title": true,
     "step": true,
     "dialog": "lapdb"
    },
    {
     "type": "collect",
-    "title": "Se débarrasser des stocks de pierre entreprosés au faubourg. Il faut détruire 200 pyrites pour cela.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "CountBlock(1)": 200
@@ -1590,7 +1435,7 @@
    },
    {
     "type": "collect",
-    "title": "Se débarrasser des stocks de pierre entreprosés à Vostok. Il faut détruire 200 pyrites pour cela.",
+    "title": true,
     "place": "apvos",
     "items": {
      "CountBlock(1)": 200
@@ -1771,7 +1616,6 @@
  },
  {
   "id": "lape",
-  "name": "Coup de froid pour Vorace",
   "from": "lapin",
   "condition": "quest(lapd)",
   "visible": null,
@@ -1779,28 +1623,24 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il est temps d'aller voir Shang-Kah, qui doit s'occuper du chauffage central et du sauna de la résidence."
-  },
-  "end": {
-   "text": "Bravo, mission accomplie !...Mais, mais qu'est-ce que c'est que tout ce bazar que tu trimballes ? Et comment ça \"la Guilde doit te racheter tout ça\"... ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à l'école communale Tupuri pour convaincre le parrain Vaarza de renoncer à l'accord avec le cabinet Vorace.",
+    "title": true,
     "step": true,
     "dialog": "lapea"
    },
    {
     "type": "talk",
-    "title": "Aller voir Melchior Inc. Peut-être qu'il aura une oreille plus attentive.",
+    "title": true,
     "step": true,
     "dialog": "lapeb"
    },
    {
     "type": "create",
-    "title": "Créer 8 Torrentines et 8 Cyclonites pour Melchior Inc. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(14)": 8,
      "Elt(26)": 8
@@ -1808,7 +1648,7 @@
    },
    {
     "type": "use",
-    "title": "Apporter les éléments recoltés à Melchior Inc, pour les échanger contre le métal de la résidence.",
+    "title": true,
     "place": "sktupu",
     "questItems": {
      "Elt(14)": 8,
@@ -1817,9 +1657,7 @@
     "questGive": {
      "Elt(8)": 100,
      "Elt(9)": 60
-    },
-    "action": "Donner les éléments",
-    "text": "Merci. Comme convenu, voilà le métal de la résidence destiné à Shang-Kah. Hektor Vorace n'avait qu'à pas me piquer mes frites !"
+    }
    }
   ],
   "rewards": [
@@ -1840,7 +1678,6 @@
  },
  {
   "id": "lapf",
-  "name": "La faiblesse de Mortgage",
   "from": "lapin",
   "condition": "quest(lapd)",
   "visible": null,
@@ -1848,28 +1685,24 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Maintenant, il faut convaincre Jeezara. Oui, oui j'ai bien mis \"convaincre\" et \"Jeezara\" dans la même phrase !"
-  },
-  "end": {
-   "text": "Jeezara laisse tomber et tu reviens en un seul morceau ? Je n'en espérais pas tant."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre au boyau central de Jeezara pour convaincre le mentor Mortgage de renoncer à son accord avec le cabinet Vorace.",
+    "title": true,
     "step": true,
     "dialog": "lapfa"
    },
    {
     "type": "talk",
-    "title": "Aller voir BHV aux falaises anamentholées pour... récupérer son t-shirt",
+    "title": true,
     "step": true,
     "dialog": "lapfb"
    },
    {
     "type": "cauldron",
-    "title": "Créer 500 Skats pour BHV grâce à la recette Rabaspoil.",
+    "title": true,
     "recipe": "qskat",
     "times": 2,
     "lent": true,
@@ -1877,12 +1710,12 @@
    },
    {
     "type": "talk",
-    "title": "Retourner voir BHV aux falaises pour lui donner les Skats.",
+    "title": true,
     "dialog": "lapfc"
    },
    {
     "type": "talk",
-    "title": "Apporter le t-shirt au mentor Mortgage, au boyau central.",
+    "title": true,
     "dialog": "lapfd"
    }
   ],
@@ -1904,7 +1737,6 @@
  },
  {
   "id": "lapg",
-  "name": "C'est ton destin, dude",
   "from": "lapin",
   "condition": "quest(lapd)",
   "visible": null,
@@ -1912,22 +1744,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Au tour de Gemini ! Ils s'occupent du terrain de croquet, c'est pas grand chose. Tu devrais pouvoir les convaincre sans trop de problème."
-  },
-  "end": {
-   "text": "Il parait que tu as battu le score du professeur Lecoussin ? L'info est déjà arrivée jusqu'ici. Bon travail !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à l'école Didi-Wan Gemini pour convaincre le professeur Lecoussin de renoncer à l'accord avec le cabinet Vorace.",
+    "title": true,
     "step": true,
     "dialog": "lapga"
    },
    {
     "type": "score",
-    "title": "Dépasser le score du professeur Lecoussin à l'école Gemini (les objets magiques sont autorisés) :",
+    "title": true,
     "place": "gmsch",
     "ratio": 3,
     "play": {
@@ -1953,7 +1781,6 @@
  },
  {
   "id": "laph",
-  "name": "Invité surprise !",
   "from": "lapin",
   "condition": "quest(lapd)+quest(lape)+quest(lapf)+quest(lapg)",
   "visible": null,
@@ -1961,22 +1788,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Mission accomplie. Cette résidence ne devrait jamais voir le jour, tout danger est écarté ! J'organise un petit apéritif sur la Grande Place pour fêter ça, tu me suis ? On l'a bien mérité !"
-  },
-  "end": {
-   "text": "J'ai trouvé ! Voilà une recette spéciale. Je crois aussi que toutes les instances du royaume sont plutôt impressionnées par ce que tu as fait."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la Grande Place pour prendre l'apéro. Tout frais payé par la Guilde !",
+    "title": true,
     "step": true,
     "dialog": "lapha"
    },
    {
     "type": "cauldron",
-    "title": "Bannir Qucasdhezxth grâce à la recette Ultima Moderatus.",
+    "title": true,
     "step": true,
     "recipe": "qcthu",
     "times": 1,
@@ -1985,7 +1808,7 @@
    },
    {
     "type": "talk",
-    "title": "Retourner voir le Chambelland Lapin au palais de Stime Pounk.",
+    "title": true,
     "dialog": "laphb"
    }
   ],
@@ -2027,7 +1850,6 @@
  },
  {
   "id": "lapi",
-  "name": "Hektor l'embrouille",
   "from": "lapin",
   "condition": "quest(laph)",
   "visible": null,
@@ -2035,12 +1857,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bien. Le buffet est terminé, nous devrions nous rendre chez Hektor Vorace pour lui chauffer les oreilles ! Foi de Chambelland Lapin, il ne s'en tirera pas comme ça !"
-  },
-  "end": {
-   "text": "Pfff, c'est très décevant que ce Vorace ait réussi à fuir avant notre arrivée ! Enfin... Au moins la Guilde a pu s'excuser comme il le fallait de son erreur envers ce pauvre Hektor V. Au moins, nous restons intègres !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2048,13 +1866,13 @@
    },
    {
     "type": "talk",
-    "title": "Capturer Hektor Vorace avec l'aide du gardien et du chambelland, à la ziggourat d'or.",
+    "title": true,
     "step": true,
     "dialog": "lapib"
    },
    {
     "type": "use",
-    "title": "Apporter les objets suivants à Hektor V. à la Ziggourat d'or, pour s'excuser des accusations calomnieuses.",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Pa": 25,
@@ -2062,9 +1880,7 @@
      "Elt(18)": 5,
      "Elt(22)": 5,
      "Elt(26)": 5
-    },
-    "action": "Donner les objets",
-    "text": "Ahr ahr, merci. Avec ceci je vais pouvoir fuir dans un autre pay... Euh non. Je veux dire, je vais pouvoir oublier cette histoire et continuer mon honnête activité la tête haute ! Allez, je ne vous retiens pas dans mon humble cabinet."
+    }
    }
   ],
   "rewards": [
@@ -2085,7 +1901,6 @@
  },
  {
   "id": "libora",
-  "name": "En avant vers la liberté !",
   "from": "liborgne",
   "condition": "fx(revolt)",
   "visible": null,
@@ -2093,12 +1908,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Merci d'avoir accepté de nous rejoindre ! Grâce à toi, l'espoir d'un monde meilleur renaît dans nos coeurs... enfin... dans notre oeil de borgne d'information !"
-  },
-  "end": {
-   "text": "Bravo, sauveur ! La première étape de notre plan s'est parfaitement déroulée !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2106,12 +1917,12 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la Pépite dorée, à Vostok.",
+    "title": true,
     "dialog": "liborab"
    },
    {
     "type": "create",
-    "title": "Créer 5 Slamines au Faubourg Audepint pour le vendeur de la Pépite dorée. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Elt(25)": 5
@@ -2119,41 +1930,35 @@
    },
    {
     "type": "use",
-    "title": "Echanger les Slamines contre un formulaire de contrebande à la Pépite dorée.",
+    "title": true,
     "place": "apvos",
     "questItems": {
      "Elt(25)": 5
     },
     "questGive": {
      "QuestObj(vertForm)": 1
-    },
-    "action": "Donner les Slamines",
-    "text": "Comme convenu, voilà ton formulaire d'emprunt de matériel pour un magnétophone. Vivent les borgnes libres !"
+    }
    },
    {
     "type": "talk",
-    "title": "Aller au B.A.F.A. pour récupérer le magnétophone.",
+    "title": true,
     "dialog": "liborac"
    },
    {
     "type": "use",
-    "title": "Donner 1 Mercurule pour la caution.",
+    "title": true,
     "place": "gubafa",
     "items": {
      "Elt(10)": 1
     },
     "questGive": {
      "QuestObj(magneto)": 1
-    },
-    "action": "Donner la Mercurule",
-    "text": "Merci pour la caution, voici le magnétophone. Je te rappelle qu'il s'agit d'un prêt de 3 jours !"
+    }
    },
    {
     "type": "message",
-    "title": "Réaliser l'enregistrement des textes d'information au Boyau central.",
-    "place": "jzboy",
-    "action": "Débuter l'enregistrement",
-    "text": "blablabla... pour poser une question, dites 'autre'... blablabla... réponse trouvée. Le sens de la vie est... blablabla... pour quitter, dites 'fin'. Ouf. On a terminé. Tu peux couper le magnéto."
+    "title": true,
+    "place": "jzboy"
    }
   ],
   "rewards": [
@@ -2169,7 +1974,6 @@
  },
  {
   "id": "liborb",
-  "name": "Duplication massive",
   "from": "liborgne",
   "condition": "quest(libora)",
   "visible": null,
@@ -2177,12 +1981,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "L'étape 2 débute maintenant. Pour l'instant, personne ne se doute de rien à Jeezara, tout va bien."
-  },
-  "end": {
-   "text": "Il y a le compte. On va pouvoir commencer la copie des enregistrements ce soir, pendant notre réunion secrète."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2190,7 +1990,7 @@
    },
    {
     "type": "collect",
-    "title": "Aller au siège du Guildian Express et récupérer 40 vieilles cassettes pendant vos alchimies.",
+    "title": true,
     "place": "guexpr",
     "items": {
      "QuestObj(k7)": 40
@@ -2214,7 +2014,6 @@
  },
  {
   "id": "liborc",
-  "name": "Plein les mirettes",
   "from": "liborgne",
   "condition": "quest(liborb)",
   "visible": null,
@@ -2222,22 +2021,16 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Evidemment, il nous faut aussi l'élément indispensable pour créer des faux borgnes d'information de qualité. On a déjà un stock de bocaux, il faudrait juste 40 Foloeils."
-  },
-  "end": {
-   "text": "Plus qu'une étape et nous aurons terminé les faux borgnes. Je sens le vent de la liberté sur ma cornée !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Apporter 40 Foloeils au Boyau central pour fabriquer les faux borgnes d'information.",
+    "title": true,
     "place": "jzboy",
     "items": {
      "Elt(5)": 40
-    },
-    "action": "Donner les Foleils",
-    "text": "Notre plan se déroule sans accroc. Tu es notre sauveur, ô sauveur !"
+    }
    }
   ],
   "rewards": [
@@ -2253,7 +2046,6 @@
  },
  {
   "id": "libord",
-  "name": "Les rois de la bricole",
   "from": "liborgne",
   "condition": "quest(liborc)",
   "visible": null,
@@ -2261,12 +2053,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pour finir les faux borgnes, nous avons besoin de quelques éléments métalliques... et de bras pour un peu de bricolage."
-  },
-  "end": {
-   "text": "Il nous reste à finaliser le plan d'évasion définitif ! Synchronisons nos montres pour cette nuit !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2274,7 +2062,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 10 Oxydes, 2 Couivres et 2 Mercurules pour fabriquer des détecteurs mécaniques. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(8)": 10,
      "Elt(9)": 2,
@@ -2283,7 +2071,7 @@
    },
    {
     "type": "talk",
-    "title": "Aider les borgnes d'information à fabriquer les détecteurs.",
+    "title": true,
     "dialog": "libordb"
    }
   ],
@@ -2300,7 +2088,6 @@
  },
  {
   "id": "libore",
-  "name": "Lâché de borgnes",
   "from": "liborgne",
   "condition": "quest(libord)",
   "visible": null,
@@ -2308,12 +2095,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Debout sauveur ! L'évasion commence maintenant !"
-  },
-  "end": {
-   "text": "Bravo sauveur, mission accomplie... Mais tu t'es trompé, tu as emmené tous les borgnes sauf moi ! Tu as pris un faux borgne à la place ! Je suis condamné à rester ici ! Boouuuh..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2321,22 +2104,22 @@
    },
    {
     "type": "talk",
-    "title": "Déposer une colonie de borgnes à la Médina Shaka Shaka, dans le désert de Sharrukin.",
+    "title": true,
     "dialog": "liboreb"
    },
    {
     "type": "talk",
-    "title": "Déposer une colonie de borgnes au Faubourg Audepint, à Kringdam.",
+    "title": true,
     "dialog": "liborec"
    },
    {
     "type": "talk",
-    "title": "Déposer une colonie de borgnes à l'orée du bois, dans le comté du Penkrack.",
+    "title": true,
     "dialog": "libored"
    },
    {
     "type": "talk",
-    "title": "Déposer une colonie de borgnes à l'entrée du Boyau, dans la province de Yoruba.",
+    "title": true,
     "dialog": "liboree"
    }
   ],
@@ -2358,7 +2141,6 @@
  },
  {
   "id": "balaa",
-  "name": "Une promenade en forêt",
   "from": "link",
   "condition": null,
   "visible": null,
@@ -2366,16 +2148,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Premier élément indispensable : un manche à balai en bois massif ! Palsembleu ! Tu devrais trouver ça en faisant une alchimie dans une bonne vieille forêt ancestrale !"
-  },
-  "end": {
-   "text": "Du bois antidérapant naturel ! Je pouvais pas rêver mieux, crénom de saperlotte !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Se rendre à l'orée du bois pour trouver une branche qui fasse l'affaire. Quand tu auras trouvé la branche dans ton alchimie, fais une transmutation à côté d'elle pour la récupérer.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "QuestObj(wood)": 1
@@ -2403,7 +2181,6 @@
  },
  {
   "id": "balab",
-  "name": "Des poils premier choix",
   "from": "link",
   "condition": "quest(balaa)",
   "visible": null,
@@ -2411,16 +2188,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ensuite, il nous faut des poils de wombat pour faire le balai... On en trouve pas loin, sur la plaine de l'armée. C'est à l'Ouest du manoir Audepint. Il faudra ensuite aller au manoir pour les faire traiter."
-  },
-  "end": {
-   "text": "Des poils super souples pour un balayage du feu de dieu, c'est moi qui te le dit !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Ramasser 35 touffes de poils de wombat sur la plaine de l'armée du manoir.",
+    "title": true,
     "place": "aparmy",
     "items": {
      "QuestObj(wombatBeard)": 35
@@ -2431,7 +2204,7 @@
    },
    {
     "type": "talk",
-    "title": "Aller au manoir Audepint pour que les poils soient traités à la solution dégivrante.",
+    "title": true,
     "dialog": "balaba"
    }
   ],
@@ -2453,7 +2226,6 @@
  },
  {
   "id": "balac",
-  "name": "Un balai trop fort !",
   "from": "link",
   "condition": "quest(balab)",
   "visible": null,
@@ -2461,12 +2233,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "La liste indique ensuite... 3 amulettes de puissance... Foutrebleu ! 3 amulettes de puissance ? Pour un balai ?"
-  },
-  "end": {
-   "text": "Saperlotte, tu as l'amulette ! C'est donc pas des idioties !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2474,7 +2242,7 @@
    },
    {
     "type": "collect",
-    "title": "En tant qu'élu porteur du balai magique, aller récupérer l'amulette de la force au palais de Stime Pounk.",
+    "title": true,
     "place": "stimpk",
     "items": {
      "QuestObj(amu0)": 1
@@ -2633,7 +2401,6 @@
  },
  {
   "id": "balad",
-  "name": "Un balai trop intelligent !",
   "from": "link",
   "condition": "quest(balac)",
   "visible": null,
@@ -2641,16 +2408,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon ben passons à la 2e amulette... L'amulette de la sagesse au bourg de Tirésias ! Mordiou, c'est pas la porte à côté, ça."
-  },
-  "end": {
-   "text": "Bravo, plus qu'une et tu seras à même de sauver le monde de la lumière. Euh.... Mais qu'est-ce que je raconte moi, sapristi de créboudiou ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "En tant qu'élu porteur du balai magique, aller récupérer l'amulette de la sagesse à Tirésias.",
+    "title": true,
     "place": "jztire",
     "items": {
      "QuestObj(amu1)": 1
@@ -2775,7 +2538,6 @@
  },
  {
   "id": "balae",
-  "name": "Un balai trop agile !",
   "from": "link",
   "condition": "quest(balad)",
   "visible": null,
@@ -2783,16 +2545,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Plus qu'une amulette ! Celle de l'agilité qui est... ah ben bonté divine ! Qui est ici même, dis donc."
-  },
-  "end": {
-   "text": "Saperlipopette de calembredaine, je savais que je pouvais compter sur toi. On a presque tout pour mon nouveau balai !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "En tant qu'élu porteur du balai magique, aller récupérer l'amulette de l'agilité à la route scintillante. Attention, l'élu ne peut pas utiliser ses objets magiques personnels.",
+    "title": true,
     "place": "scroad",
     "items": {
      "QuestObj(amu2)": 1
@@ -2974,7 +2732,6 @@
  },
  {
   "id": "balaf",
-  "name": "Option exclusive !",
   "from": "link",
   "condition": "quest(balae)",
   "visible": null,
@@ -2982,12 +2739,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "On a terminé !... Ah non attention, il y a encore une étape sur le parchemin de montage. Alors... gnagnagna série limitée... gnagnagna option exclusive..."
-  },
-  "end": {
-   "text": "Ca y est, on a tout ! Je vais bientôt avoir mon balai !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -2995,19 +2748,17 @@
    },
    {
     "type": "talk",
-    "title": "Aller chercher un ocarina à Vostok.",
+    "title": true,
     "step": true,
     "dialog": "balafb"
    },
    {
     "type": "use",
-    "title": "Acheter un ocarina à Vostok pour 60 potions jaunes",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(1)": 60
-    },
-    "action": "Acheter un ocarina",
-    "text": "Tu as l'ocarina ! Il est temps de le ramener à Link."
+    }
    }
   ],
   "rewards": [
@@ -3028,7 +2779,6 @@
  },
  {
   "id": "balag",
-  "name": "Balai prêt à l'emploi",
   "from": "link",
   "condition": "quest(balaf)",
   "visible": null,
@@ -3037,7 +2787,6 @@
   "generated": false,
   "locked": false,
   "begin": {
-   "text": "Plus qu'à assembler le balai. Tiens, je te donne les morceaux et la recette qui est livrée avec le mode d'emploi. Plus qu'à aller faire ça à la salle des chaudrons !",
    "give": {
     "QuestObj(wood)": 1,
     "QuestObj(wombatBeard)": 1,
@@ -3047,13 +2796,11 @@
     "QuestObj(ocarina)": 1
    }
   },
-  "end": {
-   "text": "Merci ! Grâce à toi je vais garder mon poste. En plus j'ai sûrement le balai le plus puissant du royaume, je vais faire des jaloux !"
-  },
+  "end": {},
   "goals": [
    {
     "type": "cauldron",
-    "title": "Créer le balai à la salle des chaudrons en suivant la recette ajoutée au grimoire.",
+    "title": true,
     "recipe": "balai",
     "times": 1,
     "lent": true,
@@ -3061,23 +2808,19 @@
    },
    {
     "type": "use",
-    "title": "Retourner à la route scintillante et fixer l'ocarina pour terminer le balai niveau 2.",
+    "title": true,
     "place": "scroad",
     "questItems": {
      "QuestObj(ocarina)": 1
-    },
-    "action": "Fixer l'ocarina",
-    "text": "Il y a une encoche au bout du manche pour fixer l'ocarina au balai. C'est drôlement bien pensé :pas besoin d'outils !"
+    }
    },
    {
     "type": "use",
-    "title": "Donner le balai niveau 2 à Link.",
+    "title": true,
     "place": "scroad",
     "questItems": {
      "QuestObj(broom2)": 1
-    },
-    "action": "Donner le balai",
-    "text": "Créfieu de bonsoir ! Qu'il est beau ! Qu'il a l'air efficace ! Je vais pouvoir nettoyer la route à qui mieux-mieux, maintenant !"
+    }
    }
   ],
   "rewards": [
@@ -3103,7 +2846,6 @@
  },
  {
   "id": "apa",
-  "name": "Rejoindre ses pénates",
   "from": "major",
   "condition": "sch(ap)",
   "visible": null,
@@ -3111,19 +2853,13 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Commence par aller poser tes affaires au dortoir, tu pourras t'y reposer un peu si tu manques de points de déplacement. Dès que tu es prêt et en forme, reviens me voir. Il y a une montagne de travail !"
-  },
-  "end": {
-   "text": "Bien. Maintenant on va pouvoir passer aux choses sérieuses, scrogneugneu."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "message",
-    "title": "Aller poser ses affaires au dortoir des étudiants. Les dortoirs se trouvent derrière le grand hall du manoir.",
-    "place": "aphome",
-    "action": "Poser ses affaires",
-    "text": "Te voilà chez toi. Pourquoi ne pas faire un petit somme histoire de tester le matelas et de se reposer un peu ?"
+    "title": true,
+    "place": "aphome"
    }
   ],
   "rewards": [
@@ -3140,7 +2876,6 @@
  },
  {
   "id": "majora",
-  "name": "Un peu de ménage",
   "from": "major",
   "condition": "quest(apa)|(!sch(ap)+reput(ap,1))",
   "visible": null,
@@ -3148,12 +2883,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Avec tous ces ravalements de façade et ces réparations, le manoir est un chantier pas possible ! Il faut absolument faire un peu de ménage !"
-  },
-  "end": {
-   "text": "Humpf. La zone a l'air propre et sécurisée. Un travail honorable, alchimiste."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3161,7 +2892,7 @@
    },
    {
     "type": "collect",
-    "title": "Détruire 60 blocs de pyrite pendant ses alchimies pour nettoyer le faubourg Audepint.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "CountBlock(1)": 60
@@ -3190,7 +2921,6 @@
  },
  {
   "id": "majorb",
-  "name": "Courants ascendants dépoussiérants",
   "from": "major",
   "condition": "quest(majora)",
   "visible": null,
@@ -3198,12 +2928,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai enguirlandé le chef de chantier pour son travail bâclé ! Après quelques coups de pied au derrière bien sentis, il m'a expliqué qu'ils ont une technique bizarre de \"courants porteurs ascendants\" pour éviter que la poussière de pyrite nous tombe dessus. Mais ils ne peuvent pas la mettre en oeuvre car ils manquent d'éléments du vent ! On a conclu un cessez-le-feu provisoire : ils nettoient leur chantier eux-mêmes si tu t'occupes de leurs ramener les \"Bouts de souffle\" qui leur manquent."
-  },
-  "end": {
-   "text": "Repos ! Je me charge de porter ces éléments à ce scrogneugneu de chef de chantier. Ah tiens il y en a un de trop, tu peux le garder."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3211,7 +2937,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 6 bouts de souffle en jouant à la route scintillante. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "scroad",
     "items": {
      "Elt(24)": 6
@@ -3242,7 +2968,6 @@
  },
  {
   "id": "majorc",
-  "name": "C'est un peu mou",
   "from": "major",
   "condition": "quest(majorb)",
   "visible": null,
@@ -3250,16 +2975,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon. Après quelques essais, les bouts de souffle ne sont pas suffisants pour que ça marche... On va essayer avec un peu de Slamine. Tu en trouveras sur la plaine de l'armée."
-  },
-  "end": {
-   "text": "Merci. Si avec ça ça ne fonctionne toujours pas, je mute cette bande d'incapables au fin fond des montagnes noires...."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 3 Slamines sur la plaine de l'armée. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "aparmy",
     "items": {
      "Elt(25)": 3
@@ -3289,7 +3010,6 @@
  },
  {
   "id": "majord",
-  "name": "Réduction des stocks !",
   "from": "major",
   "condition": "quest(majora)",
   "visible": null,
@@ -3297,16 +3017,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les stocks de métal du manoir commencent à baisser à cause de tous ces travaux ! Si ça continue on va devoir entamer les stocks d'or pour les échaffaudages... Récupère le métal indiqué sur cette liste et apporte-le aux entrepôts de Vostok."
-  },
-  "end": {
-   "text": "Les stocks sont remplis ? Excellent travail, alchimiste !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Collecter les éléments métalliques suivants (Chaque élément présent à la fin d'une partie sera collecté) :",
+    "title": true,
     "items": {
      "Elt(8)": 5,
      "Elt(9)": 3,
@@ -3315,10 +3031,8 @@
    },
    {
     "type": "message",
-    "title": "Apporter le métal récupéré à Vostok",
-    "place": "apvos",
-    "action": "Donner le métal",
-    "text": "Super, on attendait ce métal depuis un moment ! Les stocks n'avaient jamais été aussi bas."
+    "title": true,
+    "place": "apvos"
    }
   ],
   "rewards": [
@@ -3339,7 +3053,6 @@
  },
  {
   "id": "majore",
-  "name": "Panne de chauffage",
   "from": "major",
   "condition": "quest(majora)",
   "visible": null,
@@ -3347,29 +3060,23 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il faut vraiment s'occuper de tout dans ce manoir ! Le circuit de chauffage du grand hall a rendu l'âme, et évidemment il n'y a pas de budget pour appeler un réparateur ! Va trouver maître Enguerrand pour voir ce qu'on peut faire."
-  },
-  "end": {
-   "text": "Ah, maitre Enguerrand a dû terminer sa recette. On sent la chaleur des flammes jusqu'ici."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Aller voir maître Enguerrand dans le grand hall",
+    "title": true,
     "step": true,
     "dialog": "majorea"
    },
    {
     "type": "message",
-    "title": "Monter votre réputation envers Jeezara pour accéder à la Ziggourat d'or. Danser ensuite la gigue de Kringdam devant la Ziggourat pour fêter ce succès.",
-    "place": "jzzig",
-    "action": "Danser la gigue",
-    "text": "Après votre petit spectacle traditionnel Kringdammois, rien ne se passe. Vous entendez juste quelques applaudissements sortir des buissons alentours."
+    "title": true,
+    "place": "jzzig"
    },
    {
     "type": "create",
-    "title": "Créer 4 étincelles à la Ziggourat d'or pour maître Enguerrand. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Elt(17)": 4
@@ -3377,10 +3084,8 @@
    },
    {
     "type": "message",
-    "title": "Retourner voir maître Enguerrand au grand hall avec les étincelles.",
-    "place": "aphall",
-    "action": "Donner les étincelles",
-    "text": "Excellent. Avec ça je vais p-p-p-ouvoir réchauffer un peu l'atmosphère grâce à une petite recette de mon cr-cr-cr-cru."
+    "title": true,
+    "place": "aphall"
    }
   ],
   "rewards": [
@@ -3401,7 +3106,6 @@
  },
  {
   "id": "majorf",
-  "name": "Dopage surprise",
   "from": "major",
   "condition": "quest(majora)",
   "visible": null,
@@ -3409,22 +3113,16 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ils m'énervent ces ouvriers, le travail n'avance pas... S'ils étaient sous mes ordres ils auraient finis depuis longtemps ! On va les faire s'activer un petit peu. J'ai un excellent stratagème pour booster les troupes, scrogneugneu. Ramène-moi 7 potions de vigueur. Avec ça dans leur tambouille de ce soir, je te promets qu'ils vont péter le feu !"
-  },
-  "end": {
-   "text": "Je viens de mettre les potions dans leur bouillon, j'ai hâte de voir ce que ça va donner !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Ramener 7 potions de vigueur au Major Domou",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Pa": 7
-    },
-    "action": "Donner les 7 potions de vigueur",
-    "text": "Bon travail ! Je sens qu'ils vont faire plaisir à voir demain ! Si ça se trouve les travaux seront terminés en avance !"
+    }
    }
   ],
   "rewards": [
@@ -3445,7 +3143,6 @@
  },
  {
   "id": "majorg",
-  "name": "Skataphobia",
   "from": "major",
   "condition": "quest(majora)+grade(ap,2)",
   "visible": null,
@@ -3453,22 +3150,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Depuis ce matin on entend Link le balayeur hurler à la mort ! Il a dû lui arriver quelque chose, va vite voir ce qu'il a à la route scintillante !"
-  },
-  "end": {
-   "text": "Quoi ? Des skats ! Mais quel incapable celui-là ! Quand je pense que son père voulait que je le forme pour sauver le monde ! N'importe quoi, scrogneugneu..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la route scintillante pour voir si Link est blessé.",
+    "title": true,
     "step": true,
     "dialog": "majorga"
    },
    {
     "type": "collect",
-    "title": "Détruire 100 Skats pour sauver Link",
+    "title": true,
     "place": "scroad",
     "items": {
      "QuestObj(pickSkat)": 100
@@ -3514,7 +3207,6 @@
  },
  {
   "id": "majorh",
-  "name": "Un chancelier très casse-pied",
   "from": "major",
   "condition": "quest(majora)+grade(ap,2)",
   "visible": null,
@@ -3522,16 +3214,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le chancelier actuel est atroce ! La famille Audepint l'a à la bonne, et il en profite pour demander des trucs pas possibles ! Môssieur veut des éléments de premiere qualité ! Pff ! Si ça ne tenait qu'à moi il serait déjà au fond des oubliettes du manoir, elles sont de première qualité aussi !"
-  },
-  "end": {
-   "text": "Tu as tout ? Bon j'envoie ça à la chancellerie. Mais s'il s'avise de réclamer encore un truc idiot, j'en fais mon affaire !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 3 rosées à l'entrée du boyau Jeezara (c'est là qu'elle est la plus fraîche) pour le chancelier. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "step": true,
     "place": "jzdoor",
     "items": {
@@ -3540,7 +3228,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 3 charbonides à l'école Tupuri (la plus carbonisée du royaume !)",
+    "title": true,
     "step": true,
     "place": "sktupu",
     "items": {
@@ -3549,7 +3237,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 3 glaises à l'orée du bois (la seule glaise garantie super collante)",
+    "title": true,
     "step": true,
     "place": "gmoree",
     "items": {
@@ -3558,7 +3246,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 3 bouts de souffle à la route scintillante (c'est là qu'il souffle le plus fort)",
+    "title": true,
     "place": "scroad",
     "items": {
      "Elt(24)": 3
@@ -3588,7 +3276,6 @@
  },
  {
   "id": "majori",
-  "name": "Un chancelier très éparpillé",
   "from": "major",
   "condition": "quest(majorh)",
   "visible": null,
@@ -3596,12 +3283,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ca n'a pas loupé ! Sitôt que le chancelier a eu ses éléments, il a réclamé autre chose ! Maintenant il veut une dizaine de wombats pour lui tenir compagnie ! Pourquoi pas une armée de Catz mignons tout plein ?! Ah mais ça ne va pas se passer comme ça !"
-  },
-  "end": {
-   "text": "Le livreur est parti à la chancellerie il y 5 minutes. On ne devrait pas tarder à entend... BOUUUUUUUM !!!!!... Repos ! Mission accomplie."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3610,13 +3293,11 @@
    },
    {
     "type": "use",
-    "title": "Apporter 4 bâtons de dynamite horizontaux au Major Domou. Une recette disponible à Vostok pourrait être utile.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Dynamit(0)": 4
-    },
-    "action": "Donner les 4 bâtons de dynamite",
-    "text": "Très bien ! je prépare le colis immédiatement. Voyons voir... où sont mes détonateurs ?"
+    }
    }
   ],
   "rewards": [
@@ -3637,7 +3318,6 @@
  },
  {
   "id": "melcha",
-  "name": "Préparation de commande",
   "from": "melch",
   "condition": null,
   "visible": null,
@@ -3645,12 +3325,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu veux être un de mes alchimistes intérimaires ? C'est un travail passionnant et bien rémunéré, foi de Melchior Inc. !"
-  },
-  "end": {
-   "text": "Donne-moi le bon de livraison pour la compta. Ta première mission s'est parfaitement déroulée, on dirait. Bon travail !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3658,7 +3334,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 8 Flaums et 2 Couivres chez Chouettex. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "chouet",
     "items": {
      "Elt(7)": 8,
@@ -3667,14 +3343,12 @@
    },
    {
     "type": "use",
-    "title": "Apporter les éléments récoltés à la Super Supérette de la Médina, à l'Ouest.",
+    "title": true,
     "place": "skmedi",
     "questItems": {
      "Elt(7)": 8,
      "Elt(9)": 2
-    },
-    "action": "Donner les éléments",
-    "text": "Ah tu m'apportes ma commande de chez Melchior Inc. ? Merci. Les éléments ont l'air en bon état, pas de problème."
+    }
    }
   ],
   "rewards": [
@@ -3695,7 +3369,6 @@
  },
  {
   "id": "melchb",
-  "name": "Chauffe, Melchior",
   "from": "melch",
   "condition": "quest(melcha)",
   "visible": null,
@@ -3703,42 +3376,34 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ah, je viens de recevoir ma commande mensuelle de Kringdam ! Si tu as envie de voir du pays c'est le travail idéal : Il faut apporter des charbonides au Faubourg pour alimenter la chaudière centrale du village. Tant que tu seras là-bas, récupère une commande facile : il faut prendre 10 blocs de Pyrite au Faubourg et les livrer au B.A.F.A."
-  },
-  "end": {
-   "text": "Excellent. Tu es un intérimaire consciencieux et efficace, dis donc."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 16 Charbonides. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(16)": 16
     }
    },
    {
     "type": "use",
-    "title": "Se rendre au Faubourg Audepint à l'Est du Royaume pour livrer les Charbonides. En profiter pour prendre la Pyrite.",
+    "title": true,
     "place": "apfbg",
     "questItems": {
      "Elt(16)": 16
     },
     "questGive": {
      "CountBlock(1)": 10
-    },
-    "action": "Donner les Charbonides",
-    "text": "Tu apportes le stock de Charbonides ? Super, on va pouvoir relancer la chaudière du village. Ah attends, si tu travailles pour Melchior Inc. j'ai ça pour toi : 10 blocs de pyrite à livrer au B.A.F.A. Tu sais, c'est le bâtiment administratif en dessous de la capitale."
+    }
    },
    {
     "type": "use",
-    "title": "Se rendre au B.A.F.A. pour livrer les blocs de pyrite.",
+    "title": true,
     "place": "gubafa",
     "questItems": {
      "CountBlock(1)": 10
-    },
-    "action": "Donner les Pyrites",
-    "text": "10 Pyrites du Faubourg Audepint ? Mmmmh... Ah oui, c'est pour l'homologation mensuelle du label 'Pyrite de Kringdam, appellation d'origine contrôlée'. Pose ça là."
+    }
    }
   ],
   "rewards": [
@@ -3759,7 +3424,6 @@
  },
  {
   "id": "melchc",
-  "name": "Protection corporelle",
   "from": "melch",
   "condition": "quest(melcha)",
   "visible": null,
@@ -3767,12 +3431,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu tombes bien, j'aurais besoin en urgence d'une protection corporelle efficace."
-  },
-  "end": {
-   "text": "Alors, le Chef Haggis a pû résoudre notre problème ? Oui ? Excellent ! C'est la première fois que je suis vraiment heureux devant 5 blocs de gras."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3780,13 +3440,13 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à l'Orée du bois, au nord du royaume, pour rencontrer le Chef Haggis.",
+    "title": true,
     "step": true,
     "dialog": "melchcb"
    },
    {
     "type": "collect",
-    "title": "Récupérer 80 blocs de pyrite pendant ses alchimies au Faubourg Audepint.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "CountBlock(1)": 80
@@ -3798,16 +3458,14 @@
    },
    {
     "type": "use",
-    "title": "Apporter les blocs de pyrite au Chef Haggis, à l'orée du bois.",
+    "title": true,
     "place": "gmoree",
     "questItems": {
      "CountBlock(1)": 80
     },
     "questGive": {
      "QuestObj(gras)": 5
-    },
-    "action": "Donner les Pyrites",
-    "text": "Oh oh oh, très bien. Melchior Inc. peut être fier de son intérimaire. Attends 2 minutes que j'applique mon procédé secret... ggggnnn ah ! Voilà. Cinq blocs de gras tout neuf, top qualité !"
+    }
    }
   ],
   "rewards": [
@@ -3828,7 +3486,6 @@
  },
  {
   "id": "melchd",
-  "name": "Indice 40, ne colle pas aux doigts",
   "from": "melch",
   "condition": "quest(melchc)",
   "visible": null,
@@ -3836,12 +3493,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Plus qu'à faire la recette de la crème solaire et fini la peau qui pèle !"
-  },
-  "end": {
-   "text": "Je vais me badigeonner tout de suite ! J'espère qu'elle va être vraiment super efficace, ça me permettra de quitter un peu mon parasol."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3849,7 +3502,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Créer un flacon de crème solaire. Les Valvéoles demandées par la recette peuvent être trouvées en jouant à l'école Gémini au nord, ou au Boyau central chez Jeezara.",
+    "title": true,
     "recipe": "qcutan",
     "times": 1,
     "lent": true,
@@ -3879,7 +3532,6 @@
  },
  {
   "id": "gplace",
-  "name": "Reprendre l'enquête",
   "from": "mite",
   "condition": "grade(,4)",
   "visible": null,
@@ -3887,16 +3539,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Notre dernier contact nous a confirmé que des mites orange ont été aperçues sur la Grande Place. Rends-toi là-bas et fais une alchimie, ça devrait en attirer quelques unes. Quand tu en auras 3 on pourra recouper leurs témoignages."
-  },
-  "end": {
-   "text": "Grnx ! Super, on va pouvoir les interroger pour comprendre ce qui se passe. Bon boulot."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Mettre la main sur 3 mites orange à la Grande Place, pendant une alchimie. Une transmutation à côté d'une mite suffit pour l'attraper.",
+    "title": true,
     "place": "agoraa",
     "items": {
      "QuestObj(omite)": 3
@@ -3924,7 +3572,6 @@
  },
  {
   "id": "mitea",
-  "name": "La grande évasion",
   "from": "mite",
   "condition": "quest(gplace)",
   "visible": null,
@@ -3932,12 +3579,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Georgette m'a tout raconté ! C'est terrible !"
-  },
-  "end": {
-   "text": "Elles sont rentrées saines et sauves. On va pouvoir s'organiser en commandos pour libérer les autres. Bravo, soldat euh... alchimiste."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -3945,7 +3588,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Utiliser la recette donnée par l'alchimite pour créer 4 charcleurs.",
+    "title": true,
     "recipe": "gremit",
     "times": 1,
     "lent": true,
@@ -3953,13 +3596,11 @@
    },
    {
     "type": "use",
-    "title": "Faire exploser 4 lampadaires de la Grande Place avec les charcleurs.",
+    "title": true,
     "place": "agoraa",
     "questItems": {
      "Grenade(0)": 4
-    },
-    "action": "Utiliser les 4 charcleurs",
-    "text": "Les Charcleurs fonctionnent parfaitement : les vitres de 4 lampadaires se brisent et libèrent toutes les mites orange. Elles s'envolent et ont l'air de se diriger vers le grenier d'Altus."
+    }
    }
   ],
   "rewards": [
@@ -3980,7 +3621,6 @@
  },
  {
   "id": "miteb",
-  "name": "Un repas équilibré",
   "from": "mite",
   "condition": "quest(mitea)",
   "visible": null,
@@ -3988,16 +3628,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai besoin de toi pour nous procurer des éléments sains et équilibrés. En les mangeant en cachette, il devrait y avoir de moins en moins d'alchimites orange.... au grand désespoir de la Guilde ! Grnx, grnx grnx."
-  },
-  "end": {
-   "text": "Grnx ! Quel bonheur ces éléments de premier choix ! Non seulement il y a moins d'alchimites orange parmi nous, mais en plus ça faisait longtemps qu'on avait pas eu droit à un tel festin."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Rapporter les éléments suivants à l'alchimite du grenier. De quoi faire un repas équilibré et diversifié.",
+    "title": true,
     "place": "grenie",
     "items": {
      "Elt(9)": 4,
@@ -4005,9 +3641,7 @@
      "Elt(17)": 4,
      "Elt(21)": 4,
      "Elt(25)": 4
-    },
-    "action": "Donner les éléments",
-    "text": "Ah, merci ! On va faire un super festin, avec ça !"
+    }
    }
   ],
   "rewards": [
@@ -4028,7 +3662,6 @@
  },
  {
   "id": "mitec",
-  "name": "Un dernier pour la route",
   "from": "mite",
   "condition": "quest(miteb)",
   "visible": null,
@@ -4036,12 +3669,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Nous avons un plan pour régler le problème une fois pour toute ! Pas question qu'une seule alchimite retourne dans un de ces affreux lampadaires !"
-  },
-  "end": {
-   "text": "Ca a marché ! La dernière livraison était pleine de potions vertes et violettes ! On est tranquille pour un bout de temps. Finis les lampadaires de l'enfer !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -4049,18 +3678,18 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à Vostok pour chercher une bouteille de jus de coeur de Vortex.",
+    "title": true,
     "step": true,
     "dialog": "mitecb"
    },
    {
     "type": "talk",
-    "title": "Donner 8 Mercurules contre du jus de coeur de vortex à Vostok.",
+    "title": true,
     "dialog": "mitecc"
    },
    {
     "type": "cauldron",
-    "title": "Utiliser la recette 'Parflaum Flash' donnée par l'alchimite pour créer une dose d'Au paradis du daltonisme.",
+    "title": true,
     "recipe": "adaltf",
     "times": 1,
     "lent": true,
@@ -4068,7 +3697,7 @@
    },
    {
     "type": "talk",
-    "title": "Faire boire le cocktail 'Au paradis du daltonisme' au gardien du donjon K.",
+    "title": true,
     "dialog": "mitecd"
    }
   ],
@@ -4090,7 +3719,6 @@
  },
  {
   "id": "mited",
-  "name": "Alchimite, pour vous servir",
   "from": "mite",
   "condition": "quest(mitec)",
   "visible": null,
@@ -4098,16 +3726,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "En tant que héros des alchimites dans le complot des lampadaires, nous te faisons une faveur : ramène-nous quelques éléments de qualité pour le repas de ce soir. En échange, l'une de nous viendra avec toi pour t'aider dans tes alchimies."
-  },
-  "end": {
-   "text": "Grnx, merci beaucoup ! Choisis l'alchimite que tu préfères (sauf moi). N'hésite pas à l'utiliser en jeu, surtout si elle n'a rien mangé depuis un moment."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Rapporter les éléments suivants à l'alchimite du grenier.",
+    "title": true,
     "place": "grenie",
     "items": {
      "Elt(10)": 1,
@@ -4115,9 +3739,7 @@
      "Elt(17)": 2,
      "Elt(21)": 2,
      "Elt(25)": 2
-    },
-    "action": "Donner les éléments",
-    "text": "Ouh, ça a l'air super bon tout ça !"
+    }
    }
   ],
   "rewards": [
@@ -4135,7 +3757,6 @@
  },
  {
   "id": "pirla",
-  "name": "Charcleur en retard",
   "from": "pirlotte",
   "condition": "quest(bafal)",
   "visible": null,
@@ -4143,16 +3764,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai pau- paumé le test du charcleur, là... Le charcleur à re-retardement. Il faut le refaire à Tirésias aaa-avaant que je me fasse gauler."
-  },
-  "end": {
-   "text": "Su-super ! Grâce à t-t-toi je vais pas me faire s-sacqueeer."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 7 Couivres en une seule alchimie au bourg de Tirésias. Ils doivent être présents en jeu à la fin de l'alchimie pour être créés.",
+    "title": true,
     "place": "jztire",
     "items": {
      "Elt(9)": 7
@@ -4182,7 +3799,6 @@
  },
  {
   "id": "pirlb",
-  "name": "Retour de flamme",
   "from": "pirlotte",
   "condition": "quest(bafal)",
   "visible": null,
@@ -4190,16 +3806,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Oùùù-où j'ai mis les ré-résultats des dynamites, moi ? Eh beh voi-voilà. Encore paumés... Pirlotte, il faut que t-t-tu te ressaisisses ! Heureusement qu'il y a de gen-gentils alchimistes pour aller au Faubourg Audepint à ta p-p-place..."
-  },
-  "end": {
-   "text": "T-t-toi, tu es mon am-am-ami pouuur la vie... T-tu le sais ça, hein ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 7 Slamines en une seule alchimie au faubourg Audepint. Elles doivent être présentes en jeu à la fin de l'alchimie pour être créées.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Elt(25)": 7
@@ -4228,7 +3840,6 @@
  },
  {
   "id": "pirlc",
-  "name": "Encore perdu...",
   "from": "pirlotte",
   "condition": "quest(bafal)",
   "visible": null,
@@ -4236,16 +3847,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "C'est la m-m-mouise ! Même le test des souches a d-d-diiisparu ! Je suis sûr que c'est un co-collègue qui me, me, me veut du mal."
-  },
-  "end": {
-   "text": "O-o-ouf. Encore sau-sauvé !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 14 Cranos en une seule alchimie à l'école Tupuri. Ils doivent être présents en jeu à la fin de l'alchimie pour être créés.",
+    "title": true,
     "place": "sktupu",
     "items": {
      "Elt(6)": 14
@@ -4274,7 +3881,6 @@
  },
  {
   "id": "pirld",
-  "name": "Test qualitatif surprise",
   "from": "pirlotte",
   "condition": "quest(bafal)",
   "visible": null,
@@ -4282,16 +3888,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "On va bien r-r-igoler, on va faire une fiche pour un t-t-test qualitatif qui n'existe pas ! I-i-ils voont p-p-péter un plomb à l'étage du dessus !"
-  },
-  "end": {
-   "text": "B-b-bravo, avec ça on a p-p-pas fini de se marrer ! Je le p-p-pose là pour pas le perdre, ce t-test."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 8 Géoles en une seule alchimie au Kromlech du Penkrack. Elles doivent être présentes en jeu à la fin de l'alchimie pour être créées.",
+    "title": true,
     "place": "gmkrom",
     "items": {
      "Elt(21)": 8
@@ -4321,7 +3923,6 @@
  },
  {
   "id": "pouma",
-  "name": "Livraison poids lourd",
   "from": "poum",
   "condition": "grade(,4)",
   "visible": null,
@@ -4329,12 +3930,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai plusieurs livraisons à effectuer, si tu as envie de te balader c'est le moment."
-  },
-  "end": {
-   "text": "Bon, alors je disais qu'il y avait 30 caisses à livrer et... Eh ! Mes guides alchimichelins ! Ils sont complètement écrabouillés !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -4342,7 +3939,7 @@
    },
    {
     "type": "collect",
-    "title": "Un mur s'est écroulé sur le responsable du POUM ! Vite ! Il faut détruire 100 blocs de gravats à la Grande place pour le sauver !",
+    "title": true,
     "place": "agoraa",
     "items": {
      "CountBlock(1)": 100
@@ -4354,18 +3951,16 @@
    },
    {
     "type": "talk",
-    "title": "Ranimer le responsable du POUM",
+    "title": true,
     "dialog": "poumab"
    },
    {
     "type": "use",
-    "title": "Faire boire 10 potions de vigueur au responsable du POUM pour qu'il retrouve ses forces.",
+    "title": true,
     "place": "agoraa",
     "items": {
      "Pa": 10
-    },
-    "action": "Donner les 10 potions.",
-    "text": "Gloub... Ah ! Ca va tout de suite mieux ! Merci beaucoup !"
+    }
    }
   ],
   "rewards": [
@@ -4386,7 +3981,6 @@
  },
  {
   "id": "poumb",
-  "name": "N'oubliez pas le guide",
   "from": "poum",
   "condition": "quest(pouma)",
   "visible": null,
@@ -4394,37 +3988,33 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pour la prochaine édition du guide Alchimichelin, on a besoin de vérifier les chaînes alchimiques de quelques lieux. Des erreurs seraient impardonnables ! Si tu t'en occupes, le POUM te le rendra au centuple."
-  },
-  "end": {
-   "text": "Nickel, avec ça la nouvelle édition du guide est presque prête !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "chain",
-    "title": "Révéler les 12 éléments de la chaîne alchimique à la Ziggourat d'or.",
+    "title": true,
     "step": true,
     "place": "jzzig",
     "index": 11
    },
    {
     "type": "chain",
-    "title": "Révéler les 12 éléments de la chaîne alchimique au Kromlech du Penkrack.",
+    "title": true,
     "step": true,
     "place": "gmkrom",
     "index": 11
    },
    {
     "type": "chain",
-    "title": "Révéler les 12 éléments de la chaîne alchimique sur la plaine de l'armée.",
+    "title": true,
     "step": true,
     "place": "aparmy",
     "index": 11
    },
    {
     "type": "chain",
-    "title": "Révéler les 12 éléments au guichet de la bibliothèque d'Al et Xandra.",
+    "title": true,
     "place": "skguic",
     "index": 11
    }
@@ -4452,7 +4042,6 @@
  },
  {
   "id": "poumc",
-  "name": "On est pas des chochottes",
   "from": "poum",
   "condition": "!sch(jz)+quest(poumb)",
   "visible": "!sch(jz)",
@@ -4460,16 +4049,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Dans notre grand combat pour plus de respect mutuel, il y a un truc qui marche très bien : impressionner l'adversaire. Si tu peux réussir un beau score en plein milieu du Boyau central, les élèves de Jeezara auront plus de mal à considérer les moralistes comme des chochottes."
-  },
-  "end": {
-   "text": "Excellent travail, mais bizarrement je n'ai eu aucun écho de ton exploit. C'est étrange."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "score",
-    "title": "Se rendre au Boyau central pour montrer que les moralistes c'est pas des chochottes en battant le score demandé :",
+    "title": true,
     "place": "jzboy",
     "ratio": 1.4
    }
@@ -4492,7 +4077,6 @@
  },
  {
   "id": "poumd",
-  "name": "... ni des petits rigolos",
   "from": "poum",
   "condition": "!sch(jz)+quest(poumc)",
   "visible": "!sch(jz)",
@@ -4500,16 +4084,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pas de chance ! Pendant que tu impressionnais tout le monde au Boyau central, tout Jeezara était à la cantine... Il faut tout recommencer ! Rends-toi à la salle du Sakapata, là-bas il y a toujours du monde."
-  },
-  "end": {
-   "text": "Splendide ! J'ai vu leurs têtes, ils en étaient comme deux ronds de flanc !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "score",
-    "title": "Se rendre au Sakapata pour montrer que les moralistes c'est vraiment pas des chochottes en battant le score demandé :",
+    "title": true,
     "place": "jzsaka",
     "ratio": 1.6
    }
@@ -4537,7 +4117,6 @@
  },
  {
   "id": "poume",
-  "name": "Les moralistes sont mes amis",
   "from": "poum",
   "condition": "sch(jz)+quest(poumb)",
   "visible": "sch(jz)",
@@ -4545,43 +4124,33 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les moralistes, il faut les aimer aussi ! Je te propose d'améliorer ton karma de jeezariste par une action amicale et désintéressée envers les moralistes ! Ce serait une excellente POUM attitude."
-  },
-  "end": {
-   "text": "Alors, ces marques d'amitiés et de gratitude ? Ca fait quelque chose, hein ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Donner les éléments suivants au Faubourg Audepint, en gage d'amitié avec les moralistes.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Elt(12)": 8
-    },
-    "action": "Donner les éléments",
-    "text": "Hein ? Tu me donnes ça ? C'est le monde à l'envers !"
+    }
    },
    {
     "type": "use",
-    "title": "Donner les éléments suivants à l'orée du bois, en gage d'amitié avec les moralistes.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "Elt(16)": 8
-    },
-    "action": "Donner les éléments",
-    "text": "C'est pour moi...? Mmmmh, il y a un charcleur planqué dedans ou quoi ?"
+    }
    },
    {
     "type": "use",
-    "title": "Donner les éléments suivants à la Médina Shaka Shaka, en gage d'amitié avec les moralistes.",
+    "title": true,
     "place": "skmedi",
     "items": {
      "Elt(13)": 4,
      "Elt(17)": 4
-    },
-    "action": "Donner les éléments",
-    "text": "Regardez, un gentil jeezariste ! C'est rare, on peut prendre une photo souvenir ? Un autographe ?"
+    }
    }
   ],
   "rewards": [
@@ -4617,7 +4186,6 @@
  },
  {
   "id": "poumf",
-  "name": "Des lots pour le bingo",
   "from": "poum",
   "condition": "quest(poumd)|quest(poume)",
   "visible": null,
@@ -4625,22 +4193,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai besoin de quelqu'un pour démarcher les commerçants du royaume. Tous les mois, on va les harceler pour récupérer des lots pour notre super bingo. Tu peux commencer par le Comté de Penkrack"
-  },
-  "end": {
-   "text": "Deux pour le Penkrack. Pas mal, tous les membres n'en ramènent pas autant."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la boutique du bois pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumfa"
    },
    {
     "type": "cauldron",
-    "title": "Faire 3 fois la recette Ferreroxx Petula.",
+    "title": true,
     "recipe": "qfeub",
     "times": 3,
     "lent": true,
@@ -4648,19 +4212,19 @@
    },
    {
     "type": "talk",
-    "title": "Apporter les Pyropâtes créées à l'orée du bois.",
+    "title": true,
     "step": true,
     "dialog": "poumfb"
    },
    {
     "type": "talk",
-    "title": "Aller voir la boutique de l'école Gémini pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumfc"
    },
    {
     "type": "talk",
-    "title": "Obtenir le rang 'On se débrouille' en transmutation élémentaire pour avoir un lot.",
+    "title": true,
     "dialog": "poumfd"
    }
   ],
@@ -4688,7 +4252,6 @@
  },
  {
   "id": "poumg",
-  "name": "Des lots made in Yoruba",
   "from": "poum",
   "condition": "quest(poumf)",
   "visible": null,
@@ -4696,50 +4259,44 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les boutiques de la province de Yoruba te tendent les bras. Je sens d'ici les bons lots très intéressants !"
-  },
-  "end": {
-   "text": "Encore deux lots ! Eh mais... c'est un guide alchimichelin ça, on en a déjà plein ! Qui est le commerçant qui t'a donné un lot aussi nul ?! Et l'autre, c'est quoi ? Aaaah, mais c'est dégueulasse ! C'est quoi ce truc ?!"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la boutique de souvenirs de la Ziggourat d'or pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumga"
    },
    {
     "type": "chain",
-    "title": "Atteindre le 11e élément sur la plaine de l'armée à Kringdam.",
+    "title": true,
     "place": "aparmy",
     "index": 10
    },
    {
     "type": "chain",
-    "title": "Atteindre le 11e élément au Grand Hall du manoir Audepint.",
+    "title": true,
     "place": "aphall",
     "index": 10
    },
    {
     "type": "use",
-    "title": "Retourner à la ziggourat pour confirmer les tests alchimiques.",
+    "title": true,
     "place": "jzzig",
     "questGive": {
      "QuestObj(michelin)": 1
-    },
-    "action": "Récupérer le lot",
-    "text": "Ahah ! je savais bien que c'était des éléments métalliques standards ! je vais pouvoir lui rabattre son caquet ! Ah oui au fait, voilà ton lot."
+    }
    },
    {
     "type": "talk",
-    "title": "Aller voir un responsable Jeezara pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumgb"
    },
    {
     "type": "score",
-    "title": "Réussir un super score en ayant droit à 2 RazKrölls dans la partie.",
+    "title": true,
     "place": "jzboy",
     "ratio": 2.1,
     "play": {
@@ -4751,13 +4308,11 @@
    },
    {
     "type": "use",
-    "title": "Demander le lot au mentor jeezariste.",
+    "title": true,
     "place": "jzboy",
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Récupérer le lot",
-    "text": "Mmmmh. Intéressant... Intéressant. Surprenant, même. Bon, je file au bingo. Ton lot est sur la table."
+    }
    }
   ],
   "rewards": [
@@ -4784,7 +4339,6 @@
  },
  {
   "id": "poumh",
-  "name": "Des lots de Sharrukin ou rien",
   "from": "poum",
   "condition": "quest(poumf)",
   "visible": null,
@@ -4792,22 +4346,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Récupérer des lots à Sharukin, ça va être chaud. Ahah ! Tu as compris ?... Sharrukin ? Chaud ?... Non ? C'est nul ?"
-  },
-  "end": {
-   "text": "Tu as mis le temps ! Je commençais à m'inquiéter. Et puis c'est quoi ce teint tout bleu et frigorifié ? Tu arrives à avoir froid à Sharrukin, toi ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la superette de la Médina Shaka Shaka pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumha"
    },
    {
     "type": "create",
-    "title": "Créer 8 Géoles au Kromlech du Penkrack. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmkrom",
     "items": {
      "Elt(21)": 8
@@ -4815,33 +4365,29 @@
    },
    {
     "type": "use",
-    "title": "Apporter les Géoles à la Supérette de la Médina pour récupérer un lot.",
+    "title": true,
     "place": "skmedi",
     "questItems": {
      "Elt(21)": 8
     },
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Donner les géoles",
-    "text": "Merci, je vais pouvoir faire un super terreau ce week-end. C'est bien pratique les obsédés de la serviabilité comme toi."
+    }
    },
    {
     "type": "talk",
-    "title": "Aller voir la boutique communale de l'école Shari",
+    "title": true,
     "step": true,
     "dialog": "poumhb"
    },
    {
     "type": "use",
-    "title": "Trouver le lot de Shang-Kah quelque part à Kringdam.",
+    "title": true,
     "secret": true,
     "place": "aparmy",
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Oh, un lot !",
-    "text": "Il y a lot par terre. Avec un peu de sable collé dessus, on dirait que ça vient de Sharrukin."
+    }
    }
   ],
   "rewards": [
@@ -4868,7 +4414,6 @@
  },
  {
   "id": "poumi",
-  "name": "Kringdam, le POUM compte sur toi",
   "from": "poum",
   "condition": "quest(poumf)",
   "visible": null,
@@ -4876,41 +4421,35 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ah, Kringdam. Si tu arrives à mettre la main sur une ou deux pépites d'or, ce serait la classe pour notre bingo."
-  },
-  "end": {
-   "text": "Tu reviens de Kringdam ! Et vivant en plus ! C'est proprement incroyable."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre à la Pépite dorée à Vostok pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumia"
    },
    {
     "type": "use",
-    "title": "Apporter 60 Cranos à la Pépite dorée pour avoir un super lot.",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(6)": 60
     },
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Donner les Cranos",
-    "text": "Merci, je vais les mettre tout de suite dans la vitrine ! Tiens, voilà ton super lot."
+    }
    },
    {
     "type": "talk",
-    "title": "Se rendre à boutique du manoir pour demander un lot.",
+    "title": true,
     "step": true,
     "dialog": "poumib"
    },
    {
     "type": "collect",
-    "title": "Nettoyer le Faubourg Audepint de 130 blocs de pyrite pour obtenir un lot.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "CountBlock(1)": 130
@@ -4922,13 +4461,11 @@
    },
    {
     "type": "use",
-    "title": "Récupérer le lot auprès du major Domou, au Faubourg",
+    "title": true,
     "place": "apfbg",
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Récupérer le lot",
-    "text": "Voilà ton lot. Et si j'étais toi, j'éviterais de revenir réclamer le mois prochain. C'est plus prudent."
+    }
    }
   ],
   "rewards": [
@@ -4955,7 +4492,6 @@
  },
  {
   "id": "poumj",
-  "name": "Les plus beaux lots de la capitale",
   "from": "poum",
   "condition": "quest(poumg)+quest(poumh)+quest(poumi)",
   "visible": null,
@@ -4963,22 +4499,18 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le bingo se rapproche ! Plus qu' à taper quelques commerçants de la capitale et on sera prêt."
-  },
-  "end": {
-   "text": "Les 2 derniers lots ! C'est bon, on est prêt. Tu sais, c'est la première fois que je vois un membre aussi assidu. Le POUM peut être fier de toi !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Aller demander un lot à la Potion Joyeuse.",
+    "title": true,
     "step": true,
     "dialog": "poumja"
    },
    {
     "type": "create",
-    "title": "Créer 1 Pépite d'or devant le vendeur de la Potion Joyeuse.",
+    "title": true,
     "place": "agoraa",
     "items": {
      "Elt(11)": 1
@@ -4986,26 +4518,24 @@
    },
    {
     "type": "use",
-    "title": "Récupérer le lot de la Potion joyeuse.",
+    "title": true,
     "place": "agoraa",
     "questItems": {
      "Elt(11)": 1
     },
     "questGive": {
      "QuestObj(lot)": 1
-    },
-    "action": "Récupérer le lot",
-    "text": "Oua, très impressionnant. Tiens, tu peux garder la pépite, si tu veux. Et voilà ton lot."
+    }
    },
    {
     "type": "talk",
-    "title": "Aller voir le gardien du chaudron pour demander un lot",
+    "title": true,
     "step": true,
     "dialog": "poumjb"
    },
    {
     "type": "talk",
-    "title": "Ramener un pin's collector Chouettex au gardien du chaudron pour récupérer le dernier lot.",
+    "title": true,
     "dialog": "poumjc"
    }
   ],
@@ -5038,7 +4568,6 @@
  },
  {
   "id": "bhva",
-  "name": "Un article en or",
   "from": "prairiebhv",
   "condition": "quest(quotd)+grade(,3)",
   "visible": null,
@@ -5047,28 +4576,23 @@
   "generated": false,
   "locked": false,
   "begin": {
-   "text": "Primo, aller voir le Guildian Express pour organiser l'interview. Ils vont accourir quand tu diras mon nom, mais prend quand même ce sac de kubors...",
    "give": {
     "QuestObj(goldBag)": 1
    }
   },
-  "end": {
-   "text": "Quel journaliste A DO RA BLE... Hein ? En maillot de bain ? Mmmmh d'accord mais il faudra vérifier la météo."
-  },
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Se rendre au siège du Guildian Express pour organiser l'interview",
+    "title": true,
     "step": true,
     "dialog": "bhvaa"
    },
    {
     "type": "use",
-    "title": "Donner les 350 kubors au journaliste",
+    "title": true,
     "place": "guexpr",
-    "gold": 350,
-    "action": "Donner les 350 kubors manquants",
-    "text": "Merci bien. Tu pourras dire à Blancheflor que c'est un plaisir de traiter avec elle ! Et pour l'interview, son heure sera la nôtre."
+    "gold": 350
    }
   ],
   "rewards": [
@@ -5085,7 +4609,6 @@
  },
  {
   "id": "bhvb",
-  "name": "Le maillot de bain perdu",
   "from": "prairiebhv",
   "condition": "quest(bhva)",
   "visible": null,
@@ -5093,28 +4616,22 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "C'est horrible ! Je n'ai pas mon maillot de bain ! Sans lui l'interview tombe à l'eau. Je crois que je l'ai oublié sur la plage chez Chouettex, à la dernière campagne pub. Tu pourrais aller me le chercher ?"
-  },
-  "end": {
-   "text": "Je ne sais pas ce que je ferais sans toi. Mais... Snnnf ? Snnnf ?...Il sent un peu bizarre non ? Quelqu'un a dormi avec pendant 1 mois ou quoi ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Aller au siège de Chouettex récupérer le maillot de bain.",
+    "title": true,
     "step": true,
     "dialog": "bhvab"
    },
    {
     "type": "use",
-    "title": "Echanger 15 Cranos contre le maillot de bain",
+    "title": true,
     "place": "chouet",
     "items": {
      "Elt(6)": 15
-    },
-    "action": "Echanger les 15 Cranos",
-    "text": "Chouette ! C'est exactement ce qu'il me fallait. Tiens, voilà le maillot."
+    }
    }
   ],
   "rewards": [
@@ -5135,7 +4652,6 @@
  },
  {
   "id": "bhvc",
-  "name": "Préparer le terrain",
   "from": "prairiebhv",
   "condition": "quest(bhvb)",
   "visible": null,
@@ -5143,16 +4659,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le journaliste ne devrait pas tarder. Il faudrait aller chercher quelques Skats aux alentours pour qu'on puisse en avoir sur la photo. L'exterminateur a tellement fait le ménage dans le coin qu'on en croise plus beaucoup..."
-  },
-  "end": {
-   "text": "Pose les là-bas, qu'ils ne s'échappent pas. On va leur faire un peu peur pour qu'ils aient l'air malheureux, et ce sera parfait... BOUH !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Capturer 60 Skats à l'orée du bois et les ramener à BHV",
+    "title": true,
     "place": "gmoree",
     "items": {
      "QuestObj(pickSkat)": 60
@@ -5181,7 +4693,6 @@
  },
  {
   "id": "bhvd",
-  "name": "Un Skat docile",
   "from": "prairiebhv",
   "condition": "quest(bhvc)",
   "visible": null,
@@ -5189,12 +4700,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Aïe ! Cette sale bête m'a mordue ! Grrr... Je ne pourrai jamais caresser une bestiole aussi mal élevée pendant l'interview, je suis trop importante pour risquer ma vie ! Voilà ce qu'on va faire..."
-  },
-  "end": {
-   "text": "Eh bien en voilà un mignon petit animal ! Qu'il est gentil ! Il va pas mordre maman Blancheflor lui alors, hein ! Ahlala, c'est quand même plus facile à vivre quand c'est en peluche..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -5202,19 +4709,17 @@
    },
    {
     "type": "talk",
-    "title": "Aller chercher un sac à dos Skat en peluche chez Chouettex",
+    "title": true,
     "step": true,
     "dialog": "bhvdb"
    },
    {
     "type": "use",
-    "title": "Echanger 5 Oxydes contre le sac à dos Skat en peluche",
+    "title": true,
     "place": "chouet",
     "items": {
      "Elt(8)": 5
-    },
-    "action": "Donner les 5 Oxydes",
-    "text": "Merci bien. C'est un plaisir de faire affaire. Voilà votre sac à dos Skat en magnifique peluche 100% naturelle."
+    }
    }
   ],
   "rewards": [
@@ -5240,7 +4745,6 @@
  },
  {
   "id": "skati",
-  "name": "C'est vraiment cromignon",
   "from": "prairiebhv",
   "condition": null,
   "visible": "quest(skatg)+fx(skatsa)",
@@ -5248,16 +4752,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il faut AB SO LU MENT que tu m'aides à ramasser des Skats pour les envoyer aux gens qui veulent en héberger chez eux. Tout le monde en veut. Surtout les plus jolis là, les roses."
-  },
-  "end": {
-   "text": "Merci pour ton aide ! L'écosystème te le rendra au centuple !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Ramasser 60 Skats roses à la prairie infinie pour que BHV puisse les faire adopter.",
+    "title": true,
     "place": "gmprai",
     "items": {
      "QuestObj(pickRedSkat)": 60
@@ -5286,7 +4786,6 @@
  },
  {
   "id": "quota",
-  "name": "Respecter les quotas",
   "from": "prairiegu",
   "condition": null,
   "visible": null,
@@ -5294,16 +4793,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les skats prolifèrent dans le secteur ! Notre première mission est de réduire leur nombre à la source. Détruis-en le plus possible pendant tes alchimies."
-  },
-  "end": {
-   "text": "Excellent travail ! L'alchimie sera désormais plus simple dans le coin. Tiens, pour te remercier de ton aide."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 40 skats sur la prairie infinie",
+    "title": true,
     "place": "gmprai",
     "items": {
      "QuestObj(pickSkat)": 40
@@ -5354,7 +4849,6 @@
  },
  {
   "id": "quotb",
-  "name": "Prévenir la contagion : au Sud !",
   "from": "prairiegu",
   "condition": "quest(quota)",
   "visible": null,
@@ -5362,16 +4856,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Règle numéro 2 d'un bon exterminateur : endiguer les flux de parasites ! Pars vers le Sud pour détruire les skats qui ont dû essayer de fuir par là. Ils ont déjà dû arriver à la Grande Place !"
-  },
-  "end": {
-   "text": "Heureusement qu'on s'y est pris à temps. S'ils étaient arrivés jusqu'au donjon K je me serais pris un sacré savon, moi."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 60 skats sur la grande place",
+    "title": true,
     "place": "agoraa",
     "items": {
      "QuestObj(pickSkat)": 60
@@ -5437,7 +4927,6 @@
  },
  {
   "id": "quotc",
-  "name": "Prévenir la contagion : au Nord !",
   "from": "prairiegu",
   "condition": "quest(quota)",
   "visible": null,
@@ -5445,16 +4934,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Règle numéro 3 de l'exterminateur : ne pas oublier de faire l'autre côté !"
-  },
-  "end": {
-   "text": "Parfait. Je pense que la menace Skat est circonscrite pour un petit moment. Je vais juste rester dans le coin pour surveiller l'évolution."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 60 skats à l'orée du bois",
+    "title": true,
     "place": "gmoree",
     "items": {
      "QuestObj(pickSkat)": 60
@@ -5488,7 +4973,6 @@
  },
  {
   "id": "quotd",
-  "name": "Les Skats contre-attaquent",
   "from": "prairiegu",
   "condition": "quest(quotb)+quest(quotc)+grade(,2)",
   "visible": null,
@@ -5496,16 +4980,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Arrrggllll un nouveau type de skat rose est apparu ! Sûrement une mutation pour mieux nous résister ! Il faut les exterminer mais la transmutation des potions de base ne leur fait rien !"
-  },
-  "end": {
-   "text": "Ouf, on a eu chaud mais on dirait qu'on a vaincu cette mutation démoniaque. Il faut que je fasse mon rapport à la guilde. Je reviendrai m'occuper des parasites suivants plus tard."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 40 skats roses sur la prairie infinie. Attention, ils sont insensibles à la transmutation des potions !",
+    "title": true,
     "place": "gmprai",
     "items": {
      "QuestObj(pickRedSkat)": 40
@@ -5551,7 +5031,6 @@
  },
  {
   "id": "skata",
-  "name": "Le petit espionnage dans la prairie",
   "from": "prairiegub",
   "condition": "quest(quotd)+grade(,3)",
   "visible": null,
@@ -5559,16 +5038,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il faut absolument que je sache ce que Blancheflor fait dans le coin ! Va la voir pour essayer de lui tirer les vers du nez. Je suis sûr qu'elle est là à cause des skats..."
-  },
-  "end": {
-   "text": "Une interview hein ? Sensibiliser l'opinion, pouah quelle gourde ! Ca se saurait si ce genre de truc fonctionnait ! N'empêche qu'on ne peut pas la laisser faire, je veux être tranquille moi."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "effect",
-    "title": "Aller parler à BHV sur la prairie infinie pour savoir ce qu'elle fait ici.",
+    "title": true,
     "effect": "verext",
     "present": true
    }
@@ -5591,7 +5066,6 @@
  },
  {
   "id": "skatb",
-  "name": "Le sabotage est dans le pré",
   "from": "prairiegub",
   "condition": "quest(skata)",
   "visible": null,
@@ -5599,12 +5073,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Le mieux à faire, c'est de saboter son interview... Ca la calmera un moment et avec un peu de chance, je serai tranquille pour mes prochaines missions."
-  },
-  "end": {
-   "text": "Excellent travail, on peut passer à la phase 2 ! Ah tiens, avant que j'oublie voilà pour tes frais de déplacement. Avec les remerciements de la guilde des alchimistes."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -5612,7 +5082,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 8 gouttes de rosée sur la prairie infinie. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmprai",
     "items": {
      "Elt(12)": 8
@@ -5620,7 +5090,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à Tirésias pour échanger les 8 gouttes de rosée contre un charcleur à retardement",
+    "title": true,
     "dialog": "skatbb"
    },
    {
@@ -5628,9 +5098,7 @@
     "place": "gmprai",
     "questItems": {
      "Grenade(1)": 1
-    },
-    "action": "Donner le charcleur à retardement",
-    "text": "Tu l'as eu ! Ah ah, avec ça on va refaire le portrait de BHV !"
+    }
    }
   ],
   "rewards": [
@@ -5651,7 +5119,6 @@
  },
  {
   "id": "skatc",
-  "name": "Un souvenir inoubliable",
   "from": "prairiegub",
   "condition": "quest(skatb)",
   "visible": null,
@@ -5659,34 +5126,28 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il va falloir immortaliser cet instant : BHV qui fait BOUM ! tu peux aller me chercher mon appareil photo ? Je l'ai oublié au donjon K. Si on arrive à avoir un bon cliché, je l'encadrerai au dessus de mon lit."
-  },
-  "end": {
-   "text": "Quoi ? La guilde a réquisitionné mon appareil de fonction ? Ah les fourbes ! Les vils bureaucrates ! On va voir ce qu'on va voir ! Bon... qu'est-ce que c'est que ce papier ? Et où ai-je encore mis mes lunettes, moi ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Aller chercher l'appareil photo de l'exterminateur au donjon K",
+    "title": true,
     "step": true,
     "dialog": "skatca"
    },
    {
     "type": "talk",
-    "title": "Se rendre au BAFA pour remplir une demande de prêt d'appareil photo",
+    "title": true,
     "step": true,
     "dialog": "skatcb"
    },
    {
     "type": "use",
-    "title": "Apporter une pépite d'or au BAFA pour la caution.",
+    "title": true,
     "place": "gubafa",
     "items": {
      "Elt(11)": 1
-    },
-    "action": "Donner la pépite d'or",
-    "text": "Merci bien. Voici le formulaire à remplir par l'agent assermenté de la guilde. Ramène le moi dès qu'il est complet."
+    }
    }
   ],
   "rewards": [
@@ -5707,7 +5168,6 @@
  },
  {
   "id": "skatd",
-  "name": "Transmutation administrative",
   "from": "prairiegub",
   "condition": "quest(skatc)",
   "visible": null,
@@ -5715,12 +5175,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ils t'ont donné un formulaire à rayures verticales, celui qui permet un prêt de 3 jours ! Comment veulent-ils que je fasse du bon travail en 3 jours seulement ? On va arranger ça, tu vas voir."
-  },
-  "end": {
-   "text": "Mon appareil photo ! Enfin ! vu le mal qu'on s'est donné je suis pas prêt de le rendre, celui-là."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -5728,18 +5184,18 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la Potion Joyeuse avec le formulaire",
+    "title": true,
     "step": true,
     "dialog": "skatdb"
    },
    {
     "type": "talk",
-    "title": "Ramener 10 Foloeils à la potion joyeuse",
+    "title": true,
     "dialog": "skatdc"
    },
    {
     "type": "cauldron",
-    "title": "Transformer le formulaire grâce à la recette Paperascal",
+    "title": true,
     "recipe": "papera",
     "times": 1,
     "lent": true,
@@ -5747,13 +5203,11 @@
    },
    {
     "type": "use",
-    "title": "Aller au Bafa récupérer l'appareil photo.",
+    "title": true,
     "place": "gubafa",
     "questItems": {
      "QuestObj(oblForm)": 1
-    },
-    "action": "Donner le formulaire à rayures obliques",
-    "text": "Tout semble en règle... Voilà l'appareil photo demandé."
+    }
    }
   ],
   "rewards": [
@@ -5774,7 +5228,6 @@
  },
  {
   "id": "skate",
-  "name": "Juste un Skat de plus",
   "from": "prairiegub",
   "condition": "quest(skatd)",
   "visible": null,
@@ -5782,12 +5235,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il est temps que je t'explique mon plan machiavélique... Sinon, ce dont j'ai besoin maintenant va vraiment te sembler bizarre."
-  },
-  "end": {
-   "text": "Voyons voir...Oui, le charcleur rentre pile à l'intérieur ! On dirait un vrai !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -5795,19 +5244,17 @@
    },
    {
     "type": "talk",
-    "title": "Aller chercher un sac à dos Skat en peluche chez Chouettex",
+    "title": true,
     "step": true,
     "dialog": "bhvdb"
    },
    {
     "type": "use",
-    "title": "Echanger 5 Oxydes contre le sac à dos Skat en peluche",
+    "title": true,
     "place": "chouet",
     "items": {
      "Elt(8)": 5
-    },
-    "action": "Donner les 5 Oxydes",
-    "text": "Merci bien. C'est un plaisir de faire affaire. Voilà votre sac à dos Skat en magnifique peluche 100% naturelle."
+    }
    }
   ],
   "rewards": [
@@ -5828,7 +5275,6 @@
  },
  {
   "id": "skatf",
-  "name": "Hécatombe express",
   "from": "prairiegub",
   "condition": "quest(skate)",
   "visible": null,
@@ -5836,12 +5282,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "On est presque prêt. Plus qu'un dernier détail et adieu BHV !!! Ah ah ah !"
-  },
-  "end": {
-   "text": "Ca a marché ! Je le savais ! Je suis un génie ! Ouh par contre j'ai un peu mal au ventre, d'un coup... Tu as pensé à te laver les mains après la recette, hein ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -5849,14 +5291,14 @@
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Rotavirus maxima",
+    "title": true,
     "recipe": "coliqf",
     "times": 1,
     "lent": true
    },
    {
     "type": "talk",
-    "title": "Aller vérifier le résultat au Guildian Express",
+    "title": true,
     "dialog": "skatfb"
    }
   ],
@@ -5883,7 +5325,6 @@
  },
  {
   "id": "skatg",
-  "name": "Skats en péril : une interview exclusive !",
   "from": "prairiegub",
   "condition": "quest(skatf)+quest(bhvd)",
   "visible": null,
@@ -5891,16 +5332,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tout est prêt, il est temps d'aller voir BHV. Prend le Skat en peluche, mais surtout ne lui appuie pas sur la tête !"
-  },
-  "end": {
-   "text": "Une bonne chose de faite."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
-    "title": "Réaliser l'interview de BHV.",
+    "title": true,
     "dialog": "skatga"
    }
   ],
@@ -5927,7 +5364,6 @@
  },
  {
   "id": "skath",
-  "name": "Respecter les quotas",
   "from": "prairiegub",
   "condition": null,
   "visible": "quest(skatg)+fx(skatbo)",
@@ -5935,16 +5371,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Maintenant qu'on peut bosser tranquillement, je ne serais pas contre un petit coup de main de temps en temps."
-  },
-  "end": {
-   "text": "Merci ! Voilà un petit dédommagement, pour le temps que tu m'as fait gagner."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Détruire 120 Skats de la prairie infinie.",
+    "title": true,
     "place": "gmprai",
     "items": {
      "QuestObj(pickSkat)": 120
@@ -5973,7 +5405,6 @@
  },
  {
   "id": "pka",
-  "name": "Esprit es-tu là ?",
   "from": "pumpkin",
   "condition": null,
   "visible": null,
@@ -5981,16 +5412,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pendant la fête, nous célébrons tour à tour nos différents ancêtres. Pour commencer, il nous faut réunir suffisamment de Courgesprits orange."
-  },
-  "end": {
-   "text": "Avec autant de Courgesprits autour de nous ce soir, la célébration va être grandiose. Merci de ton aide."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Récupérer 100 Courgesprits orange pour le recueillement des cucurbitacées. On les trouve en faisant des alchimies dans le royaume, pendant la fête des Courgesprits.",
+    "title": true,
     "items": {
      "Pumpkin(0)": 100
     }
@@ -6005,7 +5432,6 @@
  },
  {
   "id": "pkb",
-  "name": "Des vertes et des pas mûres",
   "from": "pumpkin",
   "condition": null,
   "visible": null,
@@ -6013,16 +5439,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ce soir nous fêtons les cucurbitacées vertes, réputées les plus intelligentes. Et ce n'est pas parce que j'en suis une que je dis ça, c'est prouvé !"
-  },
-  "end": {
-   "text": "Bon travail, je... Hé mais ! Cet esprit, là... On dirait mon arrière-grand-père !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Récupérer 130 Courgesprits vertes pour le recueillement des cucurbitacées. On les trouve en faisant des alchimies dans le royaume, pendant la fête des Courgesprits.",
+    "title": true,
     "items": {
      "Pumpkin(1)": 130
     }
@@ -6037,7 +5459,6 @@
  },
  {
   "id": "pkc",
-  "name": "Des patissons par millions",
   "from": "pumpkin",
   "condition": null,
   "visible": null,
@@ -6045,16 +5466,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les courgesprits blanches sont réputées pour être les plus curieuses. On essaie donc d'en avoir beaucoup pour les fêtes !"
-  },
-  "end": {
-   "text": "Félicitations, il y a le compte."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Récupérer 180 Courgesprits blanches pour le recueillement des cucurbitacées. On les trouve en faisant des alchimies dans le royaume, pendant la fête des Courgesprits.",
+    "title": true,
     "items": {
      "Pumpkin(2)": 180
     }
@@ -6069,7 +5486,6 @@
  },
  {
   "id": "pkd",
-  "name": "Le banquet final",
   "from": "pumpkin",
   "condition": "quest(pka)+quest(pkb)+quest(pkc)",
   "visible": null,
@@ -6077,16 +5493,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pour le grand final de la fête des Courgesprits, chaque cucurbitacée prend conscience que les esprits de ses ancêtres continuent de vivre à travers elle ! Pour cela, nous organisons un grand banquet avec... Hum... Avec de la soupe. De la soupe de potiron..."
-  },
-  "end": {
-   "text": "Merci pour ton aide, grâce à toi le banquet sera une réussite. Même si j'avoue que la soupe de potiron, c'est bon mais... Ca a toujours un peu de mal à passer."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Récupérer 100 Courgesprits de chaque couleur pour la soupe du banquet final. On les trouve en faisant des alchimies dans le royaume, pendant la fête des Courgesprits.",
+    "title": true,
     "items": {
      "Pumpkin(0)": 100,
      "Pumpkin(1)": 100,
@@ -6103,7 +5515,6 @@
  },
  {
   "id": "apb",
-  "name": "Aurification : premiers pas",
   "from": "schap",
   "condition": "grade(ap,3)",
   "visible": null,
@@ -6111,16 +5522,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu n'ignores pas que Audepint est particulièrement réputée pour sa maîtrise de l'aurification alchimique. Il est important de s'y mettre dès son plus jeune âge ! La pépite d'or est la base de l'économie du royaume. L'obtenir est difficile, et c'est d'ailleurs ce qui fait sa valeur. Avant de faire apparaître une pépite, on va commencer par quelque chose de plus simple. Des oxydes, par exemple."
-  },
-  "end": {
-   "text": "Tu as réussi. C'est un bon début."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Aller à Vostok et créer 5 oxydes. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(8)": 5
@@ -6151,7 +5558,6 @@
  },
  {
   "id": "apc",
-  "name": "Aurification : un peu plus près",
   "from": "schap",
   "condition": "quest(apb)",
   "visible": null,
@@ -6159,16 +5565,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu as réussi à faire apparaître un oxyde, c'est déjà bien. Mais pour gagner des pépites d'or, il faut aller au bout de la chaîne alchimique ! Essaie de t'en rapprocher en faisant apparaître quatre exemplaires de l'élément suivant à Vostok : le couivre. Attention, tu dois tous les créer en une seule alchimie !"
-  },
-  "end": {
-   "text": "Tu as du couivre, très bien ! On se rapproche de la pépite."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 4 couivres à Vostok en une seule alchimie ! Ils doivent tous être présents en jeu à la fin de la partie pour être créés.",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(9)": 4
@@ -6200,7 +5602,6 @@
  },
  {
   "id": "apd",
-  "name": "Aurification : toujours plus près",
   "from": "schap",
   "condition": "quest(apc)",
   "visible": null,
@@ -6208,16 +5609,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Dernière étape avant l'aurification : la mercurule ! Le 11e élément de la chaîne alchimique. Si tu arrives à l'atteindre, tu seras prêt à passer à l'aurification proprement dite. Essaie d'en faire au moins deux. Mais pas forcément dans la même alchimie."
-  },
-  "end": {
-   "text": "Deux mercurules, excellent ! Tu sembles presque prêt à devenir un alchimiste digne d'Audepint."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 2 mercurules à Vostok. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(10)": 2
@@ -6248,7 +5645,6 @@
  },
  {
   "id": "ape",
-  "name": "Aurification !",
   "from": "schap",
   "condition": "quest(apd)",
   "visible": null,
@@ -6256,16 +5652,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Moment toujours très émouvant à l'école : ta première aurification ! Atteinds la pépite d'or pour devenir un vrai Audepint ! Je suis sûr que tu peux réussir."
-  },
-  "end": {
-   "text": "Bravo ! tu es digne d'être un vrai Audepint !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer une pépite d'or pendant une alchimie à Vostok. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "apvos",
     "items": {
      "Elt(11)": 1
@@ -6290,7 +5682,6 @@
  },
  {
   "id": "apf",
-  "name": "Et on n'oublie pas de débarrasser !",
   "from": "schap",
   "condition": "quest(ape)",
   "visible": null,
@@ -6298,22 +5689,16 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu arrives à créer une pépite d'or, c'est fantastique... Mais ça ne sert pas à grand chose si tu ne gagnes que des potions vertes à la fin de ton alchimie ! Ramène-moi une pépite pour me prouver que tu es capable d'en récupérer."
-  },
-  "end": {
-   "text": "Ton premier tribu à l'école. Exceptionnellement et parce que c'est la tradition, tu peux la garder. Et tu peux dire \"Merci maître\", aussi."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Ramener une pépite d'or à maître Enguerrand, peu importe le moyen de la récupérer.",
+    "title": true,
     "place": "aphall",
     "items": {
      "Elt(11)": 1
-    },
-    "action": "Donner une pépite d'or",
-    "text": "Bien ! Audepint est très fière de toi."
+    }
    }
   ],
   "rewards": [
@@ -6345,7 +5730,6 @@
  },
  {
   "id": "apk",
-  "name": "Elementaire, mon cher Audepint",
   "from": "schap",
   "condition": null,
   "visible": "quest(ape)",
@@ -6353,12 +5737,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "L'alchimie n'est pas une fin en soi. Un bon étudiant Audepint doit aussi être réputé pour la qualité de ses transmutations !"
-  },
-  "end": {
-   "text": "Tâche de ne pas t'arrêter en si bon chemin : la guilde récompense les alchimistes doués en transmutation au palais de Stime Pounk."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -6366,7 +5746,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la salle des chaudrons pour atteindre le rang 2 Pas très doué en transmutation élémentaire, puis retourner au Grand Hall pour en informer maître Enguerrand.",
+    "title": true,
     "dialog": "apkb"
    }
   ],
@@ -6388,7 +5768,6 @@
  },
  {
   "id": "apg",
-  "name": "Une pépite d'or par jour",
   "from": "schap",
   "condition": null,
   "visible": "quest(apf)",
@@ -6396,16 +5775,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "L'aurification n'est efficace que si on la pratique tous les jours. C'est le seul moyen d'augmenter les stocks d'or de l'école. Tu sais ce qu'il te reste à faire...."
-  },
-  "end": {
-   "text": "Bien. Une pépite de plus à la gloire d'Audepint."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer une pépite d'or et la ramener à maître Enguerrand. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(11)": 1
     }
@@ -6429,7 +5804,6 @@
  },
  {
   "id": "aph",
-  "name": "Aurification tout-terrain, 1ère partie",
   "from": "schap",
   "condition": null,
   "visible": "quest(ape)+quest(apk)",
@@ -6437,16 +5811,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Un Audepint est capable de faire de l'or dans toutes les situations ! Il faut être le rambo de la pépite d'or. Et comme tu le sais, en fonction du lieu ou tu te trouves ton alchimie sera plus ou moins perturbée... Bonne nouvelle, il y a plein d'endroits perturbants autour du manoir pour s'entraîner convenablement."
-  },
-  "end": {
-   "text": "Alors ces bombes polarisées ? Pas trop casse-pieds ? Voilà un petit souvenir..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer une pépite d'or sur la plaine de l'armée. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "aparmy",
     "items": {
      "Elt(11)": 1
@@ -6477,7 +5847,6 @@
  },
  {
   "id": "api",
-  "name": "Aurification tout-terrain, 2e partie",
   "from": "schap",
   "condition": null,
   "visible": "quest(aph)",
@@ -6485,16 +5854,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Plus difficile maintenant. L'alchimie est un peu perturbée au siège du Guildian Express, tu l'as peut-être déjà remarqué. Je suis curieux de savoir si tu es capable de me ramener une pépite d'or de là-bas !"
-  },
-  "end": {
-   "text": "Bien bien... Tu as pensé à me ramener le journal, aussi ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer une pépite d'or au Guildian Express. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "guexpr",
     "items": {
      "Elt(11)": 1
@@ -6519,7 +5884,6 @@
  },
  {
   "id": "apj",
-  "name": "Aurification tout-terrain, 3e partie",
   "from": "schap",
   "condition": null,
   "visible": "quest(api)",
@@ -6527,16 +5891,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Dernière épreuve d'alchimie tout-terrain : ici-même ! Au manoir Audepint ! Et attention je suis là, je surveille."
-  },
-  "end": {
-   "text": "Très bien. Par contre il va falloir passer un coup de balai. Tu nous as mis de la pyrite partout !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer une pépite d'or au manoir Audepint. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "aphall",
     "items": {
      "Elt(11)": 1
@@ -6566,7 +5926,6 @@
  },
  {
   "id": "rdapa",
-  "name": "",
   "from": "schap",
   "condition": null,
   "visible": "quest(apg)",
@@ -6574,18 +5933,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdapb",
-  "name": "",
   "from": "schap",
   "condition": null,
   "visible": "sch(ap)+grade(ap,6)",
@@ -6593,18 +5947,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdapc",
-  "name": "",
   "from": "schap",
   "condition": null,
   "visible": "sch(ap)+grade(ap,10)",
@@ -6612,18 +5961,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "gma",
-  "name": "Accrocher son hamac",
   "from": "schgm",
   "condition": "sch(gm)",
   "visible": null,
@@ -6631,19 +5975,13 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Commence par aller poser tes affaires au dortoir, tu pourras t'y reposer un peu si tu manques de points de déplacement. Voilà ton hamac, tu l'accroches à l'arbre que tu veux. Reviens me voir dès que tu es prêt à commencer ton apprentissage !"
-  },
-  "end": {
-   "text": "Bien installé ? Les petits oiseaux te berçaient gentiment pendant ta sieste ?... Bon ben c'est fini tout ça, dude, il va falloir se mettre à bosser pour devenir un vrai alchimiste."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "message",
-    "title": "Aller poser ses affaires au dortoir des étudiants. C'est juste à l'ouest de l'école, dans la forêt.",
-    "place": "gmhome",
-    "action": "Installer son hamac",
-    "text": "Te voilà chez toi. Pourquoi ne pas faire un petit somme histoire de tester le confort et de se reposer un peu ?"
+    "title": true,
+    "place": "gmhome"
    }
   ],
   "rewards": [
@@ -6660,7 +5998,6 @@
  },
  {
   "id": "gmb",
-  "name": "Les plantes, c'est la santé",
   "from": "schgm",
   "condition": "quest(gma)|(!sch(gm)+reput(gm,1))",
   "visible": null,
@@ -6668,16 +6005,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Comme tu le sais, l'herboristerie est très importante à Gemini. Et que fait un herboriste de bon matin ? Il va ramasser des plantes pour ses travaux d'alchimie de l'après-midi ! Eeeeh oui."
-  },
-  "end": {
-   "text": "Super, dude. Du bon boulot."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Se rendre à l'Orée du bois et collecter 15 Flaums. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "Elt(7)": 15
@@ -6702,7 +6035,6 @@
  },
  {
   "id": "gmc",
-  "name": "Pénurie de maillets",
   "from": "schgm",
   "condition": "quest(gmb)",
   "visible": null,
@@ -6710,16 +6042,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Attention, tous les alchimistes du coin sont réquisitionnés ! Le stock de maillets de l'école est au plus bas, il faut absolument le remplir pour pouvoir finir notre championnat de croquet ! Chaque alchimiste doit ramener de quoi faire 2 maillets. C'est-à-dire 2 belles branches d'arbre."
-  },
-  "end": {
-   "text": "Superbes branches, dude. Avec de tels maillets, nos athlètes vont pouvoir bien mouiller leurs maillots !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Se rendre à l'orée du bois et trouver 2 branches d'arbre de qualité. Quand tu auras trouvé une branche dans ton alchimie, fais une transmutation à côté d'elle pour la récupérer.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "QuestObj(wood)": 2
@@ -6747,7 +6075,6 @@
  },
  {
   "id": "gmd",
-  "name": "La performance, c'est mon dada",
   "from": "schgm",
   "condition": "quest(gmc)",
   "visible": null,
@@ -6755,12 +6082,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il est temps que tu découvres quelques spécialités géminites. On va commencer par la première étape de la créations des anabolisants mentholés. Je vais te fournir les potions vides nécessaires en début de partie."
-  },
-  "end": {
-   "text": "Ok dude, on dirait que tu te débrouilles pas mal. C'est cool ! On pourra bientôt passer à la deuxième étape."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -6768,7 +6091,7 @@
    },
    {
     "type": "collect",
-    "title": "Créer 5 concentrés de menthol en jouant une partie d'alchimie à l'école Gemini. Pour chacun, assembler en jeu 2 feuilles menthols, 1 flaum et une potion vide.",
+    "title": true,
     "place": "gmsch",
     "items": {
      "QuestObj(menthol)": 5
@@ -6806,7 +6129,6 @@
  },
  {
   "id": "gme",
-  "name": "Prêt en retard",
   "from": "schgm",
   "condition": "quest(gmd)",
   "visible": null,
@@ -6814,12 +6136,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Aïe aïe aïe... Je me lève ce matin et je marche sur un truc poussiéreux à côté de mon hamac ! C'est un bouquin que j'ai emprunté à la bibliothèque il y a plus de 6 mois ! Je suis super mal, dude !"
-  },
-  "end": {
-   "text": "C'est bon dude ? Et ils t'ont pas collé une amende ? T'as eu du bol. En tout cas, merci."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -6827,13 +6145,11 @@
    },
    {
     "type": "use",
-    "title": "Monter votre réputation envers Shang-Kah en jouant dans le désert pour accéder au guichet de la grande bibliothèque. Rendre ensuite le livre en retard.",
+    "title": true,
     "place": "skguic",
     "questItems": {
      "QuestObj(livre)": 1
-    },
-    "action": "Rendre le livre",
-    "text": "Oh, mais c'est notre livre 'Comprendre les femmes en toute circonstance en 20 leçons' ! Depuis le temps qu'on l'attend celui là, il y a beaucoup de demandes ! Vous avez intérêt à faire attention la prochaine fois."
+    }
    }
   ],
   "rewards": [
@@ -6854,7 +6170,6 @@
  },
  {
   "id": "gmf",
-  "name": "Une haleine toujours fraîche !",
   "from": "schgm",
   "condition": "quest(gme)",
   "visible": null,
@@ -6863,18 +6178,15 @@
   "generated": false,
   "locked": false,
   "begin": {
-   "text": "Il est temps de finir tes premiers anabolisants Gemini ! Je vais te donner tes 3 concentrés et la recette nécessaire. Reviens me voir avec tes résultats.",
    "give": {
     "QuestObj(menthol)": 3
    }
   },
-  "end": {
-   "text": "Beau boulot, dude. Ca c'est un anabolisant mentholé ou je ne m'y connais pas."
-  },
+  "end": {},
   "goals": [
    {
     "type": "cauldron",
-    "title": "Se rendre à la salle des chaudrons pour créer un anabolisant mentholé grâce à la recette Fonlaforme, donnée par le professeur Lecoussin.",
+    "title": true,
     "recipe": "qanab",
     "times": 1,
     "lent": true,
@@ -6899,7 +6211,6 @@
  },
  {
   "id": "gmg",
-  "name": "A boire !",
   "from": "schgm",
   "condition": "quest(gmf)",
   "visible": null,
@@ -6907,12 +6218,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Mauvaise nouvelle, dude. Mon élève qui était de corvée d'arrosage a pris un sale coup vicieux pendant le match de croquet d'hier. Il est toujours dans les pommes, il me faut quelqu'un immédiatement pour arroser mes précieux plants de viandoxilys."
-  },
-  "end": {
-   "text": "Ah ah, ça roule. Je renifle d'ici que les Viandoxilys sont satisfaites. Il faut pas trop les contrarier, elles peuvent être super hargneuses si elles veulent."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -6920,7 +6227,7 @@
    },
    {
     "type": "create",
-    "title": "Collecter 3 Valvéoles aux falaises anamentholées. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmfal",
     "items": {
      "Elt(13)": 3
@@ -6928,13 +6235,11 @@
    },
    {
     "type": "use",
-    "title": "Arroser les Viandoxilys à l'école Gemini.",
+    "title": true,
     "place": "gmsch",
     "questItems": {
      "Elt(13)": 3
-    },
-    "action": "Arroser les plantes",
-    "text": "Vous versez les valvéoles sur les plantes. Les feuilles se redressent et s'agitent, répandant une forte odeur de viande grillée au barbecue. Votre estomac l'a bien remarqué et fait un 'grouic'."
+    }
    }
   ],
   "rewards": [
@@ -6955,7 +6260,6 @@
  },
  {
   "id": "gmh",
-  "name": "Repas équilibré, école bien dirigée",
   "from": "schgm",
   "condition": "quest(gmg)",
   "visible": null,
@@ -6963,12 +6267,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "C'est le moment du repas mensuel de nos dirigeants. Ca t'intéresse de t'en charger, dude ?"
-  },
-  "end": {
-   "text": "Bien joué, dude. Avec certains élèves, les Korkis attendent leurs plateaux-repas pendant un moment !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -6976,17 +6276,15 @@
    },
    {
     "type": "use",
-    "title": "Donner 4 potions violettes au professeur Lecoussin, pour le repas du Korki Dru et du Korki Gwen.",
+    "title": true,
     "place": "gmsch",
     "items": {
      "Elt(3)": 4
-    },
-    "action": "Donner 4 potions violettes",
-    "text": "Merci dude. Plus qu'à les purifier."
+    }
    },
    {
     "type": "score",
-    "title": "Dépasser le score suivant pendant une alchimie à l'école Gemini, pour purifier le repas :",
+    "title": true,
     "place": "gmsch",
     "ratio": 1.3,
     "play": {
@@ -7039,7 +6337,6 @@
  },
  {
   "id": "gmi",
-  "name": "Le retour du 3e tiers",
   "from": "schgm",
   "condition": "quest(gmh)",
   "visible": null,
@@ -7047,12 +6344,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Pfff... On a reçu le troisième tiers des impôts de scolarisation alchimique de la Guilde. Ca fait mal, dude. Je te le dis : ça fait mal..."
-  },
-  "end": {
-   "text": "Ah te voilà. Il ne manquait plus que tes éléments. Tous les profs ont pris des super fortifiants pour ne pas dormir et bosser toute la nuit. On devrait pouvoir s'en sortir, finalement."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7060,19 +6353,19 @@
    },
    {
     "type": "talk",
-    "title": "Apporter l'impôt de scolarisation au Palais de Stime Pounk.",
+    "title": true,
     "step": true,
     "dialog": "gmib"
    },
    {
     "type": "talk",
-    "title": "Retourner voir le professeur Lecoussin pour lui parler du braquage.",
+    "title": true,
     "step": true,
     "dialog": "gmic"
    },
    {
     "type": "create",
-    "title": "Collecter 8 Valvéoles. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(13)": 8
     }
@@ -7101,7 +6394,6 @@
  },
  {
   "id": "gmj",
-  "name": "Une vengeance bien méritée",
   "from": "schgm",
   "condition": "quest(gmi)",
   "visible": null,
@@ -7109,12 +6401,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Eh dude bonne nouvelle, l'enquête sur le braquage est résolue ! Il est temps de distribuer des tartes !"
-  },
-  "end": {
-   "text": "Justice est faite, dude. Par contre, j'ai reçu un message de la Guilde qui proteste à propos de la disparition d'un gardien du chaudron... Ca te parle, dude ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7122,13 +6410,13 @@
    },
    {
     "type": "talk",
-    "title": "Accompagner Lecoussin et Vanderclauf jusqu'à la cachette des braqueurs, au bourg de Tirésias.",
+    "title": true,
     "step": true,
     "dialog": "gmjb"
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Volt Umbra pour envoyer les braqueurs dans une dimension parallèle et pas accueillante pour un sou.",
+    "title": true,
     "recipe": "qvoid",
     "times": 1,
     "lent": true
@@ -7157,7 +6445,6 @@
  },
  {
   "id": "gmba",
-  "name": "Couvrir d'eau, saler, poivrer",
   "from": "schgmb",
   "condition": "grade(gm,3)",
   "visible": null,
@@ -7165,12 +6452,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Oh oh, un étudiant débrouillard ! Toi, je sens que tu as envie de participer à mes recherches culinaires de pointe..."
-  },
-  "end": {
-   "text": "Oh oh très bon travail, premier commis."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7178,7 +6461,7 @@
    },
    {
     "type": "create",
-    "title": "Aller à la prairie infinie et créer 5 Rosées. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmprai",
     "items": {
      "Elt(12)": 5
@@ -7209,7 +6492,6 @@
  },
  {
   "id": "gmbb",
-  "name": "Laisser mijoter à feu doux",
   "from": "schgmb",
   "condition": "quest(gmba)",
   "visible": null,
@@ -7217,16 +6499,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je viens de formaliser les éléments suivants pour la recette du pétale géminite chocolaté ! Il va falloir marcher un peu, c'est un élément du feu."
-  },
-  "end": {
-   "text": "Tu fais des étincelles, ma parole ! Sinon, tu as goûté à des bons petits plats, chez Shang-Kah ? Non ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Ramener 3 Etincelles de l'école communale Shari. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "skshar",
     "items": {
      "Elt(17)": 3
@@ -7257,7 +6535,6 @@
  },
  {
   "id": "gmbc",
-  "name": "Touiller fréquemment",
   "from": "schgmb",
   "condition": "quest(gmbb)",
   "visible": null,
@@ -7265,16 +6542,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Mauvaise nouvelle, l'élément dont j'ai besoin maintenant est un élément... du vent. Il va falloir se rendre à Kringdam, cher premier commis."
-  },
-  "end": {
-   "text": "J'espère que les étudiants d'Audepint ne t'ont pas trop cassé les pieds pendant que tu étais là-bas."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 3 Slamines au faubourg Audepint. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "Elt(25)": 3
@@ -7305,7 +6578,6 @@
  },
  {
   "id": "gmbd",
-  "name": "Ajouter les épices",
   "from": "schgmb",
   "condition": "quest(gmbc)",
   "visible": null,
@@ -7313,16 +6585,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Mercurules ! Il faut deux Mercurules et on a fini ! Enfin... \"presque\" fini."
-  },
-  "end": {
-   "text": "Oh oh oh, très bon travail."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer deux Mercurules pendant une alchimie. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(10)": 2
     }
@@ -7352,7 +6620,6 @@
  },
  {
   "id": "gmbe",
-  "name": "C'est prêt. Servez chaud.",
   "from": "schgmb",
   "condition": "quest(gmbd)",
   "visible": null,
@@ -7360,16 +6627,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Voilà la recette définitive pour créer le pétale géminite chocolaté ! Rends toi vite à la salle des chaudrons, j'ai hâte de voir le résultat. Oh j'oubliais... j'ai été obligé d'ajouter un dernier élément pour que ça fonctionne. Enfin tu verras dans ton livre de recette, j'ai baptisé cette recette \"Richenfibre\"."
-  },
-  "end": {
-   "text": "Oh oh oh, tout le monde a trouvé mon pétale chocolaté formidable ! J'ai une proposition d'un grand groupe industriel qui veut les commercialiser dans un packaging cartonné. Je suis sûr que ça va... euh... ben que ça va cartonner. Tiens, tu as bien mérité ton exemplaire de la recette."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "cauldron",
-    "title": "Créer un pétale géminite chocolaté à la salle des chaudrons.",
+    "title": true,
     "recipe": "qchoca",
     "times": 1,
     "lent": true,
@@ -7377,13 +6640,11 @@
    },
    {
     "type": "use",
-    "title": "Donner le pétale chocolaté au chef Haggis.",
+    "title": true,
     "place": "gmsch",
     "questItems": {
      "QuestObj(chocapic)": 1
-    },
-    "action": "Donner le pétale",
-    "text": "Oh oh, c'est une réussite ! Je vais organiser immédiatement une dégustation avec d'éminents alchimistes gourmets !"
+    }
    }
   ],
   "rewards": [
@@ -7408,7 +6669,6 @@
  },
  {
   "id": "gmbf",
-  "name": "Un peu de formation",
   "from": "schgmb",
   "condition": "quest(gmbe)",
   "visible": null,
@@ -7416,16 +6676,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon c'est pas tout ça. C'est bien beau les affaires mais il serait temps de s'occuper un peu plus de ta formation d'alchimiste ! Je te propose un exercice : réaliser un score correct dans un environnement alchimique très très géminite."
-  },
-  "end": {
-   "text": "Oh oh bravo. Un exercice réussi avec brio !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "score",
-    "title": "Dépasser le score suivant pendant une alchimie au Kromlech du Penkrack. Attention aux graines de poiriers et autres spécialités géminites.",
+    "title": true,
     "place": "gmkrom",
     "ratio": 1.6,
     "play": {
@@ -7451,7 +6707,6 @@
  },
  {
   "id": "gmbg",
-  "name": "Ne jamais négliger l'inutilité",
   "from": "schgmb",
   "condition": "quest(gmbe)",
   "visible": null,
@@ -7459,12 +6714,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "La qualité d'un alchimiste de Gémini se mesure à plusieurs choses très importantes : ses qualités d'alchimiste bien sûr, mais il ne faut pas oublier ses capacités au croquet ni son rang de transmutation en inutilité publique !"
-  },
-  "end": {
-   "text": "Oh au fait, n'oublie pas que la guilde récompense les alchimistes doués en transmutation au palais de Stime Pounk. Même en inutilité publique, si si."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7472,7 +6723,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la salle des chaudrons pour atteindre le rang 2 Pas très doué en transmutation d'inutilité publique, puis retourner à l'école Gémini pour en informer le chef Haggis.",
+    "title": true,
     "dialog": "gmbgb"
    }
   ],
@@ -7494,7 +6745,6 @@
  },
  {
   "id": "gmbh",
-  "name": "Nouvelle voie lactée",
   "from": "schgmb",
   "condition": "quest(gmbg)+quest(gmbf)",
   "visible": null,
@@ -7502,16 +6752,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu as entendu la nouvelle mode en ville ? Quelqu'un a laissé tomber ses pétales chocolatés du matin dans un bol de lait. Au lieu de les jeter, il a goûté et il parait que c'était super bon. Il faut que je teste ça au plus vite... Premier commis, au boulot !"
-  },
-  "end": {
-   "text": "Oh oh, tu as le lait ! Alors voyons voir. Crunch, crunch, crunch... Hmmm, c'est vrai que c'est pas mal du tout ! Je sens qu'on tient un truc, là."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Créer 3 briques de lait dans une alchimie à l'école Gemini. Pour chacune, assembler en jeu 2 Cranos, 1 Valvéole et 1 potion vide",
+    "title": true,
     "place": "gmsch",
     "items": {
      "QuestObj(milk)": 3
@@ -7543,7 +6789,6 @@
  },
  {
   "id": "rchoco",
-  "name": "C'est fort en chocolat !",
   "from": "schgmb",
   "condition": null,
   "visible": "quest(gmbe)",
@@ -7551,22 +6796,16 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il nous faut plus de pétales chocolatés ! La demande est immense, tous les gamins en veulent pour le petit déjeuner !"
-  },
-  "end": {
-   "text": "Merci. J'ai pas encore réussi à intégrer mon pétale dans une chaîne alchimique comme je voulais, mais au moins les kubors rentrent à flot ! N'hésite pas à revenir si tu veux encore m'aider à créer des pétales."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "use",
-    "title": "Créer un pétale géminite chocolaté à la salle des chaudrons, puis le donner au chef Haggis.",
+    "title": true,
     "place": "gmsch",
     "items": {
      "QuestObj(chocapic)": 1
-    },
-    "action": "Donner le pétale",
-    "text": "Oh oh, c'est une réussite ! Je vais organiser immédiatement une dégustation avec d'éminents alchimistes gourmets !"
+    }
    }
   ],
   "rewards": [
@@ -7587,7 +6826,6 @@
  },
  {
   "id": "rdgma",
-  "name": "",
   "from": "schgmb",
   "condition": null,
   "visible": "quest(rchoco)",
@@ -7595,18 +6833,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdgmb",
-  "name": "",
   "from": "schgmb",
   "condition": null,
   "visible": "sch(gm)+grade(gm,6)",
@@ -7614,18 +6847,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdgmc",
-  "name": "",
   "from": "schgmb",
   "condition": null,
   "visible": "sch(gm)+grade(gm,10)",
@@ -7633,18 +6861,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "jza",
-  "name": "Enchanté, vraiment",
   "from": "schjz",
   "condition": "grade(jz,3)",
   "visible": null,
@@ -7652,12 +6875,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon. Encore un étudiant qu'il faut prendre par la main... On va voir ce qu'il a dans le bide, celui-là."
-  },
-  "end": {
-   "text": "Humph... Ok il va falloir s'occuper un peu de toi alors..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7665,7 +6884,7 @@
    },
    {
     "type": "score",
-    "title": "Faire le score suivant au Boyau central pour prouver au mentor Mortgage qu'on est pas une chochotte et qu'il ne faut pas nous balancer dans les catacombes.",
+    "title": true,
     "place": "jzboy",
     "ratio": 1.5
    }
@@ -7688,7 +6907,6 @@
  },
  {
   "id": "jzb",
-  "name": "Un test fracassant",
   "from": "schjz",
   "condition": "quest(jza)",
   "visible": null,
@@ -7696,12 +6914,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je viens de faire une découverte étonnante sur la pyrite. Tu vas m'aider à étudier tout ça..."
-  },
-  "end": {
-   "text": "Bien. Donne-moi ces fragments maintenant. Et j'espère pour toi que je vais y découvrir des choses TRES intéressantes..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7709,7 +6923,7 @@
    },
    {
     "type": "collect",
-    "title": "Détruire 12 étranges blocs de pyrite pour ramener les fragments au mentor Morgage. Un étrange bloc de pyrite peut être créé en associant 1 potion verte, une jaune, une orange et une potion vide.",
+    "title": true,
     "items": {
      "CountBlock(1)": 12
     },
@@ -7741,7 +6955,6 @@
  },
  {
   "id": "jzc",
-  "name": "Un Catz ou la vie",
   "from": "schjz",
   "condition": "quest(jzb)",
   "visible": null,
@@ -7749,12 +6962,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Un Catz ! Il me faut un Catz ! C'est pour tester la résistance de ma pyrite révolutionnaire !"
-  },
-  "end": {
-   "text": "Bonne nouvelle, c'est du solide cette pyrite : Catz 0 - Pyrite 1."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7762,13 +6971,13 @@
    },
    {
     "type": "talk",
-    "title": "Trouver quelqu'un qui saurait où trouver un Catz. Qui sait plein de trucs dans le coin, déjà ?",
+    "title": true,
     "step": true,
     "dialog": "jzcb"
    },
    {
     "type": "collect",
-    "title": "Trouver 1 Catz à la Ziggourat d'or, pendant une alchimie. Attention, les individus esseulés ont tendance à se montrer timides.",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Catz": 1
@@ -7801,7 +7010,6 @@
  },
  {
   "id": "jzd",
-  "name": "Ultimatum poilu",
   "from": "schjz",
   "condition": "quest(jzc)",
   "visible": null,
@@ -7809,12 +7017,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "La société géminite de protection du vivant machin chose cromignon nous a contacté. C'est écrit : \"Halte au massacre des Catz gnagnagna... ultimatum... alchimie responsable\". Hum... On dirait que je vais devoir faire mes recherches sur des membres de la société de protection, dorénavant..."
-  },
-  "end": {
-   "text": "Bien. Dès qu'on aura piégé assez de Catz, on les enverra par Chouettex au siège de cette société de protection... Ils vont comprendre que tout ce qui est poilu n'est pas forcément...\" cromignon\". Ah ah."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7822,7 +7026,7 @@
    },
    {
     "type": "create",
-    "title": "Récupérer 6 Charbonides et 6 Couivres pour construire des cages à Catz. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(16)": 6,
      "Elt(9)": 6
@@ -7830,7 +7034,7 @@
    },
    {
     "type": "use",
-    "title": "Apporter le métal récolté aux forges de Vostok, à Kringdam, pour qu'ils fabriquent les cages.",
+    "title": true,
     "place": "apvos",
     "questItems": {
      "Elt(16)": 6,
@@ -7838,39 +7042,31 @@
     },
     "questGive": {
      "QuestObj(cage)": 6
-    },
-    "action": "Donner le métal",
-    "text": "6 Cages pour piéger des Catz ? D'accord, ça fera... Hein ? C'est pour le mentor Mortgage ?! Ah euh c'est... C'est gratuit. Oui oui oui. Cadeau pour le mentor Mortgage ! Tu lui diras que les forges de Vostok aiment beaucoup le mentor Mortgage !"
+    }
    },
    {
     "type": "use",
-    "title": "Déposer 2 cages à Catz à la Ziggourat d'or.",
+    "title": true,
     "place": "jzzig",
     "questItems": {
      "QuestObj(cage)": 2
-    },
-    "action": "Poser les pièges",
-    "text": "Hop, deux pièges prêts à accueillir un Catz chacun."
+    }
    },
    {
     "type": "use",
-    "title": "Déposer 2 cages à Catz à la clairière X.",
+    "title": true,
     "place": "jzclai",
     "questItems": {
      "QuestObj(cage)": 2
-    },
-    "action": "Poser les pièges",
-    "text": "Les cages sont posées. Plus qu'à attendre."
+    }
    },
    {
     "type": "use",
-    "title": "Déposer 2 cages à Catz au bourg de Tirésias.",
+    "title": true,
     "place": "jztire",
     "questItems": {
      "QuestObj(cage)": 2
-    },
-    "action": "Poser les pièges",
-    "text": "Une bonne chose de faite."
+    }
    }
   ],
   "rewards": [
@@ -7891,7 +7087,6 @@
  },
  {
   "id": "jze",
-  "name": "Une tête de porte-bonheur",
   "from": "schjz",
   "condition": null,
   "visible": "quest(jzd)",
@@ -7899,12 +7094,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bien sûr, en tant qu'alchimiste jeezariste, tu est déjà très fort en transmutations cosmétiques... Comment ça \"non\" ?!"
-  },
-  "end": {
-   "text": "Ah. Voilà une belle tête de jeezariste ! Enfin... Une tête de Jeezartiste, en tout cas."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7912,7 +7103,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la salle des chaudrons pour atteindre le rang 2 Pas très doué en transmutation cosmétique, puis retourner au Boyau central voir le mentor Mortgage.",
+    "title": true,
     "dialog": "jzeb"
    }
   ],
@@ -7934,7 +7125,6 @@
  },
  {
   "id": "jzf",
-  "name": "Abyssonne le glas",
   "from": "schjz",
   "condition": null,
   "visible": "quest(jze)",
@@ -7942,12 +7132,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Toi là ! J'ai besoin d'une Abyssonne ! Va me chercher ça vite fait !"
-  },
-  "end": {
-   "text": "Quoi ? C'est pour quoi ? Ah oui, une abyssonne... Oui bon, entre temps j'ai trouvé autre chose pour la remplacer, tu peux la garder."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -7955,7 +7141,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Créer une Abyssonne à l'aide de la recette Wannabyssoon.",
+    "title": true,
     "recipe": "qeaub",
     "times": 1,
     "lent": true,
@@ -7982,7 +7168,6 @@
  },
  {
   "id": "jzg",
-  "name": "Deal polarisé",
   "from": "schjz",
   "condition": null,
   "visible": "quest(jze)",
@@ -7990,12 +7175,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Kringdam ! Son climat vivifiant ! Ses points de vue à couper de souffle ! Je suis sûr que tu as envie d'y faire un tour !"
-  },
-  "end": {
-   "text": "Ah ah ah, 200 bombes polarisées ! Les autres mentors vont être jaloux. Et ils peuvent se brosser pour que je leur en prête !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8003,7 +7184,7 @@
    },
    {
     "type": "talk",
-    "title": "Monter votre réputation envers Audepint pour accéder à la plaine de l'armée, à Kringdam. Une fois là-bas, faire l'échange pour le mentor.",
+    "title": true,
     "dialog": "jzgb"
    }
   ],
@@ -8025,7 +7206,6 @@
  },
  {
   "id": "jzh",
-  "name": "La tranquilité d'abord",
   "from": "schjz",
   "condition": null,
   "visible": "quest(jzf)+quest(jzg)",
@@ -8033,12 +7213,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Raaah ! J'en peux plus de ces sales fouineurs ! Qu'ils disparaissent ! Tous !!!"
-  },
-  "end": {
-   "text": "Allez hop aux catacombes la petite brossette ! Et bon débarras !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8046,29 +7222,29 @@
    },
    {
     "type": "talk",
-    "title": "Aller voir les archéologues dans la clairière à l'Ouest du Boyau.",
+    "title": true,
     "dialog": "jzhb"
    },
    {
     "type": "talk",
-    "title": "Faire son rapport au mentor Oxyss Mortgage.",
+    "title": true,
     "dialog": "jzhc"
    },
    {
     "type": "create",
-    "title": "Créer 1 Pépite d'or. Elle doit être présente en jeu à la fin de l'alchimie pour être créée.",
+    "title": true,
     "items": {
      "Elt(11)": 1
     }
    },
    {
     "type": "talk",
-    "title": "Apporter la Pépite au mentor Mortgage.",
+    "title": true,
     "dialog": "jzhd"
    },
    {
     "type": "cauldron",
-    "title": "Créer une Pépite d'or hypnotisante avec la recette Zangraguette.",
+    "title": true,
     "recipe": "qtrap",
     "times": 1,
     "lent": true,
@@ -8076,17 +7252,15 @@
    },
    {
     "type": "use",
-    "title": "Cacher la Pépite d'or hypnotisante dans les fourrés de la clairière.",
+    "title": true,
     "place": "jzclai",
     "questItems": {
      "QuestObj(goldTrap)": 1
-    },
-    "action": "Cacher la Pépite piégée",
-    "text": "Placée dans un buisson en lisière de clairière, le soleil tombe pile dessus et fais briller la Pépite ! Placement tip top !"
+    }
    },
    {
     "type": "talk",
-    "title": "Attirer l'attention de l'archéologue",
+    "title": true,
     "dialog": "jzhe"
    }
   ],
@@ -8113,7 +7287,6 @@
  },
  {
   "id": "rcatz",
-  "name": "Catz Express",
   "from": "schjz",
   "condition": "quest(jzc)",
   "visible": null,
@@ -8121,16 +7294,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Un Catz ! Il me faut un Catz ! File à la Ziggourat d'or, je suis à court de Catz pour mes expériences !"
-  },
-  "end": {
-   "text": "Ah pas trop tôt. Et hop, dans le bocal !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Trouver 1 Catz à la Ziggourat d'or, pendant une alchimie. Attention, les individus esseulés ont tendance à se montrer timides.",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Catz": 1
@@ -8158,7 +7327,6 @@
  },
  {
   "id": "rdjza",
-  "name": "",
   "from": "schjz",
   "condition": null,
   "visible": "quest(rcatz)",
@@ -8166,18 +7334,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdjzb",
-  "name": "",
   "from": "schjz",
   "condition": null,
   "visible": "sch(jz)+grade(jz,6)",
@@ -8185,18 +7348,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdjzc",
-  "name": "",
   "from": "schjz",
   "condition": null,
   "visible": "sch(jz)+grade(jz,10)",
@@ -8204,18 +7362,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "ska",
-  "name": "Choisir sa tente",
   "from": "schsk",
   "condition": "sch(sk)",
   "visible": null,
@@ -8223,19 +7376,13 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Commence par aller poser tes affaires au dortoir Tupuri, tu pourras t'y reposer un peu si tu manques de points de déplacement. Ensuite, reviens me voir pour commencer ta formation."
-  },
-  "end": {
-   "text": "Ok, tu es désormais un étudiant Shang-Kah à part entière. On va faire de toi un vrai super alchimiste, tu vas voir."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "message",
-    "title": "Aller poser ses affaires au dortoir Tupuri, juste à côté... de l'école communale Tupuri.",
-    "place": "skhoma",
-    "action": "Poser ses affaires",
-    "text": "Te voilà chez toi. Pourquoi ne pas faire un petit somme histoire de tester le confort et de se reposer un peu ?"
+    "title": true,
+    "place": "skhoma"
    }
   ],
   "rewards": [
@@ -8252,7 +7399,6 @@
  },
  {
   "id": "skb",
-  "name": "Shang-Kah, ça rigole pas",
   "from": "schsk",
   "condition": "quest(ska)|(!sch(sk)+reput(sk,1))",
   "visible": null,
@@ -8260,12 +7406,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon. A Shang-Kah, on est pas là pour rigoler. L'alchimie, c'est un métier tu sais."
-  },
-  "end": {
-   "text": "Bon travail. Je vais pouvoir mettre en pratique ma super idée anti-poils !Et puis c'était une bonne leçon d'alchimie : tu as vu qu'on trouve des Charbonides à l'école Tupuri alors qu'ici, c'est un Oxyde à la place. C'est une info très utile !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8273,7 +7415,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 10 Flaums et 5 Charbonides en jouant à l'école Tupuri. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "sktupu",
     "items": {
      "Elt(7)": 10,
@@ -8299,7 +7441,6 @@
  },
  {
   "id": "skc",
-  "name": "Des amis pour la vie",
   "from": "schsk",
   "condition": "quest(skb)",
   "visible": null,
@@ -8307,12 +7448,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Shang-Kah a un grand dessein pour résoudre définitivement le problème des Catz. Ca t'intéresse d'y participer ?"
-  },
-  "end": {
-   "text": "Super, je vais les garder à l'oeil ! Oooh ils sont trop mignons quand même.. Aïe ! Mon doigt !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8320,7 +7457,7 @@
    },
    {
     "type": "collect",
-    "title": "Trouver les 4 Catz errants à la Médina Shaka Shaka pendant une alchimie. Une transmutation à côté d'eux suffit pour les attraper.",
+    "title": true,
     "place": "skmedi",
     "items": {
      "Catz": 4
@@ -8348,7 +7485,6 @@
  },
  {
   "id": "skd",
-  "name": "A boire et à manger",
   "from": "schsk",
   "condition": "quest(skc)",
   "visible": null,
@@ -8356,16 +7492,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Bon c'est pas tout ça, il faut penser à les nourrir pour qu'ils soient heureux, ces petits Catz. Apporte-moi de l'eau fraîche et... euh... qu'est-ce qu'ils pourraient bien manger ? Boaf, va déjà leur chercher à boire. Rends-toi à l'oasis Bogdan, juste au Sud."
-  },
-  "end": {
-   "text": "Allez les minous ! A taaaaable !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 8 Rosées à l'oasis Bogdan. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "skoasi",
     "items": {
      "Elt(12)": 8
@@ -8373,13 +7505,11 @@
    },
    {
     "type": "use",
-    "title": "Apporter les Rosées au professeur Fili, à la médina.",
+    "title": true,
     "place": "skmedi",
     "questItems": {
      "Elt(12)": 8
-    },
-    "action": "Donner les Rosées",
-    "text": "Merci. Sinon j'ai eu une super idée pour la nourriture..."
+    }
    },
    {
     "type": "talk",
@@ -8387,7 +7517,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Utiliser la recette Crénom de Zeus pour créer 5 portions de réglisse de Delorean. L'étincelle nécessaire peut être trouvée à l'école Shari.",
+    "title": true,
     "recipe": "qadel",
     "times": 1,
     "lent": true,
@@ -8412,7 +7542,6 @@
  },
  {
   "id": "ske",
-  "name": "Renforts collatéraux",
   "from": "schsk",
   "condition": "quest(skd)",
   "visible": null,
@@ -8420,16 +7549,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Impossible de domestiquer ces monstres ! Ils sont en train de bouffer leurs cages ! Il faut vite qu'on trouve des renforts en métal si on ne veut pas qu'ils s'échappent !"
-  },
-  "end": {
-   "text": "Ouf... Avec ça les cages devraient tenir encore quelques jours. En tout cas la domestication des Catz, moi j'abandonne. Si un autre prof veut prendre le relais il sera le bienvenu !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 15 Oxydes pour renforcer les cages des Catz. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(8)": 15
     }
@@ -8458,7 +7583,6 @@
  },
  {
   "id": "skf",
-  "name": "Un score décapant",
   "from": "schsk",
   "condition": "quest(skb)",
   "visible": null,
@@ -8466,16 +7590,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Il est temps que tu découvre quelques objets magiques qui font la spécificité de Shang-Kah. Tu connais la dynamite spéciale, modèle Bomberman ?"
-  },
-  "end": {
-   "text": "Bien, bien. Pour la suite, le conseil d'administration a décidé qu'il était temps d'éclaircir un des plus grands mystères du Royaume... Il est temps de retrouver Kevin Sonnette!"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "score",
-    "title": "Dépasser le score suivant pendant une alchimie à l'école Tupuri. Attention aux Dynamites Bomberman, spécialités de Shang-Kah !",
+    "title": true,
     "place": "sktupu",
     "ratio": 1.2,
     "play": {
@@ -8507,7 +7627,6 @@
  },
  {
   "id": "skg",
-  "name": "Avis de recherche",
   "from": "schsk",
   "condition": "quest(ske)+quest(skf)",
   "visible": null,
@@ -8515,12 +7634,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Nous lançons un grand concours ! Ca te dit d'y participer ?"
-  },
-  "end": {
-   "text": "La recette n'a pas marché ? Pas de bol, c'est ce qui s'appelle se faire avoir... Je suis bien contente d'avoir financé la recette pour seulement la moitié !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8528,12 +7643,12 @@
    },
    {
     "type": "talk",
-    "title": "Monter votre réputation envers Gemini pour se rendre au Kromlech du Penkrack. Une fois là-bas, rencontrer en douce le Gardien du chaudron pour récupérer sa recette secrète contre 1500 kubors.",
+    "title": true,
     "dialog": "skgb"
    },
    {
     "type": "cauldron",
-    "title": "Se rendre à la salle des chaudrons pour faire la recette Prapradel. Elle devrait faire apparaître Kevin Sonnette.",
+    "title": true,
     "recipe": "qkevin",
     "times": 1,
     "lent": true,
@@ -8558,7 +7673,6 @@
  },
  {
   "id": "skh",
-  "name": "Mon nom est Domou. Major Domou",
   "from": "schsk",
   "condition": "quest(skg)",
   "visible": null,
@@ -8566,12 +7680,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Ah ! On dirait que voilà un autre candidat ! Tout n'est pas perdu !"
-  },
-  "end": {
-   "text": "Pfff, c'est de plus en plus mal parti pour retrouver ce Kevin Sonnette... Si même le major Domou n'arrive à rien, c'est pas gagné."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8579,13 +7689,13 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre au Faubourg Audepint s'occuper de l'intendance.",
+    "title": true,
     "step": true,
     "dialog": "skhb"
    },
    {
     "type": "collect",
-    "title": "Détruire 100 blocs de pyrite pendant ses alchimies pour nettoyer le faubourg Audepint.",
+    "title": true,
     "place": "apfbg",
     "items": {
      "CountBlock(1)": 100
@@ -8601,7 +7711,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 6 Bouts de souffle à la route scintillante. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "scroad",
     "items": {
      "Elt(24)": 6
@@ -8609,7 +7719,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 6 Glaises à l'orée du bois. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "place": "gmoree",
     "items": {
      "Elt(20)": 6
@@ -8617,7 +7727,7 @@
    },
    {
     "type": "talk",
-    "title": "Apporter les éléments récoltés au Faubourg Audepint.",
+    "title": true,
     "dialog": "skhd"
    }
   ],
@@ -8644,7 +7754,6 @@
  },
  {
   "id": "ski",
-  "name": "Numéro spécial Kevin !",
   "from": "schsk",
   "condition": "quest(skh)",
   "visible": null,
@@ -8652,12 +7761,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tiens, un journaliste qui arrive... j'espère que c'est pour le concours et pas pour nous vendre un calendrier."
-  },
-  "end": {
-   "text": "Je viens d'avoir le journaliste du Guildian au téléphone. Aucune info pertinente... Encore un échec... j'en peux plus !!!"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8665,27 +7770,25 @@
    },
    {
     "type": "create",
-    "title": "Créer 3 Mercurules. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(10)": 3
     }
    },
    {
     "type": "use",
-    "title": "Donner les Mercurules au professeur Fili pour qu'elle les transforme en pépite d'or.",
+    "title": true,
     "place": "skmedi",
     "questItems": {
      "Elt(10)": 3
     },
     "questGive": {
      "Elt(11)": 1
-    },
-    "action": "Donner les Mercurules",
-    "text": "Gnniiii... Hop ! Voilà notre pépite d'or. Plus qu'à l'apporter au Guildian Express."
+    }
    },
    {
     "type": "talk",
-    "title": "Apporter la pépite d'or au Guildian et vérifier les résultats de l'opération du journal.",
+    "title": true,
     "dialog": "skib"
    }
   ],
@@ -8713,7 +7816,6 @@
  },
  {
   "id": "skj",
-  "name": "Le coup du lapin",
   "from": "schsk",
   "condition": "quest(ski)",
   "visible": null,
@@ -8721,12 +7823,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je suis désespérée, on y arrivera jamais. Tiens, voilà un lapin idiot qui arrive... Ca va encore être le grand n'importe quoi."
-  },
-  "end": {
-   "text": "Le mystère est résolu mais quand même, je suis très déçue..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8734,13 +7832,11 @@
    },
    {
     "type": "use",
-    "title": "Donner 50 potions violettes à Georgy pour qu'il révèle son secret.",
+    "title": true,
     "place": "skmedi",
     "items": {
      "Elt(3)": 50
-    },
-    "action": "Donner les potions",
-    "text": "Ah ouais hé, merci. Trop Bien ! Bon euuuuh... Faut qu'j'vous révèle mon secret alors, là ?"
+    }
    },
    {
     "type": "talk",
@@ -8770,7 +7866,6 @@
  },
  {
   "id": "skba",
-  "name": "Le Miaouducteur quadriphasé",
   "from": "schskb",
   "condition": "grade(sk,3)",
   "visible": null,
@@ -8778,12 +7873,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je reprends le flambeau de la domestication des Catz, j'ai eu une idée pour découvrir ce qui ne va pas."
-  },
-  "end": {
-   "text": "J'ai la réponse du Conseil : \"On renvoie les Catz de l'autre côté des montagnes noires et on laisse Jeezara se débrouiller avec\"."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8791,7 +7882,7 @@
    },
    {
     "type": "create",
-    "title": "Créer 3 Couivres et 3 Etincelles. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(9)": 3,
      "Elt(17)": 3
@@ -8799,18 +7890,16 @@
    },
    {
     "type": "use",
-    "title": "Donner les Couivres et les Etincelles au Parrain Vaarza.",
+    "title": true,
     "place": "sktupu",
     "questItems": {
      "Elt(9)": 3,
      "Elt(17)": 3
-    },
-    "action": "Donner les éléments",
-    "text": "Ok, bon travail. Voilà la recette à faire pour créer un Miaouducteur quadriphasé. Quand tu l'auras, on le mettra en route avec les éléments dedans et on devrait pouvoir comprendre les Catz !"
+    }
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Technocat pour créer un Miaouducteur quadriphasé.",
+    "title": true,
     "recipe": "qmiaou",
     "times": 1,
     "lent": true,
@@ -8845,7 +7934,6 @@
  },
  {
   "id": "skbb",
-  "name": "Le sacerdoce du gros score",
   "from": "schskb",
   "condition": "quest(skba)",
   "visible": null,
@@ -8853,12 +7941,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Comme tu l'as peut-être entendu dire lors des portes ouvertes, il y a un truc qu'on aime particulièrement à Shang-Kah..."
-  },
-  "end": {
-   "text": "Bon travail, en plus ça a fait un peu de pub pour Shang-Kah."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8866,7 +7950,7 @@
    },
    {
     "type": "score",
-    "title": "Se rendre à la Grande place pour faire un gros score (c'est plus sympa avec des gens qui regardent) :",
+    "title": true,
     "place": "agoraa",
     "ratio": 1.8
    }
@@ -8889,7 +7973,6 @@
  },
  {
   "id": "skbc",
-  "name": "Gros score, gros matériel",
   "from": "schskb",
   "condition": "quest(skbb)",
   "visible": null,
@@ -8897,16 +7980,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "La deuxième leçon pour tout savoir sur les gros scores, c'est qu'il ne faut jamais sous-estimer le matériel. Par exemple le Tejerkatum. C'est très bien le Tejerkatum pour faire des gros scores. Essaie un peu, pour voir."
-  },
-  "end": {
-   "text": "Excellent, tu es définitivement un adepte de la doctrine Shang-Kah."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "score",
-    "title": "Faire le gros score suivant à l'Oasis Bogdan. Ne pas hésiter à utiliser les Tejerkatum gentiments fournis.",
+    "title": true,
     "place": "skoasi",
     "ratio": 2.2,
     "play": {
@@ -8936,7 +8015,6 @@
  },
  {
   "id": "skbd",
-  "name": "Oasis, un goût incomparable",
   "from": "schskb",
   "condition": "quest(skbb)",
   "visible": null,
@@ -8944,12 +8022,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Tu as déjà goûté l'eau de l'Oasis Bogdan ? Elle est potable mais..."
-  },
-  "end": {
-   "text": "Je ne m'avoue pas vaincu, j'ai plein d'autres idées !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -8957,7 +8031,7 @@
    },
    {
     "type": "cauldron",
-    "title": "Faire la recette Multiplum Vigoroum pour créer 100 potions de vigueur en 1 seule fois.",
+    "title": true,
     "recipe": "qpa",
     "times": 1,
     "lent": true,
@@ -8965,13 +8039,11 @@
    },
    {
     "type": "use",
-    "title": "Verser les 100 potions de vigueur dans le lac de l'Oasis Bogdan.",
+    "title": true,
     "place": "skoasi",
     "questItems": {
      "Pa": 100
-    },
-    "action": "Verser les potions",
-    "text": "98... Glou glou glou. 99... Glou glou glou.... et 100 ! Glou glou glou... Voilà, c'est fait."
+    }
    },
    {
     "type": "talk",
@@ -9002,7 +8074,6 @@
  },
  {
   "id": "skbe",
-  "name": "La puissance du fond de sauce",
   "from": "schskb",
   "condition": "quest(skbd)",
   "visible": null,
@@ -9010,12 +8081,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai demandé conseil auprès d'un spécialiste en goût pour l'oasis. Je suis allé voir le chef Haggis à Gémini."
-  },
-  "end": {
-   "text": "Je trouverai ! Je le jure, je trouverai ! Ark, beurk..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9023,13 +8090,13 @@
    },
    {
     "type": "talk",
-    "title": "Trouver une main du mentor auprès des étudiants de Jeezara. Le mieux est de commencer par se rendre à Yoruba.",
+    "title": true,
     "step": true,
     "dialog": "skbeb"
    },
    {
     "type": "use",
-    "title": "Apporter 1 pépite d'or et 12 Etincelles à Ylasse Flacule, au bourg de Tirésias.",
+    "title": true,
     "place": "jztire",
     "items": {
      "Elt(11)": 1,
@@ -9037,19 +8104,15 @@
     },
     "questGive": {
      "MentorHand": 1
-    },
-    "action": "Donner les éléments",
-    "text": "Ok, file le matos.... Bon. Y'a le compte. Voilà ta Main du mentor. Si tu as encore besoin d'un petit deal, tu sais où me trouver."
+    }
    },
    {
     "type": "use",
-    "title": "Jeter la Main du mentor dans le lac de l'oasis Bogdan.",
+    "title": true,
     "place": "skoasi",
     "questItems": {
      "MentorHand": 1
-    },
-    "action": "jeter la Main du mentor",
-    "text": "Plouf. Attention, je goûte... Urrglll ! Ahkkkk ! Arrgl Kreu ! Kreu ! Pfyaaarrk !... Aaaaahh c'est dégueulasse ! C'est immonde ! Qu'est-ce que c'est que ce goût atroce ?!"
+    }
    }
   ],
   "rewards": [
@@ -9070,7 +8133,6 @@
  },
  {
   "id": "skbf",
-  "name": "Non à l'eau qui pue !",
   "from": "schskb",
   "condition": "quest(skbe)",
   "visible": null,
@@ -9078,16 +8140,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les habitants de la Médina sont furieux, ils refusent de boire l'eau de l'Oasis pendant nos expériences. Ils exigent qu'on les approvisionne en eau fraîche en attendant."
-  },
-  "end": {
-   "text": "Ok, les habitants de la médina sont satisfaits. On va essayer de finir nos travaux avant qu'ils épuisent leur stock d'eau, maintenant."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 20 rosées pour approvisionner la médina Shaka-Shaka en eau fraîche. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(12)": 20
     }
@@ -9116,7 +8174,6 @@
  },
  {
   "id": "skbg",
-  "name": "Fashion Shang-Kah",
   "from": "schskb",
   "condition": "quest(skbe)",
   "visible": null,
@@ -9124,12 +8181,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "C'est moi ou depuis qu'on se connaît tu portes toujours les mêmes fringues ? Tu crois que ton Parrain va te laisser faire ça ?"
-  },
-  "end": {
-   "text": "N'oublie pas que la guilde récompense les alchimistes doués en transmutation au palais de Stime Pounk. Ils ont des recettes exclusives pas mal du tout."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9137,7 +8190,7 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la salle des chaudrons pour atteindre le rang 2 Pas très doué en transmutation vestimentaire. Retourner ensuite à Tupuri pour en informer le Parrain Vaarza.",
+    "title": true,
     "dialog": "skbgb"
    }
   ],
@@ -9159,7 +8212,6 @@
  },
  {
   "id": "skbh",
-  "name": "Ca sent... euh...",
   "from": "schskb",
   "condition": "quest(skbe)",
   "visible": null,
@@ -9167,12 +8219,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "J'ai une nouvelle idée pour l'Oasis !"
-  },
-  "end": {
-   "text": "Bon on laisse tomber le Patchinkrop. C'est pas une odeur comme ça qui va faire venir les touristes..."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9180,29 +8228,27 @@
    },
    {
     "type": "talk",
-    "title": "Goûter l'eau de l'Oasis.",
+    "title": true,
     "step": true,
     "dialog": "skbhb"
    },
    {
     "type": "talk",
-    "title": "Se rendre au BAFA pour faire analyser le goût de l'eau.",
+    "title": true,
     "step": true,
     "dialog": "skbhc"
    },
    {
     "type": "use",
-    "title": "Donner 5 Mercurules pour payer les analyses.",
+    "title": true,
     "place": "gubafa",
     "items": {
      "Elt(10)": 5
-    },
-    "action": "Donner les éléments",
-    "text": "Parfait. L'analyse sera faite dans 1 heure. Vous recevrez les résultats par Chouettex directement à l'école communale Tupuri."
+    }
    },
    {
     "type": "talk",
-    "title": "Attendre les résultats à Tupuri.",
+    "title": true,
     "dialog": "skbhd"
    }
   ],
@@ -9224,7 +8270,6 @@
  },
  {
   "id": "skbi",
-  "name": "On touche le fond",
   "from": "schskb",
   "condition": "quest(skbh)",
   "visible": null,
@@ -9232,12 +8277,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "On va tenter le goût de la dernière chance.... J'ai un peu peur des conséquences mais on a plus le choix."
-  },
-  "end": {
-   "text": "Qui ? Le Parrain Vaarza ? Ah si je l'ai vu passer un paquet de fois depuis hier, il a l'air de faire du footing. Il a une sacré endurance. 24 heures sans s'arrêter, chapeau."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9245,19 +8286,19 @@
    },
    {
     "type": "talk",
-    "title": "Aller voir le professeur Lecoussin à l'école Gémini.",
+    "title": true,
     "step": true,
     "dialog": "skbib"
    },
    {
     "type": "talk",
-    "title": "Informer le Parrain Vaarza de la demande de Gémini.",
+    "title": true,
     "step": true,
     "dialog": "skbic"
    },
    {
     "type": "create",
-    "title": "Créer 8 Slamines et 4 Pyropâtes. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(25)": 8,
      "Elt(18)": 4
@@ -9265,7 +8306,7 @@
    },
    {
     "type": "use",
-    "title": "Remonter le Patchinkrop en lançant les éléments dans le lac. Faut pas viser à côté !",
+    "title": true,
     "place": "skoasi",
     "questItems": {
      "Elt(25)": 8,
@@ -9273,26 +8314,22 @@
     },
     "questGive": {
      "Patchinko": 1
-    },
-    "action": "Jeter les éléments",
-    "text": "Plouf !... Ah ! je le vois ! Le Patchinkrop remonte. Je le tiens, c'est bon !"
+    }
    },
    {
     "type": "use",
-    "title": "Apporter le Patchinkrop au professeur Lecoussin à Gémini.",
+    "title": true,
     "place": "gmsch",
     "questItems": {
      "Patchinko": 1
     },
     "questGive": {
      "QuestObj(anab)": 1
-    },
-    "action": "Donner le Patchinkrop",
-    "text": "Marché conclu dude. Voilà ton anabolisant mentholé."
+    }
    },
    {
     "type": "talk",
-    "title": "Jeter l'anabolisant dans le lac et goûter.",
+    "title": true,
     "dialog": "skbid"
    }
   ],
@@ -9319,7 +8356,6 @@
  },
  {
   "id": "reau",
-  "name": "L'eau, l'air, l'xp",
   "from": "schskb",
   "condition": null,
   "visible": "quest(skbf)",
@@ -9327,16 +8363,12 @@
   "daily": true,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Les habitants réclament plus d'eau pure, il faudrait aller en chercher pour regonfler leurs stocks."
-  },
-  "end": {
-   "text": "Bon travail. Une petite rasade pour te remettre ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Créer 10 Valvéoles pour approvisionner la médina Shaka-Shaka en eau fraîche. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(13)": 10
     }
@@ -9360,7 +8392,6 @@
  },
  {
   "id": "rdska",
-  "name": "",
   "from": "schskb",
   "condition": null,
   "visible": "quest(reau)",
@@ -9368,18 +8399,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdskb",
-  "name": "",
   "from": "schskb",
   "condition": null,
   "visible": "sch(sk)+grade(sk,6)",
@@ -9387,18 +8413,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "rdskc",
-  "name": "",
   "from": "schskb",
   "condition": null,
   "visible": "sch(sk)+grade(sk,10)",
@@ -9406,18 +8427,13 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": ""
-  },
-  "end": {
-   "text": ""
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": []
  },
  {
   "id": "tria",
-  "name": "Plan B. Phase 1 !",
   "from": "trifbg",
   "condition": "grade(,2)+quest(balag)",
   "visible": null,
@@ -9425,12 +8441,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Avec ton aide, on va pouvoir appliquer le plan B ! C'est trop cool !"
-  },
-  "end": {
-   "text": "Ouah super ! Fushia et bleu, mes couleurs préférées ! Ca c'est de la robe de trimilliardaire !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9438,17 +8450,15 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre au magasin de fringues de Vostok pour trouver une robe d'alchimiste",
+    "title": true,
     "dialog": "triab"
    },
    {
     "type": "use",
-    "title": "Ramener une pépite d'or au Troc Shop",
+    "title": true,
     "items": {
      "Elt(11)": 1
-    },
-    "action": "Donner une pépite au Troc Shop",
-    "text": "Parfait, tu as la pépite ! Rendez-vous à l'arrière du magasin dans 2 minutes, je prépare mes affaires et on va aller voir ce récolteur."
+    }
    },
    {
     "type": "talk",
@@ -9474,7 +8484,6 @@
  },
  {
   "id": "trib",
-  "name": "Le machin sur la tête",
   "from": "trifbg",
   "condition": "quest(tria)",
   "visible": null,
@@ -9482,12 +8491,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Maintenant il me faut un super machin ! Tu sais bien... le machin, là... sur la tête."
-  },
-  "end": {
-   "text": "C'est bon ça tient nickel avec le fil de fer ! Je ressemble à un vrai alchimiste trimilliardaire, là. Je suis une légende de l'alchimie ! Wouhou !!!"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9495,39 +8500,33 @@
    },
    {
     "type": "talk",
-    "title": "Aller chercher une mini-ziggourat souvenir à la ziggourat d'or.",
+    "title": true,
     "dialog": "tribb"
    },
    {
     "type": "message",
-    "title": "Ramener la ziggourat souvenir à Eliot23 à Vostok.",
+    "title": true,
     "step": true,
-    "place": "apvos",
-    "action": "Donner la mini ziggourat",
-    "text": "...Mais ! Elle est toute blanche ! La peinture est partie, ça va pas du tout ! Il faut aller réclamer auprès du POUM, je peux pas porter ça comme ça... Sinon, il existe des recettes efficaces contre les mains moites hein."
+    "place": "apvos"
    },
    {
     "type": "talk",
-    "title": "Se rendre à l'antenne du POUM sur la grande place pour déposer une réclamation.",
+    "title": true,
     "step": true,
     "dialog": "tribc"
    },
    {
     "type": "use",
-    "title": "Frotter six valvéoles sur la ziggourat pour récupérer un peu de peinture dorée",
+    "title": true,
     "place": "jzzig",
     "items": {
      "Elt(13)": 6
-    },
-    "action": "Frotter les valvéoles sur la ziggourat",
-    "text": "Tu poses les six valvéoles sur le bord de la ziggourat. Elle se dissolvent rapidement et la peinture ramolli assez pour pouvoir l'appliquer sur ton souvenir. Incroyable, c'est bien de la peinture à l'eau ! Maintenant il faut éviter de trop toucher avec les doigts...."
+    }
    },
    {
     "type": "message",
-    "title": "Ramener la ziggourat souvenir repeinte à Eliot23 à Vostok.",
-    "place": "apvos",
-    "action": "Donner la mini ziggourat repeinte",
-    "text": "Super, celle-là est trop bien dorée !"
+    "title": true,
+    "place": "apvos"
    }
   ],
   "rewards": [
@@ -9548,7 +8547,6 @@
  },
  {
   "id": "tric",
-  "name": "Un trimilliardaire officiel",
   "from": "trifbg",
   "condition": "quest(trib)",
   "visible": null,
@@ -9556,12 +8554,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Je suis prêt pour la venue des journalistes ! Dès qu'ils sauront que j'ai pété le score des 3 milliards ils vont accourir ! C'est super !"
-  },
-  "end": {
-   "text": "J'ai déjà 5 rendez-vous pour des interviews demain ! Je suis célèbre ! C'est super !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9569,15 +8563,13 @@
    },
    {
     "type": "use",
-    "title": "Ramener 10 feuilles menthol et 6 cyclonites à Eliot23 pour charger l'anticycloniteur",
+    "title": true,
     "step": true,
     "place": "apvos",
     "items": {
      "Elt(4)": 10,
      "Elt(26)": 6
-    },
-    "action": "Donner les éléments à Eliot23",
-    "text": "Oua super, tu as tous les éléments !"
+    }
    },
    {
     "type": "talk",
@@ -9585,12 +8577,12 @@
    },
    {
     "type": "talk",
-    "title": "Trouver un bâton super solide.",
+    "title": true,
     "dialog": "tricc"
    },
    {
     "type": "talk",
-    "title": "Se rendre à la terrasse du manoir Audepint pour intercepter la chouette",
+    "title": true,
     "dialog": "tricd"
    }
   ],
@@ -9617,7 +8609,6 @@
  },
  {
   "id": "vora",
-  "name": "Alors une quête... Euuuh Voyons voir",
   "from": "vorace",
   "condition": "quest(lapi)",
   "visible": null,
@@ -9625,12 +8616,8 @@
   "daily": true,
   "generated": true,
   "locked": false,
-  "begin": {
-   "text": "Je sais ! Tu vas aller battre un score. Voyons... Où tu pourrais aller ? Ah, je sais !"
-  },
-  "end": {
-   "text": "Bravo, voilà un cadeau pour te récompenser. Et on est d'accord, en échange tu ne me dénonces pas à la Guilde ?"
-  },
+  "begin": {},
+  "end": {},
   "goals": [],
   "rewards": [
    {
@@ -9643,11 +8630,11 @@
      "Surprise(1)": 1
     }
    }
-  ]
+  ],
+  "named": true
  },
  {
   "id": "ylasa",
-  "name": "Pas taper ! Pas taper !",
   "from": "ylasse",
   "condition": null,
   "visible": null,
@@ -9655,12 +8642,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Eh toi ! On t'a jamais vu dans le coin !"
-  },
-  "end": {
-   "text": "Ok ok, t'es pas une chochotte. On va pas dire qu'on est pote mais on te piquera pas tes fringues pour rigoler, en tout cas."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9668,7 +8651,7 @@
    },
    {
     "type": "score",
-    "title": "Atteindre le score demandé au bourg de Tiresias pour prouver qu'on est pas une chochotte.",
+    "title": true,
     "place": "jztire",
     "ratio": 1.2
    }
@@ -9691,7 +8674,6 @@
  },
  {
   "id": "ylasb",
-  "name": "Passe-temps explosif",
   "from": "ylasse",
   "condition": "quest(ylasa)",
   "visible": null,
@@ -9699,12 +8681,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Notre sac de charcleurs est vide ! Comment voulez-vous qu'on s'amuse, ici ?!"
-  },
-  "end": {
-   "text": "Quoi ? Un seul charcleur ? Pfff... Toujours aussi radin, tonton."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9712,28 +8690,26 @@
    },
    {
     "type": "talk",
-    "title": "Se rendre à la Potion Joyeuse sur la Grande Place et ramener le plus de charcleurs possibles.",
+    "title": true,
     "dialog": "ylasbb"
    },
    {
     "type": "create",
-    "title": "Créer 5 charbonides pendant une alchimie, vous pouvez en trouver à Tiresias. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(16)": 5
     }
    },
    {
     "type": "use",
-    "title": "Echanger les 5 charbonides contre un charcleur à la Potion Joyeuse.",
+    "title": true,
     "place": "agoraa",
     "questItems": {
      "Elt(16)": 5
     },
     "questGive": {
      "Grenade(0)": 1
-    },
-    "action": "Donner les charbonides",
-    "text": "Très bien. Tu diras aussi à Ylasse de pas rentrer trop tard ce soir, et de bien faire ses devoirs."
+    }
    }
   ],
   "rewards": [
@@ -9754,7 +8730,6 @@
  },
  {
   "id": "ylasc",
-  "name": "Une blague qui fait POUM !",
   "from": "ylasse",
   "condition": "quest(ylasb)",
   "visible": null,
@@ -9762,12 +8737,8 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Un seul charcleur, il faut pas le gaspiller. J'ai une idée de sale blague absolument super !"
-  },
-  "end": {
-   "text": "Ouais ! Mon plan machiavélique a trop bien marché ! On est les plus forts !"
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "talk",
@@ -9775,7 +8746,7 @@
    },
    {
     "type": "collect",
-    "title": "Récupérer 16 corbeaux à l'entrée du Boyau. Il suffit de créer un Foloeil à côté d'un corbeau pour l'attirer.",
+    "title": true,
     "place": "jzdoor",
     "items": {
      "QuestObj(corb)": 16
@@ -9786,40 +8757,34 @@
    },
    {
     "type": "use",
-    "title": "Ramener les corbeaux à Ylasse Flacule au bourg de Tiresias.",
+    "title": true,
     "place": "jztire",
     "questItems": {
      "QuestObj(corb)": 16
-    },
-    "action": "Donner les corbeaux",
-    "text": "Hin hin... Super, plus qu'à patienter un peu et on pourra récupérer assez de fiente. Repasse quand ce sera prêt."
+    }
    },
    {
     "type": "use",
-    "title": "Prendre la bombe de fiente.",
+    "title": true,
     "place": "jztire",
     "questGive": {
      "QuestObj(fiente)": 1,
      "Grenade(0)": 1
-    },
-    "action": "Prendre la bombe",
-    "text": "Ok, c'est prêt. Prend le bazar et va à la Grande Place pour la balancer chez le POUM. On te suivra de loin pour pas se faire repérer. Frappe à la porte avant aussi. Histoire de vérifier qu'il y a quelqu'un."
+    }
    },
    {
     "type": "talk",
-    "title": "Se rendre à l'antenne du POUM sur la Grande Place, vérifier qu'il y a quelqu'un à l'intérieur.",
+    "title": true,
     "dialog": "ylascb"
    },
    {
     "type": "use",
-    "title": "Lancer la bombe de fiente par la fenêtre.",
+    "title": true,
     "place": "agoraa",
     "questItems": {
      "QuestObj(fiente)": 1,
      "Grenade(0)": 1
-    },
-    "action": "Lancer la bombe",
-    "text": "'Je me demande quelle mouche l'a piqué. Il semblait intéressé par le POUM, pourtant...' Roul roul roul... Poc. 'Tiens, qu'est-ce que c'est que ce tr... BOOUUUM !!!.... Aaaaah, c'est ignoble ! Ca pue !"
+    }
    }
   ],
   "rewards": [
@@ -9840,7 +8805,6 @@
  },
  {
   "id": "ylasd",
-  "name": "Un après-midi bien rempli",
   "from": "ylasse",
   "condition": "quest(ylasc)",
   "visible": null,
@@ -9848,16 +8812,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "C'est génial, je viens de retrouver un vieux stock de charcleurs dans cette baraque. Sûrement un étudiant de Jeezara qui l'a oublié. On va pouvoir s'amuser, machin !"
-  },
-  "end": {
-   "text": "Hin hin, on s'est bien défoulés. Faudra remettre ça demain."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "collect",
-    "title": "Eclater 120 blocs de pyrite à Tirésias pour s'occuper. N'hésitez pas à utiliser les charcleurs que balance Ylasse.",
+    "title": true,
     "place": "jztire",
     "items": {
      "CountBlock(1)": 120
@@ -9892,7 +8852,6 @@
  },
  {
   "id": "ylase",
-  "name": "Devoir en retard",
   "from": "ylasse",
   "condition": "quest(ylasd)",
   "visible": null,
@@ -9900,16 +8859,12 @@
   "daily": false,
   "generated": false,
   "locked": false,
-  "begin": {
-   "text": "Un quoi ? Un devoir à rendre pour hier ? Pfff... Machin, tu veux pas t'en occuper pour nous ? Tu pourrais t'améliorer en alchimie, comme ça."
-  },
-  "end": {
-   "text": "Trop fortiche ! T'es vraiment un pote tu sais, machin."
-  },
+  "begin": {},
+  "end": {},
   "goals": [
    {
     "type": "create",
-    "title": "Faire les devoirs d'Ylasse et Lésée en créant les éléments demandés. Chaque élément présent à la fin d'une partie sera collecté.",
+    "title": true,
     "items": {
      "Elt(8)": 4,
      "Elt(12)": 4,

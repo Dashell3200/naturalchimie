@@ -1,4 +1,5 @@
 /** What a player may add to forum posts: smileys to spend, ink colors that dry up, and postage stamps. */
+import { say } from "@naturalchimie/common/text.ts";
 import type { Perks } from "@naturalchimie/common/contract.ts";
 import { FREE_SMILEYS, MAX_SMILEYS, PIN_SMILEYS, splitSmileys, STAMP } from "@naturalchimie/common/community.ts";
 import { owns } from "./belongings.ts";
@@ -29,28 +30,28 @@ export async function giveColor(tx: Tx, userId: number, name: string, days: numb
 
 export async function requireColor(tx: Tx, userId: number, color: string): Promise<void> {
   const { rowCount } = await tx.query("SELECT 1 FROM forum_perks WHERE user_id = $1 AND kind = 'color' AND name = $2 AND expires_at > now()", [userId, color]);
-  if (!rowCount) throw new HttpError(409, "Vous n'avez pas cette couleur d'écriture.");
+  if (!rowCount) throw new HttpError(409, say("errors.noInk"));
 }
 
 /** Spends the special smileys of a text, or refuses those the player does not have. */
 export async function spendSmileys(tx: Tx, player: Player, text: string): Promise<void> {
   const smileys = new Map<string, number>();
   const written = splitSmileys(text).filter((_, i) => i % 2);
-  if (written.length > MAX_SMILEYS) throw new HttpError(422, "Votre message est apparenté à du flood et n'a donc pas été envoyé. Merci d'utiliser moins d'icônes.");
+  if (written.length > MAX_SMILEYS) throw new HttpError(422, say("errors.flood"));
   for (const name of written) smileys.set(name, (smileys.get(name) ?? 0) + 1);
   for (const [name, quantity] of smileys) {
     if (FREE_SMILEYS.some((free) => free === name)) continue;
     if (PIN_SMILEYS.some((pin) => pin === name)) {
-      if (!(await owns(tx, player.user_id, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
+      if (!(await owns(tx, player.user_id, PIN))) throw new HttpError(409, say("errors.needsPin"));
       continue;
     }
     if (name === STAMP) {
-      if (((await readInventory(tx, player.user_id))[STAMP_ITEM] ?? 0) < quantity) throw new HttpError(409, "Impossible d'envoyer le message, vous n'avez pas de Chouette Timbre à coller dessus.");
+      if (((await readInventory(tx, player.user_id))[STAMP_ITEM] ?? 0) < quantity) throw new HttpError(409, say("errors.needsStamp"));
       await change(tx, player.user_id, { [STAMP_ITEM]: -quantity }, "stamp");
       continue;
     }
     const { rowCount } = await tx.query("UPDATE forum_perks SET quantity = quantity - $3 WHERE user_id = $1 AND kind = 'smiley' AND name = $2 AND quantity >= $3", [player.user_id, name, quantity]);
-    if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
+    if (!rowCount) throw new HttpError(409, say("errors.fewSmileys", { name }));
   }
 }
 

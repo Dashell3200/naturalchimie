@@ -1,7 +1,8 @@
+import { amountOf } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
 import type { ItemUse } from "@naturalchimie/common/contract.ts";
 import type { Tx } from "./db.ts";
-import { itemName, plural } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { pick } from "./random.ts";
 import { pickIndex } from "./recipes.ts";
@@ -58,13 +59,13 @@ export async function openSurprise(tx: Tx, player: Player, size: number): Promis
   const cause = `surprise:${size}`;
   const gold = async (amount: number) => {
     await change(tx, player.user_id, { gold: amount }, cause);
-    return { text: `${amount} kubors`, items: {} };
+    return { text: say("events.kubors", { n: amount }), items: {} };
   };
 
   if (kind === "pyram") {
     const tokens = luck < 2 ? 1 : luck - 1 + randomInt(2);
     await change(tx, player.user_id, { tokens }, cause);
-    return { text: plural(tokens, "pyram"), items: {} };
+    return { text: say("events.pyrams", { n: tokens }), items: {} };
   }
   if (kind === "gold") {
     const amount = [3 + randomInt(12), 50 + randomInt(70), 120 + randomInt(120), 200 + randomInt(105)][luck];
@@ -75,7 +76,7 @@ export async function openSurprise(tx: Tx, player: Player, size: number): Promis
     const [recipe] = [...(await drawUnknownRecipes(tx, player, 1, { minWeight, maxWeight })), ...(await drawUnknownRecipes(tx, player, 1))];
     if (!recipe) return gold(400 + randomInt(800));
     await learnRecipe(tx, player.user_id, recipe.id);
-    return { text: `La recette « ${recipe.name} »`, items: {} };
+    return { text: say("events.recipe", { recipe: recipe.name }), items: {} };
   }
   let items: Quantities;
   if (kind === "artefact") {
@@ -86,5 +87,5 @@ export async function openSurprise(tx: Tx, player: Player, size: number): Promis
   }
   await change(tx, player.user_id, items, cause);
   const [[item, quantity]] = Object.entries(items);
-  return { text: `${quantity} × ${itemName(item)}`, items };
+  return { text: amountOf(quantity, item), items };
 }

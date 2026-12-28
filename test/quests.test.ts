@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
+import { SCHOOLS } from "@naturalchimie/common/schools.ts";
 import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
 import type { Goal } from "@naturalchimie/common/engine/goals.ts";
 import { transaction } from "../server/src/db.ts";
@@ -190,7 +190,7 @@ describe("quêtes", () => {
       await put({ school, grade: 15 });
       await db.query("INSERT INTO recipe_ranks (user_id, category, points) SELECT 1, c, 300 FROM unnest(ARRAY['elem','morph','stupid','cloth','object']) AS c");
       await give({ gold: 1_000_000 });
-      for (const s of Object.keys(SCHOOLS)) await transaction(db, (tx) => changeReputation(tx, 1, { [s]: 20_000 }, "test"));
+      for (const s of SCHOOLS) await transaction(db, (tx) => changeReputation(tx, 1, { [s]: 20_000 }, "test"));
       for (let found = true; found; ) {
         found = false;
         for (const quest of quests) {

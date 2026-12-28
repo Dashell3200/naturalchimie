@@ -1,5 +1,5 @@
 /** The mailbox of gifts won while away. Delivery is in giftDelivery.ts. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import type { Tx } from "./db.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 

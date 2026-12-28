@@ -1,19 +1,20 @@
 /** Sponsorship: a golden owl for the sponsor at each step of their sponsored player. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { gradeName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import type { Sponsored } from "@naturalchimie/common/contract.ts";
 import type { Tx } from "./db.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { sendGift } from "./gifts.ts";
 import { findUser } from "./player.ts";
-import { gradeName } from "./progress.ts";
 import type { App } from "./routes.ts";
 
 /** Plays finished by the sponsored player. The archive gives 0, 20 and 100: here the first one requires a real play. */
 const SPONSOR_STEPS = [1, 20, 100];
 
 export async function findSponsor(tx: Tx, username: string): Promise<number> {
-  return (await findUser(tx, username, "Aucun joueur ne porte le pseudo de ce parrain.")).id;
+  return (await findUser(tx, username, say("errors.unknownSponsor"))).id;
 }
 
 /** To be called when a play ends, just before recording it as finished. */

@@ -1,9 +1,10 @@
+import { schoolName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { MIN_ADMIN_REPUTATION } from "@naturalchimie/common/limits.ts";
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { useApi } from "../api.ts";
-import type { AdminView } from "@naturalchimie/common/contract.ts";
-import { t } from "../i18n.tsx";
+import type { AdminView } from "../answers.ts";
+import { byName, t, told } from "../i18n.tsx";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 
 /** To try the game at home without waiting or counting. */
@@ -32,14 +33,14 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
           </form>
           <form className="tools" onSubmit={send("/api/admin/place")}>
             <label>{t("common.place")}{" "}
-              <select key={data.place} name="place" defaultValue={data.place}>{data.places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+              <select key={data.place} name="place" defaultValue={data.place}>{data.places.toSorted(byName).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             </label>
             <button disabled={busy}>{t("staff.goThere")}</button>
           </form>
           {(Object.entries(data.reputations) as [School, number][]).map(([id, points]) => (
             <form key={id} className="tools" onSubmit={send("/api/admin/reputation", ["points"])}>
               <input type="hidden" name="school" value={id} />
-              <label>{t("staff.reputation", { school: SCHOOLS[id] })}{" "}<input key={points} name="points" type="number" min={MIN_ADMIN_REPUTATION} max={data.maxReputation} defaultValue={points} required /></label>
+              <label>{t("staff.reputation", { school: told(schoolName(id)) })}{" "}<input key={points} name="points" type="number" min={MIN_ADMIN_REPUTATION} max={data.maxReputation} defaultValue={points} required /></label>
               <button disabled={busy}>{t("staff.change")}</button>
             </form>
           ))}

@@ -1,5 +1,6 @@
+import { french } from "./french.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { raceAt } from "../server/src/race.ts";
 import {
   contribute, drawObjective, isAccepted, isComplete, knowledgeBlocker, knowledgeById, knowledges, maxSteps, powerOf, reachedRewards, spyOn, wheelRewards, type Learned,
@@ -53,7 +54,7 @@ describe("règles de la lutte", () => {
   });
 
   it("ouvre l'arbre ligne par ligne", () => {
-    const blocker = (id: string, learned: Learned, earned: number) => knowledgeBlocker(knowledgeById.get(id)!, learned, earned);
+    const blocker = (id: string, learned: Learned, earned: number) => french(knowledgeBlocker(knowledgeById.get(id)!, learned, earned));
     expect(blocker("jk", nothing, 1)).toBeNull();
     expect(blocker("jk", knowing({ jk: 1 }), 1)).toContain("maximum");
     expect(blocker("gugive", nothing, 4)).toContain("Recours en grâce");
@@ -327,7 +328,7 @@ describe("lutte des classes", () => {
     expect(await post(boss, "race/award", { item: recipe.item, username: "Carlo" })).toBe(204);
     expect(await post(boss, "race/award", { item: recipe.item, username: "Carlo" })).toContain("connaît déjà");
     expect((await me(calls[2])).notices[0].rewards).toContain(recipe.name);
-    expect((await logOf(boss))[0]).toMatchObject({ kind: "awarded", target: "Carlo", details: { item: recipe.name } });
+    expect((await logOf(boss))[0]).toMatchObject({ kind: "awarded", target: "Carlo", details: { award: recipe.name } });
     expect((await db.query("SELECT count(*)::int AS n FROM gifts g JOIN class_members USING (user_id) WHERE class_id = $1", [id])).rows[0].n).toBeGreaterThan(0);
     await expectBalancedLedger();
   });

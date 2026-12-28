@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
 import { api, useApi } from "../api.ts";
-import type { Created, ForumList, ForumTopics, TopicView } from "@naturalchimie/common/contract.ts";
+import type { Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";

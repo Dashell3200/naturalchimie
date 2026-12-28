@@ -1,10 +1,10 @@
+import { schoolName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS, MAX_CLASS_NAME, MIN_CLASS_NAME } from "@naturalchimie/common/classRules.ts";
-import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
 import { api, useApi } from "../api.ts";
-import type { ClassList, Me } from "@naturalchimie/common/contract.ts";
+import type { ClassList, Me } from "../answers.ts";
 import { RaceBanner } from "../classes.tsx";
-import { t, T } from "../i18n.tsx";
+import { t, T, told } from "../i18n.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
@@ -53,7 +53,7 @@ export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<vo
             {classes.map((c) => (
               <tr key={c.id}>
                 <td><Link href={`/classes/${c.id}`}>{c.name}</Link></td>
-                <td><span className={`school-mark school-${c.school}`} aria-hidden="true" /> {SCHOOLS[c.school]}</td>
+                <td><span className={`school-mark school-${c.school}`} aria-hidden="true" /> {told(schoolName(c.school))}</td>
                 <td>{c.grade}</td>
                 <td>{c.members}</td>
                 <td>{t(c.open ? "classes.open" : "classes.closed")}</td>

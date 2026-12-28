@@ -1,10 +1,8 @@
 [
  {
   "id": "stimpk",
-  "name": "Palais de Stime Pounk",
   "region": 0,
   "school": "gu",
-  "description": "Le palais de Stime Pounk est le lieu le plus chic de la capitale. Les jardins sont accessibles aux visiteurs, mais il ne faut pas espérer pénétrer dans le palais. Siège des hauts responsables de la Guilde des alchimistes, l'entrée est interdite à toute personne non autorisée (Ca veut dire \"Ouste\").",
   "position": [
    840.3,
    344.5
@@ -14,7 +12,7 @@
   "closed": [
    {
     "condition": "!quest(bours)+!curquest(bours)",
-    "text": "Je devrais peut-être discuter avec Altus avant de partir je sais pas où...",
+    "text": true,
     "dialog": null
    }
   ],
@@ -101,10 +99,8 @@
  },
  {
   "id": "agoraa",
-  "name": "Grande Place",
   "region": 0,
   "school": "gu",
-  "description": "Située au centre exact de la capitale, la Grande Place est le lieu de rendez-vous de tout le royaume. Vendeurs véreux, alchimistes désoeuvrés... Tout le monde s'y retrouve à un moment de la journée pour passer le temps et papoter tranquillement. Le marché couvert de la place est un miracle d'équilibre architectural. Tellement miraculeux que personne n'a jamais osé passer en dessous.",
   "position": [
    791,
    404.1
@@ -114,7 +110,7 @@
   "closed": [
    {
     "condition": "!quest(bours)",
-    "text": "Hum. Altus a dit que l'ENFA était \"au fond des jardins\"... ça a pas l'air d'être par là.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -262,10 +258,8 @@
  },
  {
   "id": "enfagu",
-  "name": "E.N.F.A.",
   "region": 0,
   "school": "gu",
-  "description": "L'Ecole Normale de Formation Alchimique. C'est ici qu'il faut venir pour devenir étudiant en signant quelques formulaires. A force d'agrandir les jardins pour le confort des hauts responsables, l'ENFA qui était juste à coté a fini par se retrouver dedans. La Guilde leur a bien demandé de déménager, mais vu que les courges de l'ENFA n'ont ni bras, ni jambes...",
   "position": [
    771.8,
    319.1
@@ -325,10 +319,8 @@
  },
  {
   "id": "grenie",
-  "name": "Grenier aux alchimites",
   "region": 0,
   "school": "gu",
-  "description": "Ce vieux grenier isolé est sombre et poussiéreux. Et on dirait qu'il y a plein de bestioles qui grouillent partout ! A se demander qui pourrait bien vouloir habiter ici.",
   "position": [
    856.5,
    316.9
@@ -367,10 +359,8 @@
  },
  {
   "id": "chouet",
-  "name": "Chouettex",
   "region": 0,
   "school": "gu",
-  "description": "Besoin d'un envoi postal ? d'une livraison rapide ? Ne cherchez plus ! Chouettex est là pour vous ! L'engagement Chouettex ? Vous satisfaire ! Les objectifs Chouettex ? Vous satisfaire ! La stratégie Chouettex ? Vous satisfaire ! Bienvenue au siège de Chouettex ! Chouette chouette chouettex!",
   "position": [
    542.4,
    432.8
@@ -482,10 +472,8 @@
  },
  {
   "id": "kirvie",
-  "name": "Donjon K",
   "region": 0,
   "school": "gu",
-  "description": "Bienvenue au Donjon K, le bâtiment de haute sécurité de la Guilde. Pour la réalisation d'une recette, rendez-vous à la salle des chaudrons au premier étage. Pour toute autre demande, adressez vous à l'accueil. Veuillez ne pas sortir des chemins balisés pour relier le mur d'enceinte à l'entrée du donjon. Tout arrêt prolongé ou attroupement d'alchimistes est susceptible de déclencher une procédure de sécurité de niveau AA-6.",
   "position": [
    690.5,
    465.9
@@ -624,10 +612,8 @@
  },
  {
   "id": "guexpr",
-  "name": "Guildian Express",
   "region": 0,
   "school": "gu",
-  "description": "La rédaction du Guildian Express a été entièrement reconstruite peu après l'arrivée de la Guilde à la tête du royaume. Ces travaux ont coïncidé avec de nombreuses embauches et la nouvelle formule du journal : \"Moins d'infos, plus de ragots\" qui a écrasé tous les journaux concurrents. Tout le royaume s'accorde à dire que tout ça est très louche et que cette architecture moderne, c'est vraiment laid.",
   "position": [
    889.4,
    473
@@ -637,7 +623,7 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Oulala mais je suis où là ? Je vais plutôt faire demi-tour pour l'instant.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -725,10 +711,8 @@
  },
  {
   "id": "gubafa",
-  "name": "B.A.F.A.",
   "region": 0,
   "school": "gu",
-  "description": "Le Bureau d'Attribution des Formulaires Agnostiques est ouvert au public en continu. Merci de vous référer aux tranches horaires de chaque service selon vos besoins : - Autorisations et laisser-passer : de 11h à 14h18, tous les jours. - Homologations diverses : horaire continu, chaque lendemain de pleine lune. - Contestations et accidents alchimiques : de 14h à 18h les jours pairs. Le jeudi 11h à 12h. - Autres services : Voir informations à l'étage concerné.",
   "position": [
    725.9,
    592.4
@@ -738,7 +722,7 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -834,10 +818,8 @@
  },
  {
   "id": "gucaul",
-  "name": "Salle des chaudrons",
   "region": 0,
   "school": "gu",
-  "description": "La salle des chaudrons est le lieu le plus important du royaume. C'est aussi le plus sécurisé !",
   "position": [
    690.5,
    409.9
@@ -876,10 +858,8 @@
  },
  {
   "id": "scroad",
-  "name": "La route scintillante",
   "region": 1,
   "school": "ap",
-  "description": "Aussi appelée \"route de Quadrantide\" par les anciens, la route scintillante doit son nom actuel à la politique de balayage systématique mise en place par la famille Audepint ces dernières années. Unique route reliant Kringdam au reste du royaume, le maître balayeur s'est vite montré indispensable. Son travail permet d'assurer le commerce des marchandises malgré les chutes de neige de la saison froide... soit toute l'année à Kringdam.",
   "position": [
    1113.8,
    339.1
@@ -983,10 +963,8 @@
  },
  {
   "id": "apvos",
-  "name": "Vostok",
   "region": 1,
   "school": "ap",
-  "description": "Petit village typique de la région de Kringdam, Vostok est une étape obligée sur la route qui mène à l'école Audepint. C'est en effet l'unique zone habitée entre la capitale et l'école. Au début simple auberge pour voyageur fourbu, le village tient son nom de l'ancien aubergiste, Vladimir Liep Vostok. Les Vostokiens sont réputés très sédentaires. La légende raconte d'ailleurs que le village est composé de tous les gens trop fainéants pour aller au bout de la route scintillante.",
   "position": [
    1207.6,
    380.8
@@ -996,7 +974,7 @@
   "closed": [
    {
     "condition": "!reput(ap,-1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1140,10 +1118,8 @@
  },
  {
   "id": "apfbg",
-  "name": "Faubourg Audepint",
   "region": 1,
   "school": "ap",
-  "description": "Situé juste en dessous du manoir, le faubourg a été créé il y a plusieurs siècles pour héberger les employés de la famille Audepint. Avec la réputation de faiseur d'or de l'école Audepint, beaucoup de migrants sont venus s'installer au faubourg. Mais pas de chance pour eux, engelures et orteils congelés y sont plus courants que les pépites d'or.",
   "position": [
    1220.1,
    244.2
@@ -1153,7 +1129,7 @@
   "closed": [
    {
     "condition": "!reput(ap,-1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1293,10 +1269,8 @@
  },
  {
   "id": "aphall",
-  "name": "Manoir Audepint : grand hall",
   "region": 1,
   "school": "ap",
-  "description": "Le grand Hall du manoir ! Admirez la magnificence des parements ! La grandeur des volumes ! L'indicible beauté des façades ! C'est dans ce hall que l'école d'alchimie Audepint a été créée en 1538 par dame Volodia Audepint, fille d'Abélard dit le 3e. Gloire ! Gloire à Audepint la puissante, et n'oubliez pas le guide bien sûr.",
   "position": [
    1323.8,
    202.8
@@ -1306,22 +1280,22 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null,
+    "text": false,
     "dialog": "poap"
    },
    {
     "condition": "!curquest(schoo)+sch(gu)+!reput(ap,0)",
-    "text": "Deux gardes vous barrent le passage. Votre réputation auprès d'Audepint n'a pas l'air au beau fixe. Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!curquest(schoo)+sch(ap)+!reput(ap,0)",
-    "text": "Il va falloir améliorer ta réputation si tu veux rentrer au manoir ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(gu)+!sch(ap)+!reput(ap,1)",
-    "text": "Ouste. Ta mauvaise réputation est parvenue jusqu'aux oreilles de la famille Audepint, tu n'as rien à faire ici ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1444,10 +1418,8 @@
  },
  {
   "id": "aplib",
-  "name": "Bibliothèque de glace",
   "region": 1,
   "school": "ap",
-  "description": "Lieu le plus mystérieux d'Audepint, on accède à la bibliothèque de glace par un souterrain secret creusé sous la montagne. C'est ici qu'est stocké tout le savoir de l'école : imaginez le nombre de recettes oubliées stockées dans ces livres anciens ! Mais voilà... Les livres sont gelés. On ne peut pas les ouvrir...",
   "position": [
    1433.8,
    281.9
@@ -1457,12 +1429,12 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,3)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,4)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1534,10 +1506,8 @@
  },
  {
   "id": "aphome",
-  "name": "Dortoirs des internes",
   "region": 1,
   "school": "ap",
-  "description": "Au départ salle commune avec 5 lits et un poêle à bois, les dortoirs d'Audepint ont vite dû grandir avec l'arrivée de nouveaux étudiants. Au point qu'ils ont été séparés de l'enceinte du manoir pour intégrer un complexe super moderne dont l'architecture laisse tout le monde perplexe. Une chose qui n'a pas changé, c'est que les batailles de charcleur au prisonnier y sont toujours interdites. Ordre du Major Domou.",
   "position": [
    1266.8,
    163.2
@@ -1547,12 +1517,12 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,0)",
-    "text": "Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise pour accéder aux dortoirs.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(ap)",
-    "text": "Tu n'as rien à faire dans ces dortoirs ! Hors d'ici immédiatement !",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1594,10 +1564,8 @@
  },
  {
   "id": "apchl",
-  "name": "Chancellerie",
   "region": 1,
   "school": "ap",
-  "description": "Bien le bonjour Chancelier. Prenez vos aises, ces appartements sont les vôtres. Tout le personnel de maison espère vous revoir la semaine prochaine et vous souhaite bonne chance dans vos alchimies.",
   "position": [
    1310.5,
    89.1
@@ -1607,7 +1575,7 @@
   "closed": [
    {
     "condition": null,
-    "text": "Ces appartements privés sont réservés au Chancelier de l'école. Il paraît qu'il y a tout le confort moderne à l'intérieur, même un chaudron pour soi.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1642,10 +1610,8 @@
  },
  {
   "id": "apterr",
-  "name": "Terrasse du Troisième",
   "region": 1,
   "school": "ap",
-  "description": "La terrasse du manoir est l'endroit préféré de Régis Abélard, l'actuel chef de famille Audepint. Passionné depuis tout petit par la fin tragique de son arrière arrière etc grand-père, Audepint le 3e, on peut le voir scruter toutes la journée les montagnes décapitées en marmonnant des trucs et des machins. Tout le monde s'accorde pour dire qu'il est un peu toqué... Mais gloire ! Gloire à Régis Abélard Audepint !",
   "position": [
    1389.2,
    202.9
@@ -1655,12 +1621,12 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,1)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,2)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1712,10 +1678,8 @@
  },
  {
   "id": "aparmy",
-  "name": "La plaine de l'armée",
   "region": 1,
   "school": "ap",
-  "description": "Grande tradition de l'école, tout nouvel alchimiste certifié d'Audepint vient ici pour faire son bonhomme de neige personnel, avant d'aller se saoûler au faubourg avec ses nouveaux collègues. Vus de loin, tous ces bonhommes ont eu un effet dissuasif certain lors de la guerre contre Gemini, même si c'était pas fait exprès... d'où le nom étrange de Plaine de l'armée.",
   "position": [
    1222.6,
    89.3
@@ -1725,7 +1689,7 @@
   "closed": [
    {
     "condition": "!reput(ap,1)",
-    "text": "Hors d'ici, la famille Audepint n'aime pas voir des freluquets dans ton genre sous ses fenêtres ! Une réputation « Bien disposé » envers Audepint est requise pour venir ici.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -1877,10 +1841,8 @@
  },
  {
   "id": "apcol",
-  "name": "Col du Talweg",
   "region": 1,
   "school": "ap",
-  "description": "Montagne la plus haute de Kringdam, le Talweg est aussi la plus visitée. La température très basse de l'endroit en fait un lieu très difficile pour l'alchimie. Du coup, le col du Talweg est particulièrement apprécié pour les devoirs ardus, les bizutages et les paris idiots.",
   "position": [
    1447.1,
    114.5
@@ -1890,12 +1852,12 @@
   "closed": [
    {
     "condition": "sch(ap)+!reput(ap,2)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(ap)+!reput(ap,3)",
-    "text": "Ta réputation envers Audepint n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -2011,10 +1973,8 @@
  },
  {
   "id": "apcata",
-  "name": "Trebuchet d'Albigeois",
   "region": 1,
   "school": "ap",
-  "description": "Attention, chutes de pierres.",
   "position": [
    1293,
    342
@@ -2077,10 +2037,8 @@
  },
  {
   "id": "apgouf",
-  "name": "Le Bouffe-Gouffre",
   "region": 1,
   "school": "ap",
-  "description": "Ah mon dieu, c'est énorme !",
   "position": [
    1414,
    341
@@ -2119,10 +2077,8 @@
  },
  {
   "id": "jztire",
-  "name": "Bourg de Tirésias",
   "region": 2,
   "school": "jz",
-  "description": "Avant 1575, Jeezara était encore taxée d'hérésie... Son alchimie plutôt obscure et sanglante était très mal vue par les habitants du village tout proche, Tirésias. Le marketing et les campagnes de com' étant des notions inconnues à Jeezara, beaucoup de mentors ont fini sur le bûcher de la place du village. L'entrée officielle de Jeezara dans l'ordre des alchimistes a vite mis fin à tout cela. Depuis, la peur des représailles a vidé Tirésias de ses habitants. On n'y croise plus guère que des étudiants Jeezara venus se défouler un peu.",
   "position": [
    880.5,
    605.2
@@ -2250,10 +2206,8 @@
  },
  {
   "id": "jzzig",
-  "name": "Ziggourat d'or",
   "region": 2,
   "school": "jz",
-  "description": "De nombreuses hypothèses existent sur l'origine de la Ziggourat d'or, mais aucune n'a pu être vérifiée avec certitude. Selon le guide Alchimichelin, la Ziggourat est le monument le plus utilisé dans les légendes et les histoires pour faire peur aux enfants (devant l'école Jeezara, si si). Elle est aussi le monument touristique le plus visité du royaume. Tout le monde est d'accord pour dire qu'elle abrite un grand pouvoir ou un gros tas de pognon. mais jusqu'à maintenant, nul n'a encore percé le secret de la Ziggourat d'or.",
   "position": [
    1053.5,
    580.9
@@ -2263,7 +2217,7 @@
   "closed": [
    {
     "condition": "!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -2403,10 +2357,8 @@
  },
  {
   "id": "jzdoor",
-  "name": "Entrée du boyau",
   "region": 2,
   "school": "jz",
-  "description": "Ici se trouve l'ancienne entrée secrète de l'école souterraine Jeezara, aussi appelée \"le Boyau\". Depuis que Jeezara est devenue école officielle d'alchimie, plus besoin de se cacher. Des panneaux de signalisation ont donc été installés pour trouver l'entrée secrète facilement. Par contre, il semblerait que les anciens pièges mortels n'aient pas tous été retrouvés... Jeezara les désactive donc chaque fois qu'un visiteur imprudent met la main (ou le pied) dessus.",
   "position": [
    814,
    679
@@ -2416,7 +2368,7 @@
   "closed": [
    {
     "condition": "!reput(jz,-1)+!hascollection(cpoum)",
-    "text": null,
+    "text": false,
     "dialog": "nowaymonster"
    }
   ],
@@ -2560,10 +2512,8 @@
  },
  {
   "id": "jzboy",
-  "name": "Boyau central",
   "region": 2,
   "school": "jz",
-  "description": "Carrefour principal de Jeezara, le boyau central est un passage obligé pour aller d'un bout à l'autre de l'école. Au fil du temps beaucoup d'alchimistes ont fait installer des ponts au dessus du gouffre, pour gagner du temps dans leurs déplacements. Mais l'entretien n'est pas une notion bien maîtrisée chez Jeezara, il est donc souvent plus prudent de faire le tour de la corniche au lieu d'emprunter un des - rares - ponts encore debouts.",
   "position": [
    851.8,
    753.2
@@ -2573,12 +2523,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,0)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation Bien disposé requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -2870,10 +2820,8 @@
  },
  {
   "id": "jzlabo",
-  "name": "Labolodun",
   "region": 2,
   "school": "jz",
-  "description": "Le véritable coeur de Jeezara ! Le Labolodun est le laboratoire de recherche principal de l'école. Ames sensibles s'abstenir. Agencé selon la doctrine jeezariste dite \"open-space\", chaque étudiant dispose de sa paillasse individuelle dans la grande salle commune. Idéal pour piquer les idées du voisin ! On peut noter que les mentors les plus éminents, grands défenseurs de l'open-space, ont droit à des bureaux fermés individuels. Les alchimies au Labolodun sont réputées difficiles. Les activités plus ou moins dangereuses des voisins peuvent faire apparaître des objets parfois un peu perturbants...",
   "position": [
    1120.8,
    754
@@ -2883,22 +2831,22 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null,
+    "text": false,
     "dialog": "pojz"
    },
    {
     "condition": "curquest(borne,1)",
-    "text": null,
+    "text": false,
     "dialog": "borneb"
    },
    {
     "condition": "!curquest(schoo)+sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3006,10 +2954,8 @@
  },
  {
   "id": "jzsaka",
-  "name": "Sakapata",
   "region": 2,
   "school": "jz",
-  "description": "Sakapata : nom masculin du patois Yoruba. Littéralement \"salle de bruits\" ou \"salade de bruits\" (les avis divergent). Le Sakapata est la salle d'étude. Il a été créé pour tester un lieu studieux, bien loin du bazar permanent jeezariste. Les jeunes étudiants sont encouragés à y faire leurs devoirs pour que les mentors puissent analyser l'intérêt de l'ordre et du calme dans les études. Finalement, tout le monde vient ici pour raconter des blagues sur Shang-Kah et jouer à la belote. L'expérience a donc conclu que l'ordre et le calme ne présentaient aucun intérêt pour l'alchimie.",
   "position": [
    925,
    786.9
@@ -3019,12 +2965,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3156,10 +3102,8 @@
  },
  {
   "id": "jzcata",
-  "name": "Catacombes de Marawu",
   "region": 2,
   "school": "jz",
-  "description": "Les catacombes sont directement connectées aux tables du Labolodun. Toute expérience ratée est balancée dans les tuyaux pour atterrir ici. Bizarrement, on croise beaucoup de monde au Marawu : élèves qui cherchent un truc pas trop pourri pour un devoir oublié, fiestas étudiantes, mentors en mal d'inspiration et j'en passe.",
   "position": [
    1044.6,
    812.8
@@ -3169,12 +3113,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3254,10 +3198,8 @@
  },
  {
   "id": "jzhome",
-  "name": "Dortoir commun",
   "region": 2,
   "school": "jz",
-  "description": "A la fondation de l'école Jeezara, l'excavation du boyau central a mis au jour une antique salle funéraire. Les mentors de l'époque l'ont trouvée très pratique : les petites niches faisaient des lits pas trop inconfortables, il y avait même un lavabo ancestral pour se laver les dents au milieu de la pièce. Ni une ni deux, cette pièce est devenue le dortoir commun de Jeezara, et personne n'a trouvé à s'en plaindre depuis toutes ces années. La déco est même très appréciée des étudiants.",
   "position": [
    782,
    797.5
@@ -3267,12 +3209,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,0)",
-    "text": "Le dortoir est réservé aux étudiants qui bossent un minimum. Réputation « Neutre » envers Jeezara requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)",
-    "text": "Tu n'as rien à faire dans ce dortoir ! Hors d'ici immédiatement !",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3356,10 +3298,8 @@
  },
  {
   "id": "jzamph",
-  "name": "Amphithéâtre des Orishas",
   "region": 2,
   "school": "jz",
-  "description": "Cours magistraux.",
   "position": [
    784,
    751
@@ -3369,7 +3309,7 @@
   "closed": [
    {
     "condition": null,
-    "text": "Intrus détecté ! ALERTE ! ALERTE !",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3433,10 +3373,8 @@
  },
  {
   "id": "jzclai",
-  "name": "Clairière X",
   "region": 2,
   "school": "jz",
-  "description": "La clairière X est un haut lieu de l'archéologie. Elle doit bien sûr son nom à la mystérieuse lettre X visible en son centre. Emplacement d'un trésor pirate ? Marque de soucoupe volante d'une autre galaxie ? Centre de l'univers autoproclamé ? Nul ne le sait pour l'instant. Heureusement, une équipe archéologique est sur les dents depuis plusieurs années : la marque est bien protégée, et l'étude de la clairière est en cours. Une autre équipe recherche les clairières A, B, C, etc... Mais pour l'instant : rien.",
   "position": [
    683.4,
    782.4
@@ -3446,12 +3384,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,1)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,2)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3530,10 +3468,8 @@
  },
  {
   "id": "jzbaba",
-  "name": "Baba-Yaga Project X34",
   "region": 2,
   "school": "jz",
-  "description": "Accès sécurisé. Secret défense.",
   "position": [
    656,
    755
@@ -3543,7 +3479,7 @@
   "closed": [
    {
     "condition": null,
-    "text": "Tu n'es jamais venu ici. Cette porte n'existe pas. Regarde bien la lumière... Tes paupières sont lourdes...",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3578,10 +3514,8 @@
  },
  {
   "id": "jzvent",
-  "name": "Plateau des thèses",
   "region": 2,
   "school": "jz",
-  "description": "Au contrefort des montagnes noires, le plateau des thèses est ce qui se rapproche le plus, s'il devait en exister une, d'une tradition jeezariste. Chaque pilier a été planté ici par un alchimiste passé au rang de mentor de Jeezara. Sur chaque pilier, c'est une thèse alchimique complète qui se dessine. Le seul jury de Jeezara, c'est la volonté d'écrire ses découvertes dans le granit, et la force de le porter jusqu'ici. Libre à chacun de se proclamer mentor avec une recette de potion jaune... Mais il sera moqué pour des siècles et des siècles.",
   "position": [
    1270,
    561
@@ -3591,12 +3525,12 @@
   "closed": [
    {
     "condition": "sch(jz)+!reput(jz,3)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(jz)+!reput(jz,4)",
-    "text": "Ta réputation envers Jeezara n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3700,10 +3634,8 @@
  },
  {
   "id": "gmprai",
-  "name": "Prairie infinie",
   "region": 3,
   "school": "gm",
-  "description": "La prairie infinie est la plus grande zone herbeuse du royaume. Un cauchemar pour tout jardinier si la faune locale ne s'occupait pas de la tonte. Friandes d'herbe fraîche, plusieurs espèces animales assurent un gazon parfait, digne d'un jardin Perfidalbionais. Les nuits de pleine lune, il n'est pas rare d'y croiser d'éminents alchimistes géminites qui profitent de la fraîcheur nocturne en se faisant un petit golf entre collègues.",
   "position": [
    566.6,
    200.1
@@ -3713,7 +3645,7 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Hum... il est peut-être plus prudent de rester en ville pour l'instant.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -3865,10 +3797,8 @@
  },
  {
   "id": "gmoree",
-  "name": "L'orée du bois",
   "region": 3,
   "school": "gm",
-  "description": "Voilà l'entrée de la grande forêt géminite qui abrite l'école du même nom. Au fil des siècles, de nombreux promoteurs immobiliers ont tenté de la raser pour construire des résidences de standing (un peu comme les dortoirs Audepint), mais les enchantements mis en place par l'école leur ont vite fait manger les pissenlits par la racine. La Guilde des alchimistes a décrété que la forêt était officiellement \"réserve naturelle protégée\" pour couper court aux projets immobiliers et par conséquent protéger les promoteurs d'une mort violente.",
   "position": [
    656.8,
    131.2
@@ -3878,7 +3808,7 @@
   "closed": [
    {
     "condition": "!reput(gm,-1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4038,10 +3968,8 @@
  },
  {
   "id": "gmsch",
-  "name": "Ecole Didi-Wan Gemini",
   "region": 3,
   "school": "gm",
-  "description": "Gemini est l'école reine de l'herboristerie et des exploits sportifs. Elle a aussi une bonne réputation en breuvages fermentés à base d'éléments alchimiques. Didi-Wan Gemini est le nom complet de l'école, mais tout le monde dit Gemini pour faire court. Dans un excès de logique inutile un ancien Korki de l'école, le Korki Ocom'Ak, avait proposé d'utiliser le raccourci \"Didi\" à la place. Sa proposition a disparu en même temps que lui, avalé par une autre dimension lors d'une recette loupée.",
   "position": [
    586.1,
    54
@@ -4051,22 +3979,22 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null,
+    "text": false,
     "dialog": "pogm"
    },
    {
     "condition": "!curquest(schoo)+sch(gu)+!reput(gm,0)",
-    "text": "Ta réputation envers Gemini n'a pas l'air au beau fixe. Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!curquest(schoo)+sch(gm)+!reput(gm,0)",
-    "text": "Il va falloir améliorer ta réputation si tu veux entrer dans l'école ! Tes mauvaises fréquentations ne sont pas bonnes pour tes études ! Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!curquest(schoo)+!sch(gm)+!sch(gm)+!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4125,10 +4053,8 @@
  },
  {
   "id": "gmhome",
-  "name": "Dortoir du Ker-pennti",
   "region": 3,
   "school": "gm",
-  "description": "Les dortoirs de Gemini sont un exemple d'intégration architecturale dans un milieu naturel. En gros, chaque étudiant dispose d'un hamac qu'il peut accrocher où il veut dans la forêt. Certains élèves ont fait beaucoup d'efforts : bibliothèque intégrée dans un tronc d'arbre, toilettes privées à 30 mètres de haut...",
   "position": [
    515.1,
    18.1
@@ -4138,12 +4064,12 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,0)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(gm)",
-    "text": "Le dortoir est réservé aux élèves Gemini !",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4178,10 +4104,8 @@
  },
  {
   "id": "gmclim",
-  "name": "Climatex",
   "region": 3,
   "school": "gm",
-  "description": "Le Climatex était le projet le plus ambitieux de Gemini : réunir et conserver au même endroit toutes les espèces végétales aux vertus alchimiques connues. Hélas, l'énorme concentration de puissance alchimique rassemblée a entraîné des mutations plutôt malheureuses : de nombreux alchimistes ont été dévorés par des ficus déchaînés et des pissenlits sans scrupules. Le sauvetage du Climatex est une des priorités de Gemini, mais les alchimistes assez inconscients pour y pénétrer se comptent sur les coussinets d'un wombat.",
   "position": [
    862.8,
    70.2
@@ -4191,12 +4115,12 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,2)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,3)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4292,10 +4216,8 @@
  },
  {
   "id": "gmkrom",
-  "name": "Kromlech du Penkrack",
   "region": 3,
   "school": "gm",
-  "description": "Le kromlech est le lieu number one de rendez-vous des étudiants géminites. C'est ici qu'ont lieu les petites fêtes estivales, les matchs amicaux de sports virils, la drague estudiantine et la préparation des antisèches. Les assemblages granitiques du kromlech sont très appréciés pour les parties de Gemini Croquet : une version plus musclée de ce sport perfidalbionien, à base de balle en fonte de mercurule et d'arceaux inébranlables.",
   "position": [
    380.1,
    143.8
@@ -4305,7 +4227,7 @@
   "closed": [
    {
     "condition": "!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4453,10 +4375,8 @@
  },
  {
   "id": "gmfal",
-  "name": "Falaises anamentholées",
   "region": 3,
   "school": "gm",
-  "description": "Les falaises anamentholées doivent leur nom à une vieille querelle entre deux chercheurs géminites. C'est en effet ici que s'est déroulée la bien connue course de cormorans chargés aux anabolisants mentholés, organisée pour départager les créations des étudiants Cyrilik Mahasse et Germain Lecoussin. La course a bien fait rire le royaume à l'époque, les deux cormorans explosant tous les deux au top départ. Aujourd'hui professeurs à Gemini, Cyrilik et Germain continuent leurs rivalités dopantes. S'ils vous proposent un truc à boire, courez !",
   "position": [
    256.3,
    184.8
@@ -4466,12 +4386,12 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,1)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,2)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4535,10 +4455,8 @@
  },
  {
   "id": "gmkork",
-  "name": "Prieuré Korki",
   "region": 3,
   "school": "gm",
-  "description": "Sur les rives du Penkrack, fleuve qui donne son nom à cette verdoyante contrée, se trouve le prieuré des vénérables Korkis. Dirigeants officiels de l'école Gémini, les Korkis vivent en ermite pour assurer leurs fonctions spirituelles au plus proche de la terre et de l'eau. Retirés en hauteur et très maigres, les Korkis sont difficiles à apercevoir. Mais on dit que leur regard bienveillant favorise les gros scores au Prieuré.",
   "position": [
    330,
    42
@@ -4548,12 +4466,12 @@
   "closed": [
    {
     "condition": "sch(gm)+!reput(gm,3)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(gm)+!reput(gm,4)",
-    "text": "Ta réputation envers Gemini n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4625,10 +4543,8 @@
  },
  {
   "id": "gmnama",
-  "name": "Arbre Namaguer",
   "region": 3,
   "school": "gm",
-  "description": "",
   "position": [
    918,
    210
@@ -4638,7 +4554,7 @@
   "closed": [
    {
     "condition": null,
-    "text": "Il semblait y avoir un chemin par là, mais après quelques mètres la forêt devient impénétrable. Mieux vaut faire demi tour.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4669,14 +4585,13 @@
     "condition": null,
     "visible": null
    }
-  ]
+  ],
+  "bare": true
  },
  {
   "id": "gmorac",
-  "name": "Oracle de la Bernique",
   "region": 3,
   "school": "gm",
-  "description": "",
   "position": [
    420,
    238
@@ -4686,7 +4601,7 @@
   "closed": [
    {
     "condition": null,
-    "text": "Le chemin s'arrête brutalement au bord de la falaise... bizarre.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4754,14 +4669,13 @@
     "condition": null,
     "visible": null
    }
-  ]
+  ],
+  "bare": true
  },
  {
   "id": "sktupu",
-  "name": "Ecole communale Tupuri",
   "region": 4,
   "school": "sk",
-  "description": "L'école Shang-Kah se divise en 3 écoles communales dans le désert de Sharrukin. Chacune d'elles correspond à un niveau d'enseignement. Tupuri, à l'entrée du désert, est l'école des débutants. Les étudiants se plaignent beaucoup de son confort très rudimentaire, mais les professeurs Shang-Kah assurent que c'est fait exprès : Les cafards, l'eau froide et la literie en sable sont censés motiver les étudiants à bien travailler pour vite changer de locaux. C'est vrai que d'après les statistiques de la Guilde, Shang-Kah est l'école avec le plus faible taux de redoublement en première année.",
   "position": [
    461,
    585.6
@@ -4771,7 +4685,7 @@
   "closed": [
    {
     "condition": "!(quest(siflex)+quest(grim))",
-    "text": "Il fait chaud ici, j'ai dû m'égarer... Demi-tour !",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4882,10 +4796,8 @@
  },
  {
   "id": "skhoma",
-  "name": "Dortoir Tupuri",
   "region": 4,
   "school": "sk",
-  "description": "Les tentes de l'école Tupuri ne sont pas très accueillantes... Elles assurent pourtant le confort indispensable en plein désert : une nuit à l'abri du froid et une matinée à l'abri du très chaud. Idéal pour la grasse matinée ! Les jeunes étudiants qui râlent et préfèrent dormir à la belle étoile pour époustoufler leurs collègues comprennent vite leur erreur : doigts gelés puis coups de soleil passé 9h du mat'. Ainsi va l'apprentissage à Shang-Kah : on ne fait une idiotie qu'une seule fois.",
   "position": [
    393.2,
    531.7
@@ -4895,7 +4807,7 @@
   "closed": [
    {
     "condition": "sch(sk)+grade(sk,8)+!curquest(ska)",
-    "text": "Vous êtes un trop grand alchimiste pour dormir ici, voyons ! Votre place est dans les chambres Shari, à l'ouest.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -4930,10 +4842,8 @@
  },
  {
   "id": "skmedi",
-  "name": "Medina Shaka Shaka",
   "region": 4,
   "school": "sk",
-  "description": "Peu d'alchimistes le savent, mais la Médina Shaka Shaka a été construite en 1160 pour être la station balnéaire la plus luxueuse du royaume. Sauf que pas de bol, l'océan a charrié tellement de sable au fil des siècles que Sharrukin est devenu un vrai désert... Avec la Médina au milieu ! En demandant gentiment à la Super Supérette vous pourrez peut-être avoir des palmes ou une planche de surf à très bas prix, sortis du vieux stock des arrières-arrières-arrières-arrières-propriétaires.",
   "position": [
    349.9,
    600.4
@@ -4943,7 +4853,7 @@
   "closed": [
    {
     "condition": "!reput(sk,-1)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Condescendant » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5059,10 +4969,8 @@
  },
  {
   "id": "skshar",
-  "name": "Ecole communale Shari",
   "region": 4,
   "school": "sk",
-  "description": "Shari est la seconde école de Shang-Kah. C'est ici que travaillent les étudiants qui ont obtenu le 8e niveau d'enseignement, celui qui valide leur statut d'alchimiste officiel. Place en plus, matelas neufs, fauteuils confortables... le contraste avec Tupuri est saisissant ! Shang-Kah constate d'ailleurs une nette baisse de motivation chez les nouveaux alchimistes à leur arrivée à Shari. Une des solutions proposées pour la rentrée prochaine est de mettre un lit de moins que le nombre de pensionnaires.",
   "position": [
    240.1,
    624.6
@@ -5072,12 +4980,12 @@
   "closed": [
    {
     "condition": "curquest(schoo)",
-    "text": null,
+    "text": false,
     "dialog": "posk"
    },
    {
     "condition": "!curquest(schoo)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5252,10 +5160,8 @@
  },
  {
   "id": "skhomb",
-  "name": "Chambres Shari",
   "region": 4,
   "school": "sk",
-  "description": "Les alchimistes de Shari sont très contents de leurs tentes tout confort... jusqu'à ce qu'on leur parle des chambres de Kali où dorment les professeurs. Des pétitions sont alors faites pour réclamer des coussins plus moelleux, des têtes de lit moins pointues, des tapis plus massants pour les orteils.... Alors qu'aucun alchimiste qui dort ici n'a jamais vu les chambres de Kali, finalement.",
   "position": [
    207.9,
    659.3
@@ -5294,10 +5200,8 @@
  },
  {
   "id": "skguic",
-  "name": "Guichet emprunts et retours",
   "region": 4,
   "school": "sk",
-  "description": "Au fin fond du désert, \"Al et Xandra\" est la plus grande bibliothèque du royaume ! Elle abrite des trésors inestimables : manuscrits alchimiques anciens, recettes interdites... Mais étrangement, la plupart des visiteurs ne s'intéressent qu'aux livres de cuisines, aux romans d'amour et aux manuels ne-pas-rater-sa-vie-en-10-leçons. Pour tous ces livres, la bibliothèque a créé un guichet d'emprunt séparé, ouvert à tous. Les chercheurs de la bibliothèque ne sont plus dérangés par des demandes casse-pieds, les emprunteurs ont moins à marcher. Tout le monde est content !",
   "position": [
    162.3,
    499.8
@@ -5307,12 +5211,12 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,0)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Neutre » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,1)",
-    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5403,10 +5307,8 @@
  },
  {
   "id": "skbibl",
-  "name": "Bibliothèque d'Al & Xandra",
   "region": 4,
   "school": "sk",
-  "description": "Biliothèque d'Al et Xandra, la plus grande du royaume !",
   "position": [
    136,
    444
@@ -5445,10 +5347,8 @@
  },
  {
   "id": "skobs",
-  "name": "Observatoire d'Arun Daworld",
   "region": 4,
   "school": "sk",
-  "description": "Oh comètes scintillantes, planètes langoureuses, voie lactée upérisée ! Qu'Arun Daworld soit le révélateur de vos mystères, l'observatoire de votre savoir ! Qu'à travers le Grand Téléscope, la connaissance alchimique galactique nous parvienne dans toute sa pureté ! ... - Eh, mais qui je vois là-bas chez Gémini, par cette fenêtre ouverte ? Mais c'est Blancheflor Hostia Vargotte ! En chemise de nuit ! Roooh... - A mon tour ! Laisse-moi voir ! A moi !",
   "position": [
    64,
    582
@@ -5458,12 +5358,12 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,2)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,3)",
-    "text": "Ta réputation envers Shang-Kahn'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5555,10 +5455,8 @@
  },
  {
   "id": "skoasi",
-  "name": "Oasis Bogdan",
   "region": 4,
   "school": "sk",
-  "description": "L'oasis Bogdan est la seule source d'eau potable connue de Sharrukin. Pas de chance, l'action combinée du soleil et de l'algue Vegeta Vicophyllum découverte dans le lac donne à l'eau un goût prononcé d'huile de friture. Les habitants de la médina disent qu'on s'y habitue, mais on se souvient à jamais de la première gorgée... Beaucoup d'animaux viennent s'abreuver malgré la proximité de la médina. Lorsqu'il s'agit de mulots de Sharrukin ou d'antiloupes du désert, pas de problème... Mais il semblerait qu'un tigre Shaar ait pris ses habitudes dans le coin. Méfiance !",
   "position": [
    313,
    717.7
@@ -5568,12 +5466,12 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,1)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Bien disposé » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,2)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « On se rappelle » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5853,10 +5751,8 @@
  },
  {
   "id": "skflak",
-  "name": "Mines du Volkor",
   "region": 4,
   "school": "sk",
-  "description": "Dans les tréfonds du mont Volkor, dernier volcan en activité de la chaîne sharrukinoise, se trouvent les mines les mieux gardées de tout le royaume. Et pour cause : c'est ici qu'on extrait les kubors, taillés directement dans la paroi du cratère ! Depuis toujours, les voleurs s'y sont cassés les dents. Il n'y a pourtant ni gardes, ni système de sécurité... Le magma en fusion se charge des importuns. A noter qu'il se charge aussi des mineurs... Le Volkor est la fabrique de monnaie avec le taux de renouvellement du personnel le plus élevé du monde.",
   "position": [
    544,
    698
@@ -5866,12 +5762,12 @@
   "closed": [
    {
     "condition": "sch(sk)+!reput(sk,3)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « A bras ouverts » requise.",
+    "text": true,
     "dialog": null
    },
    {
     "condition": "!sch(sk)+!reput(sk,4)",
-    "text": "Ta réputation envers Shang-Kah n'est pas suffisante ! Réputation « Chouchou » requise.",
+    "text": true,
     "dialog": null
    }
   ],
@@ -5943,10 +5839,8 @@
  },
  {
   "id": "skkali",
-  "name": "Ecole communale Kali",
   "region": 4,
   "school": "sk",
-  "description": "Institut des maîtres.",
   "position": [
    384,
    786
@@ -6045,10 +5939,8 @@
  },
  {
   "id": "skhomc",
-  "name": "Auberge Kali",
   "region": 4,
   "school": "sk",
-  "description": "Auberge des maîtres.",
   "position": [
    405,
    798
@@ -6087,10 +5979,8 @@
  },
  {
   "id": "skbabi",
-  "name": "Tour de Babiloon",
   "region": 4,
   "school": "sk",
-  "description": "Sans ascenseur bien évidemment.",
   "position": [
    147,
    794
@@ -6270,10 +6160,8 @@
  },
  {
   "id": "sksanc",
-  "name": "Sanctuaire d'Erewan Krinoby",
   "region": 4,
   "school": "sk",
-  "description": "",
   "position": [
    253,
    826
@@ -6337,6 +6225,7 @@
     "condition": null,
     "visible": null
    }
-  ]
+  ],
+  "bare": true
  }
 ]

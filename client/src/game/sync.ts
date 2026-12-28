@@ -1,6 +1,6 @@
 import { MAX_BATCH } from "@naturalchimie/common/engine/replay.ts";
 import { api, ApiError, messageOf } from "../api.ts";
-import type { Play } from "@naturalchimie/common/contract.ts";
+import type { Play } from "../answers.ts";
 
 /** Sends still in progress, including those of a page already left. */
 const pending = new Set<Promise<void>>();

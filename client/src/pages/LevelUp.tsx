@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.ts";
-import type { Me } from "@naturalchimie/common/contract.ts";
+import type { Me } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
 

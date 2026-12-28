@@ -1,8 +1,10 @@
+import { gradeName, reputationName } from "@naturalchimie/common/names.ts";
+import { french } from "./french.ts";
 import { describe, expect, it } from "vitest";
 import { explain, isTrue, parseCondition, type Facts } from "../server/src/conditions.ts";
 import { places } from "../server/src/places.ts";
-import { gradeName, xpNeeded } from "../server/src/progress.ts";
-import { leavingCost, leavingLoss, playReputation, rankName, reputationRank, welcomeReputation } from "../server/src/schools.ts";
+import { xpNeeded } from "../server/src/progress.ts";
+import { leavingCost, leavingLoss, playReputation, reputationRank, welcomeReputation } from "../server/src/schools.ts";
 
 const facts = (changes: Partial<Facts> = {}): Facts => ({
   username: "Zora", school: "gu", grade: 0, gold: 0, tokens: 5, items: {}, quests: new Set(), quest: null, family: 0, season: null, weekday: 0, photo: false, reputations: { gu: 0, ap: 0, jz: 0, gm: 0, sk: 0 }, belongings: new Set(), ranks: new Map(), ...changes,
@@ -33,16 +35,16 @@ describe("conditions", () => {
 
   it("explique la règle qui concerne le joueur", () => {
     const rule = parseCondition("fsch(ap,3,2)|reput(ap,2)");
-    expect(explain(rule, facts())).toBe("réputation « On se rappelle » auprès d'Audepint");
-    expect(explain(rule, facts({ school: "ap" }))).toContain("niveau 3");
+    expect(french(explain(rule, facts()))).toBe("réputation « On se rappelle » auprès d'Audepint");
+    expect(french(explain(rule, facts({ school: "ap" })))).toContain("niveau 3");
   });
 });
 
 describe("réputation", () => {
   it("suit les paliers de l'archive", () => {
     expect([-151, -150, -41, -40, -1, 0, 59, 60, 529, 530, 18670].map(reputationRank)).toEqual([-3, -2, -2, -1, -1, 0, 0, 1, 1, 2, 5]);
-    expect(rankName(-3)).toBe("Paria");
-    expect(rankName(5)).toBe("Pistonné");
+    expect(french(reputationName(-3))).toBe("Paria");
+    expect(french(reputationName(5))).toBe("Pistonné");
   });
 
   it("dépend de l'école du joueur et de celle du lieu", () => {
@@ -71,7 +73,7 @@ describe("niveaux", () => {
     expect(xpNeeded(14)).toBe(4650);
     expect(xpNeeded(15)).toBe(6400);
     expect(xpNeeded(19)).toBeNull();
-    for (let grade = 0; grade <= 19; grade++) expect(gradeName(grade)).toBeTruthy();
+    for (let grade = 0; grade <= 19; grade++) expect(french(gradeName(grade))).not.toContain("names.");
   });
 });
 

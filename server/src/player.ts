@@ -1,5 +1,6 @@
 /** A player's row, and the rules on where they can go. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { say } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { reach } from "./counters.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -54,7 +55,7 @@ export async function endConversation(tx: Tx, userId: number): Promise<void> {
 /** Some actions would change the place or the school in the middle of a play. */
 export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
   const { rowCount } = await tx.query("SELECT 1 FROM plays WHERE user_id = $1 AND status = 'active'", [player.user_id]);
-  if (rowCount) throw new HttpError(409, "Terminez d'abord votre partie en cours.");
+  if (rowCount) throw new HttpError(409, say("errors.finishPlay"));
 }
 /** Changes place. The conversation in progress stops there. */
 export async function goTo(tx: Tx, player: Player, place: string): Promise<void> {
@@ -65,7 +66,7 @@ export async function goTo(tx: Tx, player: Player, place: string): Promise<void>
   await reach(tx, player.user_id, "zone", visited);
 }
 
-export async function findUser(tx: Tx, username: string, missing = "Ce joueur n'existe pas."): Promise<{ id: number; username: string }> {
+export async function findUser(tx: Tx, username: string, missing = say("errors.unknownPlayer")): Promise<{ id: number; username: string }> {
   const { rows } = await tx.query<{ id: number; username: string }>("SELECT id, username FROM users WHERE lower(username) = lower($1)", [username]);
   if (!rows[0]) throw new HttpError(404, missing);
   return rows[0];

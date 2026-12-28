@@ -17,11 +17,8 @@ export function parisOffset(instant: Date): number {
 /** A date whose UTC fields read as Paris clocks do. Only good for display. */
 const onParisClocks = (instant: Date) => new Date(instant.getTime() + parisOffset(instant) * MINUTE_MS);
 
-const momentFormat = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", dateStyle: "long", timeStyle: "short" });
 export const parisDay = (instant = new Date()): string => onParisClocks(instant).toISOString().slice(0, 10);
 export const parisHour = (instant = new Date()): number => onParisClocks(instant).getUTCHours();
-/** A moment as players read it, like "22 décembre 2026 à 14:05". */
-export const formatMoment = (instant: Date): string => momentFormat.format(onParisClocks(instant));
 
 /** Days since 1970, to count between two of them. */
 export const dayNumber = (day: string): number => Date.parse(day) / DAY_MS;

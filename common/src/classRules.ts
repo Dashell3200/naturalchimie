@@ -1,16 +1,7 @@
 /** Class rules that the pages remind players of. */
 
-/** Rights of class members, with the names from the original site, for server messages. The pages take theirs from the translations. */
-export const RIGHTS = {
-  delegate: { name: "Délégué" },
-  scribe: { name: "Scribe" },
-  hunter: { name: "Chasseur de têtes" },
-  tactician: { name: "Tacticien" },
-  researcher: { name: "Chercheur" },
-  treasurer: { name: "Trésorier" },
-};
-export type Right = keyof typeof RIGHTS;
-export const ALL_RIGHTS = Object.keys(RIGHTS) as Right[];
+export const ALL_RIGHTS = ["delegate", "scribe", "hunter", "tactician", "researcher", "treasurer"] as const;
+export type Right = (typeof ALL_RIGHTS)[number];
 /** The delegate has all rights. */
 export const hasRight = (rights: Right[], right: Right) => rights.includes("delegate") || rights.includes(right);
 

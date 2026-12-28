@@ -1,3 +1,4 @@
+import { say } from "@naturalchimie/common/text.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { FastifyReply } from "fastify";
@@ -38,7 +39,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
       );
       if (rows[0]) return rows[0].user_id;
     }
-    throw new HttpError(401, "Connectez-vous pour continuer.");
+    throw new HttpError(401, say("errors.signIn"));
   };
 
   const openSession = async (reply: FastifyReply, userId: number) => {
@@ -74,7 +75,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
           "INSERT INTO users (username, email) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id",
           [username, email],
         );
-        if (!rows[0]) throw new HttpError(409, "Ce pseudo ou cette adresse e-mail est déjà utilisé.");
+        if (!rows[0]) throw new HttpError(409, say("errors.nameTaken"));
         const { id } = rows[0];
         await tx.query("INSERT INTO identities (user_id, provider, subject, password_hash) VALUES ($1, 'password', $2, $3)", [id, String(id), passwordHash]);
         await tx.query(
@@ -100,7 +101,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
       );
       const user = rows[0];
       if (!(await checkPassword(user?.id, request.body.password))) {
-        throw new HttpError(401, "Identifiant ou mot de passe incorrect.");
+        throw new HttpError(401, say("errors.wrongLogin"));
       }
       await openSession(reply, user.id);
       return { username: user.username };
@@ -118,7 +119,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
     { config: strictLimit, schema: { body: object({ password: text(MAX_PASSWORD) }) } },
     async (request, reply) => {
       const userId = await requireUser(request);
-      if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, "Mot de passe incorrect.");
+      if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, say("errors.wrongPassword"));
       await transaction(db, async (tx) => {
         await forgetMember(tx, await lockPlayer(tx, userId, config.dailyTokens));
         await leaveMailbox(tx, userId);

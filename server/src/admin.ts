@@ -1,4 +1,6 @@
 /** Admin mode, to try the game at home. These routes only exist if the server is started with ADMIN_MODE=1. */
+import { placeName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { MIN_ADMIN_REPUTATION } from "@naturalchimie/common/limits.ts";
 import type { AdminView } from "@naturalchimie/common/contract.ts";
 import { HttpError } from "./errors.ts";
@@ -18,7 +20,7 @@ const MAX_REPUTATION = 20_000;
 export function registerAdmin(app: App, asPlayer: AsPlayer) {
   const asAdmin: AsPlayer = (request, run) =>
     asPlayer(request, (tx, player) => {
-      if (!player.admin) throw new HttpError(403, "Activez d'abord le mode admin.");
+      if (!player.admin) throw new HttpError(403, say("errors.adminOff"));
       return run(tx, player);
     });
 
@@ -28,7 +30,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
       grade: player.grade,
       maxGrade: MAX_GRADE,
       place: player.place_id,
-      places: places.map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "fr")),
+      places: places.map(({ id }) => ({ id, name: placeName(id) })),
       reputations: await readReputations(tx, player.user_id),
       maxReputation: MAX_REPUTATION,
     })),
@@ -71,7 +73,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
     (request) =>
       asAdmin(request, async (tx, player) => {
         const { school, points } = request.body;
-        if (!isSchool(school)) throw new HttpError(422, "Cette école n'existe pas.");
+        if (!isSchool(school)) throw new HttpError(422, say("errors.unknownSchool"));
         await changeReputation(tx, player.user_id, { [school]: points - (await readReputations(tx, player.user_id))[school] }, "admin");
       }),
   );
@@ -79,7 +81,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
   /** Fills in the steps of the followed quest. It still has to be validated, as usual. */
   app.post("/api/admin/quest", (request) =>
     asAdmin(request, async (tx, player) => {
-      if (!(await completeQuest(tx, player.user_id))) throw new HttpError(409, "Vous ne suivez aucune quête.");
+      if (!(await completeQuest(tx, player.user_id))) throw new HttpError(409, say("errors.noQuest"));
     }),
   );
 }

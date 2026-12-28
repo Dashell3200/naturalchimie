@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { APPLICATION_COST } from "@naturalchimie/common/classRules.ts";
 import { api, useApi } from "../api.ts";
-import type { Me, PublicClass } from "@naturalchimie/common/contract.ts";
+import type { Me, PublicClass } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { profileOf } from "../community.tsx";
 import { t, T } from "../i18n.tsx";

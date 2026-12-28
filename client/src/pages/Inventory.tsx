@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ITEM_USES } from "@naturalchimie/common/itemUses.ts";
 import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 import { api, useApi } from "../api.ts";
-import type { Bag, ItemUse } from "@naturalchimie/common/contract.ts";
+import type { Bag, ItemUse } from "../answers.ts";
 import { t, T, type TextId } from "../i18n.tsx";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";

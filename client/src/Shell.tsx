@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Me } from "@naturalchimie/common/contract.ts";
+import type { Me } from "./answers.ts";
 import { Avatar } from "./Avatar.tsx";
 import { profileOf } from "./community.tsx";
 import { Digits } from "./Digits.tsx";

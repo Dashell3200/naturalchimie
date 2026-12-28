@@ -1,8 +1,9 @@
 /** Rules of the forums and the newspaper, shared by the browser and the server. */
 
 // Values from Data.hx and texts.xml in the archive.
-export const ARTICLE_RUBRICS = ["Infos alchimiques", "Technique de jeu", "People et ragots", "Un peu d'histoire", "Article de fond", "Faits divers", "Le saviez-vous ?", "Sciences et vie"];
-export const REFUSALS = ["Autre...", "Orthographe / Grammaire", "Mise en page illisible", "Hors charte", "Incompréhensible", "Abus de smileys"];
+/** How many columns an article can go in, and how many reasons there are to refuse a text. Their names are in names.json. */
+export const ARTICLE_RUBRICS = 8;
+export const REFUSALS = 6;
 export const MAX_SUBMITTED = 3;
 export const MAX_ARTICLE = 2000;
 export const MAX_ARTICLE_TITLE = 40;

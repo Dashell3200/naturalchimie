@@ -1,7 +1,6 @@
 [
  {
   "id": "halow",
-  "name": "Fête des courgesprits",
   "mods": [
    {
     "school": "gu",
@@ -47,7 +46,6 @@
  },
  {
   "id": "xmas",
-  "name": "La cabane du Poum-Noël",
   "mods": [
    {
     "school": null,

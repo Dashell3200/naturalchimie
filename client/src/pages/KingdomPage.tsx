@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { LEAVING_LOSS } from "@naturalchimie/common/schoolNames.ts";
+import { LEAVING_LOSS } from "@naturalchimie/common/schools.ts";
 import { WELL_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { api, useApi } from "../api.ts";
-import type { Kingdom, Me } from "@naturalchimie/common/contract.ts";
+import type { Kingdom, Me } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { RareElements } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
@@ -75,7 +75,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         <Failure text={error || loadError} />
         <Failure text={talk.error} />
         {stage}
-        <p className={`about school-${school}`}>{place.description}</p>
+        {place.description && <p className={`about school-${school}`}>{place.description}</p>}
 
         {kingdom.enrolments.length > 0 && (
           <>

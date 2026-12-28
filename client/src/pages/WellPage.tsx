@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MAX_PAYMENTS } from "@naturalchimie/common/limits.ts";
 import { api, messageOf, useApi } from "../api.ts";
-import type { Bag, Donation, RaceInfo } from "@naturalchimie/common/contract.ts";
+import type { Bag, Donation, RaceInfo } from "../answers.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { t, T } from "../i18n.tsx";

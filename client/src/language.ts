@@ -1,4 +1,4 @@
-/** Which language the interface speaks. What players write, and the world the server tells, stay as they are: everyone plays in the same one. */
+/** Which language the game speaks. What players write stays as it is: everyone plays in the same world. */
 
 /** `code` names the folder in client/translation, `locale` rules dates and numbers. */
 export const LANGUAGES = [
@@ -11,6 +11,7 @@ export const LANGUAGES = [
   { code: "de", name: "Deutsch", locale: "de-DE" },
   { code: "ru", name: "Русский", locale: "ru-RU" },
   { code: "ja", name: "日本語", locale: "ja-JP" },
+  { code: "ko", name: "한국어", locale: "ko-KR" },
 ] as const satisfies { code: string; name: string; locale: string }[];
 type Language = (typeof LANGUAGES)[number];
 export type LanguageCode = Language["code"];

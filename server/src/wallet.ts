@@ -1,13 +1,15 @@
 /** What a player owns in numbers. Every amount goes through `change`, which also writes it to the ledger. */
+import { say } from "@naturalchimie/common/text.ts";
+import { itemName } from "@naturalchimie/common/names.ts";
 import { count, reach } from "./counters.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { itemInfo, itemName } from "./items.ts";
+import { itemInfo } from "./items.ts";
 
-/** Currencies and experience, stored in `players`; the rest is in `inventory_items`. */
-const CURRENCIES = { gold: "kubors", tokens: "pyrams", xp: "points d'expérience" };
+/** Currencies and experience, stored in `players`, and what to say when they run out. The rest is in `inventory_items`. */
+const CURRENCIES = { gold: "errors.fewKubors", tokens: "errors.fewPyrams", xp: "errors.fewXp" };
 type Currency = keyof typeof CURRENCIES;
 const CHRONIUM = "Elt(28)";
 const isCurrency = (item: string): item is Currency => Object.hasOwn(CURRENCIES, item);
@@ -20,8 +22,8 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
   // Fixed order so that two transactions never block each other.
   for (const [item, delta] of Object.entries(deltas).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (delta === 0) continue;
-    if (!Number.isInteger(delta)) throw new Error(`quantité invalide : ${item} ${delta}`);
-    if (!isCurrency(item) && !itemInfo(item)?.inventory) throw new Error(`objet hors inventaire : ${item}`);
+    if (!Number.isInteger(delta)) throw new Error(`invalid quantity: ${item} ${delta}`);
+    if (!isCurrency(item) && !itemInfo(item)?.inventory) throw new Error(`item outside the inventory: ${item}`);
 
     let done;
     if (isCurrency(item)) {
@@ -39,7 +41,7 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
         [userId, item, delta],
       );
     }
-    if (!done.rowCount) throw new HttpError(409, `Vous n'avez pas assez de ${isCurrency(item) ? CURRENCIES[item] : `« ${itemName(item)} »`}.`);
+    if (!done.rowCount) throw new HttpError(409, isCurrency(item) ? say(CURRENCIES[item]) : say("errors.fewItems", { item: itemName(item) }));
     if (item === CHRONIUM && delta > 0) await count(tx, userId, { echro: delta });
     await tx.query("INSERT INTO ledger (user_id, item, delta, cause) VALUES ($1, $2, $3, $4)", [userId, item, delta, cause]);
   }

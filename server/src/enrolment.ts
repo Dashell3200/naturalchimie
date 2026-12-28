@@ -1,6 +1,8 @@
 /** Joining a school, and leaving it. */
+import { ofSchool, schoolName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { WELL_PLACE } from "@naturalchimie/common/landmarks.ts";
-import { ofSchool, SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { acquire, lose } from "./belongings.ts";
 import { classOf, closeApplication } from "./classes.ts";
 import type { Facts } from "./conditions.ts";
@@ -32,15 +34,15 @@ export function enrolments(player: Player, facts: Facts) {
     .filter(([, place]) => place === player.place_id || canVisitSchools(player, facts))
     .map(([id]) => ({
       id,
-      name: SCHOOLS[id],
-      blocked: reputationRank(facts.reputations[id]) >= 0 ? null : `Il vous faut au moins la réputation « Neutre » auprès ${ofSchool(id)}.`,
+      name: schoolName(id),
+      blocked: reputationRank(facts.reputations[id]) >= 0 ? null : say("errors.needsNeutral", { school: ofSchool(id) }),
     }));
 }
 
 export async function joinSchool(tx: Tx, player: Player, school: string): Promise<void> {
   await requireNoPlay(tx, player);
   const offer = enrolments(player, await readFacts(tx, player)).find((e) => e.id === school);
-  if (!isSchool(school) || !offer) throw new HttpError(409, "Vous ne pouvez pas vous inscrire à cette école ici.");
+  if (!isSchool(school) || !offer) throw new HttpError(409, say("errors.cannotJoin"));
   if (offer.blocked) throw new HttpError(409, offer.blocked);
   await tx.query("UPDATE players SET school = $2, place_id = $3 WHERE user_id = $1", [player.user_id, school, ENROLMENT_PLACES[school]]);
   if (isNewcomer(player)) await changeReputation(tx, player.user_id, welcomeReputation(school), `join:${school}`);
@@ -49,18 +51,18 @@ export async function joinSchool(tx: Tx, player: Player, school: string): Promis
 
 /** Departure offered here, with its price, or null. */
 export const leavingOffer = (player: Player) =>
-  player.place_id === LEAVING_PLACE && player.school !== "gu" ? { school: SCHOOLS[player.school], cost: leavingCost(player.schools_left) } : null;
+  player.place_id === LEAVING_PLACE && player.school !== "gu" ? { school: schoolName(player.school), cost: leavingCost(player.schools_left) } : null;
 
 export async function leaveSchool(tx: Tx, player: Player): Promise<void> {
   await requireNoPlay(tx, player);
   const { school, user_id } = player;
-  if (school === "gu") throw new HttpError(409, "Vous n'avez pas d'école.");
-  if (player.place_id !== LEAVING_PLACE) throw new HttpError(409, "Pour quitter votre école, parlez au gardien du Donjon K.");
+  if (school === "gu") throw new HttpError(409, say("errors.noSchoolToLeave"));
+  if (player.place_id !== LEAVING_PLACE) throw new HttpError(409, say("errors.leaveAtDungeon"));
   // First, since a class may be accepting it right now: the check then sees the result.
   await closeApplication(tx, player);
-  if (await classOf(tx, user_id)) throw new HttpError(409, "Quittez d'abord votre classe.");
+  if (await classOf(tx, user_id)) throw new HttpError(409, say("errors.leaveClassFirst"));
   const { rowCount } = await tx.query("SELECT 1 FROM player_quests WHERE user_id = $1", [user_id]);
-  if (rowCount) throw new HttpError(409, "Terminez ou abandonnez d'abord vos quêtes en cours.");
+  if (rowCount) throw new HttpError(409, say("errors.finishQuestsFirst"));
   const points = (await readReputations(tx, user_id))[school];
   await change(tx, user_id, { gold: -leavingCost(player.schools_left) }, `leave:${school}`);
   await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);

@@ -1,3 +1,4 @@
+import { french } from "./french.ts";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { keepers, remarkOn } from "../server/src/keeper.ts";
@@ -306,7 +307,7 @@ describe("chaudron", () => {
   });
 
   it("ne laisse aucune variable de l'archive dans les descriptions", () => {
-    expect(recipes.filter((r) => /::/.test(r.description + r.flavor + r.name)).map((r) => r.id)).toEqual([]);
+    expect(recipes.filter((r) => /::/.test(JSON.stringify(french([r.description, r.flavor, r.name])))).map((r) => r.id)).toEqual([]);
   });
 
   it("réussit la première recette avec la dotation de départ", async () => {
@@ -366,12 +367,12 @@ describe("chaudron", () => {
     const { body } = await cauldron(call, { "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 2 });
     expect(body).toMatchObject({ success: true, wasKnown: true, rankPoint: "elem" });
     const keeper = keepers.find((k) => k.id === "g1")!;
-    const said = (outcome: object, roll = 1) => remarkOn(keeper, { ...body, ...outcome }, () => roll)?.text ?? null;
+    const said = (outcome: object, roll = 1) => french(remarkOn(keeper, { ...body, ...outcome }, () => roll))?.text ?? null;
     expect(said({})).toBeNull();
-    expect(said({}, 0)).toBe(keeper.success[0].text);
-    expect(said({ success: false }, 0)).toBe(keeper.fail.text);
-    expect(said({ wasKnown: false })).toBe(keeper.luck.text);
-    expect(said({ confiscated: true })).toBe(keeper.forbidden.text);
+    expect(said({}, 0)).toBe(french(keeper.success[0].text));
+    expect(said({ success: false }, 0)).toBe(french(keeper.fail.text));
+    expect(said({ wasKnown: false })).toBe(french(keeper.luck.text));
+    expect(said({ confiscated: true })).toBe(french(keeper.forbidden.text));
     expect(said({ result: { type: "keeper", detail: "umbra" } })).toBe("Eh ! Qu'est-ce que !");
     await db.query("UPDATE players SET keeper_away_until = now() + interval '1 hour'");
     expect(await face()).toBeNull();

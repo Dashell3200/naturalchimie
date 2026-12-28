@@ -1,14 +1,13 @@
+import { knowledgeName, schoolName } from "@naturalchimie/common/names.ts";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, type Right, LEAVING_DELAY_DAYS, NEW_CLASS_HOURS } from "@naturalchimie/common/classRules.ts";
-import raceData from "@naturalchimie/common/data/race.json" with { type: "json" };
-import { SCHOOLS } from "@naturalchimie/common/schoolNames.ts";
 import { api, useApi } from "../api.ts";
-import type { ClassLogLine, Me, OwnClass } from "@naturalchimie/common/contract.ts";
+import type { ClassLogLine, Me, OwnClass } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { RaceBanner } from "../classes.tsx";
 import { PlayerLink } from "../community.tsx";
 import { shortTime } from "../dates.ts";
-import { formatNumber, t, T, type TextId } from "../i18n.tsx";
+import { formatNumber, t, T, type TextId, told } from "../i18n.tsx";
 import { byOrder, itemInfo } from "../items.tsx";
 import { useAction, Failure, LoadingPage, type Act } from "../requests.tsx";
 import { Link } from "../router.tsx";
@@ -209,23 +208,22 @@ const LINES: Record<ClassLogLine["kind"], (l: ClassLogLine, author: ReactNode, t
   gold: (l, author) => <T id="classes.logGold" values={{ author, gold: l.gold! }} />,
   reputation: (l, author) => l.details!.school === "gu"
     ? <T id="classes.logGuildReputation" values={{ author, points: l.details!.points! }} />
-    : <T id="classes.logSchoolReputation" values={{ author, points: l.details!.points!, school: SCHOOLS[l.details!.school!] }} />,
+    : <T id="classes.logSchoolReputation" values={{ author, points: l.details!.points!, school: told(schoolName(l.details!.school!)) }} />,
   given: (l, author) => (
     <><T id="classes.logGiven" values={{ author, items: listItems(l.details!.given!), bribed: l.gold ? "yes" : "no", gold: l.gold ?? 0 }} /><Powers ids={l.details!.powers} /></>
   ),
   completed: (l, author) => <><T id="classes.logCompleted" values={{ author, level: l.details!.level, prize: l.details!.prize === "wheel" ? "wheel" : "point" }} /><Powers ids={l.details!.powers} /></>,
-  learned: (l, author) => <T id="classes.logLearned" values={{ author, knowledge: knowledgeName(l.details!.knowledge!), level: l.details!.points }} />,
+  learned: (l, author) => <T id="classes.logLearned" values={{ author, knowledge: told(knowledgeName(l.details!.knowledge!)), level: l.details!.points }} />,
   joker: (l, author) => <T id="classes.logJoker" values={{ author, gold: l.gold! }} />,
   jokerUsed: (_, author) => <T id="classes.logJokerUsed" values={{ author }} />,
-  action: (l, author) => <T id="classes.logAction" values={{ author, knowledge: knowledgeName(l.details!.knowledge!), targeted: l.details!.item ? "yes" : "no", item: l.details!.item ? itemInfo(l.details!.item).name : "" }} />,
+  action: (l, author) => <T id="classes.logAction" values={{ author, knowledge: told(knowledgeName(l.details!.knowledge!)), targeted: l.details!.item ? "yes" : "no", item: l.details!.item ? itemInfo(l.details!.item).name : "" }} />,
   ranked: (l) => <T id="classes.logRanked" values={{ rank: l.details!.rank, wheels: l.details!.wheels ?? 0 }} />,
   rewards: (l, author) => <T id="classes.logRewards" values={{ author, rewards: l.details!.rewards!.join(t("classes.listSeparator")) }} />,
   ad: (l, author) => <T id="classes.logAd" values={{ author, gold: l.gold! }} />,
-  awarded: (l, author, target) => <T id="classes.logAwarded" values={{ author, target, item: l.details!.item }} />,
+  awarded: (l, author, target) => <T id="classes.logAwarded" values={{ author, target, item: l.details!.award }} />,
 };
-const knowledgeName = (id: string) => raceData.knowledges.find((k) => k.id === id)!.name;
 const listItems = (items: Record<string, number>) => Object.keys(items).sort(byOrder).map((id) => `${items[id]} ${itemInfo(id).name}`).join(", ");
-const Powers = ({ ids = [] }: { ids?: string[] }) => ids.length > 0 && <small> {t("classes.powersUsed", { names: ids.map(knowledgeName).join(", ") })}</small>;
+const Powers = ({ ids = [] }: { ids?: string[] }) => ids.length > 0 && <small> {t("classes.powersUsed", { names: told(ids.map(knowledgeName)).join(", ") })}</small>;
 const Name = ({ name }: { name: string | null }) => (name ? <strong>{name}</strong> : <>{t("common.formerPlayer")}</>);
 
 const Log = ({ lines }: { lines: ClassLogLine[] }) => (

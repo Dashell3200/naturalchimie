@@ -1,4 +1,5 @@
 /** What players show on their own page: a title they won, and a dedication. */
+import { say } from "@naturalchimie/common/text.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { readTitles } from "./counters.ts";
 import { MAX_DEDICATION } from "@naturalchimie/common/community.ts";
@@ -15,7 +16,7 @@ export function registerTitles(app: App, asPlayer: AsPlayer) {
       const { title } = request.body;
       await asPlayer(request, async (tx, player) => {
         const mine = await readTitles(tx, player.user_id);
-        if (title !== null && !mine.some((g) => g.won.some((t) => t.id === title))) throw new HttpError(409, "Vous n'avez pas encore ce titre.");
+        if (title !== null && !mine.some((g) => g.won.some((t) => t.id === title))) throw new HttpError(409, say("errors.notYourTitle"));
         await tx.query("UPDATE players SET title = $2 WHERE user_id = $1", [player.user_id, title]);
       });
     },

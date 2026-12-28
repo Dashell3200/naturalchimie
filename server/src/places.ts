@@ -1,4 +1,5 @@
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import type { GameConfig, PieceKind } from "@naturalchimie/common/engine/game.ts";
 import type { Goal } from "@naturalchimie/common/engine/goals.ts";
 import type { Placed } from "@naturalchimie/common/engine/grid.ts";
@@ -8,14 +9,14 @@ import { readSharedData } from "./items.ts";
 
 type RawPlace = {
   id: string;
-  name: string;
   region: number;
   school: School;
-  description: string;
+  /** Never opened in the original game, which does not describe it. */
+  bare?: boolean;
   position: [number, number];
   event: number;
   condition: string | null;
-  closed: { condition: string | null; text: string | null; dialog: string | null }[];
+  closed: { condition: string | null; text: boolean; dialog: string | null }[];
   cauldron: boolean;
   rest: string | null;
   moves: { to: string; road: [number, number][] | null; cost: number; condition: string | null; visible: string | null }[];
@@ -59,7 +60,7 @@ function parsePieces(source: string): PieceKind[] {
   return source.split(";").flatMap((entry): PieceKind[] => {
     if (PRESETS[entry]) return parsePieces(PRESETS[entry]);
     const [, id, frequency] = /^(.+):(\d+)$/.exec(entry) ?? [];
-    if (!id) throw new Error(`pièce invalide : ${entry}`);
+    if (!id) throw new Error(`invalid piece: ${entry}`);
     const weight = Number(frequency);
     const [, count, mixed] = /^Elts\((\d),(.+)\)$/.exec(id) ?? [];
     return [count ? { count: Number(count), mixed: mixed === "null" ? null : mixed, weight } : { object: id, weight }];
@@ -68,17 +69,17 @@ function parsePieces(source: string): PieceKind[] {
 
 export function findPlace(id: string): Place {
   const place = byId.get(id);
-  if (!place) throw new Error(`lieu inconnu : ${id}`);
+  if (!place) throw new Error(`unknown place: ${id}`);
   return place;
 }
 
-export const placeName = (id: string) => byId.get(id)?.name ?? id;
 export const allowsBelt = (id: string) => findPlace(id).game.belt;
 
 /** Says why the place is closed to the player, or null if they can enter. */
-export function closedReason(place: Place, facts: Facts): string | null {
+export function closedReason(place: Place, facts: Facts): Text | null {
   if (isTrue(place.condition, facts)) return null;
-  return place.closed.find((c) => c.text && isTrue(c.condition, facts))?.text ?? "Ce lieu est fermé.";
+  const index = place.closed.findIndex((c) => c.text && isTrue(c.condition, facts));
+  return index < 0 ? say("errors.placeClosed") : say(`places.${place.id}.closed.${index}`);
 }
 
 /** Dialogue of whoever greets at the entrance of a closed place: school visits, Labolodun tourists, the Boyau monster. */
@@ -127,4 +128,4 @@ export function gameConfig(placeId: string, belt: string[], changes: PlayChanges
   }));
 }
 
-for (const p of places) if (!(p.game.mode in MODES)) throw new Error(`mode inconnu : ${p.game.mode}`);
+for (const p of places) if (!(p.game.mode in MODES)) throw new Error(`unknown mode: ${p.game.mode}`);

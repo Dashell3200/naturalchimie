@@ -1,5 +1,5 @@
 import { useApi } from "../api.ts";
-import type { Bag, Grimoire } from "@naturalchimie/common/contract.ts";
+import type { Bag, Grimoire } from "../answers.ts";
 import { Book } from "../Book.tsx";
 import { t } from "../i18n.tsx";
 import { ownedIngredients } from "../items.tsx";

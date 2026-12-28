@@ -1,3 +1,5 @@
+import { placeName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { randomBytes } from "node:crypto";
 import type { Play, PlayReport } from "@naturalchimie/common/contract.ts";
 import type { Game, GameConfig } from "@naturalchimie/common/engine/game.ts";
@@ -16,7 +18,7 @@ import { addQuantities, negate, type Quantities } from "@naturalchimie/common/qu
 import { currentQuest, questPlay, recordPlay, scoreTarget, type ActiveQuest } from "./quests.ts";
 import { byId, integer, object, pattern, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
-import { allowsBelt, closedReason, findPlace, gameConfig, placeName, RULES_VERSION, type PlayChanges } from "./places.ts";
+import { allowsBelt, closedReason, findPlace, gameConfig, RULES_VERSION, type PlayChanges } from "./places.ts";
 import { drawGains, prepareGrade, SPIRIT_EFFECTS, type Gains } from "./progress.ts";
 import { changeReputation, readReputations, reputationGains } from "./schools.ts";
 import { seasonChanges } from "./seasons.ts";
@@ -120,7 +122,7 @@ export function nextPlay(player: Player, active: ActiveQuest | null) {
 export function registerPlays(app: App, asPlayer: AsPlayer) {
   const lockPlay = async (tx: Tx, userId: number, id: number) => {
     const { rows } = await tx.query<PlayRow>("SELECT * FROM plays WHERE id = $1 AND user_id = $2 FOR UPDATE", [id, userId]);
-    if (!rows[0]) throw new HttpError(404, "Partie introuvable.");
+    if (!rows[0]) throw new HttpError(404, say("errors.unknownPlay"));
     return rows[0];
   };
 
@@ -132,7 +134,7 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
       if (existing) return existing;
       const blocker = closedReason(findPlace(player.place_id), await readFacts(tx, player));
       if (blocker) throw new HttpError(409, blocker);
-      if (player.tokens < 1) throw new HttpError(409, "Vous n'avez plus de pyram. Revenez demain !");
+      if (player.tokens < 1) throw new HttpError(409, say("errors.noPyram"));
       const { rows: [{ id }] } = await tx.query<{ id: number }>("SELECT nextval(pg_get_serial_sequence('plays', 'id')) AS id");
       await change(tx, userId, { tokens: -1 }, `play:${id}`);
       const { quest, changes } = nextPlay(player, await currentQuest(tx, userId));
@@ -197,18 +199,18 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
         const play = await lockPlay(tx, player.user_id, request.params.id);
         const known = play.actions.slice(from, from + actions.length);
         if (from > play.actions.length || !actions.startsWith(known)) {
-          throw new HttpError(409, "Cette partie a continué ailleurs. Rechargez la page.");
+          throw new HttpError(409, say("errors.playMoved"));
         }
         const all = play.actions.slice(0, from) + actions;
         if (all.length <= play.actions.length) return publicPlay(play);
-        if (play.status !== "active") throw new HttpError(409, "Cette partie est terminée.");
-        if (all.length > MAX_ACTIONS) throw new HttpError(422, "Partie trop longue.");
+        if (play.status !== "active") throw new HttpError(409, say("errors.playOver"));
+        if (all.length > MAX_ACTIONS) throw new HttpError(422, say("errors.playTooLong"));
 
         let game;
         try {
           game = replay(play.config, play.seed, all);
         } catch {
-          throw new HttpError(422, "Coup refusé par le serveur.");
+          throw new HttpError(422, say("errors.badMove"));
         }
         const { rows } = game.state.over
           ? await finish(tx, player, play, all, game)

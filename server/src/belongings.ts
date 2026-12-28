@@ -1,10 +1,12 @@
 /** Things a player has or does not have: collections, teleporters, and the invisible marks left by dialogs. */
+import { belongingName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import type { Db, Tx } from "./db.ts";
 import { readData } from "./items.ts";
 
-type Belonging = { id: string; name: string; description: string };
+type Belonging = { id: string; name: Text; description: Text };
 /** Items kept forever: collection and teleporters. The other possessions are invisible marks. */
-export const belongings = [...readData<Belonging[]>("collections"), ...readData<Belonging[]>("teleporters")];
+export const belongings = [...readData<{ id: string }[]>("collections"), ...readData<{ id: string }[]>("teleporters")].map(({ id }): Belonging => ({ id, name: belongingName(id), description: say(`belongings.${id}`) }));
 export const belongingInfo = new Map(belongings.map((b) => [b.id, b]));
 export const belongingImage = (id: string) => `/shop/${id}.png`;
 

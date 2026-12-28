@@ -1,6 +1,6 @@
 import { SEASON_DATES } from "@naturalchimie/common/seasonDates.ts";
 import { useApi } from "../api.ts";
-import type { Photo } from "@naturalchimie/common/contract.ts";
+import type { Photo } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { formatYearly } from "../dates.ts";
 import { t } from "../i18n.tsx";

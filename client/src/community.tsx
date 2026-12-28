@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, splitSmileys, STAMP, type SmileyId } from "@naturalchimie/common/community.ts";
-import type { Perks, PressItem } from "@naturalchimie/common/contract.ts";
+import type { Perks, PressItem } from "./answers.ts";
 import { t } from "./i18n.tsx";
 import { Link } from "./router.tsx";
 

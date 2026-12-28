@@ -1,4 +1,6 @@
 /** The Christmas festival: photos with the Poum Noël, gifts, Christmas baubles and snowballs. Odds and quantities from Data.hx. */
+import { amountOf, recipeName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
 import type { Photo, ItemUse } from "@naturalchimie/common/contract.ts";
 import { acquire } from "./belongings.ts";
@@ -16,9 +18,8 @@ import { findUser } from "./player.ts";
 import { pick } from "./random.ts";
 import { object, USERNAME, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
-import { itemName, plural } from "./items.ts";
 import { knownRecipes, learnRecipe } from "./progress.ts";
-import { pickIndex, recipeById } from "./recipes.ts";
+import { pickIndex } from "./recipes.ts";
 import { currentSeason } from "./seasons.ts";
 
 const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
@@ -68,13 +69,13 @@ export async function readPhoto(tx: Tx, day: string) {
 
 const receiveItems = async (tx: Tx, player: Player, item: string, quantity: number, cause: string): Promise<ItemUse> => {
   await change(tx, player.user_id, { [item]: quantity }, cause);
-  return { text: `${quantity} × ${itemName(item)}`, items: { [item]: quantity } };
+  return { text: amountOf(quantity, item), items: { [item]: quantity } };
 };
 /** Gives the recipe, or null if the player already has it. */
 async function giveRecipe(tx: Tx, player: Player, id: string): Promise<ItemUse | null> {
   if ((await knownRecipes(tx, player.user_id)).has(id)) return null;
   await learnRecipe(tx, player.user_id, id);
-  return { text: `La recette « ${recipeById.get(id)!.name} »`, items: {} };
+  return { text: say("events.recipe", { recipe: recipeName(id) }), items: {} };
 }
 
 export async function openChristmasBall(tx: Tx, player: Player): Promise<ItemUse> {
@@ -83,14 +84,14 @@ export async function openChristmasBall(tx: Tx, player: Player): Promise<ItemUse
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? receiveItems(tx, player, "SnowBall", 4, "ball");
   const quantity = pick([3, 3, 3, 5, 5, 5, 8, 12]);
   await giveSmileys(tx, player.user_id, kind, quantity);
-  return { text: `${quantity} smileys « :${kind}: » pour le forum`, items: {} };
+  return { text: say("events.namedSmileys", { n: quantity, kind }), items: {} };
 }
 
 export async function openGift(tx: Tx, player: Player): Promise<ItemUse> {
   const kind = draw({ 1: 75, 2: 23, 3: 8, 5: 3, xmhat: 18, xmbg: 18, element: 100 });
   const tokens = async (n: number) => {
     await change(tx, player.user_id, { tokens: n }, "gift");
-    return { text: plural(n, "pyram"), items: {} };
+    return { text: say("events.pyrams", { n }), items: {} };
   };
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? tokens(1);
   if (kind !== "element") return tokens(Number(kind));
@@ -109,19 +110,19 @@ export function registerChristmas(app: App, asPlayer: AsPlayer) {
     (request) =>
       asPlayer<ItemUse>(request, async (tx, player) => {
         const target = await findUser(tx, request.body.to);
-        if (target.id === player.user_id) throw new HttpError(409, "Visez plutôt quelqu'un d'autre.");
+        if (target.id === player.user_id) throw new HttpError(409, say("errors.throwElsewhere"));
         const { rowCount: isBlocked } = await tx.query("SELECT 1 FROM player_blocks WHERE user_id = $1 AND blocked_id = $2", [target.id, player.user_id]);
-        if (isBlocked) throw new HttpError(403, "Ce joueur ne souhaite pas jouer avec vous.");
+        if (isBlocked) throw new HttpError(403, say("errors.wontPlay"));
         await change(tx, player.user_id, { SnowBall: -1 }, "throw");
         const { rowCount } = await tx.query(
           `INSERT INTO player_effects AS e (user_id, effect, expires_at, face) SELECT user_id, $2, $3, $4::int || face[2:] FROM players WHERE user_id = $1
            ON CONFLICT (user_id, effect) DO UPDATE SET expires_at = excluded.expires_at, face = excluded.face WHERE e.expires_at <= now()`,
           [target.id, SNOWMAN.effect, new Date(Date.now() + SNOWMAN.hours * HOUR_MS), SNOWMAN.family],
         );
-        if (!rowCount) throw new HttpError(409, `${target.username} est déjà un bonhomme de neige.`);
+        if (!rowCount) throw new HttpError(409, say("errors.alreadySnowman", { name: target.username }));
         const { rows: [me] } = await tx.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [player.user_id]);
         await sendGift(tx, [target.id], "snowball", { thrower: me.username, counts: { xmsm: 1 } });
-        return { text: `Paf, en pleine poire ! ${target.username} est un bonhomme de neige pour ${SNOWMAN.hours} heures.`, items: {} };
+        return { text: say("events.snowmanHit", { name: target.username, hours: SNOWMAN.hours }), items: {} };
       }),
   );
 

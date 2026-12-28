@@ -8,11 +8,12 @@ import { buildApp } from "../server/src/app.ts";
 import { connect, migrate, transaction, type Db } from "../server/src/db.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { change } from "../server/src/wallet.ts";
+import { french } from "./french.ts";
 
 // Without this, the test results would depend on the festival of the moment.
 process.env.SEASON ??= "none";
 const adminUrl = process.env.TEST_DATABASE_URL;
-if (!adminUrl) throw new Error("TEST_DATABASE_URL est obligatoire pour les tests du serveur.");
+if (!adminUrl) throw new Error("TEST_DATABASE_URL is required by the server's tests.");
 
 const dbName = `naturalchimie_test_${process.pid}_${Date.now()}`;
 const testUrl = Object.assign(new URL(adminUrl), { pathname: `/${dbName}` }).href;
@@ -56,7 +57,7 @@ export function client() {
     const response = await app.inject({ method, url, payload, headers: { origin, cookie, ...headers } });
     const set = response.cookies[0];
     if (set) cookie = `${set.name}=${set.value}`;
-    return { status: response.statusCode, body: response.body ? response.json() : null, cookie: set };
+    return { status: response.statusCode, body: response.body ? french(response.json()) : null, cookie: set };
   };
 }
 export const password = "un mot de passe long";

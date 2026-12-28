@@ -81,7 +81,7 @@ export class Game {
 
   constructor(config: GameConfig, seed: string) {
     if (config.chain.length !== CHAIN_LENGTH || config.weights.length !== CHAIN_LENGTH) {
-      throw new Error("chaîne invalide");
+      throw new Error("invalid chain");
     }
     this.#rng = createRng(seed);
     this.state = {
@@ -144,7 +144,7 @@ export class Game {
     const s = this.state;
     this.#requireTurn();
     const id = s.belt[slot];
-    if (!id) throw new Error("poche vide");
+    if (!id) throw new Error("empty pocket");
     s.belt[slot] = null;
     if (id === "RazKroll") s.queue = [this.#drawPiece(false)];
     else s.queue.unshift([id]);
@@ -157,15 +157,15 @@ export class Game {
   }
 
   stop(): void {
-    if (!this.canStop) throw new Error("l'objectif n'est pas atteint");
+    if (!this.canStop) throw new Error("the goal is not reached");
     this.state.over = true;
   }
 
   readonly #drawElement = () => pickWeighted(this.#rng, this.#pool());
 
   #requireTurn() {
-    if (this.state.over) throw new Error("partie terminée");
-    if (this.state.choice) throw new Error("un choix est attendu");
+    if (this.state.over) throw new Error("the play is over");
+    if (this.state.choice) throw new Error("a choice is expected");
   }
 
   #context(): Context {

@@ -1,9 +1,10 @@
+import { rubricName } from "@naturalchimie/common/names.ts";
 import { useState, type FormEvent } from "react";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_SUBMITTED } from "@naturalchimie/common/community.ts";
 import { useApi } from "../api.ts";
-import type { Me, PressItem } from "@naturalchimie/common/contract.ts";
+import type { Me, PressItem } from "../answers.ts";
 import { formatDate } from "../dates.ts";
-import { t, type TextId } from "../i18n.tsx";
+import { t, type TextId, told } from "../i18n.tsx";
 import { pressTitle } from "../community.tsx";
 import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link } from "../router.tsx";
@@ -71,7 +72,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
             <li key={item.id}>
               <div>
                 <strong>{pressTitle(item)}</strong>
-                <p className="presentation">{item.kind === "ad" ? item.body : ARTICLE_RUBRICS[item.rubric!]}</p>
+                <p className="presentation">{item.kind === "ad" ? item.body : told(rubricName(item.rubric!))}</p>
                 <p className="hint">{statusLine(item)}</p>
               </div>
               <p className="tools">
@@ -95,7 +96,7 @@ function Editor({ item, busy, onSubmit, onCancel }: { item: PressItem | PressIte
       <h2>{isArticle ? t("community.article") : t("community.ad")}</h2>
       {isArticle ? (
         <>
-          <label>{t("community.rubric")}<select name="rubric" defaultValue={old?.rubric ?? 0}>{ARTICLE_RUBRICS.map((name, i) => <option key={name} value={i}>{name}</option>)}</select></label>
+          <label>{t("community.rubric")}<select name="rubric" defaultValue={old?.rubric ?? 0}>{Array.from({ length: ARTICLE_RUBRICS }, (_, i) => <option key={i} value={i}>{told(rubricName(i))}</option>)}</select></label>
           <label>{t("community.topicTitle")}<input name="title" required maxLength={MAX_ARTICLE_TITLE} defaultValue={old?.title} /></label>
         </>
       ) : (

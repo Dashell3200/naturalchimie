@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
-import type { Kingdom, MapPlace, Way } from "@naturalchimie/common/contract.ts";
+import type { Kingdom, MapPlace, Way } from "../answers.ts";
 import { hourOf } from "../dates.ts";
 import { t } from "../i18n.tsx";
 import { ItemIcon, RareElements } from "../items.tsx";

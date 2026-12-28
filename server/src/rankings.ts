@@ -1,10 +1,11 @@
 /** The newspaper's rankings: by place, of the week or of all time, among everyone, one's school or one's contacts. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { placeName } from "@naturalchimie/common/names.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
 import type { Rankings } from "@naturalchimie/common/contract.ts";
 import { parisInstant } from "./calendar.ts";
 import { cupWeek, weekStart } from "./cup.ts";
-import { openPlaces, placeName } from "./places.ts";
+import { openPlaces } from "./places.ts";
 import { findUser } from "./player.ts";
 import { object, oneOf, optional, pageNumber, USERNAME, withDefault, type App } from "./routes.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -45,7 +46,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
         values,
       );
       return {
-        places: openPlaces.map(({ id, name, school }) => ({ id, name, school })),
+        places: openPlaces.map(({ id, school }) => ({ id, name: placeName(id), school })),
         page: at,
         pages: pageCount(rows[0]?.total ?? 0, PER_PAGE),
         /** The searched player has no score here. */

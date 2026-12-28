@@ -1,8 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
-import type { Grimoire, KnownRecipe } from "@naturalchimie/common/contract.ts";
+import type { Grimoire, KnownRecipe } from "./answers.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
-import { t, type TextId } from "./i18n.tsx";
+import { byName, t, type TextId } from "./i18n.tsx";
 import { ItemIcon } from "./items.tsx";
 
 /** Grimoire chapters, in the order of the title images, with their bookmark name and introduction text. */
@@ -30,7 +30,7 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
 
   const rank = grimoire.ranks[chapter];
   const { intro } = CHAPTERS[chapter];
-  const recipes = grimoire.recipes.filter((r) => r.category === rank.category);
+  const recipes = grimoire.recipes.filter((r) => r.category === rank.category).sort((a, b) => Number(b.lent) - Number(a.lent) || byName(a, b));
   const pages = pageCount(recipes.length, PER_PAGE);
   const shown = Math.min(page, pages - 1);
   const recipe = recipes.find((r) => r.id === selected);

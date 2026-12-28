@@ -5,7 +5,7 @@ import { forcedSeason } from "./config.ts";
 import { parisDay } from "./calendar.ts";
 import { seeded, pick } from "./random.ts";
 
-type Season = { id: string; name: string; mods: { school: string | null; place: string | null; play: PlayChanges }[] };
+type Season = { id: string; mods: { school: string | null; place: string | null; play: PlayChanges }[] };
 const seasons = readData<Season[]>("seasons");
 
 /** Does this day, such as « 2026-12-22 », fall within the festival? Christmas runs from one year into the next. */

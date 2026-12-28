@@ -1,4 +1,4 @@
-import type { Reputation, ReputationGain } from "@naturalchimie/common/contract.ts";
+import type { Reputation, ReputationGain } from "./answers.ts";
 import { t } from "./i18n.tsx";
 
 const BAR_WIDTH = 148;

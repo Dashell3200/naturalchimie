@@ -1,6 +1,8 @@
 /** The class race: objectives, knowledge, jokers, cogwheels, ranking and rewards. */
+import { chestItemName, knowledgeName, recipeInChest, rewardName, schoolName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
 import { randomInt } from "node:crypto";
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { MAX_PAYMENTS } from "@naturalchimie/common/limits.ts";
 import { WELL_PLACE } from "@naturalchimie/common/landmarks.ts";
 import type { Donation, RaceInfo, RaceScores } from "@naturalchimie/common/contract.ts";
@@ -17,17 +19,17 @@ import { negate, type Quantities } from "@naturalchimie/common/quantities.ts";
 import { pick } from "./random.ts";
 import { amounts, integer, ITEM, list, object, oneOf, optional, text, type App } from "./routes.ts";
 import { change, readInventory } from "./wallet.ts";
-import { itemInfo, itemName } from "./items.ts";
+import { itemInfo } from "./items.ts";
 import { knownRecipes } from "./progress.ts";
 import { raceAt, raceEnd, raceStart } from "./race.ts";
 import {
   acceptsPayment, contribute, describeKnowledge, drawObjective, EXTRA_WHEELS, gradeWon, isAccepted, isComplete, JOKER_COST_PER_MEMBER, knowledgeBlocker, knowledgeById,
-  LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, wheelRewards, type Learned, type Need, type WheelReward,
+  LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, rewardSummary, wheelRewards, type Learned, type Need, type WheelReward,
 } from "./raceRules.ts";
-import { pickIndex, recipeById, recipes } from "./recipes.ts";
+import { pickIndex, recipes } from "./recipes.ts";
 import { changeReputation, readReputations, TRUE_SCHOOLS } from "./schools.ts";
 
-const ONLY_IN_TEAM = `Il faut au moins ${MIN_MEMBERS} membres pour participer à la lutte des classes.`;
+const ONLY_IN_TEAM = say("errors.raceMembers", { n: MIN_MEMBERS });
 const DOUBLERS = { play: "Sct(actpl)", brew: "Sct(actrec)" };
 
 type Used = {
@@ -64,17 +66,10 @@ const addItem = (tx: Tx, classId: number, item: string, quantity: number) =>
   );
 async function takeItem(tx: Tx, classId: number, item: string) {
   const { rowCount } = await tx.query("UPDATE class_items SET quantity = quantity - 1 WHERE class_id = $1 AND item = $2 AND quantity > 0", [classId, item]);
-  if (!rowCount) throw new HttpError(409, "Cet objet n'est plus dans le coffre de la classe.");
+  if (!rowCount) throw new HttpError(409, say("errors.goneFromChest"));
 }
 const readItems = async (tx: Tx, classId: number): Promise<Quantities> =>
   Object.fromEntries((await tx.query<{ item: string; quantity: number }>("SELECT item, quantity FROM class_items WHERE class_id = $1 AND quantity > 0 ORDER BY item", [classId])).rows.map((r) => [r.item, r.quantity]));
-
-/** Recipes wait in the chest in the form « Recipe(id) ». */
-const recipeIn = (item: string) => /^Recipe\((\w+)\)$/.exec(item)?.[1];
-const chestItemName = (item: string) => {
-  const recipe = recipeIn(item);
-  return recipe ? `Recette : ${recipeById.get(recipe)!.name}` : itemName(item);
-};
 
 /** Hands a gift to each of these members, on their next visit. */
 const offer = (tx: Tx, members: Member[], cause: string, gift: Gift) => sendGift(tx, members.map((m) => m.user_id), cause, gift);
@@ -168,7 +163,7 @@ async function openRace(tx: Tx, player: Player, right?: Right): Promise<{ school
 
 async function running(tx: Tx, player: Player, right?: Right): Promise<State> {
   const { schoolClass, members, row } = await openRace(tx, player, right);
-  if (!raceAt().running) throw new HttpError(409, "Il n'y a pas de lutte des classes en cours.");
+  if (!raceAt().running) throw new HttpError(409, say("errors.noRace"));
   if (!row || members.length < MIN_MEMBERS) throw new HttpError(409, ONLY_IN_TEAM);
   return { schoolClass, members, row };
 }
@@ -267,13 +262,13 @@ async function finishObjective(tx: Tx, player: Player, { schoolClass, members, r
 
 const jokerPrice = (row: RaceRow, members: number) => members * JOKER_COST_PER_MEMBER - powerOf(learnedIn(row), "negoc", members);
 const maxJokers = (row: RaceRow) => 1 + powerOf(learnedIn(row), "jk");
-function jokerBlocker(row: RaceRow, members: number, gold: number): string | null {
-  if (row.jokers_bought >= maxJokers(row) || row.jokers >= maxJokers(row)) return "Votre classe ne peut pas acheter d'autre joker.";
-  return gold < jokerPrice(row, members) ? "Il n'y a pas assez de kubors dans le coffre." : null;
+function jokerBlocker(row: RaceRow, members: number, gold: number): Text | null {
+  if (row.jokers_bought >= maxJokers(row) || row.jokers >= maxJokers(row)) return say("errors.noMoreJokers");
+  return gold < jokerPrice(row, members) ? say("errors.chestGold") : null;
 }
-function jokerUseBlocker(row: RaceRow): string | null {
-  if (row.jokers === 0) return "Vous n'avez pas de joker.";
-  return row.needs.filter((n) => n.given < n.quantity).length > 1 ? "Un joker termine un objectif quand il ne reste qu'une sorte d'ingrédient à donner." : null;
+function jokerUseBlocker(row: RaceRow): Text | null {
+  if (row.jokers === 0) return say("errors.noJoker");
+  return row.needs.filter((n) => n.given < n.quantity).length > 1 ? say("errors.jokerTooSoon") : null;
 }
 
 // --- Special actions ---
@@ -286,29 +281,29 @@ const teleportsLeft = (row: RaceRow) => {
 };
 
 /** Why an unlocked action cannot be used now, or null. */
-function actionBlocker(id: string, { schoolClass, members, row }: State, need?: Need): string | null {
+function actionBlocker(id: string, { schoolClass, members, row }: State, need?: Need): Text | null {
   const cost = powerOf(learnedIn(row), id, members.length);
-  if (ONCE.includes(id) && row.used.actions?.[id] === row.level) return "Cette action a déjà servi pendant cet objectif.";
-  if (ON_NEED.includes(id) && (!need || need.given >= need.quantity)) return "Cet ingrédient n'est pas demandé.";
+  if (ONCE.includes(id) && row.used.actions?.[id] === row.level) return say("errors.actionUsed");
+  if (ON_NEED.includes(id) && (!need || need.given >= need.quantity)) return say("errors.notAsked");
   switch (id) {
     case "exch": case "cancel":
-      if (id === "cancel" && !itemInfo(need!.item)?.playable) return "Cet ingrédient n'est pas un objet magique.";
-      return row.wheels < cost ? "Il n'y a pas assez de rouages." : null;
-    case "actpl": case "actrec": return row.wheels < 1 ? "Il n'y a pas assez de rouages." : null;
-    case "bours": return schoolClass.gold < cost ? "Il n'y a pas assez de kubors dans le coffre." : null;
+      if (id === "cancel" && !itemInfo(need!.item)?.playable) return say("errors.notMagic");
+      return row.wheels < cost ? say("errors.fewWheels") : null;
+    case "actpl": case "actrec": return row.wheels < 1 ? say("errors.fewWheels") : null;
+    case "bours": return schoolClass.gold < cost ? say("errors.chestGold") : null;
     case "gugive":
-      if (Math.floor(need!.quantity / 2) <= need!.given) return "La quantité est trop faible.";
-      return schoolClass.guild_reputation < cost ? "Il n'y a pas assez de réputation Guilde dans le coffre." : null;
-    case "scgive": return schoolClass.school_reputation < cost ? "Il n'y a pas assez de réputation de l'école dans le coffre." : null;
-    case "tp": return teleportsLeft(row) <= 0 ? "Il ne reste plus de téléporteur aujourd'hui." : null;
+      if (Math.floor(need!.quantity / 2) <= need!.given) return say("errors.tooFewAsked");
+      return schoolClass.guild_reputation < cost ? say("errors.chestGuild") : null;
+    case "scgive": return schoolClass.school_reputation < cost ? say("errors.chestSchool") : null;
+    case "tp": return teleportsLeft(row) <= 0 ? say("errors.noTeleport") : null;
   }
-  throw new Error(`action inconnue : ${id}`);
+  throw new Error(`unknown action: ${id}`);
 }
 
 async function runAction(tx: Tx, player: Player, state: State, id: string, item: string | null) {
   const { schoolClass, members, row } = state;
   const cost = powerOf(learnedIn(row), id, members.length);
-  if (!cost) throw new HttpError(409, "Votre classe n'a pas ce savoir.");
+  if (!cost) throw new HttpError(409, say("errors.noKnowledge"));
   const need = row.needs.find((n) => n.item === item);
   const blocked = actionBlocker(id, state, need);
   if (blocked) throw new HttpError(409, blocked);
@@ -341,7 +336,7 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
       drop();
       break;
     case "tp":
-      if (player.place_id === WELL_PLACE) throw new HttpError(409, "Vous êtes déjà au puits hermétique.");
+      if (player.place_id === WELL_PLACE) throw new HttpError(409, say("errors.atWell"));
       await requireNoPlay(tx, player);
       row.used.teleports = { day: parisDay(), count: powerOf(learnedIn(row), "tp") - teleportsLeft(row) + 1 };
       await goTo(tx, player, WELL_PLACE);
@@ -404,7 +399,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         `SELECT id, name, r.school, level FROM class_races r JOIN classes ON id = class_id WHERE season = $1 AND level > 0 ORDER BY ${RANKING} LIMIT 50`,
         [race.season],
       );
-      return { race, schools: (await schoolScores(tx, race.season)).map((s) => ({ ...s, name: SCHOOLS[s.school] })), classes: rows.map((c, i) => ({ ...c, rank: i + 1 })) };
+      return { race, schools: (await schoolScores(tx, race.season)).map((s) => ({ ...s, name: schoolName(s.school) })), classes: rows.map((c, i) => ({ ...c, rank: i + 1 })) };
     }),
   );
 
@@ -414,7 +409,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
       const race = raceAt();
       const { rights } = members.find((m) => m.user_id === player.user_id)!;
       const items = await readItems(tx, schoolClass.id);
-      const chest = Object.entries(items).map(([item, quantity]) => ({ item, name: chestItemName(item), quantity, isRecipe: Boolean(recipeIn(item)) }));
+      const chest = Object.entries(items).map(([item, quantity]) => ({ item, name: chestItemName(item), quantity, isRecipe: Boolean(recipeInChest(item)) }));
       const shared = {
         race,
         rights,
@@ -447,7 +442,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
                   ...n,
                   actions: tactician
                     ? ON_NEED.filter((id) => powerOf(learned, id) && (id !== "cancel" || itemInfo(n.item)?.playable) && n.given < n.quantity).map((id) => ({
-                        id, name: knowledgeById.get(id)!.name, description: describeKnowledge(knowledgeById.get(id)!, learned.points[id] ?? 1, size), blocked: actionBlocker(id, state, n),
+                        id, name: knowledgeName(id), description: describeKnowledge(knowledgeById.get(id)!, learned.points[id] ?? 1, size), blocked: actionBlocker(id, state, n),
                       }))
                     : [],
                 })),
@@ -461,9 +456,9 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
           actions: actions.map((id) => {
             const k = knowledgeById.get(id)!;
             return {
-              id, name: id === "tp" ? `${k.name} (${teleportsLeft(row)})` : k.name, description: describeKnowledge(k, learned.points[id] ?? 1, size),
+              id, name: id === "tp" ? say("events.knowledgeCount", { name: knowledgeName(id), n: teleportsLeft(row) }) : knowledgeName(id), description: describeKnowledge(k, learned.points[id] ?? 1, size),
               // The teleporter serves all members, the other actions serve the tacticians.
-              blocked: id !== "tp" && !tactician ? "Il faut être tacticien pour cela." : actionBlocker(id, state),
+              blocked: id !== "tp" && !tactician ? say("errors.needsTactician") : actionBlocker(id, state),
             };
           }),
           reputations: { guild: powerOf(learned, "gugive") > 0, school: powerOf(learned, "scgive") > 0 },
@@ -472,14 +467,14 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
           tree: treeOf(schoolClass.school).map((k) => {
             const level = row.knowledge[k.id] ?? 0;
             return {
-              id: k.id, name: k.name, place: k.place, max: k.max, level, after: k.after.filter((id) => knowledgeById.get(id)!.school === null || knowledgeById.get(id)!.school === schoolClass.school),
+              id: k.id, name: knowledgeName(k.id), place: k.place, max: k.max, level, after: k.after.filter((id) => knowledgeById.get(id)!.school === null || knowledgeById.get(id)!.school === schoolClass.school),
               current: level ? describeKnowledge(k, level, size) : null, next: level < k.max ? describeKnowledge(k, level + 1, size) : null, blocked: knowledgeBlocker(k, learned, row.knowledge_earned),
             };
           }),
-          spied: row.spied ? { id: row.spied, name: knowledgeById.get(row.spied)!.name, description: describeKnowledge(knowledgeById.get(row.spied)!, 1, size) } : null,
+          spied: row.spied ? { id: row.spied, name: knowledgeName(row.spied), description: describeKnowledge(knowledgeById.get(row.spied)!, 1, size) } : null,
           schoolRank: race.running ? null : rank,
           maxSteps: maxSteps(rank),
-          rewards: wheelRewards.map(({ id, name, summary, line, step }) => ({ id, name, summary, line, step })),
+          rewards: wheelRewards.map(({ id, line, step }) => ({ id, name: rewardName(id), summary: rewardSummary(id), line, step })),
         },
       };
     }),
@@ -492,11 +487,11 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     (request) =>
       asPlayer<Donation>(request, async (tx, player) => {
         const { level, items, payments = 0 } = request.body;
-        if (!Object.keys(items).every((id) => itemInfo(id)?.inventory)) throw new HttpError(422, "Cet objet n'existe pas.");
+        if (!Object.keys(items).every((id) => itemInfo(id)?.inventory)) throw new HttpError(422, say("errors.unknownItem"));
         const state = await running(tx, player);
         const { schoolClass, row } = state;
-        if (player.place_id !== WELL_PLACE) throw new HttpError(409, "Le puits hermétique est au Donjon K.");
-        if (level !== row.level) throw new HttpError(409, "Un autre membre a déjà rempli cet objectif. Vous n'avez rien perdu : voici le nouveau.");
+        if (player.place_id !== WELL_PLACE) throw new HttpError(409, say("errors.notAtWell"));
+        if (level !== row.level) throw new HttpError(409, say("errors.objectiveDone"));
         const learned = learnedIn(row);
         const { needs, used, payments: paid, given, powers } = contribute(row.needs, items, payments, schoolClass.school, learned, randomInt);
         if (Object.keys(given).length === 0) return { given, used: {}, completed: false };
@@ -543,8 +538,8 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const { schoolClass, row } = await running(tx, player, "researcher");
       const k = treeOf(schoolClass.school).find((o) => o.id === request.body.id);
-      if (!k) throw new HttpError(404, "Ce savoir n'existe pas dans votre école.");
-      if (row.knowledge_points < 1) throw new HttpError(409, "Votre classe n'a pas de point de savoir à dépenser.");
+      if (!k) throw new HttpError(404, say("errors.unknownKnowledge"));
+      if (row.knowledge_points < 1) throw new HttpError(409, say("errors.noKnowledgePoint"));
       const blocked = knowledgeBlocker(k, learnedIn(row), row.knowledge_earned);
       if (blocked) throw new HttpError(409, blocked);
       row.knowledge_points--;
@@ -578,17 +573,17 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
       await asPlayer(request, async (tx, player) => {
         const { schoolClass, members, row } = await openRace(tx, player, "treasurer");
         const { running, season } = raceAt();
-        if (running) throw new HttpError(409, "Les récompenses se choisissent pendant la semaine de trêve.");
+        if (running) throw new HttpError(409, say("errors.truceOnly"));
         const spent = lines.reduce((sum, n) => sum + n, 0);
         const reached = reachedRewards(lines);
-        if (reached.length === 0) throw new HttpError(409, "Ces rouages n'atteignent aucune récompense.");
-        if (!row || row.wheels < spent) throw new HttpError(409, "Votre classe n'a pas assez de rouages.");
-        if (Math.max(...lines) > maxSteps(await schoolRank(tx, season, schoolClass.school))) throw new HttpError(409, "Votre école n'est pas assez bien classée pour ces récompenses.");
+        if (reached.length === 0) throw new HttpError(409, say("errors.noReward"));
+        if (!row || row.wheels < spent) throw new HttpError(409, say("errors.classWheels"));
+        if (Math.max(...lines) > maxSteps(await schoolRank(tx, season, schoolClass.school))) throw new HttpError(409, say("errors.schoolRank"));
         row.wheels -= spent;
         await save(tx, row);
         const rewarded = await rewardedMembers(tx, schoolClass, members, season);
         for (const reward of reached) await giveReward(tx, schoolClass, members, rewarded, reward);
-        await log(tx, schoolClass.id, player, "rewards", { details: { rewards: reached.map((r) => r.summary) } });
+        await log(tx, schoolClass.id, player, "rewards", { details: { rewards: reached.map((r) => rewardSummary(r.id)) } });
       });
     },
   );
@@ -598,16 +593,16 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const { schoolClass, members } = await openRace(tx, player, "treasurer");
       const member = findMember(members, username);
-      if (!isFounder(schoolClass, member)) throw new HttpError(409, "Ce joueur est arrivé pendant la lutte : il devra attendre la suivante.");
-      if (Object.values(DOUBLERS).includes(item)) throw new HttpError(409, "Cet objet se partage, il ne se distribue pas.");
-      const recipe = recipeIn(item);
+      if (!isFounder(schoolClass, member)) throw new HttpError(409, say("errors.lateMember"));
+      if (Object.values(DOUBLERS).includes(item)) throw new HttpError(409, say("errors.sharedItem"));
+      const recipe = recipeInChest(item);
       if (recipe) {
         const { rowCount } = await tx.query("SELECT 1 FROM gifts WHERE user_id = $1 AND gift->>'recipe' = $2", [member.user_id, recipe]);
-        if (rowCount || (await knownRecipes(tx, member.user_id)).has(recipe)) throw new HttpError(409, "Ce joueur connaît déjà cette recette.");
+        if (rowCount || (await knownRecipes(tx, member.user_id)).has(recipe)) throw new HttpError(409, say("errors.knowsRecipe"));
       }
       await takeItem(tx, schoolClass.id, item);
       await offer(tx, [member], "class:award", recipe ? { recipe } : { items: { [item]: 1 } });
-      await log(tx, schoolClass.id, player, "awarded", { target: member.user_id, details: { item: chestItemName(item) } });
+      await log(tx, schoolClass.id, player, "awarded", { target: member.user_id, details: { award: chestItemName(item) } });
     });
   });
 
@@ -617,7 +612,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
       const { schoolClass, row } = await running(tx, player);
       let items: Quantities;
       if (what === "brew") {
-        if (!player.last_brew) throw new HttpError(409, "Votre dernière recette ne peut pas être doublée.");
+        if (!player.last_brew) throw new HttpError(409, say("errors.cannotDouble"));
         items = { [player.last_brew.item]: player.last_brew.quantity };
         await tx.query("UPDATE players SET last_brew = NULL WHERE user_id = $1", [player.user_id]);
       } else {
@@ -625,8 +620,8 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
           "SELECT id, gains, doubled, ended_at FROM plays WHERE user_id = $1 AND status = 'finished' ORDER BY ended_at DESC LIMIT 1",
           [player.user_id],
         );
-        if (!play || play.ended_at < raceStart(row.season)) throw new HttpError(409, "Jouez d'abord une partie.");
-        if (play.doubled) throw new HttpError(409, "Les éléments de cette partie ont déjà été doublés.");
+        if (!play || play.ended_at < raceStart(row.season)) throw new HttpError(409, say("errors.playFirst"));
+        if (play.doubled) throw new HttpError(409, say("errors.alreadyDoubled"));
         items = Object.fromEntries(Object.entries(play.gains.items).filter(([item]) => rankOfElement(item) !== null));
         await tx.query("UPDATE plays SET doubled = true WHERE id = $1", [play.id]);
       }
@@ -643,9 +638,9 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
       const { target, points } = request.body;
       await asPlayer(request, async (tx, player) => {
         const { schoolClass, row } = await running(tx, player);
-        if (!powerOf(learnedIn(row), target === "guild" ? "gugive" : "scgive")) throw new HttpError(409, "Débloquez d'abord un savoir qui utilise cette réputation.");
+        if (!powerOf(learnedIn(row), target === "guild" ? "gugive" : "scgive")) throw new HttpError(409, say("errors.needsKnowledge"));
         const school = target === "guild" ? "gu" : schoolClass.school;
-        if ((await readReputations(tx, player.user_id))[school] < points) throw new HttpError(409, "Vous n'avez pas assez de réputation.");
+        if ((await readReputations(tx, player.user_id))[school] < points) throw new HttpError(409, say("errors.fewReputation"));
         await changeReputation(tx, player.user_id, { [school]: -points }, `class:gift:${schoolClass.id}`);
         await changeChest(tx, schoolClass.id, { [target === "guild" ? "guild_reputation" : "school_reputation"]: points });
         await log(tx, schoolClass.id, player, "reputation", { details: { school, points } });

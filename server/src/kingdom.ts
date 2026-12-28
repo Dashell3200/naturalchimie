@@ -1,9 +1,10 @@
+import { amountOf, ofSchool, placeName, regionName } from "@naturalchimie/common/names.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { ITEM_USES } from "@naturalchimie/common/itemUses.ts";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import type { Kingdom, Way, WithNotices, ItemUse } from "@naturalchimie/common/contract.ts";
 import { KNOWN_CHAIN } from "@naturalchimie/common/engine/grid.ts";
-import { ofSchool, type School } from "@naturalchimie/common/schoolNames.ts";
-import { readyTimes, spend } from "./belongings.ts";
+import { belongings, readyTimes, spend } from "./belongings.ts";
 import { openChristmasBall, openGift } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
 import { cupPlace } from "./cup.ts";
@@ -13,7 +14,7 @@ import { availableDialogs, describeDialog } from "./dialogs.ts";
 import { enrolments, joinSchool, leaveSchool, leavingOffer } from "./enrolment.ts";
 import { HttpError } from "./errors.ts";
 import { readFacts } from "./facts.ts";
-import { itemInfo, itemName, readData } from "./items.ts";
+import { itemInfo, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
 import { noticeTired, WHISTLE } from "./owl.ts";
@@ -30,8 +31,7 @@ import { change } from "./wallet.ts";
 import { ENROLMENT_PLACES, reputationList } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
 
-const regions = readData<{ id: number; school: School; name: string }[]>("regions");
-const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");
+const teleporters = readData<{ id: string }[]>("teleporters").map(({ id }) => belongings.find((b) => b.id === id)!);
 /** Arrival point of each teleporter, according to Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: CAULDRON_PLACE, tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
@@ -51,9 +51,9 @@ function findWays(start: Place, facts: Facts): Way[] {
       const known = ways.get(move.to);
       if (known && !known.blocked && known.cost <= cost + move.cost) continue;
       const visit = guideAt(target, facts);
-      const blocked = visit ? dialogById.get(visit)!.name || "Quelqu'un vous attend à l'entrée." : closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : "Ce chemin est fermé.");
+      const blocked = visit ? dialogById.get(visit)!.name ?? say("events.someoneAtDoor") : closedReason(target, facts) ?? (isTrue(move.condition, facts) ? null : say("errors.pathClosed"));
       if (known && blocked) continue;
-      ways.set(move.to, { id: move.to, name: target.name, cost: cost + move.cost, blocked, visit, from, road: move.road });
+      ways.set(move.to, { id: move.to, name: placeName(target.id), cost: cost + move.cost, blocked, visit, from, road: move.road });
     }
     here = [...ways.values()].filter((w) => !w.blocked && !done.has(w.id)).sort((a, b) => a.cost - b.cost)[0];
   }
@@ -74,10 +74,10 @@ async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
     maxEnergy: await maxEnergy(tx, player.user_id),
     place: {
       id: place.id,
-      name: place.name,
-      description: place.description,
-      ground: `terrain ${ofSchool(place.school)}`,
-      region: regions[place.region].name,
+      name: placeName(place.id),
+      description: place.bare ? null : say(`places.${place.id}.description`),
+      ground: say("events.ground", { school: ofSchool(place.school) }),
+      region: regionName(place.region),
       rareElements: rareElements(place),
       belt: place.game.belt,
       cauldron: place.cauldron,
@@ -86,7 +86,7 @@ async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
       playBlocked: closedReason(place, facts),
     },
     ways: findWays(place, facts),
-    map: openPlaces.map((p) => ({ id: p.id, name: p.name, school: p.school, position: p.position, belt: p.game.belt, rareElements: rareElements(p) })),
+    map: openPlaces.map((p) => ({ id: p.id, name: placeName(p.id), school: p.school, position: p.position, belt: p.game.belt, rareElements: rareElements(p) })),
     cupPlace: cupPlace(),
     /** The means to get going again when tired: vigour potions, and the whistle to call Chouettex. */
     potions: facts.items.Pa ?? 0,
@@ -115,10 +115,10 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
       await requireNoPlay(tx, player);
       const facts = await readFacts(tx, player);
       const way = findWays(findPlace(player.place_id), facts).find((w) => w.id === request.body.to);
-      if (!way) throw new HttpError(409, "Aucun chemin n'y mène.");
+      if (!way) throw new HttpError(409, say("errors.noPath"));
       if (way.blocked) throw new HttpError(409, way.blocked);
       const { rowCount } = await tx.query("UPDATE players SET energy = energy - $2 WHERE user_id = $1 AND energy >= $2", [player.user_id, way.cost]);
-      if (!rowCount) throw new HttpError(409, "Vous êtes trop fatigué pour bouger. Reposez-vous, buvez une potion de vigueur ou revenez demain.");
+      if (!rowCount) throw new HttpError(409, say("errors.tired"));
       await goTo(tx, player, way.id);
       await noticeTired(tx, player.user_id);
       return after(tx, player);
@@ -129,11 +129,11 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
     asPlayer(request, async (tx, player) => {
       await requireNoPlay(tx, player);
       const { teleporter } = request.body;
-      if (!Object.hasOwn(TELEPORT_TARGETS, teleporter)) throw new HttpError(422, "Ce téléporteur n'existe pas.");
+      if (!Object.hasOwn(TELEPORT_TARGETS, teleporter)) throw new HttpError(422, say("errors.unknownTeleporter"));
       const target = TELEPORT_TARGETS[teleporter];
       const reason = closedReason(findPlace(target), await readFacts(tx, player));
       if (reason) throw new HttpError(409, reason);
-      if (!(await spend(tx, player.user_id, teleporter, TELEPORT_HOURS))) throw new HttpError(409, `Un téléporteur ne sert qu'une fois toutes les ${TELEPORT_HOURS} heures.`);
+      if (!(await spend(tx, player.user_id, teleporter, TELEPORT_HOURS))) throw new HttpError(409, say("errors.teleporterResting", { hours: TELEPORT_HOURS }));
       await goTo(tx, player, target);
       return after(tx, player);
     }),
@@ -142,7 +142,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
   app.post("/api/rest", (request) =>
     asPlayer(request, async (tx, player) => {
       const { rest } = findPlace(player.place_id);
-      if (!rest || !isTrue(rest, await readFacts(tx, player))) throw new HttpError(409, "Vous ne pouvez pas vous reposer ici.");
+      if (!rest || !isTrue(rest, await readFacts(tx, player))) throw new HttpError(409, say("errors.cannotRest"));
       await recover(tx, player.user_id);
       return after(tx, player);
     }),
@@ -168,18 +168,18 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
       const { item } = request.body;
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);
-      if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, "Vous êtes déjà en pleine forme.");
-      if (!action || !(ITEM_USES as readonly string[]).includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
+      if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, say("errors.rested"));
+      if (!action || !(ITEM_USES as readonly string[]).includes(action)) throw new HttpError(422, say("errors.unusable"));
       await change(tx, player.user_id, { [item]: -1 }, `use:${item}`);
       if (action === "refill") {
         await count(tx, player.user_id, { opa: 1 });
         await recover(tx, player.user_id);
-        return { text: "Vous récupérez tous vos points de déplacement.", items: {} };
+        return { text: say("events.energyFull"), items: {} };
       }
       if (action === "ceat") {
         await count(tx, player.user_id, { xmch: 1 });
         await tx.query("UPDATE players SET energy = energy + 1 WHERE user_id = $1", [player.user_id]);
-        return { text: "Vous récupérez un point de déplacement.", items: {} };
+        return { text: say("events.energyOne"), items: {} };
       }
       if (action === "kexplode") {
         const items: Quantities = {};
@@ -188,7 +188,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
           items[shard] = (items[shard] ?? 0) + 1;
         }
         await change(tx, player.user_id, items, `use:${item}`);
-        return { text: `Le Chronium se brise : ${Object.entries(items).map(([id, n]) => `${n} × ${itemName(id)}`).join(" et ")}.`, items };
+        return { text: say("events.chronium", { items: { sayAll: Object.entries(items).map(([id, n]) => amountOf(n, id)) } }), items };
       }
       if (action === "bopen") return openChristmasBall(tx, player);
       if (action === "gopen") return openGift(tx, player);

@@ -1,5 +1,7 @@
 /** The Schools' Cup: one place per week, each one's best score, and three trophies. */
-import { SCHOOLS, type School } from "@naturalchimie/common/schoolNames.ts";
+import { placeName, schoolName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { loseEverywhere } from "./belongings.ts";
 import { addDays, dayFromNumber, dayNumber, parisDay, parisInstant } from "./calendar.ts";
@@ -8,7 +10,7 @@ import type { Mode } from "@naturalchimie/common/engine/modes.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
 import type { Player } from "./player.ts";
-import { findPlace, openPlaces, placeName } from "./places.ts";
+import { findPlace, openPlaces } from "./places.ts";
 import { TRUE_SCHOOLS } from "./schools.ts";
 import { seeded } from "./random.ts";
 
@@ -30,9 +32,9 @@ const SCHOOL_TOP = 10;
 const WEEK_COUNTERS: Record<Mode | "normal", string> = { normal: "wdflt", ice: "wice", dig: "wdig", wind: "wwind", mission: "wmiss" };
 
 const TROPHIES = {
-  average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: `${ENERGY_BONUS} point de déplacement de plus` },
-  best: { name: "Coupe des supers balèzes", rule: `Somme des ${BEST_COUNT} meilleurs scores`, perk: `${percent(REPUTATION_BONUS - 1)} de réputation en plus à chaque partie` },
-  total: { name: "Coupe des gros tas de points", rule: "Somme de tous les scores", perk: `${percent(1 - PRICE_FACTOR)} de réduction dans les boutiques` },
+  average: { name: say("events.trophy.average.name"), rule: say("events.trophy.average.rule"), perk: say("events.trophy.average.perk", { n: ENERGY_BONUS }) },
+  best: { name: say("events.trophy.best.name"), rule: say("events.trophy.best.rule", { n: BEST_COUNT }), perk: say("events.trophy.best.perk", { percent: percent(REPUTATION_BONUS - 1) }) },
+  total: { name: say("events.trophy.total.name"), rule: say("events.trophy.total.rule"), perk: say("events.trophy.total.perk", { percent: percent(1 - PRICE_FACTOR) }) },
 };
 type Trophy = keyof typeof TROPHIES;
 const TROPHY_IDS = Object.keys(TROPHIES) as Trophy[];
@@ -48,10 +50,10 @@ const candidates = openPlaces.filter((p) => PLACE_WEIGHTS[p.event] && p.id !== C
 export const cupPlace = (week = cupWeek()) => candidates[pickWeighted(seeded(`cup:${week}`), candidates.map((p) => PLACE_WEIGHTS[p.event]))].id;
 
 /** Why this player does not take part in the cup this week, or null. */
-function cupBlocker(player: Player): string | null {
-  if (player.school === "gu") return "Rejoignez une école pour participer à la coupe.";
-  if (player.grade < CUP_GRADE) return `La coupe est ouverte à partir du niveau ${CUP_GRADE}.`;
-  return player.left_school_week === cupWeek() ? "Vous avez quitté votre école cette semaine : vous jouerez pour la nouvelle dès lundi." : null;
+function cupBlocker(player: Player): Text | null {
+  if (player.school === "gu") return say("errors.cupSchool");
+  if (player.grade < CUP_GRADE) return say("errors.cupGrade", { grade: CUP_GRADE });
+  return player.left_school_week === cupWeek() ? say("errors.cupLeftSchool") : null;
 }
 /** A quest in progress on site changes the play: it does not count for the cup. */
 export const isCupPlay = (player: Player, hasQuest: boolean) => !hasQuest && player.place_id === cupPlace() && cupBlocker(player) === null;
@@ -161,7 +163,7 @@ export async function pastCups(tx: Tx, before: string) {
     /** Results day, a Monday. */
     day: weekStart(week + 1),
     place: placeName(place_id),
-    winners: TROPHY_IDS.map((id) => ({ trophy: TROPHIES[id].name, school: winners[id] ? SCHOOLS[winners[id]] : null })),
+    winners: TROPHY_IDS.map((id) => ({ trophy: TROPHIES[id].name, school: winners[id] ?? null })),
   }));
 }
 
@@ -182,8 +184,8 @@ export async function describeCup(tx: Tx, player: Player) {
     trophies: TROPHY_IDS.map((id) => ({
       id,
       ...TROPHIES[id],
-      holder: winners[id] ? SCHOOLS[winners[id]] : null,
-      schools: points.toSorted((a, b) => b[id] - a[id]).map((p) => ({ school: p.school, name: SCHOOLS[p.school], points: p[id] })),
+      holder: winners[id] ? schoolName(winners[id]) : null,
+      schools: points.toSorted((a, b) => b[id] - a[id]).map((p) => ({ school: p.school, name: schoolName(p.school), points: p[id] })),
     })),
     top: scores.slice(0, TOP_SHOWN).map(({ username, school, score }) => ({ username, school, score })),
   };

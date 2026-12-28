@@ -1,4 +1,5 @@
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { dialogName, personName } from "@naturalchimie/common/names.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { parseCondition } from "./conditions.ts";
 import { readData } from "./items.ts";
 import { questById, type QuestGoal } from "./questSteps.ts";
@@ -6,7 +7,8 @@ import type { Quantities } from "@naturalchimie/common/quantities.ts";
 
 /** A line from a character, and what happens when it is heard. */
 type Phase = {
-  text: string;
+  /** Nothing is said: the next line follows at once. */
+  silent?: boolean;
   /** Narration text: nobody speaks. */
   narration?: boolean;
   /** Expression of the character, or « personnage:expression » when another one takes the floor. */
@@ -30,11 +32,12 @@ type Phase = {
   gold?: number;
   reputation?: { school: School; amount: number };
 };
-type Link<C> = { text: string; condition?: C; to?: string; go?: string };
+type Link<C> = { condition?: C; to?: string; go?: string };
 type RawDialog = {
   id: string;
   place: string | null;
-  name: string;
+  /** Has a title of its own. */
+  named: boolean;
   /** Name of the character's drawing in the archive. */
   look: string;
   kind: "open" | "quest" | "cauldron";
@@ -45,15 +48,13 @@ type RawDialog = {
   links: Record<string, Link<string>>;
 };
 
-const people = readData<{ id: string; name: string; look: string; place: string }[]>("people");
-/** The archive only names those who give quests. The others carried the working name of the dialogue as a title. */
-const OTHERS: [look: string, name: string][] = [
-  ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],
-  ["guchx", "Chouettex"], ["gucup", "Commissaire de la Coupe"], ["gutroc", "Le Troc Trotteur"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"], ["guhair", "Oscar Surtouffe"],
-  ["gusellagora", "La potion joyeuse"], ["jzarcheo", "Archéologue"], ["jzlesee", "Lésée Torniche"], ["jzmonster", "Monstre gardien"], ["jzmysta", "Contact louche"],
-  ["jzpoumb", "Souvenirs du POUM"], ["jzrhesus", "Rhésus"], ["jzylas", "Ylasse"], ["skdaft", "Arun & Daworld"], ["kat", "Katarina"], ["sksellmedi", "Super Supérette"],
+const people = readData<{ id: string; look: string; place: string }[]>("people");
+/** The archive only names those who give quests. The others carried the working name of the dialogue as a title: these drawings have a name too. */
+const OTHERS = [
+  "apsellfbg", "apsnow", "cadkeeper2", "cadkeeper3", "gmjard", "guchx", "gucup", "gutroc", "guchxemp", "gudkeeper", "gujoura", "gurabbit", "gurat", "guhair",
+  "gusellagora", "jzarcheo", "jzlesee", "jzmonster", "jzmysta", "jzpoumb", "jzrhesus", "jzylas", "skdaft", "kat", "sksellmedi",
 ];
-const personByLook = new Map([...OTHERS, ...people.map((p): [string, string] => [p.look, p.name])]);
+const personByLook = new Map([...OTHERS.map((look): [string, string] => [look, look]), ...people.map((p): [string, string] => [p.look, p.id])].map(([look, id]) => [look, personName(id)]));
 
 /** Available drawings: for each character, the image of each expression. */
 const faces = readData<Record<string, Record<string, string>>>("faces");
@@ -68,7 +69,8 @@ export const dialogs = readData<RawDialog[]>("dialogs").map((d) => ({
   ...d,
   condition: d.condition ? parseCondition(d.condition) : null,
   // The head of the POUM also plays the Poum Noël.
-  person: d.id === "xmas" ? "Le Poum Noël" : personByLook.get(d.look) ?? null,
+  name: d.named ? dialogName(d.id) : null,
+  person: d.id === "xmas" ? personName("xmas") : personByLook.get(d.look) ?? null,
   links: Object.fromEntries(Object.entries(d.links).map(([id, link]) => [id, { ...link, condition: link.condition ? parseCondition(link.condition) : null }])),
 }));
 export type Dialog = (typeof dialogs)[number];
@@ -77,7 +79,7 @@ export const dialogById = new Map(dialogs.map((d) => [d.id, d]));
 /** Dialogues of a place where this character offers their quests. */
 export const givingDialogs = (from: string) => dialogs.filter((d) => d.kind === "open" && Object.values(d.phases).some((p) => p.quests === from));
 /** Name of the one who gives a quest. */
-export const giverName = (from: string) => people.find((p) => p.id === from)?.name ?? givingDialogs(from)[0]?.person ?? null;
+export const giverName = (from: string) => people.some((p) => p.id === from) ? personName(from) : givingDialogs(from)[0]?.person ?? null;
 /** Place where a quest is validated: that of its dialogue, or that of the character. */
 export const giverPlace = (from: string) => givingDialogs(from).find((d) => d.place)?.place ?? people.find((p) => p.id === from)!.place;
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import { api, messageOf, useApi } from "../api.ts";
-import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "@naturalchimie/common/contract.ts";
+import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../answers.ts";
 import { Book, hasAll } from "../Book.tsx";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { loadImage } from "../cauldron/sheet.ts";

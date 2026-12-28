@@ -1,4 +1,4 @@
-import type { CauldronOutcome } from "@naturalchimie/common/contract.ts";
+import type { CauldronOutcome } from "../answers.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { clamp, elastic, out, pick, quart, quint, random } from "../game/curves.ts";
 import { byOrder } from "../items.tsx";

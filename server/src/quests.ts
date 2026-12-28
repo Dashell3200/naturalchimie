@@ -1,5 +1,7 @@
 /** A player's quests: accept one, clear its steps, finish it. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { itemName, placeName, recipeName, recipeWon } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import type { GameState } from "@naturalchimie/common/engine/game.ts";
 import { gathered, isMet, type Goal } from "@naturalchimie/common/engine/goals.ts";
@@ -14,11 +16,9 @@ import { dialogById, giverName, giverPlace, givingDialogs, goalPlace } from "./d
 import { HttpError } from "./errors.ts";
 import { questMoved } from "./owl.ts";
 import { readFacts } from "./facts.ts";
-import { itemName } from "./items.ts";
-import { placeName, type PlayChanges } from "./places.ts";
+import type { PlayChanges } from "./places.ts";
 import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./progress.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
-import { recipeById } from "./recipes.ts";
 import { integer, object, text, type App } from "./routes.ts";
 import { changeReputation, readReputations, reputationGains } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -66,7 +66,7 @@ const add = (target: Quantities, items: Quantities = {}) => Object.assign(target
 export function takeFromBag(progress: Progress, items: Quantities = {}): void {
   for (const [item, quantity] of Object.entries(items)) {
     const left = (progress.bag[item] ?? 0) - quantity;
-    if (left < 0) throw new HttpError(409, `Il vous manque un objet de la quête : ${itemName(item)}.`);
+    if (left < 0) throw new HttpError(409, say("errors.missingQuestItem", { item: itemName(item) }));
     if (left) progress.bag[item] = left;
     else delete progress.bag[item];
   }
@@ -130,7 +130,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   const cause = `quest:${quest.id}`;
   await count(tx, userId, { quest: 1 });
   const items: Quantities = {};
-  const rewards: string[] = [];
+  const rewards: Text[] = [];
   const gains = { xp: 0, gold: 0 };
   const schools: Partial<Record<School, number>> = {};
   for (const reward of story.rewards) {
@@ -149,19 +149,19 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
         break;
       case "recipe":
         await learnRecipe(tx, userId, reward.recipe);
-        rewards.push(`Recette : ${recipeById.get(reward.recipe)!.name}`);
+        rewards.push(recipeWon(reward.recipe));
         break;
       case "randomRecipe": {
         const [recipe] = await drawUnknownRecipes(tx, player, 1, { minWeight: reward.minWeight, maxWeight: reward.maxWeight });
         if (!recipe) break; // they already have them all
         await learnRecipe(tx, userId, recipe.id);
-        rewards.push(`Recette : ${recipe.name}`);
+        rewards.push(recipeWon(recipe.id));
         break;
       }
       case "pocket": {
         const isAdded = await addPocket(tx, userId);
         await acquire(tx, userId, "slotq");
-        if (isAdded) rewards.push("Une poche de ceinture de plus");
+        if (isAdded) rewards.push(say("events.newPocket"));
       }
     }
   }
@@ -179,7 +179,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   await followNext(tx, userId);
   await prepareGrade(tx, userId);
   const reputations = reputationGains(await readReputations(tx, userId), schools);
-  return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
+  return { title: say("events.questDone", { quest: story.name }), text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
 }
 
 /** When no quest is followed any more, resumes the oldest one. */
@@ -206,7 +206,7 @@ export async function questOffers(tx: Tx, player: Player, facts: Facts, from: st
   const open = candidates.filter((q) => isTrue(q.condition, facts)).map((q) => ({ quest: q, story: q.generated ? drawDailyQuest(q, player.user_id, day, facts, known) : q }));
   const locked = candidates.flatMap((q) => {
     const reason = isTrue(q.condition, facts) ? null : explain(q.condition, facts);
-    return reason ? [{ id: q.id, name: q.name, reason: `Il faut ${reason}.` }] : [];
+    return reason ? [{ id: q.id, name: q.name, reason: say("errors.needs", { reason }) }] : [];
   });
   return { open, locked: locked.slice(0, LOCKED_SHOWN) };
 }
@@ -246,7 +246,7 @@ export async function startPrologue(tx: Tx, userId: number): Promise<void> {
 
 // --- Parties ---
 
-type QuestPlay = { quest: string; index: number; title: string; changes: PlayChanges; goal: Goal };
+type QuestPlay = { quest: string; index: number; title: Text; changes: PlayChanges; goal: Goal };
 
 /** Step of the followed quest played in this place, with what it changes in the play. */
 export function questPlay(active: ActiveQuest | null, place: string): QuestPlay | null {
@@ -338,8 +338,9 @@ export async function finishDialog(tx: Tx, userId: number, active: ActiveQuest, 
 
 // --- What the player sees ---
 
+const talkTo = (person: Text | null) => (person ? say("events.talkTo", { person }) : say("events.talkToSomeone"));
 const goalTitle = ({ story }: ActiveQuest, goal: QuestStory["goals"][number]) =>
-  goal.title ?? (goal.type === "talk" ? `Parler à ${dialogById.get(goal.dialog)!.person ?? "la personne qui vous attend"}` : goal.type === "use" ? goal.action : story.name);
+  goal.title ?? (goal.type === "talk" ? talkTo(dialogById.get(goal.dialog)!.person) : goal.type === "use" ? goal.action : story.name);
 
 function describeGoal(active: ActiveQuest, index: number, player: Player, facts: Facts): QuestStep {
   const { progress } = active;
@@ -362,7 +363,7 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
     together: goal.type === "create" && goal.together === true,
     gold,
     score: goal.type === "score" ? progress.scores[index] : null,
-    recipe: goal.type === "cauldron" ? { name: recipeById.get(goal.recipe)!.name, times: goal.times, made: counts.times ?? 0 } : null,
+    recipe: goal.type === "cauldron" ? { name: recipeName(goal.recipe), times: goal.times, made: counts.times ?? 0 } : null,
     /** Action to perform on site, when the player is there. */
     action: !done && (goal.type === "use" || (goal.type === "message" && !goal.auto)) && (!goal.place || goal.place === player.place_id)
       ? { label: goal.action, possible: needs.every((n) => n.have >= n.want) && facts.gold >= gold }
@@ -371,10 +372,10 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
 }
 
 /** What remains to be done right away, one sentence per step. */
-export function nextSteps(active: ActiveQuest): string[] {
+export function nextSteps(active: ActiveQuest): Text[] {
   if (!isDone(active)) return openIn(active).map(({ goal }) => goalTitle(active, goal));
   const place = endPlace(active);
-  return place ? [`Retourner valider la quête à : ${placeName(place)}`] : [];
+  return place ? [say("events.returnQuest", { place: placeName(place) })] : [];
 }
 
 export function describeQuest(active: ActiveQuest, player: Player, facts: Facts): QuestView {
@@ -411,7 +412,7 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
   };
   const find = async (tx: Tx, player: Player, id: string) => {
     const active = (await readQuests(tx, player.user_id)).find((q) => q.quest.id === id);
-    if (!active) throw new HttpError(404, "Vous ne suivez pas cette quête.");
+    if (!active) throw new HttpError(404, say("errors.notYourQuest"));
     return active;
   };
 
@@ -422,8 +423,8 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
       const quest = questById.get(request.body.quest);
       const facts = await readFacts(tx, player);
       const offer = quest && giverIsHere(player, facts, quest) ? (await questOffers(tx, player, facts, quest.from)).open.find((o) => o.quest === quest) : null;
-      if (!quest || !offer) throw new HttpError(409, "Cette quête n'est pas proposée ici.");
-      if ((await readQuests(tx, player.user_id)).length >= MAX_QUESTS) throw new HttpError(409, `Vous avez déjà ${MAX_QUESTS} quêtes en cours.`);
+      if (!quest || !offer) throw new HttpError(409, say("errors.questNotHere"));
+      if ((await readQuests(tx, player.user_id)).length >= MAX_QUESTS) throw new HttpError(409, say("errors.tooManyQuests", { n: MAX_QUESTS }));
       await startQuest(tx, player, quest, offer.story);
       return list(tx, player);
     }),
@@ -450,7 +451,7 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
   app.post("/api/quests/abandon", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const { quest } = await find(tx, player, request.body.quest);
-      if (quest.locked) throw new HttpError(409, "Cette quête ne peut pas être abandonnée.");
+      if (quest.locked) throw new HttpError(409, say("errors.lockedQuest"));
       await tx.query("DELETE FROM player_quests WHERE user_id = $1 AND quest = $2", [player.user_id, quest.id]);
       await followNext(tx, player.user_id);
       return list(tx, player);
@@ -460,9 +461,9 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
   app.post("/api/quests/finish", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const active = await find(tx, player, request.body.quest);
-      if (!isDone(active)) throw new HttpError(409, "Il reste des étapes à franchir.");
+      if (!isDone(active)) throw new HttpError(409, say("errors.stepsLeft"));
       const place = endPlace(active);
-      if (place && place !== player.place_id) throw new HttpError(409, `Cette quête se valide ici : ${placeName(place)}.`);
+      if (place && place !== player.place_id) throw new HttpError(409, say("errors.questEndsAt", { place: placeName(place) }));
       return list(tx, player, [await finishQuest(tx, player, active)]);
     }),
   );
@@ -472,9 +473,9 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
     asPlayer(request, async (tx, player) => {
       const active = await find(tx, player, request.body.quest);
       const step = active.current ? openIn(active).find((g) => g.index === request.body.goal) : null;
-      if (!step || (step.goal.type !== "use" && step.goal.type !== "message")) throw new HttpError(409, "Cette étape n'est pas ouverte.");
+      if (!step || (step.goal.type !== "use" && step.goal.type !== "message")) throw new HttpError(409, say("errors.stepClosed"));
       const { goal, index } = step;
-      if (goal.place && goal.place !== player.place_id) throw new HttpError(409, "Ce n'est pas ici.");
+      if (goal.place && goal.place !== player.place_id) throw new HttpError(409, say("errors.wrongPlace"));
       if (goal.type === "use") {
         takeFromBag(active.progress, goal.questItems);
         const paid = negate({ ...goal.items, gold: goal.gold ?? 0 });

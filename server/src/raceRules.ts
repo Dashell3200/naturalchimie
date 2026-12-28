@@ -1,5 +1,7 @@
 /** Rules of the class race, without a database: objectives, knowledge, exchanges and reward tiers. */
-import type { School } from "@naturalchimie/common/schoolNames.ts";
+import { knowledgeName } from "@naturalchimie/common/names.ts";
+import { say, type Text } from "@naturalchimie/common/text.ts";
+import type { School } from "@naturalchimie/common/schools.ts";
 import { STEPS_BY_SCHOOL_RANK } from "@naturalchimie/common/classRules.ts";
 import { itemInfo, readSharedData, elementOf } from "./items.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
@@ -7,21 +9,16 @@ import type { Quantities } from "@naturalchimie/common/quantities.ts";
 export type Need = { item: string; quantity: number; given: number };
 type Knowledge = {
   id: string;
-  name: string;
-  description: string;
   place: [number, number];
   max: number;
   school: School | null;
   after: string[];
   values: number[] | null;
   perMember: boolean;
-  words: string[] | null;
 };
 type Base = { amount: number; all: boolean; perMember: boolean };
 export type WheelReward = {
   id: string;
-  name: string;
-  summary: string;
   line: number;
   step: number;
   reward: Base &
@@ -64,23 +61,23 @@ export function powerOf(learned: Learned, id: string, members = 1): number {
   const { values, perMember } = knowledgeById.get(id)!;
   return level === 0 ? 0 : values ? values[Math.min(level, values.length) - 1] * (perMember ? members : 1) : 1;
 }
-export function describeKnowledge(k: Knowledge, level: number, members: number): string {
+export function describeKnowledge(k: Knowledge, level: number, members: number): Text {
   const i = Math.max(0, Math.min(level, k.max) - 1);
-  const value = k.values ? k.values[i] * (k.perMember ? members : 1) : "";
-  return k.description.replace("::X::", value.toLocaleString("fr-FR")).replace("::COMP::", k.words?.[i] ?? "");
+  return say(`race.knowledge.${k.id}`, k.values ? { x: k.values[i] * (k.perMember ? members : 1), level: i + 1 } : undefined);
 }
+export const rewardSummary = (id: string) => say(`race.wheel.${id}`);
 
 /** One more row of the tree for every four points obtained. */
 const POINTS_PER_LINE = 4;
 export const treeOf = (school: School) => knowledges.filter((k) => !k.school || k.school === school);
 
 /** Why this knowledge cannot receive one more point, or null. */
-export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number): string | null {
-  if ((learned.points[k.id] ?? 0) >= k.max) return "Ce savoir est au maximum.";
-  if (earned < k.place[1] * POINTS_PER_LINE) return `Cette ligne s'ouvre après ${k.place[1] * POINTS_PER_LINE} points de savoir obtenus.`;
+export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number): Text | null {
+  if ((learned.points[k.id] ?? 0) >= k.max) return say("errors.knowledgeFull");
+  if (earned < k.place[1] * POINTS_PER_LINE) return say("errors.knowledgeLine", { n: k.place[1] * POINTS_PER_LINE });
   const before = k.after.map((id) => knowledgeById.get(id)!);
   if (before.length > 0 && !before.some((b) => (learned.points[b.id] ?? 0) >= b.max)) {
-    return `Il faut d'abord finir ${before.map((b) => `« ${b.name} »`).join(" ou ")}.`;
+    return say("errors.knowledgeAfter", { knowledges: { sayAny: before.map((b) => say("errors.quoted", { name: knowledgeName(b.id) })) } });
   }
   return null;
 }

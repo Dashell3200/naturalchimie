@@ -1,4 +1,4 @@
-import type { Me, Play } from "@naturalchimie/common/contract.ts";
+import type { Me, Play } from "../answers.ts";
 import { ScoreDigits, Won, WonItems } from "../Digits.tsx";
 import { t, T } from "../i18n.tsx";
 import { Failure } from "../requests.tsx";
