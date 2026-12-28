@@ -89,6 +89,20 @@ describe("architecture", () => {
     expect(files.filter((file) => layerOf(file) !== "tools" && /process\.env/.test(sources.get(file)!))).toEqual(["src/server/config.ts"]);
   });
 
+  it("asks who the player is on every route, those open to visitors aside", () => {
+    const routes = files.filter((file) => layerOf(file) === "server" && file !== "src/server/routes.ts")
+      .flatMap((file) => sources.get(file)!.split(/(?=\bapp\.(?:get|post|put|patch|delete)\()/).slice(1));
+    expect(routes.length).toBeGreaterThan(100);
+    const open = routes.filter((route) => !/\b(?:as(?:Player|Admin)(?:<[^(]*>)?|requireUser)\(/.test(route)).map((route) => /"([^"]+)"/.exec(route)![1]);
+    expect(open.sort()).toEqual(["/api/auth/login", "/api/auth/logout", "/api/auth/register", "/api/avatars/:frame/:face", "/api/players/:username"]);
+  });
+
+  it("logs through the server's log, or for a developer in the browser's console", () => {
+    const logging = files.filter((file) => file.startsWith("src/") && /\bconsole\.|\.log\.(?:info|warn|error|debug)\(/.test(sources.get(file)!));
+    // moderator.ts is a command, which answers in the terminal.
+    expect(logging.sort()).toEqual(["src/client/game/board.ts", "src/client/main.tsx", "src/server/app.ts", "src/server/moderator.ts"]);
+  });
+
   it("gives each shared table a single writer", () => {
     const WRITERS: Record<string, string[]> = {
       belongings: ["belongings"],
