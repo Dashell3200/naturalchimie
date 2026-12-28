@@ -3,7 +3,7 @@ import type { Facts } from "./conditions.ts";
 import { missedCup } from "./cup.ts";
 import type { Tx } from "./db.ts";
 import { wornFace } from "./face.ts";
-import { parisToday } from "./race.ts";
+import { parisDay } from "./calendar.ts";
 import { readCurrentStep } from "./questSteps.ts";
 import { rankOf } from "./ranks.ts";
 import { readReputations } from "./schools.ts";
@@ -27,7 +27,7 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
     `SELECT username, (${wornFace("players")})[1] AS family FROM users JOIN players ON user_id = id WHERE id = $1`,
     id,
   );
-  const weekday = new Date(parisToday()).getUTCDay();
+  const weekday = new Date(parisDay()).getUTCDay();
   // « cupdon » : ce joueur n'a pas à être relancé pour la coupe. Vérifié seulement le jour du rappel.
   const owned = [...belongings.rows.map((r) => r.item), ...(weekday === CUP_REMINDER_DAY && !(await missedCup(tx, player)) ? ["cupdon"] : [])];
   return {

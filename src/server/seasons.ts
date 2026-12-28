@@ -1,6 +1,6 @@
 import { readData } from "./items.ts";
 import { openPlaces, type Place, type PlayChanges } from "./places.ts";
-import { parisToday } from "./race.ts";
+import { parisDay } from "./calendar.ts";
 import { seeded } from "./seeded.ts";
 
 type Season = { id: string; name: string; mods: { school: string | null; place: string | null; play: PlayChanges }[] };
@@ -14,14 +14,14 @@ const isIn = ({ from, to }: { from: string; to: string }, day: string) => (from 
 /** Fête en cours à Paris, ou null. La variable SEASON permet d'en forcer une. */
 export function currentSeason(now = new Date()): string | null {
   if (process.env.SEASON) return process.env.SEASON;
-  const day = now.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }).slice(5);
+  const day = parisDay(now).slice(5);
   return Object.keys(DATES).find((id) => isIn(DATES[id], day)) ?? null;
 }
 
 /** Lieu où les Poum lutins cachent leurs boules de Noël : il change chaque jour. */
 const DAILY_PLACE = "dayRand";
 const hidingPlaces = openPlaces.filter((p) => p.event === 1 || p.event === 2);
-export const christmasBallPlace = (day = parisToday()) => hidingPlaces[seeded(`balls:${day}`).next(hidingPlaces.length)].id;
+export const christmasBallPlace = (day = parisDay()) => hidingPlaces[seeded(`balls:${day}`).next(hidingPlaces.length)].id;
 
 /** Ce que la fête en cours change aux parties jouées dans ce lieu. */
 export const seasonChanges = (place: Place): PlayChanges[] =>

@@ -4,6 +4,7 @@ import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
 import type { Notice } from "../contract.ts";
+import { parisDay } from "./calendar.ts";
 import { questBonus } from "./classRace.ts";
 import { drawDailyQuest } from "./dailyQuests.ts";
 import type { Tx } from "./db.ts";
@@ -169,9 +170,9 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   await questMoved(tx, userId);
   await tx.query("DELETE FROM player_quests WHERE user_id = $1 AND quest = $2", [userId, quest.id]);
   await tx.query(
-    `INSERT INTO quests_done (user_id, quest, last_day) VALUES ($1, $2, (now() AT TIME ZONE 'Europe/Paris')::date)
+    `INSERT INTO quests_done (user_id, quest, last_day) VALUES ($1, $2, $3)
      ON CONFLICT (user_id, quest) DO UPDATE SET times = quests_done.times + 1, last_day = excluded.last_day`,
-    [userId, quest.id],
+    [userId, quest.id, parisDay()],
   );
   await followNext(tx, userId);
   await prepareGrade(tx, userId);
@@ -190,11 +191,9 @@ const followNext = (tx: Tx, userId: number) =>
 
 // --- Proposer et accepter ---
 
-const parisDay = async (tx: Tx) => (await tx.query<{ day: string }>("SELECT to_char(now() AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD') AS day")).rows[0].day;
-
 /** Quêtes d'un personnage : celles qu'on peut prendre, puis les prochaines à débloquer. */
 export async function questOffers(tx: Tx, player: Player, facts: Facts, from: string) {
-  const day = await parisDay(tx);
+  const day = parisDay();
   const { rows: done } = await tx.query<{ quest: string; today: boolean }>("SELECT quest, last_day = $2 AS today FROM quests_done WHERE user_id = $1", [player.user_id, day]);
   const active = new Set((await readQuests(tx, player.user_id)).map((q) => q.quest.id));
   const known = await knownRecipes(tx, player.user_id);

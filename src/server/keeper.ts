@@ -1,6 +1,7 @@
 /** Le gardien des chaudrons : qui est de garde, et ce qu'il dit d'une recette. */
 import { randomInt } from "node:crypto";
 import type { Brew, KeeperRemark } from "../contract.ts";
+import { parisDay, parisHour, parisInstant } from "./calendar.ts";
 import { faceOf } from "./dialogData.ts";
 import { readData } from "./items.ts";
 import { isKeeperAway, type Player } from "./player.ts";
@@ -14,6 +15,8 @@ const CAULDRON_PLACE = "gucaul";
 const LESSON_QUEST = "grim";
 const LESSON_KEEPER = "tuto";
 const SHIFTS = ["g1", "g2", "g3", "g4"];
+const FIRST_SHIFT = 5;
+const SHIFT_HOURS = 6;
 /** La fréquence d'origine n'est pas connue : le gardien commente une recette ordinaire sur trois. */
 const REMARK_ODDS = 3;
 
@@ -23,8 +26,13 @@ export function keeperOnDuty(player: Player, quest: string | null, now = new Dat
   const byId = (id: string) => keepers.find((k) => k.id === id)!;
   if (quest === LESSON_QUEST) return byId(LESSON_KEEPER);
   if (isKeeperAway(player)) return null;
-  const hour = Number(now.toLocaleTimeString("en-GB", { timeZone: "Europe/Paris", hour: "2-digit" }).slice(0, 2));
-  return byId(SHIFTS[Math.floor(((hour + 19) % 24) / 6)]);
+  return byId(SHIFTS[Math.floor(((parisHour(now) + 24 - FIRST_SHIFT) % 24) / SHIFT_HOURS)]);
+}
+
+/** When the next keeper takes over. */
+export function nextShift(now = new Date()): Date {
+  const starts = Array.from({ length: SHIFTS.length + 1 }, (_, i) => parisInstant(parisDay(now), FIRST_SHIFT + i * SHIFT_HOURS));
+  return starts.find((start) => start > now)!;
 }
 
 export const keeperFace = (keeper: Keeper | null) => keeper && faceOf(keeper.look);

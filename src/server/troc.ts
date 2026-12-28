@@ -1,12 +1,12 @@
 /** Le Troc Trotteur : un lieu et quatre échanges d'éléments par jour, les mêmes pour tous. */
 import { elements } from "./items.ts";
 import { openPlaces } from "./places.ts";
-import { parisToday } from "./race.ts";
+import { parisDay } from "./calendar.ts";
 import { rankOfElement } from "./raceRules.ts";
 import { seeded } from "./seeded.ts";
 
 const stops = openPlaces.filter((p) => p.event === 1 || p.event === 2);
-export const trocPlace = (day = parisToday()) => stops[seeded(`troc:${day}`).next(stops.length)].id;
+export const trocPlace = (day = parisDay()) => stops[seeded(`troc:${day}`).next(stops.length)].id;
 
 // L'archive nomme les échanges sans dire ce qu'ils contiennent : ceux-ci suivent le prix des éléments.
 const DEALS = [
@@ -25,7 +25,7 @@ export type Deal = { id: string; item: string; quantity: number; wants: { item: 
  */
 export const PUMPKIN_DEAL: Deal = { id: "trocpk", item: "GodFather", quantity: 1, wants: [0, 1, 2].map((kind) => ({ item: `Pumpkin(${kind})`, quantity: 20 })) };
 
-export function trocDeals(day = parisToday()): Deal[] {
+export function trocDeals(day = parisDay()): Deal[] {
   const rng = seeded(`deals:${day}`);
   const pool = elements.filter((e) => e.id !== CHRONIUM).map((e) => ({ item: `Elt(${e.id})`, price: e.price, rank: rankOfElement(`Elt(${e.id})`)! }));
   return DEALS.map(({ id, ranks: [low, high], quantity }) => {

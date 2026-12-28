@@ -79,4 +79,9 @@ describe("architecture", () => {
     expect(engine.filter((file) => /Math\.random\(|\bDate[.(]|\bdocument\.|\bwindow\./.test(sources.get(file)!))).toEqual([]);
     expect(engine.flatMap((file) => imports.get(file)!.filter((path) => !path.startsWith("src/")))).toEqual([]);
   });
+
+  it("reads the time zone and the length of a day in one place", () => {
+    const home = "src/server/calendar.ts";
+    expect(files.filter((file) => file !== home && layerOf(file) === "server" && /Europe\/Paris|AT TIME ZONE|3_600_000|60 \* 60 \* 1000/.test(sources.get(file)!))).toEqual([]);
+  });
 });

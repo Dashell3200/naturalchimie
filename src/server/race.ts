@@ -1,27 +1,18 @@
 /** Calendrier de la lutte des classes : trois semaines de lutte, puis une de trêve. */
+import { dayFromNumber, dayNumber, HOUR_MS, parisDay, parisInstant } from "./calendar.ts";
 
 const PAUSE_DAYS = 7;
 const RACE_DAYS = 21;
 const CYCLE_DAYS = PAUSE_DAYS + RACE_DAYS;
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Fin d'une lutte du jeu d'origine, d'après l'historique d'une classe : le rythme n'a pas changé depuis. */
-const ORIGINAL_END = Date.UTC(2022, 0, 22) / DAY_MS;
+const ORIGINAL_END = dayNumber("2022-01-22");
 /** Tout bascule à minuit et demi, heure de Paris. */
-const SWITCH_MS = 30 * 60 * 1000;
+const SWITCH_HOURS = 0.5;
 
-export const parisDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
-/** Jour de Paris, comme « 2026-12-22 ». */
-export const parisToday = () => parisDate.format(new Date());
-/** Numéro du jour de Paris, compté depuis 1970. */
-export const dayNumber = (date: Date) => Date.parse(parisDate.format(date)) / DAY_MS;
-const parisDay = (date: Date) => dayNumber(new Date(date.getTime() - SWITCH_MS));
+/** Dernier jour à avoir atteint minuit et demi. */
+const switchedDay = (date: Date) => dayNumber(parisDay(new Date(date.getTime() - SWITCH_HOURS * HOUR_MS)));
+const switchOn = (day: number) => parisInstant(dayFromNumber(day), SWITCH_HOURS);
 
-/** Instant où un jour de Paris atteint minuit et demi. */
-function switchOn(day: number): Date {
-  // Paris a une ou deux heures d'avance sur l'heure universelle : on garde celle qui tombe juste.
-  const [first, second] = [2, 1].map((hours) => new Date(day * DAY_MS + SWITCH_MS - hours * 60 * 60 * 1000));
-  return parisDay(first) === day ? first : second;
-}
 /** Début d'une lutte. */
 export const raceStart = (season: number) => switchOn(ORIGINAL_END + (season - 1) * CYCLE_DAYS + PAUSE_DAYS);
 
@@ -37,9 +28,9 @@ export type RaceTime = {
 };
 
 export function raceAt(date = new Date()): RaceTime {
-  const days = parisDay(date) - ORIGINAL_END;
+  const days = switchedDay(date) - ORIGINAL_END;
   const cycle = Math.floor(days / CYCLE_DAYS);
   const running = days - cycle * CYCLE_DAYS >= PAUSE_DAYS;
   const next = ORIGINAL_END + cycle * CYCLE_DAYS + (running ? CYCLE_DAYS : PAUSE_DAYS);
-  return { season: running ? cycle + 1 : cycle, running, until: new Date(next * DAY_MS).toISOString().slice(0, 10) };
+  return { season: running ? cycle + 1 : cycle, running, until: dayFromNumber(next) };
 }

@@ -5,6 +5,7 @@ import {
   MIN_MEMBERS, RIGHTS, type Right,
 } from "../classRights.ts";
 import type { Db, Tx } from "./db.ts";
+import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
@@ -15,11 +16,10 @@ import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { change } from "./wallet.ts";
 
-const HOUR_MS = 60 * 60 * 1000;
 /** Une classe toute neuve peut recruter même pendant la lutte. */
 const NEW_CLASS_MS = 48 * HOUR_MS;
 /** Délai avant de retrouver une classe, pour qui part pendant la lutte. */
-const LEAVING_DELAY_MS = 7 * 24 * HOUR_MS;
+const LEAVING_DELAY_MS = 7 * DAY_MS;
 const LOG_LINES = 50;
 
 export type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; guild_reputation: number; school_reputation: number; victories: number; created_at: Date };
@@ -69,7 +69,7 @@ async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<str
   if (taken.member) return "Vous êtes déjà dans une classe.";
   if (taken.applied) return "Vous avez déjà une candidature en attente.";
   if (player.no_class_until && player.no_class_until > new Date()) {
-    return `Vous avez quitté votre classe pendant la lutte. Vous pourrez en rejoindre une autre le ${player.no_class_until.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" })}.`;
+    return `Vous avez quitté votre classe pendant la lutte. Vous pourrez en rejoindre une autre le ${formatMoment(player.no_class_until)}.`;
   }
   return null;
 }

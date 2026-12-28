@@ -2,13 +2,14 @@ import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Brew } from "../contract.ts";
+import { HOUR_MS } from "./calendar.ts";
 import { savedElement } from "./classRace.ts";
 import type { Tx } from "./db.ts";
 import { talkAfterRecipe } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
 import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
-import { keeperFace, keeperOnDuty, remarkOn } from "./keeper.ts";
+import { keeperFace, keeperOnDuty, nextShift, remarkOn } from "./keeper.ts";
 import { findPlace } from "./places.ts";
 import { learnRecipe, prepareGrade, schoolGift, xpNeeded } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -22,7 +23,6 @@ import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Rec
 
 /** Compteur de titres de chaque catégorie de recettes. */
 const CATEGORY_COUNTERS: Record<string, string> = { elem: "relem", morph: "rcos", cloth: "rvest", object: "rcomb", stupid: "rstup" };
-const HOUR_MS = 3_600_000;
 const SPIRIT_HOURS: Record<string, number> = { pkav: 120, apav: 720, gmav: 720, jzav: 720, skav: 720 };
 /** Nombre d'exemplaires d'un même objet dans la ceinture. */
 const beltLimit = (item: string) => ({ Empty: 4, PolarBomb: 2 })[item] ?? 1;
@@ -166,14 +166,8 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       }
       return onlyText("Une nouvelle couleur d'écriture pour le forum.");
     case "keeper":
-      // Le gardien revient à la relève suivante : 5 h, 11 h, 17 h ou 23 h, heure de Paris.
-      await tx.query(
-        `UPDATE players SET keeper_away_until = (
-           SELECT min(t) FROM generate_series(paris::date + interval '5 hours', paris::date + interval '29 hours', '6 hours') AS t WHERE t > paris
-         ) AT TIME ZONE 'Europe/Paris'
-         FROM (SELECT now() AT TIME ZONE 'Europe/Paris' AS paris) AS clock WHERE user_id = $1`,
-        [userId],
-      );
+      // Le gardien revient à la relève suivante.
+      await tx.query("UPDATE players SET keeper_away_until = $2 WHERE user_id = $1", [userId, nextShift()]);
       return onlyText("Le gardien des chaudrons s'est absenté. Personne ne surveille vos recettes.");
     case "kaboom":
       await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [userId, CTHULHU]);

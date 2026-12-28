@@ -8,7 +8,7 @@ import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { readData } from "./items.ts";
 import { findPlace, placeName } from "./places.ts";
-import { parisToday } from "./race.ts";
+import { parisDay, parisInstant } from "./calendar.ts";
 import { composeEdition, readAds, readArchives, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
@@ -38,11 +38,11 @@ async function bestScores(tx: Tx, week: number) {
     `SELECT mode, username, school, score FROM (
        SELECT mode, user_id, score, row_number() OVER (PARTITION BY mode ORDER BY score DESC, ended_at) AS position FROM (
          SELECT DISTINCT ON (config->>'mode', user_id) config->>'mode' AS mode, user_id, score, ended_at FROM plays
-         WHERE status = 'finished' AND quest IS NULL AND ended_at >= $1::date::timestamp AT TIME ZONE 'Europe/Paris' AND ended_at < $3::date::timestamp AT TIME ZONE 'Europe/Paris'
+         WHERE status = 'finished' AND quest IS NULL AND ended_at >= $1 AND ended_at < $3
          ORDER BY config->>'mode', user_id, score DESC, ended_at
        ) AS best
      ) AS ranked JOIN users ON users.id = ranked.user_id JOIN players ON players.user_id = ranked.user_id WHERE position <= $2 ORDER BY position`,
-    [weekStart(week), SCORES_SHOWN, weekStart(week + 1)],
+    [parisInstant(weekStart(week)), SCORES_SHOWN, parisInstant(weekStart(week + 1))],
   );
   return BOARDS.map(({ mode, name, place }) => ({
     name,
@@ -75,7 +75,7 @@ export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
   /** Sans jour demandé, le journal d'aujourd'hui. Les anciens numéros gardent leur une et leurs annonces. */
   app.get<{ Querystring: { day?: string } }>("/api/news", { schema: { querystring: { type: "object", properties: { day: { type: "string", format: "date" } } } } }, (request) =>
     asPlayer(request, async (tx, player) => {
-      const today = parisToday();
+      const today = parisDay();
       await composeEdition(tx, today);
       const archives = await readArchives(tx);
       const day = request.query.day ?? today;
@@ -93,7 +93,7 @@ export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
         balls: day === today && currentSeason() === "xmas" ? placeName(christmasBallPlace(day)) : null,
         cup: await describeCup(tx, player),
         troc: { id: trocPlace(day), name: placeName(trocPlace(day)) },
-        boards: await bestScores(tx, cupWeek(new Date(`${day}T12:00:00Z`))),
+        boards: await bestScores(tx, cupWeek(day)),
         zoom: pick("zoom", day, zooms),
         recipe: { name: recipe.name, category: categoryName(recipe.category), description: recipe.description, flavor: recipe.flavor },
       };

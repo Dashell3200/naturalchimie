@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { belongingImage, belongingInfo } from "./belongings.ts";
+import { parisDay } from "./calendar.ts";
 import { cupPerks, PRICE_FACTOR } from "./cup.ts";
 import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readFacts } from "./facts.ts";
@@ -139,8 +140,8 @@ async function openShop(tx: Tx, player: Player, id: string) {
   if (closed) throw new HttpError(409, closed);
   const known = await tx.query<{ recipe: string }>("SELECT recipe FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
   const bought = await tx.query<{ product: string; quantity: number }>(
-    "SELECT product, quantity FROM purchases WHERE user_id = $1 AND merchant = $2 AND day = (now() AT TIME ZONE 'Europe/Paris')::date",
-    [player.user_id, id],
+    "SELECT product, quantity FROM purchases WHERE user_id = $1 AND merchant = $2 AND day = $3",
+    [player.user_id, id, parisDay()],
   );
   const recipes = new Set(known.rows.map((r) => r.recipe));
   const state = (p: Product) => {
@@ -243,9 +244,9 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
       if (product.wants) await change(tx, player.user_id, Object.fromEntries(product.wants.map((w) => [w.item, -w.quantity])), cause);
       const received = await deliver(tx, player, product, quantity, cause);
       await tx.query(
-        `INSERT INTO purchases (user_id, merchant, product, day, quantity) VALUES ($1, $2, $3, (now() AT TIME ZONE 'Europe/Paris')::date, $4)
+        `INSERT INTO purchases (user_id, merchant, product, day, quantity) VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (user_id, merchant, product, day) DO UPDATE SET quantity = purchases.quantity + excluded.quantity`,
-        [player.user_id, id, product.id, quantity],
+        [player.user_id, id, product.id, parisDay(), quantity],
       );
       return { received, shop: await showShop(tx, player, id) };
     }),

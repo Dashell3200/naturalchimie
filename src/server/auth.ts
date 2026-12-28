@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { DAY_MS, parisDay } from "./calendar.ts";
 import { forgetMember } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
@@ -12,7 +13,6 @@ import { startPrologue } from "./quests.ts";
 import { findSponsor } from "./sponsors.ts";
 
 const SESSION_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 // @node-rs/argon2 utilise Argon2id par défaut.
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 /** Comparé quand le compte n'existe pas, pour que la durée ne le révèle pas. */
@@ -88,8 +88,8 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
         const { id } = rows[0];
         await tx.query("INSERT INTO identities (user_id, provider, subject, password_hash) VALUES ($1, 'password', $2, $3)", [id, String(id), passwordHash]);
         await tx.query(
-          "INSERT INTO players (user_id, tokens, tokens_refilled_on, face, sponsor_id) VALUES ($1, 0, (now() AT TIME ZONE 'Europe/Paris')::date, $2, $3)",
-          [id, randomFace(), sponsor],
+          "INSERT INTO players (user_id, tokens, tokens_refilled_on, face, sponsor_id) VALUES ($1, 0, $2, $3, $4)",
+          [id, parisDay(), randomFace(), sponsor],
         );
         await welcome(tx, id, config.dailyTokens);
         await startPrologue(tx, id);

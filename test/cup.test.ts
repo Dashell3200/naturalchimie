@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parisDay } from "../src/server/calendar.ts";
 import { cupPlace, cupWeek, weekStart } from "../src/server/cup.ts";
 import { transaction } from "../src/server/db.ts";
 import { elements } from "../src/server/items.ts";
@@ -10,7 +11,7 @@ import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } 
 
 const NOW = new Date("2027-01-13T12:00:00Z"); // un mercredi
 const NEXT_WEEK = new Date("2027-01-18T12:00:00Z");
-const WEEK = cupWeek(NOW);
+const WEEK = cupWeek(parisDay(NOW));
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
 afterEach(() => void vi.useRealTimers());
 
@@ -41,8 +42,8 @@ async function playOnce(call: Call) {
 
 describe("Coupe des écoles", () => {
   it("change de lieu le lundi à minuit, heure de Paris", () => {
-    expect(cupWeek(new Date("2027-01-17T22:59:00Z"))).toBe(WEEK);
-    expect(cupWeek(new Date("2027-01-17T23:01:00Z"))).toBe(WEEK + 1);
+    expect(cupWeek(parisDay(new Date("2027-01-17T22:59:00Z")))).toBe(WEEK);
+    expect(cupWeek(parisDay(new Date("2027-01-17T23:01:00Z")))).toBe(WEEK + 1);
     expect(weekStart(WEEK)).toBe("2027-01-11");
     const seen = new Set(Array.from({ length: 200 }, (_, i) => cupPlace(WEEK + i)));
     expect(seen.size).toBeGreaterThan(5);

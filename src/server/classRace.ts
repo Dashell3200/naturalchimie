@@ -2,6 +2,7 @@
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
+import { DAY_MS, parisDay } from "./calendar.ts";
 import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -13,7 +14,7 @@ import type { Quantities } from "../quantities.ts";
 import { change, readInventory } from "./wallet.ts";
 import { itemInfo, itemName } from "./items.ts";
 import { knownRecipes } from "./progress.ts";
-import { parisToday, raceAt, raceStart, parisDate, raceEnd } from "./race.ts";
+import { raceAt, raceEnd, raceStart } from "./race.ts";
 import {
   acceptsPayment, contribute, describeKnowledge, drawObjective, EXTRA_WHEELS, gradeWon, isAccepted, isComplete, JOKER_COST_PER_MEMBER, knowledgeBlocker, knowledgeById,
   LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, wheelRewards, type Learned, type Need, type WheelReward,
@@ -23,7 +24,6 @@ import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type School }
 
 /** Le puits hermétique est au Donjon K. */
 const WELL = "kirvie";
-const DAY_MS = 24 * 60 * 60 * 1000;
 const ONLY_IN_TEAM = "Il faut au moins 5 membres pour participer à la lutte des classes.";
 const DOUBLERS = { play: "Sct(actpl)", brew: "Sct(actrec)" };
 
@@ -134,7 +134,7 @@ export async function settleRaces(tx: Tx): Promise<void> {
 export async function raceVictories(tx: Tx, before: string) {
   await settleRaces(tx);
   const { rows } = await tx.query<{ id: number; name: string; season: number }>("SELECT id, name, season FROM class_races JOIN classes ON id = class_id WHERE rank = 1 ORDER BY season DESC LIMIT 5");
-  return rows.map(({ id, name, season }) => ({ id, name, day: parisDate.format(raceEnd(season)) })).filter((v) => v.day <= before);
+  return rows.map(({ id, name, season }) => ({ id, name, day: parisDay(raceEnd(season)) })).filter((v) => v.day <= before);
 }
 
 // --- Lutte en cours ---
@@ -277,7 +277,7 @@ const ONCE = ["exch", "bours", "actpl", "actrec"];
 const ON_NEED = ["gugive", "scgive", "cancel"];
 const teleportsLeft = (row: RaceRow) => {
   const { teleports } = row.used;
-  return powerOf(learnedIn(row), "tp") - (teleports?.day === parisToday() ? teleports.count : 0);
+  return powerOf(learnedIn(row), "tp") - (teleports?.day === parisDay() ? teleports.count : 0);
 };
 
 /** Pourquoi une action débloquée ne peut pas servir maintenant, ou null. */
@@ -338,7 +338,7 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
     case "tp":
       if (player.place_id === WELL) throw new HttpError(409, "Vous êtes déjà au puits hermétique.");
       await requireNoPlay(tx, player);
-      row.used.teleports = { day: parisToday(), count: powerOf(learnedIn(row), "tp") - teleportsLeft(row) + 1 };
+      row.used.teleports = { day: parisDay(), count: powerOf(learnedIn(row), "tp") - teleportsLeft(row) + 1 };
       await goTo(tx, player, WELL);
       await count(tx, player.user_id, { rtp: 1 });
   }

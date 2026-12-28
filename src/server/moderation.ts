@@ -2,11 +2,11 @@
 import type { FastifyInstance } from "fastify";
 import { MAX_REASON } from "../community.ts";
 import type { Tx } from "./db.ts";
+import { DAY_MS, formatMoment } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_MUTE_DAYS = 365;
 
 export const isModerator = async (tx: Pick<Tx, "query">, userId: number) =>
@@ -19,7 +19,7 @@ export async function requireModerator(tx: Tx, player: Player): Promise<void> {
 /** Un joueur réduit au silence n'écrit ni sur les forums, ni aux autres joueurs, ni dans le journal. */
 export function requireVoice(player: Player): void {
   if (player.muted_until && player.muted_until > new Date()) {
-    throw new HttpError(403, `Un modérateur vous a retiré la parole jusqu'au ${player.muted_until.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" })}.`);
+    throw new HttpError(403, `Un modérateur vous a retiré la parole jusqu'au ${formatMoment(player.muted_until)}.`);
   }
 }
 

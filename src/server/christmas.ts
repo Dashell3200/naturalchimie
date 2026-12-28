@@ -2,6 +2,7 @@
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Tx } from "./db.ts";
+import { HOUR_MS, parisDay } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -18,7 +19,6 @@ import { currentSeason } from "./seasons.ts";
 
 const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
 const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
-const HOUR_MS = 3_600_000;
 
 type Opened = { text: string; items: Quantities };
 const pick = <T>(list: T[]) => list[randomInt(list.length)];
@@ -28,7 +28,6 @@ const pyrams = (n: number) => `${n} pyram${n > 1 ? "s" : ""}`;
 
 /** Année où commence la fête : janvier appartient au Noël précédent. */
 const christmasOf = (day: string) => Number(day.slice(0, 4)) - (day.slice(5, 7) === "01" ? 1 : 0);
-const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 
 const readFace = async (tx: Tx, player: Player) =>
   (await tx.query<{ face: number[] }>(`SELECT ${wornFace("players")} AS face FROM players WHERE user_id = $1`, [player.user_id])).rows[0].face;
@@ -36,14 +35,14 @@ const readFace = async (tx: Tx, player: Player) =>
 /** Le Poum Noël reconnaît les visages : il offre un cadeau par apparence. */
 export async function deservesPhoto(tx: Tx, player: Player): Promise<boolean> {
   if (currentSeason() !== "xmas") return false;
-  const { rowCount } = await tx.query("SELECT 1 FROM christmas_photos WHERE user_id = $1 AND year = $2 AND face = $3", [player.user_id, christmasOf(today()), await readFace(tx, player)]);
+  const { rowCount } = await tx.query("SELECT 1 FROM christmas_photos WHERE user_id = $1 AND year = $2 AND face = $3", [player.user_id, christmasOf(parisDay()), await readFace(tx, player)]);
   return !rowCount;
 }
 
 export async function takePhoto(tx: Tx, player: Player): Promise<Quantities> {
   const face = await readFace(tx, player);
   const { rowCount } = await tx.query("INSERT INTO christmas_photos (user_id, year, face, avatar) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", [
-    player.user_id, christmasOf(today()), face, avatarOf({ ...player, face }),
+    player.user_id, christmasOf(parisDay()), face, avatarOf({ ...player, face }),
   ]);
   if (!rowCount) return {};
   await change(tx, player.user_id, { Gift: 1 }, "photo");

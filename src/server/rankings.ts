@@ -1,5 +1,6 @@
 /** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
 import type { FastifyInstance } from "fastify";
+import { parisInstant } from "./calendar.ts";
 import { cupWeek, weekStart } from "./cup.ts";
 import { findUser } from "./moderation.ts";
 import { openPlaces, placeName } from "./places.ts";
@@ -30,7 +31,7 @@ export function registerRankings(app: FastifyInstance, asPlayer: AsPlayer) {
       const value = (v: unknown) => `$${values.push(v)}`;
       // Une quête peut changer la partie, et chaque mode compte ses points à sa façon : « Partout » réunit les parties normales.
       const filters = ["status = 'finished'", "quest IS NULL", "score > 0", place === EVERYWHERE ? "config->>'mode' IS NULL" : `place_id = ${value(place)}`];
-      if (period === "week") filters.push(`ended_at >= ${value(weekStart(cupWeek()))}::date::timestamp AT TIME ZONE 'Europe/Paris'`);
+      if (period === "week") filters.push(`ended_at >= ${value(parisInstant(weekStart(cupWeek())))}`);
       if (among === "school") filters.push(`user_id IN (SELECT user_id FROM players WHERE school = ${value(player.school)})`);
       if (among === "contacts") filters.push(`user_id IN (SELECT contact_id FROM contacts WHERE user_id = ${value(player.user_id)} UNION SELECT ${value(player.user_id)})`);
       const ranked = `ranked AS (

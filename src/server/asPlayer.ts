@@ -1,5 +1,6 @@
 /** How requests reach a player: locked in a transaction, with the day's allowance up to date. */
 import type { FastifyRequest } from "fastify";
+import { parisDay } from "./calendar.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { recover } from "./energy.ts";
 import type { Player } from "./player.ts";
@@ -33,15 +34,16 @@ async function replenish(tx: Tx, userId: number): Promise<void> {
 
 /** Remet les pyrams et les points de déplacement du jour à niveau, sans jamais en retirer, et verrouille le joueur. */
 export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): Promise<Player> {
+  const today = parisDay();
   const read = async () => (await tx.query<Player & { stale: boolean }>(
-    `SELECT *, tokens_refilled_on < (now() AT TIME ZONE 'Europe/Paris')::date AS stale
+    `SELECT *, tokens_refilled_on < $2 AS stale
      FROM players WHERE user_id = $1 FOR UPDATE`,
-    [userId],
+    [userId, today],
   )).rows[0];
   const player = await read();
   if (player.admin) await replenish(tx, userId);
   if (!player.stale) return player.admin ? read() : player;
-  await tx.query("UPDATE players SET tokens_refilled_on = (now() AT TIME ZONE 'Europe/Paris')::date WHERE user_id = $1", [userId]);
+  await tx.query("UPDATE players SET tokens_refilled_on = $2 WHERE user_id = $1", [userId, today]);
   await change(tx, userId, { tokens: Math.max(0, dailyTokens - (await read()).tokens) }, "daily");
   await recover(tx, userId);
   return read();
