@@ -1,4 +1,4 @@
-/** Le parrainage : une chouette d'or pour le parrain à chaque étape de son filleul. */
+/** Sponsorship: a golden owl for the sponsor at each step of their sponsored player. */
 import type { School } from "../schoolNames.ts";
 import type { Sponsored } from "../contract.ts";
 import type { Tx } from "./db.ts";
@@ -9,14 +9,14 @@ import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import type { App } from "./routes.ts";
 
-/** Parties terminées par le filleul. L'archive donne 0, 20 et 100 : la première demande ici une vraie partie. */
+/** Plays finished by the sponsored player. The archive gives 0, 20 and 100: here the first one requires a real play. */
 const SPONSOR_STEPS = [1, 20, 100];
 
 export async function findSponsor(tx: Tx, username: string): Promise<number> {
   return (await findUser(tx, username, "Aucun joueur ne porte le pseudo de ce parrain.")).id;
 }
 
-/** À appeler quand une partie se termine, juste avant de l'enregistrer comme finie. */
+/** To be called when a play ends, just before recording it as finished. */
 export async function thankSponsor(tx: Tx, userId: number): Promise<void> {
   const { rows: [{ sponsor, played }] } = await tx.query<{ sponsor: number | null; played: number }>(
     "SELECT sponsor_id AS sponsor, (SELECT count(*)::int FROM plays WHERE user_id = $1 AND status = 'finished') AS played FROM players WHERE user_id = $1",

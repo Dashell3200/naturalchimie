@@ -1,4 +1,4 @@
-/** Quêtes d'un joueur : en accepter une, franchir ses étapes, la terminer. */
+/** A player's quests: accept one, clear its steps, finish it. */
 import type { School } from "../schoolNames.ts";
 import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { GameState } from "../engine/game.ts";
@@ -27,14 +27,14 @@ import { reread, type Player, readPlayer } from "./player.ts";
 import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { addPocket, change } from "./wallet.ts";
 
-/** Souvenir laissé par Altus tant que le joueur n'a pas choisi son école. */
+/** Memory left by Altus while the player has not chosen their school. */
 export const CHOOSING_SCHOOL = "chsch";
-/** Data.QUEST_MAX : une quête suivie et trois en pause. */
+/** Data.QUEST_MAX: one followed quest and three paused. */
 const MAX_QUESTS = 4;
-/** Quêtes encore fermées montrées dans la liste d'un personnage. */
+/** Still-closed quests shown in a character's list. */
 const LOCKED_SHOWN = 2;
 
-/** Un score à battre dépend des dix dernières parties du joueur, dans des limites raisonnables. */
+/** A score to beat depends on the player's last ten plays, within reasonable limits. */
 const SCORE_GAMES = 10;
 const FIRST_SCORE = 3000;
 const SCORE_LIMITS = [2000, 40_000];
@@ -43,7 +43,7 @@ export type ActiveQuest = { quest: Quest; story: QuestStory; progress: Progress;
 
 export const isDone = ({ story, progress }: ActiveQuest) => progress.done.length === story.goals.length;
 const openIn = ({ story, progress }: ActiveQuest) => openGoals(story.goals, progress.done).map((index) => ({ index, goal: story.goals[index] }));
-/** Lieu où valider la quête, ou null si elle se termine toute seule. */
+/** Place where the quest is turned in, or null if it finishes on its own. */
 const endPlace = ({ quest, story }: ActiveQuest) => story.end.place ?? (story.end.auto ? null : giverPlace(quest.from));
 
 async function readQuests(tx: Tx, userId: number): Promise<ActiveQuest[]> {
@@ -56,13 +56,13 @@ async function readQuests(tx: Tx, userId: number): Promise<ActiveQuest[]> {
     return { quest, story: progress.story ?? quest, progress, current };
   });
 }
-/** Quête suivie, telle qu'elle est enregistrée. Sert aux actions qui n'annoncent rien : `settleQuest` passe juste après. */
+/** Followed quest, as it is stored. Used by actions that announce nothing: `settleQuest` runs right after. */
 export const currentQuest = async (tx: Tx, userId: number) => (await readQuests(tx, userId)).find((q) => q.current) ?? null;
 const save = (tx: Tx, userId: number, { quest, progress }: ActiveQuest) =>
   tx.query("UPDATE player_quests SET progress = $3 WHERE user_id = $1 AND quest = $2", [userId, quest.id, progress]);
 
 const add = (target: Quantities, items: Quantities = {}) => Object.assign(target, addQuantities(target, items));
-/** Retire des objets mis de côté pour la quête. */
+/** Removes items set aside for the quest. */
 export function takeFromBag(progress: Progress, items: Quantities = {}): void {
   for (const [item, quantity] of Object.entries(items)) {
     const left = (progress.bag[item] ?? 0) - quantity;
@@ -73,7 +73,7 @@ export function takeFromBag(progress: Progress, items: Quantities = {}): void {
 }
 const finishGoal = (active: ActiveQuest, index: number) => active.progress.done.push(index);
 
-/** Remplit d'un coup toutes les étapes de la quête suivie, pour le mode admin. Faux s'il n'y en a pas. */
+/** Fills all the steps of the followed quest at once, for admin mode. False if there is none. */
 export async function completeQuest(tx: Tx, userId: number): Promise<boolean> {
   const active = await currentQuest(tx, userId);
   if (!active) return false;
@@ -82,11 +82,11 @@ export async function completeQuest(tx: Tx, userId: number): Promise<boolean> {
   return true;
 }
 
-/** Quantités encore à réunir pour une étape. */
+/** Quantities still to gather for a step. */
 function missingItems(goal: { items: Quantities }, counts: Quantities = {}): Quantities {
   return Object.fromEntries(Object.entries(goal.items).map(([id, n]) => [id, n - (counts[id] ?? 0)] as const).filter(([, n]) => n > 0));
 }
-/** Ajoute ce qui vient d'être réuni, et franchit l'étape quand il ne manque plus rien. */
+/** Adds what has just been gathered, and clears the step when nothing is missing any more. */
 function gather(active: ActiveQuest, index: number, items: Quantities): void {
   const goal = active.story.goals[index] as QuestGoal & { items: Quantities };
   const counts = (active.progress.counts[index] ??= {});
@@ -96,8 +96,8 @@ function gather(active: ActiveQuest, index: number, items: Quantities): void {
 }
 
 /**
- * Fait avancer ce qui n'attend pas le joueur : effets obtenus ailleurs, messages automatiques, quêtes sans validation.
- * Ce qui se passe ici s'annonce une seule fois : la réponse envoyée au joueur doit contenir `notices`.
+ * Moves forward what does not wait for the player: effects obtained elsewhere, automatic messages, quests with no turn-in.
+ * What happens here is announced only once: the response sent to the player must contain `notices`.
  */
 export async function settleQuest(tx: Tx, player: Player): Promise<{ active: ActiveQuest | null; notices: Notice[] }> {
   const notices: Notice[] = [];
@@ -153,7 +153,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
         break;
       case "randomRecipe": {
         const [recipe] = await drawUnknownRecipes(tx, player, 1, { minWeight: reward.minWeight, maxWeight: reward.maxWeight });
-        if (!recipe) break; // il les a déjà toutes
+        if (!recipe) break; // they already have them all
         await learnRecipe(tx, userId, recipe.id);
         rewards.push(`Recette : ${recipe.name}`);
         break;
@@ -182,7 +182,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
   return { title: `Quête terminée : ${story.name}`, text: story.end.text, rewards, items, quest: { name: story.name, ...gains, reputations } };
 }
 
-/** Quand plus aucune quête n'est suivie, reprend la plus ancienne. */
+/** When no quest is followed any more, resumes the oldest one. */
 const followNext = (tx: Tx, userId: number) =>
   tx.query(
     `UPDATE player_quests SET current = true WHERE user_id = $1
@@ -191,9 +191,9 @@ const followNext = (tx: Tx, userId: number) =>
     [userId],
   );
 
-// --- Proposer et accepter ---
+// --- Offering and accepting ---
 
-/** Quêtes d'un personnage : celles qu'on peut prendre, puis les prochaines à débloquer. */
+/** A character's quests: those that can be taken, then the next ones to unlock. */
 export async function questOffers(tx: Tx, player: Player, facts: Facts, from: string) {
   const day = parisDay();
   const { rows: done } = await tx.query<{ quest: string; today: boolean }>("SELECT quest, last_day = $2 AS today FROM quests_done WHERE user_id = $1", [player.user_id, day]);
@@ -211,11 +211,11 @@ export async function questOffers(tx: Tx, player: Player, facts: Facts, from: st
   return { open, locked: locked.slice(0, LOCKED_SHOWN) };
 }
 
-/** Le personnage qui donne cette quête est-il ici, prêt à parler ? */
+/** Is the character who gives this quest here, ready to talk? */
 const giverIsHere = (player: Player, facts: Facts, quest: Quest) =>
   givingDialogs(quest.from).some((d) => (d.place ?? player.place_id) === player.place_id && isTrue(d.condition, facts));
 
-/** Score à battre, d'après les dernières parties du joueur. */
+/** Score to beat, based on the player's latest plays. */
 export async function scoreTarget(tx: Tx, userId: number, ratio: number): Promise<number> {
   const { rows: [{ average }] } = await tx.query<{ average: number | null }>(
     `SELECT avg(score)::float8 AS average FROM (
@@ -238,7 +238,7 @@ async function startQuest(tx: Tx, player: Player, quest: Quest, story: QuestStor
   await tx.query("INSERT INTO player_quests (user_id, quest, current, progress) VALUES ($1, $2, true, $3)", [user_id, quest.id, progress]);
 }
 
-/** Tout nouveau joueur doit d'abord prouver sa valeur à Altus. */
+/** Every new player must first prove their worth to Altus. */
 export async function startPrologue(tx: Tx, userId: number): Promise<void> {
   const quest = questById.get(FIRST_QUEST)!;
   await startQuest(tx, await readPlayer(tx, userId), quest, quest);
@@ -248,7 +248,7 @@ export async function startPrologue(tx: Tx, userId: number): Promise<void> {
 
 type QuestPlay = { quest: string; index: number; title: string; changes: PlayChanges; goal: Goal };
 
-/** Étape de la quête suivie qui se joue dans ce lieu, avec ce qu'elle change à la partie. */
+/** Step of the followed quest played in this place, with what it changes in the play. */
 export function questPlay(active: ActiveQuest | null, place: string): QuestPlay | null {
   for (const { index, goal } of active ? openIn(active) : []) {
     if (!isPlayGoal(goal) || (goal.place && goal.place !== place)) continue;
@@ -263,11 +263,11 @@ export function questPlay(active: ActiveQuest | null, place: string): QuestPlay 
 }
 
 
-/** Compte une partie finie pour l'étape qui l'avait demandée. */
+/** Counts a finished play for the step that asked for it. */
 export async function recordPlay(tx: Tx, userId: number, questId: string, index: number, state: GameState): Promise<PlayReport | null> {
   const active = (await readQuests(tx, userId)).find((q) => q.quest.id === questId);
   const { goal } = state.config;
-  if (!active || !goal || active.progress.done.includes(index)) return null; // quête abandonnée entre-temps
+  if (!active || !goal || active.progress.done.includes(index)) return null; // quest abandoned in the meantime
   const wanted = active.story.goals[index];
   let items: Quantities = {};
   if (wanted.type === "create" || wanted.type === "collect") {
@@ -281,18 +281,18 @@ export async function recordPlay(tx: Tx, userId: number, questId: string, index:
 
 // --- Chaudron ---
 
-/** Recettes prêtées le temps d'une étape. */
+/** Recipes lent for the duration of a step. */
 export const lentRecipes = (active: ActiveQuest | null) =>
   (active ? openIn(active) : []).flatMap(({ goal }) => (goal.type === "cauldron" && goal.lent ? [goal.recipe] : []));
 
-/** Étape qui demande cette recette, ou l'objet qu'elle produit. */
+/** Step that asks for this recipe, or the item it produces. */
 export function brewingGoal(active: ActiveQuest | null, recipe: string, products: Quantities) {
   return (active ? openIn(active) : []).find(({ goal }) =>
     goal.type === "cauldron" ? goal.recipe === recipe : goal.type === "transmute" && Object.keys(products).some((id) => goal.items[id]),
   ) ?? null;
 }
 
-/** Compte une transmutation réussie. Renvoie ce qui est mis de côté, et qui n'ira donc pas dans l'inventaire. */
+/** Counts a successful transmutation. Returns what is set aside, and will therefore not go into the inventory. */
 export async function recordBrew(tx: Tx, userId: number, active: ActiveQuest, index: number, products: Quantities): Promise<Quantities> {
   const goal = active.story.goals[index];
   let kept: Quantities = {};
@@ -312,11 +312,11 @@ export async function recordBrew(tx: Tx, userId: number, active: ActiveQuest, in
 
 // --- Dialogues ---
 
-/** Dialogues que la quête suivie attend dans ce lieu. */
+/** Dialogues that the followed quest expects in this place. */
 export const expectedDialogs = (active: ActiveQuest | null, place: string) =>
   (active ? openIn(active) : []).flatMap(({ goal }) => (goal.type === "talk" && goalPlace(goal) === place ? [dialogById.get(goal.dialog)!] : []));
 
-/** Vrai la première fois que le joueur entend cette réplique dans la quête : ses effets ne jouent qu'une fois. */
+/** True the first time the player hears this line in the quest: its effects only play once. */
 export async function hearPhase(tx: Tx, userId: number, active: ActiveQuest, dialog: string, phase: string, give: Quantities = {}, take: Quantities = {}): Promise<boolean> {
   const heard = (active.progress.heard[dialog] ??= []);
   if (heard.includes(phase)) return false;
@@ -333,7 +333,7 @@ export async function finishDialog(tx: Tx, userId: number, active: ActiveQuest, 
   await save(tx, userId, active);
 }
 
-// --- Ce que voit le joueur ---
+// --- What the player sees ---
 
 const goalTitle = ({ story }: ActiveQuest, goal: QuestStory["goals"][number]) =>
   goal.title ?? (goal.type === "talk" ? `Parler à ${dialogById.get(goal.dialog)!.person ?? "la personne qui vous attend"}` : goal.type === "use" ? goal.action : story.name);
@@ -360,14 +360,14 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
     gold,
     score: goal.type === "score" ? progress.scores[index] : null,
     recipe: goal.type === "cauldron" ? { name: recipeById.get(goal.recipe)!.name, times: goal.times, made: counts.times ?? 0 } : null,
-    /** Geste à faire sur place, quand le joueur y est. */
+    /** Action to perform on site, when the player is there. */
     action: !done && (goal.type === "use" || (goal.type === "message" && !goal.auto)) && (!goal.place || goal.place === player.place_id)
       ? { label: goal.action, possible: needs.every((n) => n.have >= n.want) && facts.gold >= gold }
       : null,
   };
 }
 
-/** Ce qu'il reste à faire tout de suite, en une phrase par étape. */
+/** What remains to be done right away, one sentence per step. */
 export function nextSteps(active: ActiveQuest): string[] {
   if (!isDone(active)) return openIn(active).map(({ goal }) => goalTitle(active, goal));
   const place = endPlace(active);
@@ -426,7 +426,7 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
     }),
   );
 
-  /** Suit une autre quête ; celle d'avant passe en pause. */
+  /** Follows another quest; the previous one is paused. */
   app.post("/api/quests/follow", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const { quest } = await find(tx, player, request.body.quest);
@@ -464,7 +464,7 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
     }),
   );
 
-  /** Fait le geste demandé par une étape : donner, poser, utiliser. */
+  /** Performs the action asked by a step: give, place, use. */
   app.post("/api/quests/act", { schema: { body: object({ quest: text(20), goal: integer(0, 50) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const active = await find(tx, player, request.body.quest);

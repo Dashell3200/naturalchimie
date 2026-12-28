@@ -1,4 +1,4 @@
-/** Titres gagnés en répétant une action. Les noms et les paliers viennent de l'archive. */
+/** Titles won by repeating an action. The names and tiers come from the archive. */
 import type { Db, Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
 import { readData } from "./items.ts";
@@ -6,12 +6,12 @@ import { readData } from "./items.ts";
 type Goal = { id: string; name: string; titles: { at: number; name: string }[] };
 const goals = readData<Goal[]>("titles");
 const goalById = new Map(goals.map((g) => [g.id, g]));
-/** Participations aux luttes avec chaque école. Un premier titre commun récompense la plus fidèle. */
+/** Participations in the races with each school. A first common title rewards the most loyal one. */
 const SAME_SCHOOL = "rssch";
 const SCHOOL_RACES = ["rsap", "rsgm", "rsjz", "rssk"];
 for (const id of [SAME_SCHOOL, ...SCHOOL_RACES]) if (!goalById.has(id)) throw new Error(`compteur sans titre : ${id}`);
 
-/** `id` est de la forme « quest:15 ». */
+/** `id` is of the form « quest:15 ». */
 function findTitle(id: string) {
   const [counter, at] = id.split(":");
   const goal = goalById.get(counter);
@@ -20,14 +20,14 @@ function findTitle(id: string) {
 }
 export const titleName = (id: string | null) => (id ? findTitle(id)?.title.name ?? null : null);
 
-/** Annonce les paliers franchis à la prochaine visite. */
+/** Announces the tiers passed on the next visit. */
 async function announce(tx: Tx, userId: number, counter: string, before: number, after: number) {
   for (const { at } of goalById.get(counter)!.titles) {
     if (at > before && at <= after) await sendGift(tx, [userId], "title", { title: `${counter}:${at}` });
   }
 }
 
-/** Porte un compteur à cette valeur, sans jamais le faire baisser. */
+/** Raises a counter to this value, without ever lowering it. */
 export async function reach(tx: Tx, userId: number, counter: string, value: number): Promise<void> {
   const { rows: [row] } = await tx.query<{ value: number }>("SELECT value FROM counters WHERE user_id = $1 AND counter = $2", [userId, counter]);
   const before = row?.value ?? 0;
@@ -36,7 +36,7 @@ export async function reach(tx: Tx, userId: number, counter: string, value: numb
   await announce(tx, userId, counter, before, value);
 }
 
-/** Ajoute aux compteurs. Le joueur doit être verrouillé : pour un autre, passez par `sendGift`. */
+/** Adds to the counters. The player must be locked: for another one, go through `sendGift`. */
 export async function count(tx: Tx, userId: number, amounts: Record<string, number>): Promise<void> {
   for (const [counter, n] of Object.entries(amounts)) {
     if (!goalById.has(counter)) throw new Error(`compteur inconnu : ${counter}`);
@@ -56,7 +56,7 @@ export function describeTitle(id: string): string {
   return `Nouveau titre obtenu : **${title.name}** ! (${goal.name} × ${title.at})`;
 }
 
-/** Compteurs d'un joueur, avec les titres gagnés et le prochain palier. */
+/** A player's counters, with the titles won and the next tier. */
 export async function readTitles(db: Db | Tx, userId: number) {
   const { rows } = await db.query<{ counter: string; value: number }>("SELECT counter, value FROM counters WHERE user_id = $1", [userId]);
   const values = new Map(rows.map((r) => [r.counter, r.value]));

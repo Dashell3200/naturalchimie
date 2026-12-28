@@ -56,7 +56,7 @@ export async function buildApp(db: Db, config: ServerConfig) {
       "x-frame-options": "DENY",
     });
     if (request.url.startsWith("/api/")) reply.header("cache-control", "no-store");
-    // Un autre site ne doit pas pouvoir agir au nom d'un joueur connecté.
+    // Another site must not be able to act on behalf of a logged-in player.
     const { origin } = request.headers;
     if (request.method !== "GET" && request.method !== "HEAD" && origin && origin !== config.origin) {
       throw new HttpError(403, "Origine refusée.");

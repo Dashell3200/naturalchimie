@@ -1,4 +1,4 @@
-/** Dessins du chaudron et des objets, tirés de cauldron.swf et de la planche des parties. */
+/** Cauldron and item drawings, taken from cauldron.swf and the sheet used in plays. */
 import { itemImage } from "../items.tsx";
 import { readSheet, type Cut, type Sheet } from "../sheets.ts";
 
@@ -10,7 +10,7 @@ export const loadImage = (url: string) =>
     image.src = url;
   });
 
-/** Pages utiles dès l'ouverture : l'explosion et le trou noir se chargent quand ils servent. */
+/** Pages needed from opening: the explosion and the black hole load when they are used. */
 const FIRST_PAGES = 2;
 
 export class Drawings {
@@ -37,13 +37,13 @@ export class Drawings {
     return new Drawings(sheet, items, pages, itemPage);
   }
 
-  /** Charge les pages d'un symbole qui n'est pas dessiné dès l'ouverture. */
+  /** Loads the pages of a symbol that is not drawn from opening. */
   async prepare(name: string) {
     const pages = new Set(this.#sheet.sprites[name].f.flatMap((cut) => (cut ? [cut[0]] : [])));
     await Promise.all([...pages].filter((i) => !this.#pages[i]).map(async (i) => (this.#pages[i] = await loadImage(`/cauldron/${i}.webp`))));
   }
 
-  /** Teinte toutes les images de ces symboles. */
+  /** Tints all the frames of these symbols. */
   async tint(names: string[], color: string, strength: number) {
     for (const name of names) {
       await this.prepare(name);
@@ -73,7 +73,7 @@ export class Drawings {
     return this.#sheet.sprites[name].f.length;
   }
 
-  /** Dessine un symbole autour de l'origine qu'il avait dans Flash. Les images se comptent à partir de 1. */
+  /** Draws a symbol around the origin it had in Flash. Frames are counted from 1. */
   draw(context: CanvasRenderingContext2D, name: string, frame = 1) {
     const sprite = this.#sheet.sprites[name];
     const cut = sprite.f[frame - 1];
@@ -83,7 +83,7 @@ export class Drawings {
     if (page) stamp(context, page, cut, sprite.k);
   }
 
-  /** Prépare le dessin d'un objet dans sa case de 30 pixels. */
+  /** Prepares the drawing of an item in its 30-pixel cell. */
   async itemPainter(id: string): Promise<(context: CanvasRenderingContext2D) => void> {
     const sprite = this.#items.sprites[id];
     const cut = sprite?.f[0];

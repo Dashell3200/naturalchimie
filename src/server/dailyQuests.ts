@@ -1,6 +1,6 @@
 /**
- * Quêtes quotidiennes des écoles. Leurs textes, leurs huit types et leurs gains de base viennent de l'archive ;
- * le tirage lui-même était dans le code perdu du serveur et a été réécrit.
+ * Daily quests of the schools. Their texts, their eight types and their base rewards come from the archive;
+ * the draw itself was in the lost server code and has been rewritten.
  */
 import { SCHOOLS } from "../schoolNames.ts";
 import type { Facts } from "./conditions.ts";
@@ -15,25 +15,25 @@ import type { Quantities } from "../quantities.ts";
 type Texts = { name: string; begin: string; title: string; end: string };
 const texts = readData<Texts[][]>("dailyTexts");
 
-// Data.hx : gains d'une quête tirée au sort, avant l'effet de la difficulté.
+// Data.hx: rewards of a randomly drawn quest, before the effect of difficulty.
 const BASE = { xp: 12, gold: 80, reputation: 6 };
 const REWARD_FACTORS = [1, 1.5, 2];
 const SCORE_RATIOS = [1.2, 1.5, 1.8];
-/** Quantités demandées, du plus courant au plus rare des éléments d'un lieu. */
+/** Requested quantities, from the most common to the rarest of a place's elements. */
 const ELEMENTS: { common: [number, number]; rare: number; rareCount: number }[] = [
   { common: [5, 4], rare: 0, rareCount: 0 },
   { common: [6, 4], rare: 1, rareCount: 2 },
   { common: [7, 4], rare: 2, rareCount: 3 },
 ];
 const POSITIONS = ["9e", "10e", "11e"];
-/** Types de l'archive. */
+/** Types from the archive. */
 const TYPE = { createThere: 0, create: 1, scoreThere: 2, score: 3, chain: 4, lentRecipe: 5, transmute: 6, repeatRecipe: 7 };
-/** La quête de Vorace demande toujours un score à battre dans un lieu précis. */
+/** Vorace's quest always asks for a score to beat in a specific place. */
 const ALWAYS_SCORE = "vora";
 
 const difficultyOf = (quest: Quest) => (quest.id === ALWAYS_SCORE ? 2 : "abc".indexOf(quest.id.at(-1)!));
 
-/** La même quête toute la journée pour un joueur donné : la refuser ne permet pas d'en tirer une autre. */
+/** The same quest all day for a given player: refusing it does not allow drawing another one. */
 export function drawDailyQuest(quest: Quest, userId: number, day: string, facts: Facts, known: Set<string>): QuestStory {
   const rng = seeded(`${userId} ${quest.id} ${day}`);
   const pickOne = <T>(list: T[]) => pick(list, rng);

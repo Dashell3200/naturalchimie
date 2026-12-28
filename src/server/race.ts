@@ -1,23 +1,23 @@
-/** Calendrier de la lutte des classes : trois semaines de lutte, puis une de trêve. */
+/** Class race calendar: three weeks of race, then one of truce. */
 import type { RaceTime } from "../contract.ts";
 import { dayFromNumber, dayNumber, HOUR_MS, parisDay, parisInstant } from "./calendar.ts";
 
 const PAUSE_DAYS = 7;
 const RACE_DAYS = 21;
 const CYCLE_DAYS = PAUSE_DAYS + RACE_DAYS;
-/** Fin d'une lutte du jeu d'origine, d'après l'historique d'une classe : le rythme n'a pas changé depuis. */
+/** End of a race of the original game, according to a class's history: the rhythm has not changed since. */
 const ORIGINAL_END = dayNumber("2022-01-22");
-/** Tout bascule à minuit et demi, heure de Paris. */
+/** Everything switches over at half past midnight, Paris time. */
 const SWITCH_HOURS = 0.5;
 
-/** Dernier jour à avoir atteint minuit et demi. */
+/** Last day to have reached half past midnight. */
 const switchedDay = (date: Date) => dayNumber(parisDay(new Date(date.getTime() - SWITCH_HOURS * HOUR_MS)));
 const switchOn = (day: number) => parisInstant(dayFromNumber(day), SWITCH_HOURS);
 
-/** Début d'une lutte. */
+/** Start of a race. */
 export const raceStart = (season: number) => switchOn(ORIGINAL_END + (season - 1) * CYCLE_DAYS + PAUSE_DAYS);
 
-/** Fin d'une lutte, au début de la trêve. */
+/** End of a race, at the start of the truce. */
 export const raceEnd = (season: number) => switchOn(ORIGINAL_END + season * CYCLE_DAYS);
 
 export function raceAt(date = new Date()): RaceTime {

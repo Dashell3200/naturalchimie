@@ -18,17 +18,17 @@ export const byOrder = (a: string, b: string) => order.indexOf(a) - order.indexO
 export const cellItem = (cell: Cell, chain: number[]) => (typeof cell === "number" ? `Elt(${chain[cell]})` : cell);
 
 const argument = (id: string) => /\((\w+)\)/.exec(id)?.[1] ?? "";
-/** Trouvaille des fouilles : « DigReward(Elt(3)) » contient un élément 3. */
+/** Dig find: « DigReward(Elt(3)) » contains an element 3. */
 const found = (id: string) => /^DigReward\((.+)\)$/.exec(id)?.[1];
 
 export function itemImage(id: string): string {
   const inside = found(id);
   if (inside) return itemImage(inside);
   if (isElementItem(id)) return `/elements/${argument(id)}.png`;
-  if (id === "Destroyer(null)") return "/objects/destroyer.svg"; // crux à vide, sans dessin d'origine
+  if (id === "Destroyer(null)") return "/objects/destroyer.svg"; // empty crux, with no original drawing
   return `/objects/${id.replace("CountBlock", "Block").replace(/[()]/g, "").toLowerCase()}.png`;
 }
-/** Une trouvaille est montrée avec la terre qui la recouvre. */
+/** A find is shown with the soil covering it. */
 const itemBadge = (id: string): string | null => (found(id) ? "/objects/block1.png" : null);
 
 export function ItemIcon({ id, label = true }: { id: string; label?: boolean }) {
@@ -42,7 +42,7 @@ export function ItemIcon({ id, label = true }: { id: string; label?: boolean }) 
   );
 }
 
-/** Icônes suivies de leur quantité. */
+/** Icons followed by their quantity. */
 export function ItemList({ items: list }: { items: Record<string, number> }) {
   return (
     <ul className="item-list">
@@ -56,7 +56,7 @@ export function ItemList({ items: list }: { items: Record<string, number> }) {
 export const formatNumber = (n: number) => n.toLocaleString("fr-FR");
 export const plural = (n: number, word: string) => `${formatNumber(n)} ${word}${n > 1 ? "s" : ""}`;
 
-/** Ingrédients utilisables au chaudron : l'inventaire, et ce que la quête suivie prête à sa recette. */
+/** Ingredients usable at the cauldron: the inventory, and what the followed quest lends to its recipe. */
 export function ownedIngredients(bag: { items: Record<string, number>; questIngredients: Record<string, number> }): Record<string, number> {
   const owned = { ...bag.items };
   for (const [id, n] of Object.entries(bag.questIngredients)) owned[id] = (owned[id] ?? 0) + n;

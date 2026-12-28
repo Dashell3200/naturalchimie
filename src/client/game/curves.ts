@@ -1,4 +1,4 @@
-/** Courbes de TransitionFunctions.hx. `out` joue la courbe à l'envers, comme le paramètre -1 d'origine. */
+/** Curves from TransitionFunctions.hx. `out` plays the curve backwards, like the original -1 parameter. */
 export const cubic = (t: number) => t ** 3;
 export const quart = (t: number) => t ** 4;
 export const quint = (t: number) => t ** 5;

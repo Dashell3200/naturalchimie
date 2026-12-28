@@ -17,7 +17,7 @@ const missing = (files: string[]) => files.filter((f) => !existsSync(`public${f}
 
 describe("images", () => {
   it("dessine chaque élément et chaque objet", () => {
-    // Le joker n'apparaît que dans les recettes. Les objets « Sct » sont montrés avec l'image de leur savoir.
+    // The joker only appears in recipes. « Sct » items are shown with the image of their knowledge.
     const objects = readData<{ id: string }[]>("objects").map((o) => o.id).filter((id) => id !== "Joker" && !id.startsWith("Sct("));
     expect(missing([...objects, ...elements.map((e) => `Elt(${e.id})`)].map(itemImage))).toEqual([]);
   });
@@ -31,7 +31,7 @@ describe("images", () => {
   it("a le contour de chaque lieu ouvert et les dessins de la carte", () => {
     const outlines: Record<string, string> = mapShapes.places;
     expect(openPlaces.map((p) => p.id).filter((id) => !/^M[-.\d]/.test(outlines[id] ?? ""))).toEqual([]);
-    // Un nombre mal lu enverrait le trait très loin du lieu.
+    // A misread number would send the line very far from the place.
     expect(Object.entries(outlines).filter(([, d]) => d.match(/-?[\d.]+/g)!.some((n) => Math.abs(Number(n)) > 100)).map(([id]) => id)).toEqual([]);
     expect(missing(["quest.svg", "cup.svg", "pa.webp", "leaves.webp", "tired.webp", ...readData<{ id: string }[]>("teleporters").map((t) => `${t.id}.webp`)].map((f) => `/map/${f}`))).toEqual([]);
   });
@@ -67,7 +67,7 @@ describe("images", () => {
 
   it("illustre chaque chapitre de l'aide et chaque objet de collection retrouvé", () => {
     expect(missing(help.sections.flatMap((s) => s.blocks.flatMap((b) => ("image" in b ? [b.image] : []))))).toEqual([]);
-    // Dessins absents de toutes les sources. Aucun de ces objets ne s'obtient dans le jeu.
+    // Drawings absent from all sources. None of these items can be obtained in the game.
     expect(missing(belongings.map((b) => belongingImage(b.id)))).toEqual(["runepp", "vcup", "bcup", "acup"].map(belongingImage));
   });
 

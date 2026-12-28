@@ -1,6 +1,6 @@
-/** Règles des forums et du journal, partagées par le navigateur et le serveur. */
+/** Rules of the forums and the newspaper, shared by the browser and the server. */
 
-// Valeurs de Data.hx et de texts.xml dans l'archive.
+// Values from Data.hx and texts.xml in the archive.
 export const ARTICLE_RUBRICS = ["Infos alchimiques", "Technique de jeu", "People et ragots", "Un peu d'histoire", "Article de fond", "Faits divers", "Le saviez-vous ?", "Sciences et vie"];
 export const REFUSALS = ["Autre...", "Orthographe / Grammaire", "Mise en page illisible", "Hors charte", "Incompréhensible", "Abus de smileys"];
 export const MAX_SUBMITTED = 3;
@@ -17,13 +17,13 @@ export const MAX_SUBJECT = 80;
 export const MAX_REASON = 300;
 export const MAX_DEDICATION = 140;
 
-/** Couleurs d'écriture données par les recettes, dans l'ordre de l'archive. */
+/** Writing colors given by recipes, in the archive's order. */
 export const INKS = [
   { name: "bleu", color: "#7fc4ee" }, { name: "rouge", color: "#ff8370" }, { name: "orange", color: "#ffa94d" }, { name: "vert", color: "#a5d65a" },
   { name: "violet", color: "#cda2f2" }, { name: "gris", color: "#b8b8bd" }, { name: "or blanc", color: "#fbf0b8" }, { name: "rose", color: "#ffa9cf" },
 ];
 
-/** Smileys à la disposition de tous, d'après goals.xml. */
+/** Smileys available to everyone, from goals.xml. */
 export const FREE_SMILEYS: Record<string, string> = {
   pyram: "Pyram",
   psmile: "Pyram souriant",
@@ -48,14 +48,14 @@ export const FREE_SMILEYS: Record<string, string> = {
   xp: "Expérience",
   help: "Aide",
 };
-/** Les quatre smileys que donne le Pin's Chouettex édition Collector. */
+/** The four smileys given by the Pin's Chouettex édition Collector. */
 export const PIN_SMILEYS: Record<string, string> = { cclass: "ChouettEx classe", cmmm: "ChouettEx dubitatif", cnaz: "ChouettEx assommé", cok: "ChouettEx d'accord" };
-/** Une Chouette timbre collée dans un message quitte l'inventaire. */
+/** A Chouette timbre pasted into a message leaves the inventory. */
 export const STAMP = "cstamp";
-/** Au-delà, un message ressemble à du flood. */
+/** Beyond this, a message looks like flood. */
 export const MAX_SMILEYS = 15;
 
-/** Tous les smileys. Leurs images d'origine sont dans public/smileys, sous le même nom. Les autres viennent des recettes. */
+/** All the smileys. Their original images are in public/smileys, under the same name. The others come from recipes. */
 export const SMILEYS: Record<string, string> = {
   ...FREE_SMILEYS,
   ...PIN_SMILEYS,
@@ -94,5 +94,5 @@ export const SMILEYS: Record<string, string> = {
 };
 const SHORTCUTS: Record<string, string> = { ":)": "psmile", ":(": "pmad", ";)": "pywink" };
 const WRITTEN = new RegExp(`(:(?:${Object.keys(SMILEYS).join("|")}):|:\\)|:\\(|;\\))`);
-/** Coupe un texte : les morceaux de rang impair sont des noms de smileys, écrits « :nom: », « :) », « :( » ou « ;) ». */
+/** Splits a text: the odd-ranked pieces are smiley names, written « :nom: », « :) », « :( » or « ;) ». */
 export const splitSmileys = (text: string) => text.split(WRITTEN).map((part, i) => (i % 2 ? SHORTCUTS[part] ?? part.slice(1, -1) : part));

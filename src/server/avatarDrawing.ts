@@ -1,24 +1,24 @@
 import { SCHOOL, type Frame } from "../avatarParts.ts";
 
-/** Dessine un joueur à partir des 27 nombres de son apparence, comme le faisait le visionneur Flash. */
+/** Draws a player from the 27 numbers of their appearance, as the Flash viewer did. */
 
 type Matrix = [number, number, number, number, number, number];
 type Child = {
   id: number;
   at?: Matrix;
-  /** Rang de l'apparence qui choisit l'image de ce calque. */
+  /** Index in the appearance that chooses the image of this layer. */
   part?: number;
-  /** Rang de la couleur qui teinte ce calque. */
+  /** Index of the color that tints this layer. */
   color?: number;
-  /** Cadre du portrait, jamais dessiné. */
+  /** Portrait frame, never drawn. */
   view?: true;
-  /** Teinte fixe : facteurs puis décalages, pour rouge, vert, bleu et opacité. */
+  /** Fixed tint: factors then offsets, for red, green, blue and opacity. */
   tint?: number[];
-  /** Image fixe, quel que soit le choix du joueur. */
+  /** Fixed image, whatever the player's choice. */
   frame?: number;
-  /** Mode de fusion avec ce qui est dessous. */
+  /** Blend mode with what is underneath. */
   blend?: string;
-  /** Ce calque découpe les suivants. */
+  /** This layer clips the following ones. */
   masks?: number;
 };
 type Gradient = { kind: "linear" | "radial"; attributes: string; stops: [offset: string, color: string, opacity: number][] };
@@ -26,13 +26,13 @@ type Path = { d: string; fill?: string; opacity?: number; stroke?: string; width
 export type AvatarData = {
   root: number;
   view: [number, number, number, number];
-  /** Couleurs possibles : par école, puis par rang de couleur. */
+  /** Possible colors: by school, then by color index. */
   palettes: string[][][];
   clips: Record<string, Child[][]>;
   shapes: Record<string, Path[]>;
 };
 
-/** Les couleurs suivent les 16 calques à choisir dans la liste de l'apparence. */
+/** The colors follow the 16 layers to choose in the appearance list. */
 const COLORS = 16;
 const NO_TINT = [1, 1, 1, 1, 0, 0, 0, 0];
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
@@ -46,7 +46,7 @@ const chain = (outer: number[], inner: number[]) => [0, 1, 2, 3].map((i) => oute
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const recolor = (hex: string, tint: number[]) =>
   "#" + channels(hex).map((c, i) => Math.round(Math.min(255, Math.max(0, c * tint[i] + tint[i + 4]))).toString(16).padStart(2, "0")).join("");
-/** `_setColor` du SWF : le blanc devient la couleur choisie, le reste s'assombrit d'autant. */
+/** `_setColor` of the SWF: white becomes the chosen color, the rest darkens by the same amount. */
 const tintOf = (hex: string) => [1, 1, 1, 1, ...channels(hex).map((c) => c - 255), 0];
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const matrixText = (m: Matrix) => `matrix(${m.map(round).join(" ")})`;
@@ -81,7 +81,7 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
     return `<path d="${path.d}" fill="${fill}" fill-rule="evenodd"${line}${alpha < 1 ? ` opacity="${alpha}"` : ""}/>`;
   };
 
-  /** Contour d'un masque, mis à plat : un clipPath ne peut pas contenir de groupe. */
+  /** Outline of a mask, flattened: a clipPath cannot contain a group. */
   const outline = (child: Child, at: Matrix): string => {
     const here = multiply(at, child.at ?? IDENTITY);
     const shape = data.shapes[child.id];
@@ -93,7 +93,7 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
     let out = "";
     for (let i = 0; i < children.length; i++) {
       const child = children[i];
-      // Un masque sans calque à découper reste invisible, comme dans Flash.
+      // A mask with no layer to clip stays invisible, as in Flash.
       if (child.masks !== undefined) {
         const id = `m${ids++}`;
         defs.push(`<clipPath id="${id}">${outline(child, IDENTITY)}</clipPath>`);
@@ -122,7 +122,7 @@ export function drawAvatar(data: AvatarData, face: number[], frame: Frame): stri
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(box as number[]).map(round).join(" ")}"><defs>${defs.join("")}</defs>${body}</svg>`;
 }
 
-/** Calque du décor, derrière le personnage. */
+/** Scenery layer, behind the character. */
 const BACKGROUND = 5;
-/** Scène du visionneur d'origine. */
+/** Stage of the original viewer. */
 const FULL = [0, 0, 200, 300];

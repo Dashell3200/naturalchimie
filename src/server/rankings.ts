@@ -1,4 +1,4 @@
-/** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
+/** The newspaper's rankings: by place, of the week or of all time, among everyone, one's school or one's contacts. */
 import type { School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Rankings } from "../contract.ts";
@@ -27,7 +27,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
       const wanted = search?.trim() ? await findUser(tx, search.trim()) : null;
       const values: unknown[] = [];
       const value = (v: unknown) => `$${values.push(v)}`;
-      // Une quête peut changer la partie, et chaque mode compte ses points à sa façon : « Partout » réunit les parties normales.
+      // A quest can change the play, and each mode counts its points in its own way: « Partout » gathers the normal plays.
       const filters = ["status = 'finished'", "quest IS NULL", "score > 0", place === EVERYWHERE ? "config->>'mode' IS NULL" : `place_id = ${value(place)}`];
       if (period === "week") filters.push(`ended_at >= ${value(parisInstant(weekStart(cupWeek())))}`);
       if (among === "school") filters.push(`user_id IN (SELECT user_id FROM players WHERE school = ${value(player.school)})`);
@@ -48,7 +48,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
         places: openPlaces.map(({ id, name, school }) => ({ id, name, school })),
         page: at,
         pages: pageCount(rows[0]?.total ?? 0, PER_PAGE),
-        /** Le joueur cherché n'a pas de score ici. */
+        /** The searched player has no score here. */
         missing: wanted && !found && request.query.page === undefined ? wanted.username : null,
         scores: rows.map((r) => ({
           position: r.position, username: r.username, school: r.school, score: r.score, place: placeName(r.place_id), at: r.ended_at.toISOString(),

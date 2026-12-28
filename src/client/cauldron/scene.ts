@@ -6,12 +6,12 @@ import type { Vessel } from "./pot.ts";
 import { isBehind, placeAt, Ring, shadeAt } from "./ring.ts";
 import { Drawings, loadImage } from "./sheet.ts";
 
-/** Le chaudron et le puits de cauldron.swf, portés de Cauldron.hx, Inventory.hx et result/*.hx. Durées en trente-deuxièmes de seconde. */
+/** The cauldron and well of cauldron.swf, ported from Cauldron.hx, Inventory.hx and result/*.hx. Durations in thirty-seconds of a second. */
 const WIDTH = 500;
 const HEIGHT = 300;
 const SCALE = 2;
 const TICKS_PER_SECOND = 32;
-/** Le SWF joue ses propres animations à 30 images par seconde. */
+/** The SWF plays its own animations at 30 frames per second. */
 const FRAMES_PER_TICK = 30 / TICKS_PER_SECOND;
 const MAX_STEP = 3;
 
@@ -23,12 +23,12 @@ const CANCEL = { hidden: -50, ready: 0, y: -2 };
 const CARD = { x: 250, y: 100 };
 const PRIZE = { x: 260, y: 90 };
 const PICTURE = { x: 253, y: 114, width: 90, height: 72 };
-/** Le smiley gagné se place après son nombre. */
+/** The smiley won is placed after its number. */
 const SMILEY_X = 253;
 const HALF_ITEM = 15;
-/** Part de la couleur du puits dans ses éclaboussures. */
+/** Share of the well's colour in its splashes. */
 const SPLASH_TINT = 0.75;
-/** Au-delà, les ingrédients d'une grosse recette sont comptés sans tous voler. */
+/** Beyond this, a big recipe's ingredients are counted without all of them flying. */
 const MAX_FLYING = 40;
 const SHADE_COLOR = "#2b2524";
 const RANK_FRAMES = ["elem", "morph", "stupid", "cloth", "object"];
@@ -51,7 +51,7 @@ type Options = {
   backdrop: string;
   still: boolean;
   onChange: (state: SceneState) => void;
-  /** Le joueur tire sur la corde. */
+  /** The player pulls the rope. */
   onPull: () => void;
 };
 
@@ -66,11 +66,11 @@ function newCanvas(width: number, height: number, scale: number) {
   return { canvas, context };
 }
 
-/** Marge autour d'un objet pour sa lueur. */
+/** Margin around an item for its glow. */
 const MARGIN = 14;
 const ART_SCALE = 3;
 const ART_SIZE = 2 * (MARGIN + HALF_ITEM);
-/** Image d'un objet avec sa lueur, ou sa silhouette d'une seule couleur. */
+/** Image of an item with its glow, or its single-colour silhouette. */
 function drawArt(paint: Paint, { glow, tint, strength = 1, shadow = false }: { glow?: string; tint?: string; strength?: number; shadow?: boolean }) {
   const { canvas, context } = newCanvas(ART_SIZE, ART_SIZE, ART_SCALE);
   context.translate(MARGIN, MARGIN);
@@ -135,7 +135,7 @@ export class CauldronScene {
   #keeperImage: HTMLImageElement | null = null;
   #keeperFace: string | null = null;
   #keeper: Keeper = { dx: 0, scale: 1, alpha: 1, skew: 0, stretch: [1, 1], blur: 0 };
-  /** Verdict du puits : 1 si rien n'a servi, 2 sinon. */
+  /** Well verdict: 1 if nothing was of use, 2 otherwise. */
   #verdict: 1 | 2 | null = null;
   #shown: Card | null = null;
   #prize: { id: string; x: number; y: number; scale: number; alpha: number; behind: boolean } | null = null;
@@ -199,7 +199,7 @@ export class CauldronScene {
     this.#keeperImage = image;
   }
 
-  /** Remet les quantités à jour ; un ingrédient épuisé reste à sa place, grisé. */
+  /** Updates the quantities; a used-up ingredient stays in place, greyed out. */
   async setStock(stock: Quantities) {
     const added = Object.keys(stock).filter((id) => stock[id] > 0 && this.#ring.angleOf(id) === null).sort(byOrder);
     await Promise.all(added.map((id) => this.#prepare(id)));
@@ -214,7 +214,7 @@ export class CauldronScene {
     this.#throw(id);
   }
 
-  /** Jette d'un coup tous les ingrédients d'une recette, après avoir repris ceux du chaudron. */
+  /** Throws in all of a recipe's ingredients at once, after taking back those in the cauldron. */
   dropAll(needs: { item: string; quantity: number }[]) {
     if (this.#phase !== "idle") return;
     this.#dropped = {};
@@ -239,7 +239,7 @@ export class CauldronScene {
     if (this.#phase === "idle" && this.#ready) this.#options.onPull();
   }
 
-  /** Met un ingrédient en évidence pour qui joue au clavier. */
+  /** Highlights an ingredient for keyboard players. */
   highlight(id: string | null) {
     if (id) this.#ring.bring(id);
     this.#hover = id && `item:${id}`;
@@ -249,7 +249,7 @@ export class CauldronScene {
     this.#release?.();
   }
 
-  /** Tire la corde et vide le chaudron. La soupe et la corde reviennent avec `settle`. */
+  /** Pulls the rope and empties the cauldron. The soup and the rope come back with `settle`. */
   async brew() {
     this.#phase = "brewing";
     this.#ready = false;
@@ -268,7 +268,7 @@ export class CauldronScene {
     this.#raiseRope();
   }
 
-  /** Les ingrédients jetés sont perdus, ou seulement ceux que le puits a pris. */
+  /** Thrown ingredients are lost, or only those the well took. */
   spend(used = this.#dropped) {
     for (const [id, n] of Object.entries(used)) this.#stock[id] = Math.max(0, (this.#stock[id] ?? 0) - n);
     this.#dropped = {};
@@ -281,7 +281,7 @@ export class CauldronScene {
     this.#tell();
   }
 
-  /** Montre ce que donne la recette et attend, s'il le faut, que le joueur ait fini de regarder. */
+  /** Shows what the recipe gives and waits, if needed, until the player has finished looking. */
   async reveal(outcome: CauldronOutcome, picture: HTMLImageElement | null) {
     this.#phase = "result";
     this.#tell();
@@ -293,7 +293,7 @@ export class CauldronScene {
     return this.#showCard(outcome, picture);
   }
 
-  /** Le puits dit si les ingrédients ont servi, et attend que le joueur l'ait lu. */
+  /** The well says whether the ingredients were of use, and waits until the player has read it. */
   async judge(useful: boolean) {
     this.#phase = "result";
     this.#tell();
@@ -306,7 +306,7 @@ export class CauldronScene {
     this.#verdict = null;
   }
 
-  /** Attend un temps compté comme dans le jeu, sans avancer quand la page est cachée. */
+  /** Waits for a time counted as in the game, without advancing while the page is hidden. */
   #wait(ticks: number) {
     return this.#over(1 / ticks, () => {});
   }
@@ -316,7 +316,7 @@ export class CauldronScene {
     return this.#animate(`wait${this.#waits++}`, 0, 1, (t) => t, speed, apply);
   }
 
-  /** Lance un mouvement ; un nouveau mouvement de même nom prend la place de l'ancien. */
+  /** Starts a motion; a new motion with the same name replaces the old one. */
   #animate(name: string, from: number, to: number, curve: (t: number) => number, speed: number, apply: (value: number, t: number) => void, sleep = 0) {
     return new Promise<void>((resolve) => this.#tweens.set(name, { value: 0, from, to, curve, speed, sleep, apply, end: resolve }));
   }
@@ -377,7 +377,7 @@ export class CauldronScene {
     if (!this.#options.still) this.#shake = Math.min(limit, this.#shake + amount);
   }
 
-  // --- Résultats ---
+  // --- Results ---
 
   async #explode() {
     const loaded = this.#drawings.prepare("fail").catch(() => {});
@@ -424,7 +424,7 @@ export class CauldronScene {
     this.#alarm = null;
   }
 
-  /** Les trois façons de faire partir le gardien, de result/Fx.hx. */
+  /** The three ways of making the keeper leave, from result/Fx.hx. */
   async #chaseKeeper(effect: string) {
     const keeper = this.#keeper;
     if (effect === "redux") {
@@ -505,7 +505,7 @@ export class CauldronScene {
     return this.#animate("card", 1, 0, out(quint), 0.05, (alpha) => (card.alpha = alpha));
   }
 
-  /** L'objet créé rejoint sa place autour du chaudron, sauf s'il part avec la quête. */
+  /** The created item takes its place around the cauldron, unless it leaves with the quest. */
   async #storePrize(id: string, quantity: number, forQuest: boolean) {
     const prize = this.#prize!;
     if (forQuest) return this.#animate("prize", 1, 0, out(quint), 0.05, (alpha) => (prize.alpha = alpha));
@@ -595,7 +595,7 @@ export class CauldronScene {
     if (this.#hole !== null) this.#hole = Math.min(this.#drawings.frames("van"), this.#hole + frames);
   }
 
-  /** Avance un ingrédient qui tombe puis s'enfonce. Renvoie faux quand la soupe l'a avalé. */
+  /** Advances an ingredient that falls then sinks. Returns false once the soup has swallowed it. */
   #fall(drop: Drop, ticks: number) {
     drop.speed = (drop.speed + (drop.falling ? 0.002 : 0.002 / 1.1) * ticks) * 0.96 ** ticks;
     drop.timer = Math.min(1, drop.timer + (drop.falling ? drop.speed : drop.speed / 2) * ticks);
@@ -641,7 +641,7 @@ export class CauldronScene {
     });
   }
 
-  /** Deux remous posés sur la soupe, dans un sens tiré au hasard. */
+  /** Two swirls placed on the soup, in a randomly drawn direction. */
   #drawSwirls() {
     const { canvas, context } = newCanvas(260, 80, SCALE);
     context.shadowColor = "#ffff33";
@@ -652,14 +652,14 @@ export class CauldronScene {
       layer.context.scale(1, 0.25);
       layer.context.rotate(random(2 * Math.PI));
       this.#drawings.draw(layer.context, "rot", frame);
-      // Seule l'ombre portée est gardée : c'est le dessin, flouté.
+      // Only the drop shadow is kept: it is the drawing, blurred.
       context.shadowOffsetX = 260 * SCALE;
       context.drawImage(layer.canvas, -260, 0, 260, 80);
     }
     return canvas;
   }
 
-  /** Halo de couleur qui part des bords, posé sur toute la salle. */
+  /** Coloured halo starting from the edges, laid over the whole room. */
   #drawAlarm(color: string) {
     let canvas = this.#alarms.get(color);
     if (canvas) return canvas;
@@ -764,7 +764,7 @@ export class CauldronScene {
     });
   }
 
-  /** La soupe, ses remous et ses bulles, puis ce qui tombe dedans, le tout caché par le bord du chaudron. */
+  /** The soup, its swirls and bubbles, then what falls into it, all hidden by the cauldron's rim. */
   #drawPot() {
     const context = this.#context;
     const { sprite, soupSprite, soup, x, y } = this.#vessel;
@@ -832,7 +832,7 @@ export class CauldronScene {
     });
   }
 
-  /** Au-dessus de la surface l'ingrédient se voit tel quel ; dessous, il prend la couleur de la soupe et son reflet s'y ajoute. */
+  /** Above the surface the ingredient is seen as is; below, it takes the soup's colour and its reflection is added. */
   #drawInSoup(drop: Drop) {
     const context = this.#context;
     const { falling, timer, from, to, surface, sink } = drop;
@@ -872,7 +872,7 @@ export class CauldronScene {
     this.#drawings.draw(context, this.#verdict ? "verdict" : "card", frame);
     if (number && this.#drawings.has(number)) this.#drawings.draw(context, number);
     if (rank) {
-      // `_lvlup` est placé à (106,2 ; 112,75) dans la carte.
+      // `_lvlup` is placed at (106,2 ; 112,75) in the card.
       context.save();
       context.translate(2.85, 55.9);
       this.#drawings.draw(context, "rank", rank);
@@ -900,7 +900,7 @@ export class CauldronScene {
     });
   }
 
-  // --- Souris, doigt et clavier ---
+  // --- Mouse, finger and keyboard ---
 
   #listen() {
     const { canvas } = this.#options;
@@ -957,7 +957,7 @@ export class CauldronScene {
     this.#hover = null;
   };
 
-  /** La corde descend un peu quand on passe dessus. */
+  /** The rope comes down a little on hover. */
   #swingRope(over: boolean) {
     if (!this.#ready || over === (this.#hover === "rope")) return;
     void this.#animate("rope", this.#rope, over ? ROPE.hover : ROPE.ready, out(elastic(over ? 0.8 : 0.3)), over ? 0.02 : 0.03, (y) => (this.#rope = y));

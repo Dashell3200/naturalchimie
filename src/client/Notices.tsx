@@ -8,7 +8,7 @@ import { Won, WonItems } from "./Digits.tsx";
 import { ReputationGains } from "./schools.tsx";
 
 const holds = new Set<(held: boolean) => void>();
-/** Une partie retient les annonces jusqu'à la fin de sa dernière animation. */
+/** A play holds back announcements until its last animation ends. */
 export function useHeldNotices() {
   useEffect(() => {
     holds.forEach((set) => set(true));
@@ -16,7 +16,7 @@ export function useHeldNotices() {
   }, []);
 }
 
-/** Montre la fin d'une quête à la place de la page, puis annonce le reste une chose à la fois. */
+/** Shows the end of a quest in place of the page, then announces the rest one thing at a time. */
 export function Notices({ children }: { children: ReactNode }) {
   const [queue, setQueue] = useState<Notice[]>([]);
   const [held, setHeld] = useState(false);
@@ -36,7 +36,7 @@ export function Notices({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (quest) scrollTo(0, 0);
   }, [quest]);
-  // Suivre un lien du site quitte aussi la page de fin de quête.
+  // Following a site link also leaves the quest end page.
   useEffect(() => {
     if (quest) drop(quest);
   }, [path]);
@@ -44,7 +44,7 @@ export function Notices({ children }: { children: ReactNode }) {
   return (
     <>
       {quest && <QuestDone notice={quest} quest={quest.quest!} close={() => drop(quest)} />}
-      {/* La page reste en place derrière, pour la retrouver telle quelle au retour. */}
+      {/* The page stays in place behind, so it is found just as it was on return. */}
       <div className="kept" hidden={!!quest}>{children}</div>
       {notice && <Popup key={queue.length} notice={notice} close={() => drop(notice)} />}
     </>
@@ -65,7 +65,7 @@ function Popup({ notice, close }: { notice: Notice; close: () => void }) {
   );
 }
 
-/** Fin d'une quête, avec ses récompenses, comme sur la page d'origine. */
+/** End of a quest, with its rewards, as on the original page. */
 function QuestDone({ notice, quest, close }: { notice: Notice; quest: NonNullable<Notice["quest"]>; close: () => void }) {
   const items = Object.keys(notice.items ?? {}).length > 0;
   return (

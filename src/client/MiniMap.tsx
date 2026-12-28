@@ -1,11 +1,11 @@
 import shapes from "../data/mapShapes.json" with { type: "json" };
 
-/** L'image du monde est un quart plus grande que ses coordonnées. */
+/** The world image is a quarter larger than its coordinates. */
 const SCALE = 1.25;
 const [WIDTH, HEIGHT] = [100, 80];
 const [IMAGE_WIDTH, IMAGE_HEIGHT] = [1875, 1125];
 
-/** Morceau de carte centré sur un lieu, entouré de lumière. */
+/** Piece of map centred on a place, surrounded by light. */
 export function MiniMap({ place, position }: { place: string; position: [number, number] }) {
   const [x, y] = position.map((n) => n * SCALE);
   const outline = (shapes.places as Record<string, string>)[place];

@@ -6,24 +6,24 @@ import { hourOf } from "../dates.ts";
 import { ItemIcon, RareElements } from "../items.tsx";
 import { Link } from "../router.tsx";
 
-/** Taille du monde dans l'archive. L'image d'origine est un quart plus grande. */
+/** Size of the world in the archive. The original image is a quarter larger. */
 const WIDTH = 1500;
 const HEIGHT = 900;
 const SCALE = 1.25;
-/** Place réservée à la bulle d'un lieu, en pixels. */
+/** Room reserved for a place's bubble, in pixels. */
 const TIP_WIDTH = 190;
 const TIP_HEIGHT = 104;
 type Point = [number, number];
 
 const outlines: Record<string, string> = shapes.places;
-/** Rectangle qui entoure un lieu : les chemins s'arrêtent à son bord. */
+/** Rectangle surrounding a place: paths stop at its edge. */
 const boxes = new Map(Object.entries(outlines).map(([id, d]) => {
   const n = d.match(/-?[\d.]+/g)!.map(Number);
   const [xs, ys] = [0, 1].map((side) => n.filter((_, i) => i % 2 === side));
   return [id, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]];
 }));
 
-/** Enlève du chemin ce qui passe sous le lieu où il commence. */
+/** Removes from the path what passes under the place where it starts. */
 function leave(road: Point[], { id, position: [x, y] }: MapPlace): Point[] {
   const [left, top, right, bottom] = boxes.get(id)!;
   const isInside = ([a, b]: Point) => a >= x + left && a <= x + right && b >= y + top && b <= y + bottom;
@@ -38,7 +38,7 @@ function leave(road: Point[], { id, position: [x, y] }: MapPlace): Point[] {
   return [outside, ...road.slice(first)];
 }
 
-/** Pierres posées tous les 12 pixels sur le chemin du lieu survolé. */
+/** Stones laid every 12 pixels on the path of the hovered place. */
 const GAP = 12 / SCALE;
 function stonesOn(road: Point[]) {
   return road.slice(1).flatMap((to, i) => {
@@ -56,13 +56,13 @@ type Props = {
   onMove: (to: string, drink: boolean) => void; onVisit: (dialog: string) => void; onTeleport: (teleporter: string) => void; onClose: () => void;
 };
 
-/** Carte du monde, refaite d'après le code et les dessins de map.swf : chaque lieu accessible est entouré de lumière. */
+/** World map, rebuilt from the code and drawings of map.swf: each accessible place is surrounded by light. */
 export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport, onClose }: Props) {
   const [shown, setShown] = useState<string | null>(null);
   const [tired, setTired] = useState<Way | null>(null);
   const world = useRef<HTMLDivElement>(null);
   const push = useRef<Point>([0, 0]);
-  /** Souris, en pixels de la carte. null au clavier et au doigt : la bulle se pose alors près du lieu. */
+  /** Mouse, in map pixels. null with keyboard and finger: the bubble then sits near the place. */
   const [mouse, setMouse] = useState<Point | null>(null);
   const byId = new Map(kingdom.map.map((p) => [p.id, p]));
   const ways = new Map(kingdom.ways.map((w) => [w.id, w]));
@@ -74,7 +74,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
     const { clientWidth, clientHeight } = world.current;
     world.current.scrollTo(here.position[0] * SCALE - clientWidth / 2, here.position[1] * SCALE - clientHeight / 2);
   }, [here?.id]);
-  // La carte défile quand la souris approche d'un bord.
+  // The map scrolls when the mouse approaches an edge.
   useEffect(() => {
     const timer = setInterval(() => {
       if (push.current[0] || push.current[1]) world.current?.scrollBy(...push.current);
@@ -83,7 +83,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
   }, []);
   if (!here) return null;
 
-  /** Étapes d'un trajet, de l'arrivée au départ. */
+  /** Steps of a journey, from arrival to departure. */
   const stagesTo = (id: string): Way[] => {
     const stages: Way[] = [];
     for (let way = ways.get(id); way; way = ways.get(way.from)) stages.push(way);
@@ -118,7 +118,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
     const map = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
     setMouse(e.pointerType === "mouse" ? [e.clientX - map.left, e.clientY - map.top] : null);
   };
-  /** Coin de la bulle : à droite du curseur, ou à gauche et au-dessus quand la place manque. */
+  /** Corner of the bubble: to the right of the cursor, or to the left and above when space runs out. */
   const tipCorner = ({ id, position }: MapPlace): Point => {
     const [x, y] = mouse ?? [(position[0] + boxes.get(id)![2]) * SCALE, position[1] * SCALE];
     const { scrollLeft, scrollTop, clientWidth, clientHeight } = world.current!;
@@ -136,7 +136,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
           d={outlines[id]} className={`place${way && !canReach(way) ? " far" : ""}${shown === id && way && canReach(way) ? " lit" : ""}`}
           role="button" tabIndex={0} aria-label={describe(id)} aria-disabled={way && !canReach(way) ? true : undefined}
           onPointerEnter={(e) => { setShown(id); follow(e); }} onPointerMove={follow} onPointerLeave={(e) => e.pointerType === "mouse" && setShown(null)} onFocus={(e) => { setShown(id); if (e.currentTarget.matches(":focus-visible")) setMouse(null); }} onBlur={() => setShown(null)}
-          // Au doigt, le premier appui montre le lieu et le chemin, le second y va.
+          // With a finger, the first tap shows the place and the path, the second goes there.
           onPointerDown={(e) => { if (e.pointerType !== "mouse") e.currentTarget.dataset.ready = String(shown === id); }}
           onClick={(e) => { if (e.currentTarget.dataset.ready !== "false") go(id); delete e.currentTarget.dataset.ready; }}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(id); } }}

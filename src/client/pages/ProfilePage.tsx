@@ -9,7 +9,7 @@ import { Link } from "../router.tsx";
 import { LOWEST_RANK, RANK_NAMES } from "../../schoolNames.ts";
 import { ReputationBar } from "../schools.tsx";
 
-/** Éprouvettes du râtelier d'origine, de gauche à droite : position et liquide de chaque catégorie. */
+/** Test tubes of the original rack, from left to right: position and liquid of each category. */
 const TUBES: Record<string, { left: number; liquid: number }> = {
   elem: { left: 72, liquid: 0 },
   morph: { left: 141, liquid: 1 },
@@ -21,7 +21,7 @@ const FULL_TUBE = 299;
 
 function Tube({ rank }: { rank: Rank }) {
   const { left, liquid } = TUBES[rank.id];
-  // Comme à l'origine, un fond de liquide reste visible même sans point.
+  // As originally, a bottom of liquid stays visible even without any point.
   const height = 6 + Math.round((170 * Math.min(rank.points, FULL_TUBE)) / FULL_TUBE);
   const text = `${rank.category} : ${rank.rank}, ${formatNumber(rank.points)}${rank.next === null ? "" : ` / ${rank.next}`} points`;
   return (
@@ -37,7 +37,7 @@ function Tube({ rank }: { rank: Rank }) {
 const LevelTip = ({ profile }: { profile: Profile }) => (
   <div className="tip" role="tooltip"><div><p><strong>Niveau {profile.grade} :</strong> {`Vous gagnez ${plural(profile.elementsWon, "élément")} par partie.`}</p></div></div>
 );
-/** Tous les rangs de réputation, du meilleur au pire, celui du joueur en évidence. */
+/** All reputation ranks, from best to worst, with the player's highlighted. */
 const RankTip = ({ name: school, rank, points, next }: Reputation) => (
   <div className="tip" role="tooltip"><div>
     <p><strong>{school} :</strong> {formatNumber(points)}{next !== null && ` / ${formatNumber(next)}`} points de réputation</p>

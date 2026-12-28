@@ -6,18 +6,18 @@ import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { itemInfo, itemName } from "./items.ts";
 
-/** Monnaies et expérience, rangées dans `players` ; le reste est dans `inventory_items`. */
+/** Currencies and experience, stored in `players`; the rest is in `inventory_items`. */
 const CURRENCIES = { gold: "kubors", tokens: "pyrams", xp: "points d'expérience" };
 type Currency = keyof typeof CURRENCIES;
 const CHRONIUM = "Elt(28)";
 const isCurrency = (item: string): item is Currency => Object.hasOwn(CURRENCIES, item);
 
 /**
- * Ajoute (ou retire, si négatif) des quantités et écrit une ligne de journal pour chacune.
- * Échoue sans rien changer si le joueur n'a pas assez : la transaction est annulée.
+ * Adds (or removes, if negative) quantities and writes a log line for each.
+ * Fails without changing anything if the player does not have enough: the transaction is rolled back.
  */
 export async function change(tx: Tx, userId: number, deltas: Quantities, cause: string): Promise<void> {
-  // Ordre fixe pour que deux transactions ne se bloquent jamais l'une l'autre.
+  // Fixed order so that two transactions never block each other.
   for (const [item, delta] of Object.entries(deltas).sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (delta === 0) continue;
     if (!Number.isInteger(delta)) throw new Error(`quantité invalide : ${item} ${delta}`);
@@ -59,7 +59,7 @@ export async function readBelt(tx: Tx, player: Player): Promise<(string | null)[
 }
 
 const MAX_POCKETS = 4;
-/** Coud une poche de plus à la ceinture. Faux si elle les a déjà toutes. */
+/** Sews one more pocket onto the belt. False if it already has them all. */
 export const addPocket = async (tx: Tx, userId: number): Promise<boolean> =>
   Boolean((await tx.query("UPDATE players SET belt_size = belt_size + 1 WHERE user_id = $1 AND belt_size < $2", [userId, MAX_POCKETS])).rowCount);
 

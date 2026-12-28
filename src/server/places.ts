@@ -33,9 +33,9 @@ export const places = readData<RawPlace[]>("places").map((p) => ({
 export type Place = (typeof places)[number];
 const byId = new Map(places.map((p) => [p.id, p]));
 
-/** Les portes ouvertes envoient les nouveaux depuis la Grande Place, sans fatigue. */
+/** The open days send newcomers from the Grande Place, without fatigue. */
 export const OPEN_DAYS_PLACE = "agoraa";
-/** Lieux qu'on peut un jour atteindre à pied. L'archive en contient d'autres, restés fermés à tous. */
+/** Places that can one day be reached on foot. The archive contains others, which stayed closed to everyone. */
 export const openPlaces = (() => {
   const reached = new Set([OPEN_DAYS_PLACE]);
   const isClosedForever = (c: Condition | null) => c !== null && "test" in c && c.test === "disable";
@@ -43,10 +43,10 @@ export const openPlaces = (() => {
   return places.filter((p) => reached.has(p.id));
 })();
 
-/** À augmenter à chaque changement de règle. Elle est seulement notée avec la partie : le moteur ne sait rejouer que les règles actuelles. */
+/** To be increased on every rule change. It is only recorded with the play: the engine can only replay the current rules. */
 export const RULES_VERSION = 2;
 
-// Valeurs de Data.hx et Game.hx dans l'archive.
+// Values from Data.hx and Game.hx in the archive.
 const COMMON_CHAIN = [0, 1, 2, 3, 4, 5, 6, 7];
 const CHAIN_WEIGHTS = [18, 18, 18, 18, 12, 8, 7, 5, 4, 1, 1, 0];
 const PRESETS: Record<string, string> = {
@@ -54,7 +54,7 @@ const PRESETS: Record<string, string> = {
   moreneutral: "Elts(2,null):3700;Elts(2,Neutral):1300",
 };
 
-/** « default;Dynamit(0):30 » donne la liste des pièces et leur fréquence. */
+/** « default;Dynamit(0):30 » gives the list of pieces and their frequency. */
 function parsePieces(source: string): PieceKind[] {
   return source.split(";").flatMap((entry): PieceKind[] => {
     if (PRESETS[entry]) return parsePieces(PRESETS[entry]);
@@ -75,26 +75,26 @@ export function findPlace(id: string): Place {
 export const placeName = (id: string) => byId.get(id)?.name ?? id;
 export const allowsBelt = (id: string) => findPlace(id).game.belt;
 
-/** Dit pourquoi le lieu est fermé au joueur, ou null s'il peut entrer. */
+/** Says why the place is closed to the player, or null if they can enter. */
 export function closedReason(place: Place, facts: Facts): string | null {
   if (isTrue(place.condition, facts)) return null;
   return place.closed.find((c) => c.text && isTrue(c.condition, facts))?.text ?? "Ce lieu est fermé.";
 }
 
-/** Dialogue de celui qui reçoit à l'entrée d'un lieu fermé : visites des écoles, touristes du Labolodun, monstre du Boyau. */
+/** Dialogue of whoever greets at the entrance of a closed place: school visits, Labolodun tourists, the Boyau monster. */
 export const guideAt = (place: Place, facts: Facts): string | null => place.closed.find((c) => c.dialog && isTrue(c.condition, facts))?.dialog ?? null;
 
-/** Éléments gagnés plus souvent dans ce lieu : « Elt(3):2 » double les chances de l'élément 3. */
+/** Elements won more often in this place: « Elt(3):2 » doubles the chances of element 3. */
 export const rewardFactors = (id: string): Record<string, number> =>
   Object.fromEntries((findPlace(id).game.weightFactors ?? "").split(";").filter(Boolean).map((f) => {
     const i = f.lastIndexOf(":");
     return [f.slice(0, i), Number(f.slice(i + 1))];
   }));
 
-/** Changements apportés à une partie par une quête ou par une fête. */
+/** Changes made to a play by a quest or by a festival. */
 export type PlayChanges = {
   pieces?: string;
-  /** `all` remplace toutes les pièces du lieu, `default` seulement les groupes d'éléments. Sinon, elles s'ajoutent. */
+  /** `all` replaces all the pieces of the place, `default` only the element groups. Otherwise, they are added. */
   replaces?: "all" | "default";
   belt?: boolean;
   lentBelt?: string[];
@@ -114,7 +114,7 @@ export function gameConfig(placeId: string, belt: string[], changes: PlayChanges
   const { mode, chain, artefacts } = findPlace(placeId).game;
   const last = <K extends keyof PlayChanges>(key: K) => changes.findLast((c) => c[key] !== undefined)?.[key];
   const lentBelt = last("lentBelt");
-  // Les champs absents le restent : une partie ordinaire garde la même configuration qu'avant.
+  // Absent fields stay absent: an ordinary play keeps the same configuration as before.
   return JSON.parse(JSON.stringify({
     chain: [...COMMON_CHAIN, ...chain],
     weights: CHAIN_WEIGHTS,

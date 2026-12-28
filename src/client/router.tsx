@@ -2,14 +2,14 @@ import { useEffect, useState, type AnchorHTMLAttributes } from "react";
 
 const listeners = new Set<() => void>();
 
-/** Vrai si la page vient d'être ouverte par un lien, faux si elle est rechargée ou retrouvée par l'historique. */
+/** True if the page has just been opened through a link, false if it is reloaded or reached again through history. */
 export function justOpened(): boolean {
   const opened = history.state === "opened";
   history.replaceState(null, "");
   return opened;
 }
 
-/** `replace` : la page actuelle ne doit pas rester dans l'historique. */
+/** `replace`: the current page must not stay in history. */
 export function navigate(path: string, { replace = false } = {}) {
   history[replace ? "replaceState" : "pushState"]("opened", "", path);
   scrollTo(0, 0);
@@ -44,5 +44,5 @@ export function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>
   );
 }
 
-/** Flèche du bas de page, qui ramène au lieu où se trouve le joueur. */
+/** Arrow at the bottom of the page, which leads back to the place where the player is. */
 export const BackToGame = () => <Link href="/" className="back-to-game">Retour en jeu</Link>;

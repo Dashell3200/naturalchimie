@@ -1,7 +1,7 @@
 import type { Goal } from "../../engine/goals.ts";
 import { formatNumber, ItemIcon } from "../items.tsx";
 
-/** Rappelle ce que la quête demande dans cette partie. */
+/** Recalls what the quest asks for in this play. */
 export function GoalText({ title, goal, chain, have = {} }: { title: string; goal: Goal; chain?: number[]; have?: Record<string, number> }) {
   return (
     <div className="goal">

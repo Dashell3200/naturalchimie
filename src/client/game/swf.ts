@@ -1,7 +1,7 @@
 import { Assets, BlurFilter, Container, Rectangle, Sprite, Texture } from "pixi.js";
 import { readSheet, type Cut } from "../sheets.ts";
 
-/** Le jeu d'origine compte le temps en trente-deuxièmes de seconde : ses durées et ses vitesses sont reprises telles quelles. */
+/** The original game counts time in thirty-seconds of a second: its durations and speeds are kept as they are. */
 export const TICKS_PER_SECOND = 32;
 
 type Frame = { page: Texture; cut: Cut; scale: number };
@@ -9,7 +9,7 @@ type Frame = { page: Texture; cut: Cut; scale: number };
 const frames = new Map<string, (Frame | null)[]>();
 const loading = new Map<string, Promise<void>>();
 
-/** Charge une planche tirée des fichiers SWF : public/game/<nom>.json et ses images. */
+/** Loads a sheet taken from the SWF files: public/game/<nom>.json and its images. */
 export function loadSheet(name: string): Promise<void> {
   let load = loading.get(name);
   if (!load) {
@@ -25,7 +25,7 @@ export function loadSheet(name: string): Promise<void> {
 }
 
 const whitened = new WeakMap<Texture, Texture>();
-/** La même planche en silhouettes blanches, pour les éclairs de lumière. */
+/** The same sheet as white silhouettes, for flashes of light. */
 function whiten(page: Texture): Texture {
   let white = whitened.get(page);
   if (!white) {
@@ -52,14 +52,14 @@ function cutTexture({ page, cut: [, x, y, width, height] }: Frame, white: boolea
   return texture;
 }
 
-/** Un dessin du SWF, avec ses images successives numérotées à partir de 1 et la même origine que dans Flash. */
+/** An SWF drawing, with its successive frames numbered from 1 and the same origin as in Flash. */
 export class Clip extends Container {
   readonly #frames: (Frame | null)[];
   readonly #picture = new Sprite(Texture.EMPTY);
   readonly #white: boolean;
   #light: Sprite | null = null;
   #frame = 0;
-  /** Images restantes à compter quand le dessin s'anime tout seul. */
+  /** Frames left to count when the drawing animates on its own. */
   #elapsed = 0;
 
   constructor(name: string, { frame = 1, white = false } = {}) {
@@ -87,7 +87,7 @@ export class Clip extends Container {
     if (this.#light) this.#show(this.#light, true);
   }
 
-  /** Fond l'image vers le blanc, de 0 à 1. */
+  /** Fades the image towards white, from 0 to 1. */
   set light(amount: number) {
     if (amount > 0 && !this.#light) {
       this.#light = new Sprite(Texture.EMPTY);
@@ -97,7 +97,7 @@ export class Clip extends Container {
     if (this.#light) this.#light.alpha = amount;
   }
 
-  /** Avance au rythme du SWF, 30 images par seconde. Renvoie faux une fois la dernière image passée. */
+  /** Advances at the SWF's pace, 30 frames per second. Returns false once the last frame has passed. */
   play(ticks: number): boolean {
     this.#elapsed += (ticks * 30) / TICKS_PER_SECOND;
     const steps = Math.floor(this.#elapsed);
@@ -117,7 +117,7 @@ export class Clip extends Container {
   }
 }
 
-/** Nombre écrit avec les chiffres du jeu. `x` est le bord gauche, le milieu ou le bord droit selon `align`. */
+/** Number written with the game's digits. `x` is the left edge, the middle or the right edge depending on `align`. */
 export class Digits extends Container {
   readonly #name: string;
   readonly #align: number;
@@ -146,7 +146,7 @@ export class Digits extends Container {
   }
 }
 
-/** Décor flouté de la partie, avec le voile que Flash posait dessus en mode « overlay ». */
+/** Blurred scenery of the play, with the veil Flash laid on it in « overlay » mode. */
 export async function backdrop(url: string, [left, top]: readonly [number, number], width: number, height: number): Promise<Texture> {
   const image = new Image();
   image.src = url;

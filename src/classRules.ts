@@ -1,6 +1,6 @@
-/** Règles des classes que les pages rappellent aux joueurs. */
+/** Class rules that the pages remind players of. */
 
-/** Droits des membres d'une classe, avec les noms et les descriptions du site d'origine. */
+/** Rights of class members, with the names and descriptions from the original site. */
 export const RIGHTS = {
   delegate: { name: "Délégué", description: "responsable de la classe, peut tout faire" },
   scribe: { name: "Scribe", description: "peut modifier la présentation de la classe" },
@@ -11,10 +11,10 @@ export const RIGHTS = {
 };
 export type Right = keyof typeof RIGHTS;
 export const ALL_RIGHTS = Object.keys(RIGHTS) as Right[];
-/** Le délégué a tous les droits. */
+/** The delegate has all rights. */
 export const hasRight = (rights: Right[], right: Right) => rights.includes("delegate") || rights.includes(right);
 
-// Valeurs de Data.hx dans l'archive.
+// Values from Data.hx in the archive.
 export const CREATION_COST = 1500;
 export const APPLICATION_COST = 400;
 export const CREATION_GRADE = 3;
@@ -24,12 +24,12 @@ export const MAX_MEMBERS = 20;
 export const MAX_DELEGATES = 2;
 export const MIN_CLASS_NAME = 5;
 export const MAX_CLASS_NAME = 12;
-/** Ni espace, ni tiret, ni apostrophe au début ou à la fin. */
+/** No space, hyphen or apostrophe at the start or end. */
 export const CLASS_NAME = new RegExp(`^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ' -]{${MIN_CLASS_NAME - 2},${MAX_CLASS_NAME - 2}}[A-Za-z0-9À-ÖØ-öø-ÿ]$`);
-/** Une classe toute neuve peut recruter même pendant la lutte. */
+/** A brand new class can recruit even during the class race. */
 export const NEW_CLASS_HOURS = 48;
-/** Délai avant de retrouver une classe, pour qui part pendant la lutte. */
+/** Delay before getting a class again, for anyone who leaves during the race. */
 export const LEAVING_DELAY = { days: 7, text: "sept jours" };
-/** Longueur des lignes de récompenses, de la première à la dernière école. */
+/** Length of the reward rows, from the first school to the last. */
 export const STEPS_BY_SCHOOL_RANK = [14, 9, 5, 2];
 export const MAX_PRESENTATION = 2000;

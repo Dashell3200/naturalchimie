@@ -5,7 +5,7 @@ type Act = (url: string, body: object) => void;
 
 const Mark = ({ done }: { done: boolean }) => <img className="mark" src={`/skin/puce_${done ? "tick" : "fail"}.gif`} alt={done ? "Fait :" : "À faire :"} />;
 
-/** Étapes d'une quête, avec ce qu'il est possible de faire sur place. */
+/** Steps of a quest, with what can be done on the spot. */
 export function QuestGoals({ quest, busy, act }: { quest: QuestView; busy: boolean; act: Act }) {
   return (
     <ul className="quest-goals">

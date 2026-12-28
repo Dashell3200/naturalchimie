@@ -32,13 +32,13 @@ import { openSurprise } from "./surprises.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
 const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");
-/** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
+/** Arrival point of each teleporter, according to Data.TELEPORTS. */
 const TELEPORT_TARGETS: Record<string, string> = { tpgu: CAULDRON_PLACE, tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
-/** Dernier élément de l'eau, du feu, de la terre et du vent : ce que contient un Chronium. */
+/** Last element of water, fire, earth and wind: what a Chronium contains. */
 const LAST_ELEMENTS = [15, 19, 23, 27];
 
-/** Trajets les moins fatigants vers tous les lieux qu'on peut atteindre à pied. Un lieu fermé est montré, sans qu'on puisse le traverser. */
+/** Least tiring routes to every place that can be reached on foot. A closed place is shown, but cannot be crossed. */
 function findWays(start: Place, facts: Facts): Way[] {
   const ways = new Map<string, Way>();
   const done = new Set<string>();
@@ -62,12 +62,12 @@ function findWays(start: Place, facts: Facts): Way[] {
 
 async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
   const { active, notices } = await settleQuest(tx, before);
-  const player = await reread(tx, before); // une quête terminée a pu donner des kubors
+  const player = await reread(tx, before); // a finished quest may have given kubors
   const facts = await readFacts(tx, player);
   const place = findPlace(player.place_id);
   const resting = await readyTimes(tx, player.user_id, TELEPORT_HOURS);
   const { rows: best } = await tx.query<{ place_id: string; level: number }>("SELECT place_id, max(level) AS level FROM plays WHERE user_id = $1 AND status = 'finished' GROUP BY place_id", [player.user_id]);
-  /** null tant que le joueur n'a pas découvert l'élément en jouant là. */
+  /** null until the player has discovered the element by playing there. */
   const rareElements = ({ id, game }: Place) => game.chain.map((element, i) => ((best.find((b) => b.place_id === id)?.level ?? 0) > KNOWN_CHAIN + i ? `Elt(${element})` : null));
   return {
     energy: player.energy,
@@ -88,7 +88,7 @@ async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
     ways: findWays(place, facts),
     map: openPlaces.map((p) => ({ id: p.id, name: p.name, school: p.school, position: p.position, belt: p.game.belt, rareElements: rareElements(p) })),
     cupPlace: cupPlace(),
-    /** De quoi repartir quand on est fatigué : potions de vigueur, et sifflet pour appeler Chouettex. */
+    /** The means to get going again when tired: vigour potions, and the whistle to call Chouettex. */
     potions: facts.items.Pa ?? 0,
     canCallChouettex: facts.belongings.has(WHISTLE),
     shops: listShops(player, facts),
@@ -105,7 +105,7 @@ async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
 }
 
 export function registerKingdom(app: App, asPlayer: AsPlayer) {
-  /** Renvoie le royaume tel qu'il est après l'action. */
+  /** Returns the kingdom as it is after the action. */
   const after = async (tx: Tx, player: Player) => describe(tx, await reread(tx, player));
 
   app.get("/api/kingdom", (request) => asPlayer(request, describe));
@@ -161,7 +161,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
     }),
   );
 
-  /** Utilise un objet de l'inventaire hors d'une partie. */
+  /** Uses an inventory item outside of a play. */
   app.post("/api/items/use", { schema: { body: object({ item: ITEM }) } }, (request) =>
     asPlayer<ItemUse>(request, async (tx, player) => {
       const { item } = request.body;
@@ -196,5 +196,5 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
   );
 }
 
-// Une erreur dans les données doit arrêter le serveur au démarrage.
+// An error in the data must stop the server at startup.
 for (const place of [...Object.values(TELEPORT_TARGETS), ...Object.values(ENROLMENT_PLACES)]) findPlace(place);

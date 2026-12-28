@@ -1,4 +1,4 @@
-/** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
+/** The Owl Wheel of Fortune, at Chouettex headquarters. The twelve cells come from Data.REF_WINS. */
 import { WHEEL_PLACE } from "../landmarks.ts";
 import type { Prize, Spin, Wheel } from "../contract.ts";
 import { acquire, lose, readBelongings } from "./belongings.ts";
@@ -17,7 +17,7 @@ const OWL = "GodFather";
 const SLICES = ["pyram1", "pyram1", "pyram3", "pyram5", "slot", "pa", "pa", "recipe", "elt_earth", "elt_water", "elt_fire", "elt_wind"] as const satisfies Prize[];
 
 const PYRAMS = { pyram1: [1, "un pyram"], pyram3: [3, "trois pyrams"], pyram5: [5, "cinq pyrams"] } as const;
-/** Les deux éléments les plus rares de chaque famille. */
+/** The two rarest elements of each family. */
 const ELEMENTS = {
   elt_water: [[14, 15], "un élément rare de l'eau"],
   elt_fire: [[18, 19], "un élément rare du feu"],
@@ -25,7 +25,7 @@ const ELEMENTS = {
   elt_wind: [[26, 27], "un élément rare du vent"],
 } as const;
 const POTIONS = 5;
-/** Quarts de la poche promotionnelle : chacun remplace le précédent, le dernier est la poche entière. */
+/** Quarters of the promotional pocket: each replaces the previous one, the last is the whole pocket. */
 const POCKET = ["gfsa", "gfsb", "gfsc", "gfsd"];
 const HAT = 14;
 const CHOUETTEX_HAT = 1;
@@ -69,7 +69,7 @@ const requireWheel = (player: Player) => {
   if (player.place_id !== WHEEL_PLACE) throw new HttpError(409, "La Chouette Roue de la Chance se trouve au siège de Chouettex.");
 };
 
-/** Dépense une chouette d'or. `hat` : la casquette promo est offerte à qui ne la porte pas. */
+/** Spends a golden owl. `hat`: the promo cap is given to whoever is not wearing it. */
 export async function spin(tx: Tx, player: Player, prize: Prize = pick(SLICES)) {
   requireWheel(player);
   await change(tx, player.user_id, { [OWL]: -1 }, "wheel");

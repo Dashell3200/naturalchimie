@@ -1,7 +1,7 @@
 /**
- * Convertit les personnages des joueurs (persos_lib.swf) en données que le navigateur assemble.
- * Usage : node tools/convert-avatars.ts <persos_lib.swf> <dossier shapes/SVG exporté par FFDec>
- * Les deux viennent de https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra.
+ * Converts the players' characters (persos_lib.swf) into data that the browser assembles.
+ * Usage: node tools/convert-avatars.ts <persos_lib.swf> <shapes/SVG folder exported by FFDec>
+ * Both come from https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra.
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -171,7 +171,7 @@ for (const file of readdirSync(svgFolder)) {
   });
 }
 
-/** Nuancier : des carrés de 11 px, une ligne par rang de couleur. Le blanc termine la ligne. */
+/** Swatch chart: 11 px squares, one line per colour rank. White ends the line. */
 const PALETTE = 216;
 const swatches = (id: number, at: Matrix, school: number): { box: number[]; color: string }[] => {
   const shape = shapes[id];
@@ -207,7 +207,7 @@ const palettes = Array.from({ length: schools }, (_, school) => {
 });
 console.log("couleurs :", palettes.map((p) => p.map((c) => c.length).join(" ")));
 
-/** Ne garde que ce que le personnage utilise. */
+/** Keeps only what the character uses. */
 const used = new Set<number>();
 const visit = (id: number) => {
   if (used.has(id)) return;

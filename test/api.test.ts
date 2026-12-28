@@ -70,12 +70,12 @@ describe("comptes", () => {
     const call = await player();
     await call("POST", "/api/plays");
     const { body } = await call("GET", "/api/me/export");
-    // Toute nouvelle table qui parle d'un joueur doit être exportée, ou écartée ici avec sa raison.
+    // Every new table that talks about a player must be exported, or excluded here with its reason.
     const LEFT_OUT = [
-      "identities", // secrets de connexion
-      "conversations", "topic_reads", "forum_reads", // où en est la lecture, sans contenu
-      "gifts", // en attente, visibles dès leur remise
-      "class_log", // histoire de la classe, commune à ses membres
+      "identities", // login secrets
+      "conversations", "topic_reads", "forum_reads", // reading position, without content
+      "gifts", // pending, visible as soon as delivered
+      "class_log", // class history, shared by its members
     ];
     const [, exported] = readFileSync("src/server/profile.ts", "utf8").match(/"\/api\/me\/export"([\s\S]*?)\n  \}\);/)!;
     const { rows: tables } = await db.query<{ table_name: string }>(
@@ -194,7 +194,7 @@ describe("gains", () => {
     const { rows } = await db.query("SELECT school, points FROM reputations");
     expect(rows).toEqual([{ school: "gu", points: gains.reputation.gu }]);
     const won = Object.values<number>(gains.items).reduce((a, b) => a + b, 0);
-    expect(won).toBeGreaterThanOrEqual(6); // 6 éléments au premier niveau, plus les trouvailles
+    expect(won).toBeGreaterThanOrEqual(6); // 6 elements at the first level, plus the finds
     const { items } = (await call("GET", "/api/inventory")).body;
     expect(Object.values<number>(items).reduce((a, b) => a + b, 0)).toBe(6 + won);
     await expectBalancedLedger();
@@ -258,7 +258,7 @@ describe("ceinture", () => {
     expect(await put(0, "Alchimoth")).toBe(200);
     expect(await put(0, "Stamp")).toBe(422);
     expect(await put(0, "Inconnu")).toBe(422);
-    expect(await put(1, "PolarBomb")).toBe(409); // une seule poche au départ
+    expect(await put(1, "PolarBomb")).toBe(409); // only one pocket at the start
     await db.query("UPDATE players SET belt_size = 3");
     expect(await put(1, "Alchimoth")).toBe(409);
     expect(await put(1, "PolarBomb")).toBe(200);
@@ -269,7 +269,7 @@ describe("ceinture", () => {
   it("consomme l'objet utilisé et rend celui qui ne sert pas", async () => {
     const call = await player();
     await give({ Alchimoth: 2 });
-    expect((await call("POST", "/api/plays")).body.config.belt).toEqual([]); // interdite à la Grande Place
+    expect((await call("POST", "/api/plays")).body.config.belt).toEqual([]); // forbidden on the Grande Place
     await call("POST", "/api/plays/1/abandon");
     await db.query("UPDATE players SET tokens = 2");
     await db.query("DELETE FROM ledger WHERE item = 'tokens' AND cause LIKE 'play:%'");
@@ -389,7 +389,7 @@ describe("chaudron", () => {
     await expectBalancedLedger();
   });
 
-  /** Ingrédients exacts, avec un élément au choix absent du reste de la recette. */
+  /** Exact ingredients, with a chosen element absent from the rest of the recipe. */
   function ingredientsOf(recipe: Recipe): Quantities {
     const items = Object.fromEntries(recipe.needs.map((n) => [n.item, n.quantity]));
     if (items.Joker) {
@@ -436,7 +436,7 @@ describe("chaudron", () => {
       case "kaboom": break;
     }
 
-    // Un ingrédient de moins : le mélange ne donne plus cette recette.
+    // One ingredient less: the mix no longer gives this recipe.
     const [item] = Object.keys(ingredients);
     const short = { ...ingredients, [item]: ingredients[item] - 1 };
     if (!short[item]) delete short[item];
@@ -476,7 +476,7 @@ describe("royaume", () => {
     expect((await call("POST", "/api/move", { to: far.id })).status).toBe(409);
     expect((await call("POST", "/api/move", { to: "nulle part" })).status).toBe(409);
     expect(await readKingdom(call)).toMatchObject({ energy: 1, place: { id: "agoraa" } });
-    // Un lieu fermé se voit, mais on ne passe pas au travers.
+    // A closed place is visible, but you cannot go through it.
     const closed = ways.filter((w: any) => w.blocked).map((w: any) => w.id);
     expect(closed.length).toBeGreaterThan(0);
     expect(ways.filter((w: any) => closed.includes(w.from))).toEqual([]);
@@ -521,9 +521,9 @@ describe("royaume", () => {
   it("fait payer le départ, puis exige d'aller sur place et d'être accepté", async () => {
     const call = await player();
     await call("POST", "/api/school/join", { school: "ap" });
-    expect((await call("POST", "/api/school/leave")).status).toBe(409); // pas au Donjon K
+    expect((await call("POST", "/api/school/leave")).status).toBe(409); // not at the Donjon K
     await put({ place_id: "kirvie" });
-    expect((await call("POST", "/api/school/leave")).status).toBe(409); // pas assez de kubors
+    expect((await call("POST", "/api/school/leave")).status).toBe(409); // not enough kubors
     expect((await readKingdom(call)).leaving).toEqual({ school: "Audepint", cost: 900 });
     await give({ gold: 1000 });
     expect((await call("POST", "/api/school/leave")).status).toBe(200);
@@ -532,7 +532,7 @@ describe("royaume", () => {
     await put({ place_id: "agoraa" });
     expect((await call("POST", "/api/school/join", { school: "jz" })).status).toBe(409);
     await put({ place_id: "gmsch" });
-    expect((await call("POST", "/api/school/join", { school: "gm" })).status).toBe(409); // -40 chez l'adversaire
+    expect((await call("POST", "/api/school/join", { school: "gm" })).status).toBe(409); // -40 with the opponent
     await put({ place_id: "jzdoor" });
     expect((await call("POST", "/api/school/join", { school: "jz" })).status).toBe(200);
     expect((await readKingdom(call)).reputations.find((r: any) => r.id === "jz").points).toBe(30);
@@ -573,7 +573,7 @@ describe("royaume", () => {
     const call = await player();
     expect((await call("POST", "/api/rest")).status).toBe(409);
     await give({ Pa: 1, Stamp: 1 });
-    expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(409); // en pleine forme
+    expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(409); // in great shape
     expect((await call("POST", "/api/items/use", { item: "Stamp" })).status).toBe(422);
     await put({ energy: 0 });
     expect((await call("POST", "/api/items/use", { item: "Pa" })).status).toBe(200);
@@ -655,7 +655,7 @@ describe("boutiques", () => {
   });
 
   it("chaque boutique s'ouvre et chaque article non spécial peut être livré", async () => {
-    vi.stubEnv("SEASON", "halow"); // la boutique d'Halloween est fermée le reste de l'année
+    vi.stubEnv("SEASON", "halow"); // the Halloween shop is closed the rest of the year
     const call = await player();
     await db.query("UPDATE players SET school = 'ap', grade = 15");
     for (const school of ["gu", "ap", "jz", "gm", "sk"]) await transaction(db, (tx) => changeReputation(tx, 1, { [school]: 20_000 }, "test"));
@@ -680,7 +680,7 @@ describe("boutiques", () => {
     expect(sold).toBeGreaterThan(80);
     await expectBalancedLedger();
     vi.unstubAllEnvs();
-  }, 60_000); // plus d'une centaine d'achats, un par un
+  }, 60_000); // more than a hundred purchases, one by one
 
   it("ouvre des caisses surprises sans jamais échouer", async () => {
     await player();

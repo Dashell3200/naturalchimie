@@ -3,11 +3,11 @@ import type { School } from "../schoolNames.ts";
 import type { News } from "../contract.ts";
 import { formatNumber } from "./items.tsx";
 
-/** Le graphique de schoolCup.swf : les points des quatre écoles, jour après jour. Mesures et couleurs de SchoolCup.hx. */
+/** The schoolCup.swf graph: the four schools' points, day after day. Measurements and colours from SchoolCup.hx. */
 const START = { x: 50, y: 155 };
 const HEIGHT = 110;
 const DAY_WIDTH = 32;
-/** Un jour avec des points se dessine au moins à cette hauteur. */
+/** A day with points is drawn at least this high. */
 const FLOOR = 10;
 const COLORS: Partial<Record<School, string>> = { gm: "#84ab27", ap: "#c8e0ea", sk: "#cf381a", jz: "#801ac4" };
 const DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];

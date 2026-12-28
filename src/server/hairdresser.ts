@@ -1,4 +1,4 @@
-/** Chez Surtouffe : trois coupes standard et quatre à la mode. */
+/** At Surtouffe: three standard haircuts and four trendy ones. */
 import { acquire, owns } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { count } from "./counters.ts";
@@ -8,9 +8,9 @@ import { change } from "./wallet.ts";
 const HAIR = 7;
 const PRICE = 1500;
 const SPECIAL_PRICE = 5000;
-/** Les dialogues numérotent les coupes de 0 à 6, comme les dessins. Les quatre dernières sont à la mode. */
+/** The dialogues number the haircuts from 0 to 6, like the drawings. The last four are trendy. */
 const FIRST_SPECIAL = 3;
-/** Souvenir laissé par la première visite : le tarif d'accueil ne sert qu'une fois. */
+/** Memento left by the first visit: the welcome price is only used once. */
 const CLIENT = "hairpr";
 
 export async function cutHair(tx: Tx, player: Player, style: number): Promise<void> {

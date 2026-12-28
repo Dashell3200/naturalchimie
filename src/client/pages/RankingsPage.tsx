@@ -14,11 +14,11 @@ const PERIODS = [
 ];
 const GROUPS = [{ id: "contacts", name: "Mes contacts" }, { id: "school", name: "Mon école" }, { id: "all", name: "Tout le monde" }];
 
-/** Tous les classements du royaume, un lieu à la fois. */
+/** All the kingdom's rankings, one place at a time. */
 export function RankingsPage({ place }: { place: string }) {
   const [period, setPeriod] = useState("week");
   const [among, setAmong] = useState("all");
-  /** Sans page demandée, on arrive à celle du joueur cherché. */
+  /** With no page requested, you land on the one of the searched player. */
   const [page, setPage] = useState<number>();
   const [search, setSearch] = useState("");
   const { data, error } = useApi<Rankings>(`/api/rankings?${new URLSearchParams({ place, period, among, ...(page && { page: String(page) }), ...(search && { search }) })}`);

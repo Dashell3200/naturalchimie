@@ -12,7 +12,7 @@ type State = NonNullable<RaceInfo["state"]>;
 type Need = NonNullable<State["objective"]>["needs"][number];
 type RaceProps = { info: RaceInfo; state: State; busy: boolean; run: (path: string, body?: object) => Promise<void>; can: (right: Right) => boolean };
 
-/** Lit la lutte de la classe, et la relit après chaque action. */
+/** Reads the class's race, and reloads it after each action. */
 function useRace({ act, busy }: Props) {
   const { data: info, error, reload } = useApi<RaceInfo>("/api/class/race");
   const run = async (path: string, body?: object) => {
@@ -95,7 +95,7 @@ function Jokers({ state: { jokers }, busy, run, can }: RaceProps) {
 }
 
 function Actions({ state, needs, busy, run }: RaceProps & { needs: Need[] }) {
-  // Une action qui vise un ingrédient n'apparaît qu'une fois, avec le choix de l'ingrédient.
+  // An action that targets an ingredient appears only once, with the choice of ingredient.
   const targeted = new Map<string, { name: string; description: string; targets: { item: string; blocked: string | null }[] }>();
   for (const { item, actions } of needs) {
     for (const { id, name, description, blocked } of actions) {
@@ -160,9 +160,9 @@ function Doublers({ info, busy, run }: Omit<RaceProps, "state" | "can">) {
   );
 }
 
-// --- Arbre des savoirs ---
+// --- Knowledge tree ---
 
-/** Images absentes des pages retrouvées, remplacées par un objet du même thème. */
+/** Images missing from the recovered pages, replaced by an item of the same theme. */
 const REPLACED: Record<string, string> = {
   shine: "/elements/11.png", vigor: "/objects/pa.png", bakch: "/skin/kubor.gif", bours: "/skin/kubor.gif", hungry: "/objects/questobjchocapic.png", hot: "/elements/16.png",
   actpl: "/objects/questobjmenthol.png", score: "/elements/28.png",
@@ -212,7 +212,7 @@ export function Knowledge(props: Props) {
   );
 }
 
-// --- Rouages et récompenses ---
+// --- Cogwheels and rewards ---
 
 const LINE_NAMES = ["Première ligne", "Deuxième ligne", "Troisième ligne"];
 const [FIRST, SECOND, THIRD, FOURTH] = STEPS_BY_SCHOOL_RANK;
@@ -310,7 +310,7 @@ function Prizes({ info, busy, run, can }: Omit<RaceProps, "state">) {
   );
 }
 
-// --- Réputation au coffre ---
+// --- Chest reputation ---
 
 export function ReputationGift(props: Props) {
   const { props: race } = useRace(props);

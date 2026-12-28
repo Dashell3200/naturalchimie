@@ -1,8 +1,8 @@
 /**
- * Convertit les métamorphoses (esprits, livre, fantôme, squelette, fée) en données que le navigateur assemble.
- * Le SWF avatar_misc est perdu, mais sa source avatar_misc.fla est dans les archives de Motion Twin :
- * Naturalchimie2/fla/persos/library/avatar_misc.fla. C'est un zip de fichiers XML, à extraire d'abord.
- * Usage : node tools/convert-avatars-misc.ts <dossier extrait>
+ * Converts the metamorphoses (spirits, book, ghost, skeleton, fairy) into data that the browser assembles.
+ * The avatar_misc SWF is lost, but its source avatar_misc.fla is in the Motion Twin archives:
+ * Naturalchimie2/fla/persos/library/avatar_misc.fla. It is a zip of XML files, to extract first.
+ * Usage: node tools/convert-avatars-misc.ts <extracted folder>
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,14 +13,14 @@ type Matrix = NonNullable<Child["at"]>;
 type Path = AvatarData["shapes"][string][number];
 type Node = { tag: string; attributes: Record<string, string>; children: Node[] };
 type Point = [number, number];
-/** Du point `from` au point `to`, courbé vers `control` s'il existe. */
+/** From point `from` to point `to`, curved towards `control` if it exists. */
 type Segment = { from: Point; to: Point; control?: Point };
 
 const folder = process.argv[2];
 if (!folder) throw new Error("usage : node tools/convert-avatars-misc.ts <dossier extrait>");
 const round = (n: number, digits = 4) => Number(n.toFixed(digits));
 
-/** Lecture du XML d'Adobe, qui n'a ni entité ni texte utile hors des attributs. */
+/** Reading of Adobe's XML, which has neither entities nor useful text outside attributes. */
 function parse(text: string): Node {
   const root: Node = { tag: "", attributes: {}, children: [] };
   const open = [root];
@@ -55,7 +55,7 @@ function matrixOf(node: Node): Matrix {
   return [round(read("a", 1)), round(read("b")), round(read("c")), round(read("d", 1)), round(read("tx"), 2), round(read("ty"), 2)];
 }
 
-/** Coordonnée en vingtièmes de pixel : décimale, ou `#hexadécimal.fraction` sur 24 et 8 bits. */
+/** Coordinate in twentieths of a pixel: decimal, or `#hexadécimal.fraction` on 24 and 8 bits. */
 function coordinate(text: string): number {
   if (!text.startsWith("#")) return Number(text);
   const [whole, fraction = "0"] = text.slice(1).split(".");
@@ -66,7 +66,7 @@ function coordinate(text: string): number {
 function segmentsOf(edges: string): Segment[] {
   const segments: Segment[] = [];
   let pen: Point = [0, 0];
-  // « S » suivi d'un chiffre note une sélection dans l'éditeur.
+  // « S » followed by a digit notes a selection in the editor.
   for (const [, kind, values] of edges.replace(/S\d/g, "").matchAll(/([!|[])([^!|[]*)/g)) {
     const n = values.trim().split(/\s+/).map(coordinate);
     if (n.some(Number.isNaN)) throw new Error(`tracé illisible : ${values}`);
@@ -80,7 +80,7 @@ function segmentsOf(edges: string): Segment[] {
 const px = ([x, y]: Point) => `${round(x / 20, 2)} ${round(y / 20, 2)}`;
 const key = ([x, y]: Point) => `${x.toFixed(2)},${y.toFixed(2)}`;
 
-/** Met bout à bout les segments qui bordent un remplissage, quel que soit leur ordre. */
+/** Joins end to end the segments that border a fill, whatever their order. */
 function outline(segments: Segment[]): string {
   const starts = new Map<string, Segment[]>();
   for (const s of segments) starts.set(key(s.from), [...(starts.get(key(s.from)) ?? []), s]);
@@ -106,7 +106,7 @@ function fillOf(style: Node): Partial<Path> {
   }
   const radial = paint.tag === "RadialGradient";
   if (!radial && paint.tag !== "LinearGradient") throw new Error(`remplissage inconnu : ${paint.tag}`);
-  // Un dégradé Flash occupe un carré de 32768 vingtièmes de pixel, que sa matrice met en place.
+  // A Flash gradient occupies a square of 32768 twentieths of a pixel, which its matrix puts in place.
   const HALF = 819.2;
   const m = inside(paint, "matrix", "Matrix")?.attributes ?? {};
   const matrix = [Number(m.a ?? 1), Number(m.b ?? 0), Number(m.c ?? 0), Number(m.d ?? 1), Number(m.tx ?? 0), Number(m.ty ?? 0)].map((n) => round(n, 6)).join(" ");
@@ -127,7 +127,7 @@ function pathsOf(node: Node): Path[] {
     if (index && index !== "0") to.set(index, [...(to.get(index) ?? []), ...segments]);
   };
   for (const { attributes } of all(node, "edges")) {
-    if (!attributes.edges) continue; // `cubics` répète le même tracé
+    if (!attributes.edges) continue; // `cubics` repeats the same path
     const segments = segmentsOf(attributes.edges);
     add(borders, attributes.fillStyle1, segments);
     add(borders, attributes.fillStyle0, segments.map(({ from, to, control }) => ({ from: to, to: from, control })));
@@ -147,7 +147,7 @@ function pathsOf(node: Node): Path[] {
   return [...fills, ...strokes];
 }
 
-/** Teinte de l'éditeur : mélange vers une couleur, vers le blanc ou vers le noir, et opacité. */
+/** Editor tint: blend towards a colour, towards white or towards black, and opacity. */
 function tintOf(node: Node): number[] | undefined {
   const c = inside(node, "color", "Color")?.attributes;
   if (!c) return;
@@ -158,11 +158,11 @@ function tintOf(node: Node): number[] | undefined {
   return tint.join() === "1,1,1,1,0,0,0,0" ? undefined : tint;
 }
 
-/** Contenu d'une image clé. `progress` avance vers l'image clé suivante, entre 0 et 1. */
+/** Content of a keyframe. `progress` advances towards the next keyframe, between 0 and 1. */
 function childrenOf(elements: Node[], next: Node[], progress: number, turn: number): Child[] {
   return elements.flatMap((node, i): Child[] => {
     if (node.tag === "DOMDynamicText") return [];
-    // Les éléments d'un groupe sont déjà placés par rapport au symbole.
+    // The elements of a group are already placed relative to the symbol.
     if (node.tag === "DOMGroup") return childrenOf(all(node, "members"), [], 0, 0);
     const child: Child = { id: 0 };
     let at = matrixOf(node);
@@ -178,7 +178,7 @@ function childrenOf(elements: Node[], next: Node[], progress: number, turn: numb
       const number = (prefix: string) => (name.startsWith(prefix) && /\d/.test(name[prefix.length] ?? "") ? parseInt(name.slice(prefix.length)) : undefined);
       if (number("_p") !== undefined) child.part = number("_p");
       if (number("_col") !== undefined) child.color = number("_col");
-      // Un graphique reste sur son image de départ, alors qu'un clip attend le choix du joueur.
+      // A graphic stays on its starting frame, whereas a clip waits for the player's choice.
       if (symbolType === "graphic" && clips[child.id].length > 1) child.frame = Number(firstFrame);
       if (name.startsWith("_view")) child.view = true;
       if (blendMode) child.blend = blendMode === "hardlight" ? "hard-light" : blendMode;
@@ -194,7 +194,7 @@ function childrenOf(elements: Node[], next: Node[], progress: number, turn: numb
   });
 }
 
-/** Forme intermédiaire entre deux dessins de même contour. */
+/** Intermediate shape between two drawings with the same outline. */
 function blend(from: Path[], to: Path[], a: Matrix, b: Matrix, progress: number): Path[] {
   const numbers = (path: Path, m: Matrix) => path.d.match(/-?[\d.]+/g)!.map((n, i) => Number(n) * (i % 2 ? m[3] : m[0]) + (i % 2 ? m[5] : m[4]));
   return from.map((path, i) => {
@@ -224,7 +224,7 @@ function clipOf(name: string): number {
       const turn = motionTweenRotate ? 2 * Math.PI * Number(motionTweenRotateTimes) * (motionTweenRotate === "clockwise" ? 1 : -1) : 0;
       return childrenOf(all(frames[i], "elements"), tweenType ? all(frames[i + 1], "elements") : [], tweenType ? step / Number(duration) : 0, turn);
     };
-    // Le premier calque du fichier est au-dessus des autres. Un masque passe avant ce qu'il découpe.
+    // The first layer of the file is above the others. A mask comes before what it cuts out.
     const image: Child[] = [];
     for (const layer of layers.toReversed()) {
       if (layer.attributes.parentLayerIndex !== undefined && every[Number(layer.attributes.parentLayerIndex)].attributes.layerType === "mask") continue;
@@ -239,7 +239,7 @@ function clipOf(name: string): number {
   return id;
 }
 
-/** Nuancier : des carrés de 11 px, une ligne par rang de couleur. Le blanc termine la ligne. */
+/** Swatch chart: 11 px squares, one line per colour rank. White ends the line. */
 const swatches = (id: number, at: Matrix, school: number): { box: number[]; color: string }[] =>
   shapes[id]
     ? shapes[id].flatMap((p) => {
@@ -278,7 +278,7 @@ const viewClip = clipOf("____misc____/cadre");
   view = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
 }
 
-/** Ne garde que ce que les métamorphoses utilisent. */
+/** Keeps only what the metamorphoses use. */
 const used = new Set<number>();
 const visit = (id: number) => {
   if (used.has(id) || id === viewClip) return;

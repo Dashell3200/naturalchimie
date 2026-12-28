@@ -22,7 +22,7 @@ const ok = async (call: Call, url: string, payload?: object) => {
   return body;
 };
 
-/** Le test va plus vite que la limite de requêtes : une application neuve la remet à zéro. */
+/** The test goes faster than the request limit: a new application resets it to zero. */
 const unlimited = (call: Call): Call => async (...args) => {
   const reply = await call(...args);
   if (reply.status !== 429) return reply;
@@ -30,10 +30,10 @@ const unlimited = (call: Call): Call => async (...args) => {
   return call(...args);
 };
 
-/** Réponses déjà essayées. `blowUp` change le choix définitif de la quête « skatg », qui ouvre deux suites différentes. */
+/** Answers already tried. `blowUp` changes the final choice of the « skatg » quest, which opens two different sequels. */
 type Tried = { times: Map<string, number>; blowUp: boolean };
 
-/** Répond au personnage en essayant d'abord les réponses jamais choisies. */
+/** Answers the character, trying first the answers never chosen. */
 async function talk(call: Call, dialog: string, { times, blowUp }: Tried) {
   const last = blowUp && dialog === "skatga";
   let reply = await ok(call, "/api/talk", { dialog });
@@ -57,7 +57,7 @@ const current = async () => (await db.query<{ quest: string; progress: Progress 
 const isDone = async (quest: string) => (await db.query("SELECT 1 FROM quests_done WHERE user_id = 1 AND quest = $1", [quest])).rowCount === 1;
 
 const elementOf = (id: string) => Number(/^Elt\((\d+)\)$/.exec(id)?.[1]);
-/** Lieu où au moins un élément demandé peut être créé, ou tous s'ils vont ensemble. */
+/** Place where at least one requested element can be created, or all of them if they go together. */
 function creatingPlace(goal: QuestGoal & { type: "create" }, made: Quantities = {}) {
   const wanted = Object.keys(goal.items).filter((id) => (made[id] ?? 0) < goal.items[id]).map(elementOf);
   const available = (chain: number[]) => (e: number) => e < 8 || chain.includes(e);
@@ -66,7 +66,7 @@ function creatingPlace(goal: QuestGoal & { type: "create" }, made: Quantities = 
   return place.id;
 }
 
-/** État de fin de partie qui remplit l'objectif, sans jouer tous les coups. */
+/** End-of-play state that fills the objective, without playing all the moves. */
 function winningState(config: any, seed: string, goal: Goal) {
   const { state } = new Game(config, seed);
   switch (goal.type) {
@@ -114,7 +114,7 @@ async function doGoal(call: Call, quest: string, index: number, goal: QuestGoal,
       for (const phase of Object.values(dialogById.get(goal.dialog)!.phases)) await give(phase.take ?? {});
       await talk(call, goal.dialog, tried);
       return;
-    case "effect": // obtenu en parlant à quelqu'un d'autre : voir « explore »
+    case "effect": // obtained by talking to someone else: see « explore »
       return explore(call, tried);
     case "cauldron":
       if (!goal.lent) await learn(goal.recipe);
@@ -154,7 +154,7 @@ async function finish(call: Call, quest: string, tried: Tried) {
   }
 }
 
-/** Fait le tour du royaume et parle à tout le monde. */
+/** Tours the kingdom and talks to everyone. */
 async function explore(call: Call, tried: Tried) {
   for (const { id } of openPlaces) {
     await put({ place_id: id });
@@ -204,13 +204,13 @@ describe("quêtes", () => {
       }
       await expectBalancedLedger();
     }
-    // Le prologue a son propre test : il se joue une seule fois, avant d'avoir une école.
+    // The prologue has its own test: it is played only once, before having a school.
     const prologue = ["first", "bours", "grim", "siflex", "schoo"];
     const missing = quests.filter((q) => !finished.has(q.id) && !prologue.includes(q.id)).map((q) => q.id);
     expect({ missing, errors: Object.fromEntries(errors) }).toEqual({ missing: [], errors: {} });
   });
 
-  /** Joue le prologue comme un vrai joueur : lieux ouverts, kubors et recettes viennent tous de l'histoire. */
+  /** Plays the prologue like a real player: open places, kubors and recipes all come from the story. */
   async function playPrologue(call: Call, tried: Tried) {
     const story: string[] = [];
     for (let i = 0; i < 60; i++) {
@@ -230,7 +230,7 @@ describe("quêtes", () => {
           for (let n = 0; n < 5 && (await kingdom(call)).quest.goals.length < 2; n++) await talk(call, "schooa", tried);
           await put({ place_id: "agoraa" });
           expect((await kingdom(call)).quest.goals.at(-1).title).toContain("portes ouvertes");
-          // Le téléporteur du dialogue mène au bureau de l'école choisie, où quelqu'un inscrit les nouveaux.
+          // The dialogue's teleporter leads to the office of the chosen school, where someone enrols newcomers.
           for (let n = 0; n < 60 && (await kingdom(call)).place.id !== "gmsch"; n++) {
             await put({ place_id: "agoraa" });
             await talk(call, "portesOuvertes", tried);
@@ -274,8 +274,8 @@ describe("quêtes", () => {
       expect(view).toMatchObject({ dialog, scene });
       await talk(call, dialog, { times: new Map(), blowUp: false });
     }
-    expect((await kingdom(call)).place.id).toBe("apfbg"); // la visite ne déplace pas
-    // Venu de la Grande Place, on y retrouve l'organisateur en partant.
+    expect((await kingdom(call)).place.id).toBe("apfbg"); // the visit does not move
+    // Having come from the Grande Place, you find the organiser there again when leaving.
     await put({ place_id: "agoraa" });
     let { view } = await ok(call, "/api/talk", { dialog: "pogm" });
     for (let n = 0; n < 40 && view.dialog === "pogm"; n++) {
@@ -304,7 +304,7 @@ describe("quêtes", () => {
     const play = await ok(call, "/api/plays");
     expect(play.config).toMatchObject({ goal: { type: "create", items: { "Elt(5)": 1 } }, belt: [] });
     expect((await call("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: "!" })).status).toBe(422);
-    // Tirage fixé, puis à chaque tour le coup qui rapporte le plus et laisse le moins de pièces.
+    // Fixed draw, then at each turn the move that earns the most and leaves the fewest pieces.
     const seed = "0".repeat(32);
     await db.query("UPDATE plays SET seed = $1", [seed]);
     let actions = "";
@@ -346,7 +346,7 @@ describe("quêtes", () => {
     expect((await call("GET", "/api/me")).body.quest).toBeNull();
     await ok(call, "/api/quests/follow", { quest: "mitec" });
     await ok(call, "/api/quests/abandon", { quest: "mitec" });
-    expect((await current()).quest).toBe("poumj"); // la plus ancienne reprend
+    expect((await current()).quest).toBe("poumj"); // the oldest one resumes
     await start("schoo");
     expect((await call("POST", "/api/quests/abandon", { quest: "schoo" })).status).toBe(409);
     await start("bafaf");
@@ -365,7 +365,7 @@ describe("quêtes", () => {
     expect((await call("POST", "/api/cauldron", { ingredients: { "Elt(0)": 1, "QuestObj(milk)": 1 } })).status).toBe(409);
     expect((await current()).progress.bag).toEqual({ "QuestObj(milk)": 5 });
     await brewRecipe(call, "qcontc", (await current()).progress);
-    expect((await current()).progress.bag).toEqual({ MentorHand: 20 }); // hors de l'inventaire
+    expect((await current()).progress.bag).toEqual({ MentorHand: 20 }); // outside the inventory
     expect((await call("GET", "/api/inventory")).body.items.MentorHand).toBeUndefined();
     await expectBalancedLedger();
   });

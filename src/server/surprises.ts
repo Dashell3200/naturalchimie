@@ -9,7 +9,7 @@ import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { change } from "./wallet.ts";
 
-// Contenu des caisses surprises, d'après Data.openSurprise. `size` vaut 0 (caisse) ou 1 (grosse caisse).
+// Contents of the surprise crates, according to Data.openSurprise. `size` is 0 (crate) or 1 (big crate).
 const KINDS = [
   { pyram: 1, gold: 210, recipe: 130, artefact: 199, element: 410 },
   { pyram: 8, gold: 190, recipe: 150, artefact: 330, element: 250 },
@@ -20,7 +20,7 @@ const ARTEFACTS: [string, number][][] = [
   [["Catz", 2], ["Pa", 5], ["Patchinko", 1], ["MentorHand", 1], ["Dalton", 1], ["Pistonide", 1], ["Tejerkatum", 1], ["Dynamit(1)", 1], ["Dynamit(2)", 1]],
   [["Pa", 12], ["Teleport", 1], ["Pa", 6], ["Dollyxir(1)", 1], ["Dynamit(1)", 2], ["Dynamit(0)", 3], ["Alchimoth", 2], ["PearGrain(0)", 2], ["MentorHand", 1], ["Patchinko", 2]],
 ];
-/** Recettes de plus en plus rares selon la chance : bornes de fréquence dans l'archive. */
+/** Recipes rarer and rarer depending on luck: frequency bounds in the archive. */
 const RECIPE_RANGES = [[240, 300], [140, 260], [80, 200], [1, 160]];
 const ELEMENTS = [
   [[], []],
@@ -29,7 +29,7 @@ const ELEMENTS = [
   [[], [11, 14, 18, 23, 26, 15, 19, 22, 27]],
 ];
 
-/** Chance d'ouverture, de 0 (ordinaire) à 3 (exceptionnelle). */
+/** Opening luck, from 0 (ordinary) to 3 (exceptional). */
 function drawLuck(size: number): number {
   const r = randomInt(100);
   if (size === 0) return r === 0 ? 2 : r < 11 ? 1 : 0;
@@ -49,7 +49,7 @@ function drawElements(size: number, luck: number): Quantities {
   return { [`Elt(${element})`]: quantity };
 }
 
-/** Ouvre une caisse, donne son contenu et le raconte. La caisse elle-même a déjà été retirée de l'inventaire. */
+/** Opens a crate, gives its contents and tells about them. The crate itself has already been removed from the inventory. */
 export async function openSurprise(tx: Tx, player: Player, size: number): Promise<ItemUse> {
   const luck = drawLuck(size);
   const factor = size === 1 && luck === 0 && randomInt(100) < 20 ? 2 : 1;

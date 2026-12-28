@@ -1,4 +1,4 @@
-/** La lutte des classes : objectifs, savoirs, jokers, rouages, classement et récompenses. */
+/** The class race: objectives, knowledge, jokers, cogwheels, ranking and rewards. */
 import { randomInt } from "node:crypto";
 import { SCHOOLS, type School } from "../schoolNames.ts";
 import { MAX_PAYMENTS } from "../limits.ts";
@@ -31,7 +31,7 @@ const ONLY_IN_TEAM = `Il faut au moins ${MIN_MEMBERS} membres pour participer à
 const DOUBLERS = { play: "Sct(actpl)", brew: "Sct(actrec)" };
 
 type Used = {
-  /** Nombre d'objectifs accomplis quand l'action a servi : elle revient à l'objectif suivant. */
+  /** Number of objectives completed when the action was used: it comes back at the next objective. */
   actions?: Record<string, number>;
   teleports?: { day: string; count: number };
   towardsWheel?: number;
@@ -69,17 +69,17 @@ async function takeItem(tx: Tx, classId: number, item: string) {
 const readItems = async (tx: Tx, classId: number): Promise<Quantities> =>
   Object.fromEntries((await tx.query<{ item: string; quantity: number }>("SELECT item, quantity FROM class_items WHERE class_id = $1 AND quantity > 0 ORDER BY item", [classId])).rows.map((r) => [r.item, r.quantity]));
 
-/** Les recettes attendent dans le coffre sous la forme « Recipe(id) ». */
+/** Recipes wait in the chest in the form « Recipe(id) ». */
 const recipeIn = (item: string) => /^Recipe\((\w+)\)$/.exec(item)?.[1];
 const chestItemName = (item: string) => {
   const recipe = recipeIn(item);
   return recipe ? `Recette : ${recipeById.get(recipe)!.name}` : itemName(item);
 };
 
-/** Remet un cadeau à chacun de ces membres, à leur prochaine visite. */
+/** Hands a gift to each of these members, on their next visit. */
 const offer = (tx: Tx, members: Member[], cause: string, gift: Gift) => sendGift(tx, members.map((m) => m.user_id), cause, gift);
 
-// --- Fin d'une lutte ---
+// --- End of a race ---
 
 const lastEnded = () => {
   const { season, running } = raceAt();
@@ -90,7 +90,7 @@ type SchoolScore = { school: School; points: number; rank: number };
 async function schoolScores(tx: Tx, season: number): Promise<SchoolScore[]> {
   const { rows } = await tx.query<{ school: School; points: number }>("SELECT school, sum(school_points) AS points FROM class_races WHERE season = $1 GROUP BY school", [season]);
   const scores = TRUE_SCHOOLS.map((school) => ({ school, points: Number(rows.find((r) => r.school === school)?.points ?? 0) }));
-  // Une école sans aucun point reste dernière, même quand les autres n'en ont pas non plus.
+  // A school with no points at all stays last, even when the others have none either.
   return scores
     .map((s) => ({ ...s, rank: s.points === 0 ? scores.length : 1 + scores.filter((o) => o.points > s.points).length }))
     .sort((a, b) => a.rank - b.rank);
@@ -98,7 +98,7 @@ async function schoolScores(tx: Tx, season: number): Promise<SchoolScore[]> {
 
 const RANKING = "level DESC, last_completed_at, class_id";
 
-/** Compte les luttes finies, une seule fois chacune. À appeler avant de verrouiller une classe. */
+/** Counts the finished races, each only once. To call before locking a class. */
 async function settleRaces(tx: Tx): Promise<void> {
   const pending = async () =>
     (await tx.query<{ season: number }>("SELECT DISTINCT season FROM class_races WHERE season <= $1 AND season NOT IN (SELECT season FROM races) ORDER BY season", [lastEnded()])).rows;
@@ -133,18 +133,18 @@ async function settleRaces(tx: Tx): Promise<void> {
   }
 }
 
-/** Classes victorieuses des dernières luttes, avec le jour de leur victoire. */
+/** Winning classes of the latest races, with the day of their victory. */
 export async function raceVictories(tx: Tx, before: string) {
   await settleRaces(tx);
   const { rows } = await tx.query<{ id: number; name: string; season: number }>("SELECT id, name, season FROM class_races JOIN classes ON id = class_id WHERE rank = 1 ORDER BY season DESC LIMIT 5");
   return rows.map(({ id, name, season }) => ({ id, name, day: parisDay(raceEnd(season)) })).filter((v) => v.day <= before);
 }
 
-// --- Lutte en cours ---
+// --- Current race ---
 
 type State = { schoolClass: SchoolClass; members: Member[]; row: RaceRow };
 
-/** Classe du joueur, verrouillée, et sa lutte. La première visite pendant une lutte donne le premier objectif. */
+/** The player's class, locked, and its race. The first visit during a race gives the first objective. */
 async function openRace(tx: Tx, player: Player, right?: Right): Promise<{ schoolClass: SchoolClass; members: Member[]; row: RaceRow | undefined }> {
   await settleRaces(tx);
   const schoolClass = await ownClass(tx, player, right);
@@ -153,7 +153,7 @@ async function openRace(tx: Tx, player: Player, right?: Right): Promise<{ school
   let row = await findRow(tx, schoolClass.id, season);
   if (!row && running && members.length >= MIN_MEMBERS) {
     const { needs } = drawObjective({ level: 1, members: members.length, school: schoolClass.school, learned: { points: {}, spied: null } }, randomInt);
-    // Un joker inutilisé sert encore à la lutte suivante, mais un seul.
+    // An unused joker still serves in the next race, but only one.
     await tx.query(
       `INSERT INTO class_races (class_id, season, school, needs, objective_since, jokers)
        VALUES ($1, $2, $3, $4, $5, least(1, coalesce((SELECT jokers FROM class_races WHERE class_id = $1 ORDER BY season DESC LIMIT 1), 0)))`,
@@ -171,7 +171,7 @@ async function running(tx: Tx, player: Player, right?: Right): Promise<State> {
   return { schoolClass, members, row };
 }
 
-/** Savoirs dont profite un joueur en dehors des pages de sa classe, ou null. */
+/** Knowledge a player benefits from outside their class's pages, or null. */
 async function activePowers(tx: Tx, player: Player) {
   if (!raceAt().running) return null;
   const own = await findOwnClass(tx, player);
@@ -181,13 +181,13 @@ async function activePowers(tx: Tx, player: Player) {
 }
 
 const HUNDRED = 100;
-/** « Concentration » : un élément de plus à la fin d'une partie, avec un peu de chance. */
+/** « Concentration »: one more element at the end of a play, with a bit of luck. */
 export async function extraElement(tx: Tx, player: Player): Promise<number> {
   const powers = await activePowers(tx, player);
   return powers && randomInt(HUNDRED) < powerOf(powers.learned, "focus") ? 1 : 0;
 }
 const GOLDEN_COUNTS = [55, 35, 10];
-/** « Aurificateur amélioré » : battre son score donne de un à trois éléments que la classe cherche, parmi ceux débloqués pendant la partie. */
+/** « Aurificateur amélioré »: beating its score gives one to three elements the class is looking for, among those unlocked during the play. */
 export async function goldenElements(tx: Tx, player: Player, unlocked: number[]): Promise<Quantities> {
   const powers = await activePowers(tx, player);
   if (!powers || !powerOf(powers.learned, "score")) return {};
@@ -201,7 +201,7 @@ export async function goldenElements(tx: Tx, player: Player, unlocked: number[])
   }
   return items;
 }
-/** « Grumeaux alchimiques » : rend parfois un des éléments les plus rares d'une recette. */
+/** « Grumeaux alchimiques »: sometimes gives back one of the rarest elements of a recipe. */
 export async function savedElement(tx: Tx, player: Player, ingredients: Quantities): Promise<string | null> {
   const powers = await activePowers(tx, player);
   if (!powers || randomInt(HUNDRED) >= powerOf(powers.learned, "lump")) return null;
@@ -215,7 +215,7 @@ export async function savedElement(tx: Tx, player: Player, ingredients: Quantiti
   await change(tx, player.user_id, { [item]: 1 }, "class:lump");
   return item;
 }
-/** « Prime spéciale » : une quête quotidienne de l'école donne un élément que la classe cherche. */
+/** « Prime spéciale »: a daily quest of the school gives an element the class is looking for. */
 export async function questBonus(tx: Tx, player: Player): Promise<string | null> {
   const powers = await activePowers(tx, player);
   if (!powers || !powerOf(powers.learned, "bonus")) return null;
@@ -237,14 +237,14 @@ function addKnowledgePoint(row: RaceRow) {
   row.wheels++;
 }
 
-/** Si tout est réuni, valide l'objectif et tire le suivant. */
+/** If everything is gathered, validates the objective and draws the next one. */
 async function finishObjective(tx: Tx, player: Player, { schoolClass, members, row }: State): Promise<boolean> {
   if (!isComplete(row.needs)) return false;
   const now = new Date();
   const learned = learnedIn(row);
   row.level++;
   await tx.query("INSERT INTO class_objectives (class_id, season, level, started_at, completed_at) VALUES ($1, $2, $3, $4, $5)", [row.class_id, row.season, row.level, row.objective_since, now]);
-  // Un point de savoir, puis un rouage, et ainsi de suite.
+  // A knowledge point, then a cogwheel, and so on.
   const prize = row.level % 2 === 1 ? "knowledge" : "wheel";
   if (prize === "knowledge") addKnowledgePoint(row);
   else row.wheels++;
@@ -274,7 +274,7 @@ function jokerUseBlocker(row: RaceRow): string | null {
   return row.needs.filter((n) => n.given < n.quantity).length > 1 ? "Un joker termine un objectif quand il ne reste qu'une sorte d'ingrédient à donner." : null;
 }
 
-// --- Actions spéciales ---
+// --- Special actions ---
 
 const ONCE = ["exch", "bours", "actpl", "actrec"];
 const ON_NEED = ["gugive", "scgive", "cancel"];
@@ -283,7 +283,7 @@ const teleportsLeft = (row: RaceRow) => {
   return powerOf(learnedIn(row), "tp") - (teleports?.day === parisDay() ? teleports.count : 0);
 };
 
-/** Pourquoi une action débloquée ne peut pas servir maintenant, ou null. */
+/** Why an unlocked action cannot be used now, or null. */
 function actionBlocker(id: string, { schoolClass, members, row }: State, need?: Need): string | null {
   const cost = powerOf(learnedIn(row), id, members.length);
   if (ONCE.includes(id) && row.used.actions?.[id] === row.level) return "Cette action a déjà servi pendant cet objectif.";
@@ -348,13 +348,13 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
   await log(tx, schoolClass.id, player, "action", { details: { knowledge: id, ...(item && { item }) } });
 }
 
-// --- Récompenses ---
+// --- Rewards ---
 
-/** Présent depuis le début de la dernière lutte, ou arrivé dans les 24 heures d'une classe neuve. */
+/** Present since the start of the last race, or joined within the first 24 hours of a new class. */
 const isFounder = (schoolClass: SchoolClass, m: Member) =>
   m.joined_at <= raceStart(lastEnded()) || m.joined_at.getTime() <= schoolClass.created_at.getTime() + DAY_MS;
 
-/** Les autres reçoivent les gains communs s'ils ont vécu un objectif entier. */
+/** The others receive the common rewards if they lived through a whole objective. */
 async function rewardedMembers(tx: Tx, schoolClass: SchoolClass, members: Member[], season: number): Promise<Member[]> {
   const { rows: [last] } = await tx.query<{ started_at: Date | null }>("SELECT max(started_at) AS started_at FROM class_objectives WHERE class_id = $1 AND season = $2", [schoolClass.id, season]);
   return members.filter((m) => isFounder(schoolClass, m) || (last.started_at && m.joined_at <= last.started_at));
@@ -364,7 +364,7 @@ function drawSecretRecipe(kind: "obj" | "avatar"): string {
   const pool = recipes.filter((r) => r.sources.some((s) => s.way === "secretrace") && (r.category === "object") === (kind === "obj"));
   return pick(pool).id;
 }
-/** Plus une recette demande de réputation à l'achat, plus elle est rare : c'est le poids « race » de l'archive. */
+/** The more reputation a recipe requires to buy, the rarer it is: this is the archive's "race" weight. */
 function drawOtherRecipe(school: School): string {
   const pool = recipes.flatMap((r) => (r.school === "gu" || r.school === school ? [] : r.sources.filter((s) => s.way === "race").map((s) => ({ id: r.id, weight: s.weight }))));
   return pool[pickIndex(pool.map((p) => p.weight))].id;
@@ -418,7 +418,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         rights,
         gold: schoolClass.gold,
         blocked: members.length < MIN_MEMBERS ? ONLY_IN_TEAM : null,
-        /** Récompenses à distribuer, et membres qui peuvent les recevoir. */
+        /** Rewards to hand out, and members who can receive them. */
         prizes: chest.filter((c) => !Object.values(DOUBLERS).includes(c.item)),
         receivers: members.filter((m) => isFounder(schoolClass, m)).map((m) => m.username),
         doublers: { play: items[DOUBLERS.play] ?? 0, brew: items[DOUBLERS.brew] ?? 0 },
@@ -449,7 +449,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
                       }))
                     : [],
                 })),
-                /** Au puits seulement : ce que ce joueur peut donner. */
+                /** At the well only: what this player can give. */
                 atWell: player.place_id === WELL_PLACE,
                 offers: Object.fromEntries(Object.entries(stock).filter(([item]) => isAccepted(item, row.needs, learned))),
                 payment: acceptsPayment(row.needs, learned) ? powerOf(learned, "bakch") : null,
@@ -460,7 +460,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
             const k = knowledgeById.get(id)!;
             return {
               id, name: id === "tp" ? `${k.name} (${teleportsLeft(row)})` : k.name, description: describeKnowledge(k, learned.points[id] ?? 1, size),
-              // Le téléporteur sert à tous les membres, les autres actions aux tacticiens.
+              // The teleporter serves all members, the other actions serve the tacticians.
               blocked: id !== "tp" && !tactician ? "Il faut être tacticien pour cela." : actionBlocker(id, state),
             };
           }),
@@ -483,7 +483,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     }),
   );
 
-  /** Donne des ingrédients au puits. Rend ce qui a servi : le reste n'est pas pris. */
+  /** Gives ingredients to the well. Returns what was used: the rest is not taken. */
   app.post(
     "/api/class/race/give",
     { schema: { body: object({ level: integer(0), items: amounts(9999, { maxProperties: 60 }), payments: optional(integer(0, MAX_PAYMENTS)) }) } },

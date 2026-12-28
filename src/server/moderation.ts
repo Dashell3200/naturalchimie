@@ -1,4 +1,4 @@
-/** Modération : signalements, joueurs réduits au silence et file d'attente du journal. */
+/** Moderation: reports, silenced players and the newspaper's queue. */
 import { MAX_MUTE_DAYS } from "../limits.ts";
 import type { ModerationQueue } from "../contract.ts";
 import { MAX_REASON } from "../community.ts";
@@ -17,14 +17,14 @@ export async function requireModerator(tx: Tx, player: Player): Promise<void> {
   if (!(await isModerator(tx, player.user_id))) throw new HttpError(403, "Cette page est réservée aux modérateurs.");
 }
 
-/** Un joueur réduit au silence n'écrit ni sur les forums, ni aux autres joueurs, ni dans le journal. */
+/** A silenced player cannot write on the forums, to other players, or in the newspaper. */
 export function requireVoice(player: Player): void {
   if (player.muted_until && player.muted_until > new Date()) {
     throw new HttpError(403, `Un modérateur vous a retiré la parole jusqu'au ${formatMoment(player.muted_until)}.`);
   }
 }
 
-/** Enregistre un signalement. Le même joueur ne signale un texte qu'une fois. */
+/** Records a report. The same player reports a text only once. */
 export async function report(tx: Tx, player: Player, target: { post: number } | { message: number }, reason: string): Promise<void> {
   await tx.query("INSERT INTO reports (reporter_id, post_id, message_id, reason) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", [
     player.user_id, "post" in target ? target.post : null, "message" in target ? target.message : null, reason,
@@ -32,7 +32,7 @@ export async function report(tx: Tx, player: Player, target: { post: number } | 
 }
 export const REASON = writing(MAX_REASON);
 
-/** Une ligne de la file, avec sa date telle que la base la rend. */
+/** A row of the queue, with its date as the database returns it. */
 type Dated<List extends "reports" | "press"> = Omit<ModerationQueue[List][number], "at"> & { at: Date };
 
 export function registerModeration(app: App, asPlayer: AsPlayer) {
@@ -63,7 +63,7 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
   app.post("/api/moderation/reports/:id/close", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       await requireModerator(tx, player);
-      // Fermer un signalement ferme aussi les autres sur le même texte.
+      // Closing a report also closes the others on the same text.
       await tx.query(
         `UPDATE reports SET closed_at = now() FROM reports chosen
          WHERE chosen.id = $1 AND (reports.post_id = chosen.post_id OR reports.message_id = chosen.message_id) AND reports.closed_at IS NULL`,
@@ -74,7 +74,7 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
 
   app.post(
     "/api/moderation/mute",
-    // Zéro jour rend la parole.
+    // Zero days gives speech back.
     { schema: { body: object({ username: USERNAME, days: integer(0, MAX_MUTE_DAYS) }) } },
     async (request) => {
       await asPlayer(request, async (tx, player) => {

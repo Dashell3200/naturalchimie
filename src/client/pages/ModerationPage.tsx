@@ -8,7 +8,7 @@ import { longTime } from "../dates.ts";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
-/** Réservée aux modérateurs, nommés par « npm run moderator ». */
+/** Reserved for moderators, appointed by « npm run moderator ». */
 export function ModerationPage() {
   const { data, error: loadError, reload } = useApi<ModerationQueue>("/api/moderation");
   const { act, busy, error } = useAct(reload);

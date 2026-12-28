@@ -3,7 +3,7 @@ import { api } from "../api.ts";
 import type { Me } from "../../contract.ts";
 import { useAction, Failure } from "../requests.tsx";
 
-/** Page de passage de niveau, refaite d'après une image du jeu d'origine : une recette à choisir par catégorie. */
+/** Level-up page, rebuilt from an image of the original game: one recipe to choose per category. */
 export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable<Me["gradeUp"]>; refresh: () => Promise<void> }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const { run, busy, error } = useAction();

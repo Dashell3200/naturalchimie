@@ -10,7 +10,7 @@ import { Stage } from "./Stage.tsx";
 const PAGES: Record<Exclude<DialogPage, "profile">, string> = { play: "/jouer", quest: "/quete", album: "/photos", wheel: "/roue", sponsored: "/filleuls", messages: "/messages" };
 const PAGE_NAMES: Record<DialogPage, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo", wheel: "Voir la roue", sponsored: "Voir le parrainage", messages: "Lire le message" };
 
-/** Habitants à qui parler dans le lieu, et conversation en cours. */
+/** Inhabitants to talk to in the place, and the current conversation. */
 export function useTalk(kingdom: Kingdom | null) {
   const [start, setStart] = useState<DialogView | null>(null);
   const { run, busy, error } = useAction();
@@ -22,34 +22,34 @@ export function useTalk(kingdom: Kingdom | null) {
     });
   };
 
-  // Certains personnages parlent dès qu'on arrive, une seule fois par visite.
+  // Some characters speak as soon as you arrive, only once per visit.
   const place = kingdom?.place.id;
   const waiting = kingdom?.people.find((p) => p.auto && !(opened.current.place === place && opened.current.dialogs.has(p.id)));
   useEffect(() => {
     if (!place) return;
     if (opened.current.place !== place) {
       opened.current = { place, dialogs: new Set() };
-      if (start) return setStart(null); // la conversation s'arrête quand on s'en va
+      if (start) return setStart(null); // the conversation stops when you leave
     }
     if (!waiting || start || busy) return;
     opened.current.dialogs.add(waiting.id);
     void open(waiting.id);
   }, [place, waiting?.id, start, busy]);
 
-  // Ceux qui viennent d'eux-mêmes ne sont listés que s'ils font avancer la quête.
+  // Those who come on their own are only listed if they move the quest forward.
   const people = kingdom?.people.filter((p) => p.forQuest || !p.auto) ?? [];
   return { start, people, error, busy, open, close: () => setStart(null) };
 }
 
 type Props = { start: DialogView; place: string; username: string; onChange: () => Promise<void>; onClose: () => void };
 
-/** Une conversation, de sa première réplique à la dernière. */
+/** A conversation, from its first line to its last. */
 export function Conversation({ start, place, username, onChange, onClose }: Props) {
   const [view, setView] = useState(start);
   const { run, busy, error } = useAction();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => void box.current?.scrollIntoView({ block: "nearest" }), [view]);
-  // Une réplique sans réponse possible termine la conversation : la suite a pu changer ailleurs.
+  // A line with no possible answer ends the conversation: what comes next may have changed elsewhere.
   const ended = view.choices.length === 0;
   useEffect(() => {
     if (ended) void onChange();

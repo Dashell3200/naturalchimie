@@ -13,7 +13,7 @@ import type { AsPlayer } from "./asPlayer.ts";
 
 export const randomFace = () => START_CHOICES.map((n) => (n ? randomInt(n) : 0));
 
-// Codes spéciaux des recettes : échange de genre, puis changement de personnage.
+// Special recipe codes: gender swap, then character change.
 const SWAP_GENDER = -1;
 const SWAP_FAMILY = -2;
 
@@ -36,16 +36,16 @@ export function changeFace(face: number[], changes: FaceChange[], jokerValue: (p
   return next;
 }
 
-/** SQL : apparence portée en ce moment, métamorphose comprise. Le bonhomme de neige (xmav) cache les autres. `players` est le nom de la table dans la requête. */
+/** SQL: appearance currently worn, metamorphosis included. The snowman (xmav) hides the others. `players` is the table's name in the query. */
 export const wornFace = (players: string) =>
   `coalesce((SELECT e.face FROM player_effects e WHERE e.user_id = ${players}.user_id AND e.expires_at > now() ORDER BY e.effect = 'xmav' DESC, e.expires_at DESC LIMIT 1), ${players}.face)`;
 
-/** Numéros des écoles dans le jeu d'origine : ils choisissent les couleurs de l'uniforme. */
+/** Numbers of the schools in the original game: they choose the uniform's colors. */
 const SCHOOL_COLORS: Record<School, number> = { gu: 0, gm: 1, ap: 2, sk: 3, jz: 4 };
-/** Premier niveau de chacune des six tenues (GRADE_AVATAR, dans Data.hx). */
+/** First level of each of the six outfits (GRADE_AVATAR, in Data.hx). */
 const OUTFIT_GRADES = [0, 4, 8, 11, 13, 15];
 
-/** Apparence à montrer, avec l'uniforme de l'école et du niveau, sous la forme lue par `/api/avatars`. */
+/** Appearance to show, with the uniform of the school and level, in the form read by `/api/avatars`. */
 export function avatarOf({ face, school, grade }: { face: number[]; school: School; grade: number }): string {
   const shown = [...face];
   shown[SCHOOL] = SCHOOL_COLORS[school];
@@ -53,7 +53,7 @@ export function avatarOf({ face, school, grade }: { face: number[]; school: Scho
   return shown.join(".");
 }
 
-/** Premier personnage métamorphosé : courgesprits, bonhomme de neige, livre, fantôme, squelette et fée. */
+/** First metamorphosed character: courgesprits, snowman, book, ghost, skeleton and fairy. */
 const METAMORPHOSES = 8;
 const compress = promisify(gzip);
 
@@ -64,7 +64,7 @@ export function registerFaces(app: App, asPlayer: AsPlayer) {
   app.get(
     "/api/avatars/:frame/:face",
     {
-      // Un dessin ne change jamais : le navigateur le garde, une page peut donc en montrer plusieurs.
+      // A drawing never changes: the browser keeps it, so a page can show several.
       config: { rateLimit: { max: 600, timeWindow: "1 minute" } },
       schema: { params: object({ frame: oneOf(["portrait", "full", "figure"]), face: pattern(/^\d{1,4}(\.\d{1,4}){26}$/) }) },
     },
@@ -77,7 +77,7 @@ export function registerFaces(app: App, asPlayer: AsPlayer) {
     },
   );
 
-  /** Le personnage se choisit une seule fois. Ensuite, seules les recettes le changent. */
+  /** The character is chosen only once. After that, only recipes change it. */
   app.post(
     "/api/me/face",
     { schema: { body: object({ face: list(integer(), { minItems: START_CHOICES.length, maxItems: START_CHOICES.length }) }) } },

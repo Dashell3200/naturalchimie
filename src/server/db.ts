@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 
-// Les identifiants et les compteurs restent très en dessous de 2^53.
+// Ids and counters stay far below 2^53.
 pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 export type Db = pg.Pool;
@@ -29,7 +29,7 @@ export async function migrate(db: Db): Promise<void> {
   const dir = join(import.meta.dirname, "../../migrations");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
   await transaction(db, async (tx) => {
-    // Deux serveurs lancés ensemble ne doivent pas migrer en même temps.
+    // Two servers started together must not migrate at the same time.
     await tx.query("SELECT pg_advisory_xact_lock(727274)");
     await tx.query("CREATE TABLE IF NOT EXISTS migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
     const { rows } = await tx.query<{ name: string }>("SELECT name FROM migrations");

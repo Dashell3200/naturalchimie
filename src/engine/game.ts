@@ -1,7 +1,7 @@
 /**
- * Déroulement d'une partie, porté de Stage.hx, Group.hx et GameMode.hx (Motion Twin).
- * Ce module ne dépend ni de l'affichage, ni de l'horloge, ni de Math.random :
- * le navigateur et le serveur obtiennent le même résultat à partir des mêmes coups.
+ * Course of a play, ported from Stage.hx, Group.hx and GameMode.hx (Motion Twin).
+ * This module depends neither on the display, nor on the clock, nor on Math.random:
+ * the browser and the server get the same result from the same moves.
  */
 import { dropOutcome, earlyEffect, landOutcome, nextChoice, pressedOutcome, type Choice, type Context, type Effect, type Outcome } from "./artefacts.ts";
 import {
@@ -18,27 +18,27 @@ import { findCollaterals, findMerges, type Merge } from "./transmute.ts";
 const START_LEVEL = 3;
 const COMBO_BONUS = 10;
 
-/** Un groupe d'éléments, parfois mêlé d'objets gênants, ou un objet seul. */
+/** A group of elements, sometimes mixed with obstructing items, or a single item. */
 export type PieceKind = { weight: number } & ({ count: number; mixed: string | null } | { object: string });
 
 export type GameConfig = {
-  /** Identifiants des 12 éléments de la chaîne. */
+  /** Ids of the 12 elements of the chain. */
   chain: number[];
-  /** Poids de tirage de chaque position de la chaîne. */
+  /** Draw weight of each position in the chain. */
   weights: number[];
   pieces: PieceKind[];
-  /** Objets magiques emportés à la ceinture. */
+  /** Magic items carried on the belt. */
   belt: string[];
-  /** Vrai si la ceinture est prêtée par une quête : rien n'en revient au joueur. */
+  /** True if the belt is lent by a quest: nothing from it goes back to the player. */
   lentBelt?: boolean;
-  /** Mode spécial du lieu. */
+  /** Special mode of the place. */
   mode?: Mode;
-  /** Objets déjà posés au début de la partie. */
+  /** Items already placed at the start of the play. */
   grid?: Placed[];
   goal?: Goal;
 };
 
-/** De 1 à 4 cases ; à la rotation 0, les deux premières sont en bas, de gauche à droite. */
+/** 1 to 4 cells; at rotation 0, the first two are at the bottom, from left to right. */
 export type Piece = Cell[];
 export type Drop = { col: number; rotation: number };
 export type Step =
@@ -50,23 +50,23 @@ export type GameState = {
   readonly config: GameConfig;
   grid: Grid;
   current: Piece;
-  /** Pièces à venir ; la première est affichée. */
+  /** Upcoming pieces; the first one is shown. */
   queue: Piece[];
-  /** Nombre d'éléments débloqués, 3 au départ. */
+  /** Number of unlocked elements, 3 at the start. */
   level: number;
-  /** Plus haut `level` atteint : les fouilles remettent l'autre à 3 à chaque étage. */
+  /** Highest `level` reached: the excavations reset the other one to 3 on each floor. */
   best: number;
   bonus: number;
   score: number;
   over: boolean;
   effect: Effect | null;
-  /** Question en attente : la partie continue après `choose`. */
+  /** Pending question: the play continues after `choose`. */
   choice: Choice | null;
-  /** Objets encore disponibles ; null quand la poche est vidée. */
+  /** Items still available; null when the pocket is emptied. */
   belt: (string | null)[];
-  /** Objets et éléments mis de côté pendant la partie. */
+  /** Items and elements set aside during the play. */
   rewards: Record<string, number>;
-  /** Skats et blocs de pyrite détruits, pour les titres. */
+  /** Skats and pyrite blocks destroyed, for the titles. */
   broken: { skats: number; blocks: number };
   mode: ModeState | null;
 };
@@ -75,7 +75,7 @@ export class Game {
   readonly state: GameState;
   readonly #rng: Rng;
   #combo = 0;
-  /** Une mission au plus est remplie par pièce lâchée. */
+  /** At most one mission is fulfilled per dropped piece. */
   #missionMet = false;
   #pending: { id: string; at: Pos; picks: number[] } | null = null;
 
@@ -131,7 +131,7 @@ export class Game {
     return this.#settle([]);
   }
 
-  /** Répond à la question posée par un objet magique. */
+  /** Answers the question asked by a magic item. */
   choose(option: number): Step[] {
     const { choice } = this.state;
     if (!choice || !this.#pending || !choice.options.includes(option)) throw new Error("choix invalide");
@@ -139,7 +139,7 @@ export class Game {
     return this.#activate()!;
   }
 
-  /** Sort un objet de la ceinture : il devient la prochaine pièce. */
+  /** Takes an item out of the belt: it becomes the next piece. */
   use(slot: number): void {
     const s = this.state;
     this.#requireTurn();
@@ -150,7 +150,7 @@ export class Game {
     else s.queue.unshift([id]);
   }
 
-  /** Vrai quand l'objectif de la quête est atteint et que le joueur peut s'arrêter. */
+  /** True when the quest goal is reached and the player can stop. */
   get canStop(): boolean {
     const { config, over, choice } = this.state;
     return !over && !choice && config.goal !== undefined && isMet(config.goal, this.state);
@@ -172,7 +172,7 @@ export class Game {
     return { grid: this.state.grid, chain: this.state.config.chain, rng: this.#rng, drawElement: this.#drawElement };
   }
 
-  /** Joue un objet qui agit au lâcher. Null si l'objet tombe comme une pièce ordinaire. */
+  /** Plays an item that acts on drop. Null if the item falls like an ordinary piece. */
   #activate(): Step[] | null {
     const s = this.state;
     const { id, at, picks } = this.#pending!;
@@ -212,14 +212,14 @@ export class Game {
     this.state.rewards[id] = (this.state.rewards[id] ?? 0) + 1;
   }
 
-  /** Compte ce qui est détruit. Les blocs comptés de certaines quêtes se ramassent dès qu'ils disparaissent, quelle qu'en soit la cause. */
+  /** Counts what is destroyed. The counted blocks of some quests are picked up as soon as they disappear, whatever the cause. */
   #countBlock(cell: Cell) {
     if (cell === "Neutral") this.state.broken.skats++;
     if (typeof cell === "string" && cell.startsWith("Block")) this.state.broken.blocks++;
     if (typeof cell === "string" && cell.startsWith("CountBlock")) this.#reward("CountBlock(1)");
   }
 
-  /** Chutes, déclenchements et transmutations jusqu'à ce que plus rien ne bouge. */
+  /** Falls, triggers and transmutations until nothing moves anymore. */
   #settle(steps: Step[]): Step[] {
     const s = this.state;
     let landed = false;
@@ -249,7 +249,7 @@ export class Game {
     return steps;
   }
 
-  /** Tous les blocs sont brisés : la grille se vide et la chaîne repart de zéro, un étage plus bas. */
+  /** All the blocks are broken: the grid empties and the chain starts over, one floor down. */
   #nextFloor(steps: Step[], dig: Extract<ModeState, { mode: "dig" }>): Step[] {
     const s = this.state;
     const left = occupied(s.grid).map(({ x, y }) => ({ x, y }));
@@ -262,7 +262,7 @@ export class Game {
     return steps;
   }
 
-  /** Décompte la pièce qui vient de se poser. Vrai quand le temps de la mission est écoulé. */
+  /** Counts down the piece that has just landed. True when the mission time is up. */
   #missedMission(): boolean {
     const { mode, current } = this.state;
     if (mode?.mode !== "mission" || current.length < 2) return false;
@@ -336,7 +336,7 @@ export class Game {
     s.current = s.queue.shift()!;
     if (s.effect) {
       const left = s.effect.left - 1;
-      // Le daltonisme s'arrête un coup plus tôt : la pièce suivante est tirée d'avance.
+      // Color blindness stops one move earlier: the next piece is drawn in advance.
       s.effect = left < (s.effect.kind === "same" ? 1 : 0) ? null : { ...s.effect, left };
     }
     s.queue.push(this.#drawPiece(true));
@@ -360,7 +360,7 @@ export class Game {
     return Array.from({ length: count }, (): Cell => {
       let element = 0;
       if (piece.mixed) {
-        // Chaque objet déjà tiré rend le suivant moins probable.
+        // Each item already drawn makes the next one less likely.
         const chance = Math.trunc(weights[0] / (mixed + 1) ** 2);
         element = pickWeighted(this.#rng, [chance, ...pool]) - 1;
         if (element < 0) {
@@ -381,7 +381,7 @@ export class Game {
   }
 }
 
-/** Place de chaque case d'une pièce : colonne relative, puis ligne au-dessus de la plus basse. */
+/** Position of each cell of a piece: relative column, then row above the lowest one. */
 function pieceOffsets(piece: Piece, rotation: number): { dx: number; dy: number; cell: Cell }[] {
   const big = piece.length > 2;
   return piece.map((cell, i) => {
@@ -399,7 +399,7 @@ const pieceWidth = (piece: Piece, rotation: number) =>
   piece.length === 1 || (piece.length === 2 && rotation % 2 === 1) ? 1 : 2;
 export const maxCol = (piece: Piece, rotation: number) => WIDTH - pieceWidth(piece, rotation);
 
-/** Cases occupées au-dessus de la grille au moment du lâcher, ou null si le coup sort du jeu. */
+/** Cells occupied above the grid at the time of the drop, or null if the move goes out of the game. */
 export function pieceCells(piece: Piece, { col, rotation }: Drop): Placed[] | null {
   const valid = Number.isInteger(col) && Number.isInteger(rotation) && rotation >= 0 && rotation < (piece.length === 1 ? 1 : 4);
   if (!valid || col < 0 || col > maxCol(piece, rotation)) return null;

@@ -1,4 +1,4 @@
-/** Lance le jeu sur cet ordinateur, avec sa propre base de données : rien d'autre que Node.js n'est à installer. */
+/** Launches the game on this computer, with its own database: nothing other than Node.js needs installing. */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -8,7 +8,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import pg from "pg";
 import { build } from "vite";
 
-/** Hors du projet : les comptes d'essai survivent au téléchargement d'une nouvelle version. */
+/** Outside the project: the trial accounts survive the download of a new version. */
 const HOME = process.env.ESSAI_DOSSIER ?? join(homedir(), "naturalchimie-essai");
 const DATA = join(HOME, "base");
 const PASSWORD = "naturalchimie";
@@ -34,7 +34,7 @@ async function run(port: number, database: string, sql: string) {
   }
 }
 
-/** Une fenêtre fermée brutalement peut laisser la base allumée. Ce fichier donne son processus (ligne 1) et son port (ligne 4). */
+/** A window closed abruptly can leave the database running. This file gives its process (line 1) and its port (line 4). */
 async function findRunning() {
   const lock = join(DATA, "postmaster.pid");
   if (!existsSync(lock)) return null;
@@ -54,7 +54,7 @@ async function startDatabase(): Promise<{ port: number; stop: () => Promise<void
     port,
     password: PASSWORD,
     persistent: true,
-    // Le même classement des lettres sur tous les systèmes, accents compris.
+    // The same letter ordering on all systems, accents included.
     initdbFlags: ["--encoding=UTF8", "--locale=C", "--locale-provider=builtin", "--builtin-locale=C.UTF-8"],
     onLog: (message) => errors.push(String(message)),
     onError: (message) => errors.push(String(message)),
@@ -62,7 +62,7 @@ async function startDatabase(): Promise<{ port: number; stop: () => Promise<void
   try {
     if (!existsSync(join(DATA, "PG_VERSION"))) {
       console.log("Création de la base de données…");
-      rmSync(DATA, { recursive: true, force: true }); // reste d'une création interrompue
+      rmSync(DATA, { recursive: true, force: true }); // leftover of an interrupted creation
       await postgres.initialise();
     }
     await postgres.start();
@@ -93,12 +93,12 @@ if (!(await run(database.port, "postgres", "SELECT 1 FROM pg_database WHERE datn
 }
 
 const url = `http://${onNetwork ? host : "localhost"}:${port}`;
-// Assez de pyrams pour essayer longtemps, sauf choix contraire.
+// Enough pyrams to try for a long time, unless chosen otherwise.
 process.env.DAILY_TOKENS ??= "50";
 process.env.ADMIN_MODE ??= "1";
 Object.assign(process.env, { DATABASE_URL: urlOf(database.port, "naturalchimie"), HOST: host, PORT: String(port), PUBLIC_ORIGIN: url, LOG: "0" });
 const { stop } = await import("../src/server/main.ts");
-// Le premier compte créé modère, pour essayer aussi les articles et les signalements.
+// The first account created moderates, so that articles and reports can be tried too.
 await run(database.port, "naturalchimie", "UPDATE users SET moderator = true WHERE id = (SELECT min(id) FROM users)");
 
 console.log(`\n  Naturalchimie est prêt : ${url}\n${onNetwork ? "  Ouvrez cette adresse sur un téléphone relié au même Wi-Fi.\n" : ""}  Gardez cette fenêtre ouverte pendant que vous jouez. Pour arrêter : Ctrl+C.\n  Vos comptes d'essai sont dans ${HOME}\n`);

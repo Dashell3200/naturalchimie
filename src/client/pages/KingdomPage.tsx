@@ -11,13 +11,13 @@ import { Conversation, useTalk } from "../Talk.tsx";
 import { CauldronRoom } from "./CauldronRoom.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 
-/** On y écrit pour le journal, et on y retrouve ses anciens numéros. */
+/** You write for the newspaper there, and find its back issues. */
 const NEWSPAPER_PLACE = "guexpr";
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
 
-/** Bouton en forme de flèche du menu de droite. */
+/** Arrow-shaped button of the right-hand menu. */
 export function Action({ icon, children, kind, title, disabled = false, ...target }: ActionProps) {
   const className = `action${kind ? ` ${kind}` : ""}`;
   const content = <><img src={`/skin/icon_${icon}.png`} alt="" /><span>{children}</span></>;
@@ -39,7 +39,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
       setKingdom(await api<Kingdom>("POST", url, body));
       await refresh();
     });
-  /** `drink` : boit d'abord une potion de vigueur. */
+  /** `drink`: first drinks a potion of vigour. */
   const move = (to: string, drink: boolean) => {
     setMoving(false);
     void run(async () => {
@@ -56,7 +56,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
   const reloadAll = async () => {
     await Promise.all([reload(), refresh()]);
   };
-  /** Agit sur la quête, puis relit le royaume : la suite se passe souvent sur place. */
+  /** Acts on the quest, then reloads the kingdom: what comes next often happens on the spot. */
   const actOnQuest = (url: string, body: object) => run(() => api("POST", url, body).finally(reloadAll));
 
   const { place, energy, maxEnergy, quest } = kingdom;
@@ -66,7 +66,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
   ) : moving ? (
     <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onVisit={(dialog) => { setMoving(false); void talk.open(dialog); }} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
   ) : null;
-  /** La page autour de l'image du lieu, avec le grimoire tout en bas dans la salle des chaudrons. */
+  /** The page around the place's image, with the grimoire at the very bottom in the cauldron room. */
   const layout = (stage: ReactNode, book: ReactNode) => (
     <section className="kingdom">
       <div className="here">

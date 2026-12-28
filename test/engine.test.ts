@@ -12,7 +12,7 @@ const config: GameConfig = {
 };
 const seed = "00112233445566778899aabbccddeeff";
 
-/** Prépare une grille à partir de colonnes lues du bas vers le haut. */
+/** Sets up a grid from columns read from bottom to top. */
 function setup(columns: Cell[][], current: Piece) {
   const game = new Game(config, seed);
   columns.forEach((cells, x) => cells.forEach((cell, y) => (game.state.grid[x][y] = cell)));
@@ -52,7 +52,7 @@ describe("transmutation", () => {
   it("enchaîne les réactions et ajoute 10 points par réaction après la première", () => {
     const game = setup([[1], [1]], [0, 0]);
     game.state.grid[2][0] = 0;
-    // Les trois 0 donnent un 1 en colonne 2, qui rejoint les deux 1 voisins.
+    // The three 0s give a 1 in column 2, which joins the two neighbouring 1s.
     const steps = game.drop({ col: 3, rotation: 0 });
     expect(steps.filter((s) => s.type === "merge")).toHaveLength(2);
     expect(game.state.grid[0][0]).toBe(2);
@@ -115,7 +115,7 @@ describe("fin de partie", () => {
 
 describe("objets magiques", () => {
   const bottom = (game: Game) => game.state.grid.map((column) => column.filter((c) => c !== EMPTY));
-  /** Lâche un objet seul dans une colonne, puis répond à ses questions. */
+  /** Drops a lone item in a column, then answers its questions. */
   function useObject(id: string, columns: Cell[][], col = 0, choices: number[] = []) {
     const game = setup(columns, [id]);
     game.drop({ col, rotation: 0 });
@@ -191,7 +191,7 @@ describe("objets magiques", () => {
   it("le charcleur à retardement explose quand on appuie dessus", () => {
     const game = setup([[1], [2, "Grenade(1)"], [3], [4]], [5, 6]);
     game.drop({ col: 1, rotation: 1 });
-    // Tout saute autour, sauf la pièce qui a appuyé et la colonne plus loin.
+    // Everything around blows up, except the piece that pressed and the column further away.
     expect(bottom(game).slice(0, 4)).toEqual([[], [6, 5], [], [4]]);
   });
 
@@ -201,7 +201,7 @@ describe("objets magiques", () => {
     expect(bottom(hand)[0]).toEqual([0]);
     const wheel = setup([[6, "Neutral", 7]], ["Patchinko"]);
     wheel.drop({ col: 0, rotation: 0 });
-    // Du haut vers le bas, sans les objets.
+    // From top to bottom, without the items.
     expect(wheel.state.choice?.options).toEqual([2 * WIDTH, 0]);
     wheel.choose(2 * WIDTH);
     expect(wheel.state.rewards).toEqual({ "Elt(7)": 1 });
@@ -227,7 +227,7 @@ describe("objets magiques", () => {
     const milk = { ...config, chain: [0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15] };
     const game = new Game(milk, seed);
     game.state.grid[0].splice(0, 2, 6, 6);
-    game.state.grid[1][0] = 9; // élément 13
+    game.state.grid[1][0] = 9; // element 13
     game.state.current = ["Empty"];
     game.drop({ col: 1, rotation: 0 });
     expect(game.state.grid[0][0]).toBe("QuestObj(milk)");
@@ -346,7 +346,7 @@ describe("rejeu", () => {
         const shown = steps.at(-1)?.grid ?? game.state.grid;
         if (String(shown) !== String(game.state.grid)) expect(shown).toEqual(game.state.grid);
         actions += action;
-        // Une seule vérification par coup : appelée des dizaines de milliers de fois, `expect` prend l'essentiel du temps.
+        // Only one check per move: called tens of thousands of times, `expect` takes most of the time.
         const holes = game.state.grid.filter((column) => column.findLastIndex((c) => c !== EMPTY) >= column.indexOf(EMPTY) && column.includes(EMPTY));
         if (holes.length) expect(holes).toEqual([]);
       }

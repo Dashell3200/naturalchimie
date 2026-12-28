@@ -2,10 +2,10 @@ import type { Reputation, ReputationGain } from "../contract.ts";
 
 const BAR_WIDTH = 148;
 const BAR_LEFT = 30;
-/** Rang à partir duquel la jauge devient verte. */
+/** Rank from which the gauge turns green. */
 const FRIENDLY_RANK = 3;
 
-/** Jauge de réputation d'origine : école, rang et chemin parcouru vers le rang suivant. */
+/** Original reputation gauge: school, rank and progress towards the next rank. */
 export function ReputationBar({ school, name, rank, rankName, percent, hint = true }: Pick<Reputation, "name" | "rank" | "rankName" | "percent"> & { school: string; hint?: boolean }) {
   const width = Math.round((BAR_WIDTH * percent) / 100);
   const tone = rank < 0 ? "low" : rank < FRIENDLY_RANK ? "medium" : "high";
@@ -19,7 +19,7 @@ export function ReputationBar({ school, name, rank, rankName, percent, hint = tr
   );
 }
 
-/** Réputation gagnée ou perdue, une ligne par école, dans une liste de récompenses. */
+/** Reputation gained or lost, one line per school, in a list of rewards. */
 export const ReputationGains = ({ gains }: { gains: ReputationGain[] }) => gains.map((r) => (
   <div key={r.school}>
     <dt>Réputation :</dt>

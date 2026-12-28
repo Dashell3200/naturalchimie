@@ -1,4 +1,4 @@
-/** Remise des cadeaux gagnés sans être là (fin de la coupe, récompenses de la classe) et annonce des montées en réputation. */
+/** Delivery of gifts won while away (end of the cup, class rewards) and announcement of reputation rises. */
 import { SNOWMAN } from "./christmas.ts";
 import { SCHOOLS, type School } from "../schoolNames.ts";
 import { acquire } from "./belongings.ts";
@@ -14,14 +14,14 @@ import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { recipeById } from "./recipes.ts";
 import { changeReputation, rankName, type Reputations } from "./schools.ts";
 
-/** Annonce faite au joueur, selon le début de la cause : « class:award » vient de la classe. */
+/** Announcement made to the player, based on the start of the cause: « class:award » comes from the class. */
 const ANNOUNCEMENTS: Record<string, { title: string; text: string }> = {
   class: { title: "Lutte des classes", text: "Votre classe vous fait gagner ceci. L'historique de la classe donne les détails." },
   photo: { title: "La photo de Noël du jour !", text: "Votre photo souvenir a été tirée au sort et fait la une du journal ! Le Guildian Express vous félicite de ce magnifique coup de pot." },
   cup: { title: "Coupe des écoles", text: "Votre score de la semaine dernière compte parmi les meilleurs de la coupe. Toute votre école en parle !" },
 };
 
-/** Remet les cadeaux en attente. Comme pour les quêtes, la réponse au joueur doit contenir les annonces. */
+/** Delivers pending gifts. As with quests, the response to the player must contain the announcements. */
 export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
   const { rows } = await tx.query<{ cause: string; gift: Gift }>(
     "WITH taken AS (DELETE FROM gifts WHERE user_id = $1 RETURNING *) SELECT cause, gift FROM taken ORDER BY id",
@@ -38,7 +38,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
   const owls = rows.filter((r) => r.cause.startsWith("sponsor:"));
   if (owls.length > 0) {
     await receive(tx, player, owls);
-    // La chouette facteur les annonce elle-même, là où se trouve le joueur.
+    // The postman owl announces them itself, wherever the player is.
     await acquire(tx, player.user_id, "gfcall");
   }
   for (const { gift: { thrower } } of rows) {
@@ -47,7 +47,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
   for (const { gift: { title } } of rows) if (title) notices.push({ text: describeTitle(title) });
   const counts = rows.flatMap(({ gift }) => (gift.counts ? [gift.counts] : []));
   for (const amounts of counts) await count(tx, player.user_id, amounts);
-  // Un compteur peut faire gagner un titre, annoncé tout de suite.
+  // A counter can earn a title, announced right away.
   return counts.length ? [...notices, ...(await claimGifts(tx, player))] : notices;
 }
 

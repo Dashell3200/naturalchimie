@@ -1,12 +1,12 @@
 import { TICKS_PER_SECOND } from "./swf.ts";
 
-/** Volumes de SoundManager.hx, sur 100. */
+/** Volumes from SoundManager.hx, out of 100. */
 const MUSIC = 75;
 const MEDIUM = 65;
 const LOW = 50;
-/** Silence que l'encodeur MP3 a mis au début de chaque bruitage, d'après sound.swf : 1702 échantillons. */
+/** Silence the MP3 encoder put at the start of each sound effect, according to sound.swf: 1702 samples. */
 const LEAD = 1702 / 44100;
-/** Le jeu d'origine règle le volume de 0 à 50, et commence à 35. */
+/** The original game sets the volume from 0 to 50, and starts at 35. */
 export const MAX_VOLUME = 50;
 const STORED = "sons";
 const FADE_TICKS = 100;
@@ -26,7 +26,7 @@ export function readSettings(): SoundSettings {
   try {
     return { ...settings, ...JSON.parse(localStorage.getItem(STORED) ?? "{}") };
   } catch {
-    return settings; // réglage illisible, ou stockage interdit par le navigateur
+    return settings; // unreadable setting, or storage forbidden by the browser
   }
 }
 
@@ -42,7 +42,7 @@ function load(id: Effect) {
   return buffer;
 }
 
-/** Musique et bruitages d'une partie. Porté de SoundManager.hx. */
+/** Music and sound effects of a play. Ported from SoundManager.hx. */
 export class Sound {
   readonly #music: HTMLAudioElement;
   readonly #playing = new Map<Effect, AudioBufferSourceNode | null>();
@@ -59,8 +59,8 @@ export class Sound {
     this.#music.loop = true;
     this.#music.preload = "none";
     context ??= new AudioContext();
-    for (const id of Object.keys(EFFECTS) as Effect[]) load(id).catch(() => {}); // un son manquant se tait
-    // Le navigateur refuse tout son avant un premier geste dans la page.
+    for (const id of Object.keys(EFFECTS) as Effect[]) load(id).catch(() => {}); // a missing sound stays silent
+    // The browser refuses all sound before a first gesture on the page.
     for (const gesture of ["pointerdown", "keydown"]) addEventListener(gesture, this.#start);
     this.#start();
   }
@@ -69,7 +69,7 @@ export class Sound {
     return this.#settings;
   }
 
-  /** Lance la musique, une fois l'écran de départ passé. */
+  /** Starts the music, once past the start screen. */
   begin() {
     this.#begun = true;
     this.#start();
@@ -81,7 +81,7 @@ export class Sound {
     try {
       localStorage.setItem(STORED, JSON.stringify(this.#settings));
     } catch {
-      // Le réglage vaudra seulement pour cette partie.
+      // The setting will only apply to this play.
     }
     if (!this.#audible(this.#settings.effects)) for (const id of this.#playing.keys()) this.stop(id);
     this.#start();
@@ -106,25 +106,25 @@ export class Sound {
     this.#playing.delete(id);
   }
 
-  /** Quatre bruits de rotation, à tour de rôle. */
+  /** Four rotation sounds, in turn. */
   rotate() {
     this.play(`rotation${(this.#rotation % 4) + 1}` as Effect);
     this.#rotation++;
   }
 
-  /** Le bruit monte avec le nombre de transmutations à la suite. */
+  /** The sound rises with the number of transmutations in a row. */
   transmuted(combo: number) {
     this.play(`transmutation_end${Math.min(combo + 1, 4)}` as Effect);
   }
 
-  /** La musique arrive en fondu. */
+  /** The music fades in. */
   update(ticks: number) {
     if (this.#music.paused || this.#fade >= 1) return;
     this.#fade = Math.min(this.#fade + ticks / FADE_TICKS, 1);
     this.#music.volume = this.#level(MUSIC) * this.#fade ** 5;
   }
 
-  /** La musique s'éteint à la fin de la partie. */
+  /** The music fades out at the end of the play. */
   end() {
     const seconds = FADE_TICKS / TICKS_PER_SECOND;
     const from = this.#music.volume;
@@ -157,7 +157,7 @@ export class Sound {
     if (this.#ended || !this.#begun) return;
     if (!this.#audible(this.#settings.music)) return this.#music.pause();
     this.#music.volume = this.#level(MUSIC) * this.#fade ** 5;
-    if (this.#music.paused) this.#music.play().catch(() => {}); // refusé avant le premier geste, on réessaiera
+    if (this.#music.paused) this.#music.play().catch(() => {}); // refused before the first gesture, we will try again
   };
 
   #audible(wanted: boolean) {

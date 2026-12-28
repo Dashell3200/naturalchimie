@@ -8,7 +8,7 @@ import { formatNumber } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
-/** Liste des classes, avec la candidature en cours et la création d'une classe. */
+/** List of classes, with the pending application and the creation of a class. */
 export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<ClassList>("/api/classes");
   const { run, busy, error } = useAction();

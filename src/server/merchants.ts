@@ -34,7 +34,7 @@ type RawMerchant = {
   id: string;
   name: string;
   intro: string;
-  /** Nom du dessin du marchand dans l'archive. */
+  /** Name of the merchant's drawing in the archive. */
   look: string;
   place: string | null;
   condition: string | null;
@@ -42,7 +42,7 @@ type RawMerchant = {
   products: RawProduct[];
 };
 
-/** Articles dont le contenu n'est pas un simple objet. */
+/** Articles whose content is not a plain item. */
 const SPECIALS: Record<string, { name: string; description: string; category?: string; belonging?: string; pocket?: true }> = {
   RandomRecipe: { name: "Recette au hasard", description: "Une recette que vous n'avez pas encore, toutes catégories confondues." },
   RandomElem: { name: "Recette élémentaire au hasard", description: "Une recette pour créer des éléments.", category: "elem" },
@@ -53,14 +53,14 @@ const SPECIALS: Record<string, { name: string; description: string; category?: s
   SlotA: { name: "Poche de ceinture", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotb", pocket: true },
   SlotB: { name: "Poche de ceinture des transmuteurs", description: "Une poche de plus pour emporter un objet magique en partie.", belonging: "slotrk", pocket: true },
 };
-/** Le transmuteur vend sous le nom « Pa » les chaussettes qui ajoutent un point de déplacement. */
+/** The transmuter sells under the name « Pa » the socks that add a movement point. */
 const SOCKS = { merchant: "rank", id: "Pa", belonging: "morepa" };
-/** Le journal de ce remake est gratuit : personne ne le vend. */
+/** This remake's newspaper is free: nobody sells it. */
 const isSoldNow = (p: RawProduct) => p.id !== "NewsPaper";
-/** Il change de lieu et d'échanges chaque jour. */
+/** It changes place and trades every day. */
 const TROC = "troc";
 
-/** Lots repris par les marchands : 5 potions vertes d'un coup, puis de moins en moins. */
+/** Batches the merchants buy back: 5 green potions at once, then fewer and fewer. */
 const COMMON_LOTS = [5, 3, 2];
 function sellableItems(source: string): { item: string; lot: number }[] {
   const common = Array.from({ length: 12 }, (_, i) => ({ item: `Elt(${i})`, lot: COMMON_LOTS[i] ?? 1 }));
@@ -97,7 +97,7 @@ function recipeImage(category: string) {
   return `/skin/recipe_${RECIPE_CATEGORIES.indexOf(category)}.png`;
 }
 
-/** Nom affiché, et ce que le joueur possède définitivement après l'achat. */
+/** Displayed name, and what the player owns permanently after the purchase. */
 function describeProduct(merchant: string, p: RawProduct): { name: string; description: string; belonging: string | null; image: string | null } {
   const belonging = merchant === SOCKS.merchant && p.id === SOCKS.id ? SOCKS.belonging : p.type === "col" || p.type === "fx" ? p.id : null;
   if (belonging) return { name: belongingInfo.get(belonging)!.name, description: belongingInfo.get(belonging)!.description, belonging, image: belongingImage(belonging) };
@@ -113,14 +113,14 @@ function describeProduct(merchant: string, p: RawProduct): { name: string; descr
   return { name: itemName(p.id), description: "", belonging: null, image: null };
 }
 
-/** null pour Chouettex, qui livre partout. */
+/** null for Chouettex, who delivers everywhere. */
 const placeOf = (m: Merchant) => (m.id === TROC ? trocPlace() : m.place);
 const isHere = (m: Merchant, player: Player) => [null, player.place_id].includes(placeOf(m));
-/** Échange du jour, présenté comme un article gratuit qu'on paie en éléments. */
+/** Trade of the day, presented as a free article paid for in elements. */
 const dealProduct = ({ id, item, quantity, wants }: Deal): Product => ({
   id, type: "troc", item, tokens: 0, gold: 0, quantity, max: 1, perDay: 1, condition: null, visible: null, wants, name: itemName(item), description: "", belonging: null, image: null,
 });
-/** L'archive ne montre l'échange de courges que pendant la fête, à ceux qui en ont pris l'apparence. */
+/** The archive only shows the pumpkin trade during the festival, to those who have taken on a pumpkin's appearance. */
 const pumpkinProduct: Product = {
   ...dealProduct(PUMPKIN_DEAL),
   visible: parseCondition(readData<RawMerchant[]>("merchants").find((m) => m.id === TROC)!.products.find((p) => p.id === PUMPKIN_DEAL.id)!.visible!),
@@ -128,7 +128,7 @@ const pumpkinProduct: Product = {
 const lockedReason = (condition: Condition | null, facts: Facts) =>
   isTrue(condition, facts) ? null : `Condition à remplir : ${explain(condition, facts) ?? "pas encore disponible"}.`;
 
-/** Boutiques du lieu. Chouettex livre partout : son icône est déjà en haut de chaque page. */
+/** Shops of the place. Chouettex delivers everywhere: its icon is already at the top of every page. */
 export const listShops = (player: Player, facts: Facts) =>
   merchants
     .filter((m) => m.id !== "chx" && isHere(m, player))
@@ -168,7 +168,7 @@ async function showShop(tx: Tx, player: Player, id: string): Promise<Shop> {
     id: merchant.id,
     name: merchant.name,
     intro: merchant.intro,
-    // Chouettex sert partout : on le reçoit là où l'on se trouve.
+    // Chouettex serves everywhere: you receive it wherever you are.
     place: placeOf(merchant) ?? player.place_id,
     face: faceOf(merchant.look),
     tokens,
@@ -190,7 +190,7 @@ async function showShop(tx: Tx, player: Player, id: string): Promise<Shop> {
   };
 }
 
-/** Donne l'article et renvoie une phrase qui dit ce que le joueur a reçu. */
+/** Gives the article and returns a sentence saying what the player received. */
 async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<string> {
   if (p.belonging) {
     await acquire(tx, player.user_id, p.belonging);
@@ -243,7 +243,7 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
     }),
   );
 
-  /** `quantity` compte des lots : cinq potions vertes forment un seul lot. */
+  /** `quantity` counts batches: five green potions form a single batch. */
   app.post("/api/shops/:id/sell", { schema: { params, body: object({ item: ITEM, quantity }) } }, (request) =>
     asPlayer<Purchase>(request, async (tx, player) => {
       const { id } = request.params;

@@ -1,4 +1,4 @@
-/** Ce que la revue des sources d'origine a fait retrouver : visites de Chouettex, classements, contacts, archives. */
+/** What the review of the original sources brought back: Chouettex visits, rankings, contacts, archives. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cupPlace, cupWeek } from "../src/server/cup.ts";
 import { recipes } from "../src/server/recipes.ts";
@@ -35,7 +35,7 @@ describe("visites", () => {
 
   it("relance le jeudi, une fois par semaine, celui qui n'a pas joué la coupe", async () => {
     const call = await player();
-    expect(await visitors(call)).not.toContain("cupcall"); // sans école, pas de coupe
+    expect(await visitors(call)).not.toContain("cupcall"); // no school, no cup
     await put({ school: "ap", grade: 5 });
     expect(await visitors(call)).toContain("cupcall");
     vi.setSystemTime(new Date("2027-01-15T12:00:00Z"));
@@ -82,7 +82,7 @@ describe("visites", () => {
     const call = await player();
     const play = (quest: string | null) => transaction(db, async (tx) => remindBeginner(tx, (await tx.query<Player>("SELECT * FROM players")).rows[0], quest));
     for (let i = 0; i < 4; i++) await play(null);
-    expect(await visitors(call)).not.toContain("callnbtp"); // il a son sifflet
+    expect(await visitors(call)).not.toContain("callnbtp"); // they have their whistle
     await db.query("DELETE FROM belongings WHERE item = 'siflex'");
     for (let i = 0; i < 4; i++) await play(null);
     expect(await visitors(call)).toContain("callnbtp");
@@ -167,7 +167,7 @@ describe("graphique de la coupe", () => {
     await play(1, "ap", 200, "14");
     const { cup } = await get(call, "/api/news");
     const curve = (trophy: number) => cup.days[trophy].find((c: any) => c.school === "ap").points;
-    expect(curve(0)).toEqual([100, 100, 200, 250]); // la moyenne, du lundi au jeudi
+    expect(curve(0)).toEqual([100, 100, 200, 250]); // the average, from Monday to Thursday
     expect(curve(2)).toEqual([100, 100, 400, 500]);
     expect(cup.days[0].find((c: any) => c.school === "gm").points).toEqual([0, 0, 0, 0]);
   });
@@ -236,14 +236,14 @@ describe("messagerie et forums", () => {
     const bella = await player("Bella");
     const send = (body: string) => bella("POST", "/api/messages", { to: "Altus", subject: "Coucou", body });
     expect((await send("Un :)")).status).toBe(204);
-    expect((await send("Un :)")).status).toBe(409); // le même texte, trop vite
+    expect((await send("Un :)")).status).toBe(409); // the same text, too fast
     await send("Deux");
     await altus("POST", "/api/messages/1/archive", { archived: true });
     const ids = async (box: string) => (await get(altus, `/api/messages?box=${box}`)).messages.map((m: any) => m.id);
     expect([await ids("inbox"), await ids("archive")]).toEqual([[2], [1]]);
     await altus("POST", "/api/messages/all", { do: "archive" });
     expect([await ids("inbox"), await ids("archive")]).toEqual([[], [2, 1]]);
-    expect((await get(altus, "/api/me")).unread).toBe(1); // le premier n'a jamais été lu
+    expect((await get(altus, "/api/me")).unread).toBe(1); // the first was never read
     await altus("POST", "/api/contacts", { username: "Bella", contact: true });
     expect(await get(altus, "/api/contacts")).toMatchObject([{ username: "Bella" }]);
     await altus("POST", "/api/blocks", { username: "Bella", blocked: true });
@@ -269,7 +269,7 @@ describe("messagerie et forums", () => {
   it("signale les discussions à lire, jusqu'à ce qu'on les marque lues", async () => {
     const altus = await player("Altus");
     const bella = await player("Bella");
-    vi.useRealTimers(); // l'heure de la base sert aux lectures
+    vi.useRealTimers(); // the database time is used for reads
     for (const title of ["Un", "Deux"]) await bella("POST", "/api/forums/general", { title, body: "Bonjour" });
     const unread = async () => [(await get(altus, "/api/forums"))[0].unread, (await get(altus, "/api/forums/general")).topics.map((t: any) => t.unread)];
     expect(await unread()).toEqual([2, [true, true]]);

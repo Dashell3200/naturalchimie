@@ -3,7 +3,7 @@ import type { Db, Tx } from "./db.ts";
 import { readData } from "./items.ts";
 
 type Belonging = { id: string; name: string; description: string };
-/** Objets qu'on garde pour toujours : collection et téléporteurs. Les autres possessions sont des marques invisibles. */
+/** Items kept forever: collection and teleporters. The other possessions are invisible marks. */
 export const belongings = [...readData<Belonging[]>("collections"), ...readData<Belonging[]>("teleporters")];
 export const belongingInfo = new Map(belongings.map((b) => [b.id, b]));
 export const belongingImage = (id: string) => `/shop/${id}.png`;

@@ -4,18 +4,18 @@ import { readData } from "./items.ts";
 import { questById, type QuestGoal } from "./questSteps.ts";
 import type { Quantities } from "../quantities.ts";
 
-/** Une réplique d'un personnage, et ce qui se passe quand on l'entend. */
+/** A line from a character, and what happens when it is heard. */
 type Phase = {
   text: string;
-  /** Texte de narration : personne ne parle. */
+  /** Narration text: nobody speaks. */
   narration?: boolean;
-  /** Expression du personnage, ou « personnage:expression » quand un autre prend la parole. */
+  /** Expression of the character, or « personnage:expression » when another one takes the floor. */
   frame?: string;
-  /** Réponses du joueur, ou répliques qui suivent directement. Sans suite, le dialogue est terminé. */
+  /** Player's answers, or lines that follow directly. With nothing after, the dialogue is over. */
   next?: string[];
-  /** Le dialogue se termine mal : la quête n'avance pas. */
+  /** The dialogue ends badly: the quest does not advance. */
   failed?: boolean;
-  /** Personnage dont les quêtes sont proposées. */
+  /** Character whose quests are offered. */
   quests?: string;
   go?: string;
   give?: Quantities;
@@ -35,18 +35,18 @@ type RawDialog = {
   id: string;
   place: string | null;
   name: string;
-  /** Nom du dessin du personnage dans l'archive. */
+  /** Name of the character's drawing in the archive. */
   look: string;
   kind: "open" | "quest" | "cauldron";
   condition: string | null;
-  /** S'ouvre tout seul quand le joueur arrive. */
+  /** Opens on its own when the player arrives. */
   auto: boolean;
   phases: Record<string, Phase>;
   links: Record<string, Link<string>>;
 };
 
 const people = readData<{ id: string; name: string; look: string; place: string }[]>("people");
-/** L'archive ne nomme que ceux qui donnent des quêtes. Les autres portaient en titre le nom de travail du dialogue. */
+/** The archive only names those who give quests. The others carried the working name of the dialogue as a title. */
 const OTHERS: [look: string, name: string][] = [
   ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],
   ["guchx", "Chouettex"], ["gucup", "Commissaire de la Coupe"], ["gutroc", "Le Troc Trotteur"], ["guchxemp", "Guichet Chouettex"], ["gudkeeper", "Gardien du donjon"], ["gujoura", "Journaliste"], ["gurabbit", "Lapin"], ["gurat", "Rat"], ["guhair", "Oscar Surtouffe"],
@@ -55,9 +55,9 @@ const OTHERS: [look: string, name: string][] = [
 ];
 const personByLook = new Map([...OTHERS, ...people.map((p): [string, string] => [p.look, p.name])]);
 
-/** Dessins disponibles : pour chaque personnage, l'image de chaque expression. */
+/** Available drawings: for each character, the image of each expression. */
 const faces = readData<Record<string, Record<string, string>>>("faces");
-/** Image d'un personnage dans `public/people`, ou null s'il n'a pas été retrouvé. */
+/** Image of a character in `public/people`, or null if it was not recovered. */
 export function faceOf(look: string, frame = "1"): string | null {
   const [other, expression] = frame.split(":");
   const known = faces[expression ? other : look];
@@ -67,18 +67,18 @@ export function faceOf(look: string, frame = "1"): string | null {
 export const dialogs = readData<RawDialog[]>("dialogs").map((d) => ({
   ...d,
   condition: d.condition ? parseCondition(d.condition) : null,
-  // Le responsable du POUM joue aussi le Poum Noël.
+  // The head of the POUM also plays the Poum Noël.
   person: d.id === "xmas" ? "Le Poum Noël" : personByLook.get(d.look) ?? null,
   links: Object.fromEntries(Object.entries(d.links).map(([id, link]) => [id, { ...link, condition: link.condition ? parseCondition(link.condition) : null }])),
 }));
 export type Dialog = (typeof dialogs)[number];
 export const dialogById = new Map(dialogs.map((d) => [d.id, d]));
 
-/** Dialogues d'un lieu où ce personnage propose ses quêtes. */
+/** Dialogues of a place where this character offers their quests. */
 export const givingDialogs = (from: string) => dialogs.filter((d) => d.kind === "open" && Object.values(d.phases).some((p) => p.quests === from));
-/** Nom de celui qui donne une quête. */
+/** Name of the one who gives a quest. */
 export const giverName = (from: string) => people.find((p) => p.id === from)?.name ?? givingDialogs(from)[0]?.person ?? null;
-/** Lieu où l'on valide une quête : celui de son dialogue, ou celui du personnage. */
+/** Place where a quest is validated: that of its dialogue, or that of the character. */
 export const giverPlace = (from: string) => givingDialogs(from).find((d) => d.place)?.place ?? people.find((p) => p.id === from)!.place;
 
 export const goalPlace = (g: QuestGoal): string | null => g.place ?? (g.type === "talk" ? dialogById.get(g.dialog)!.place : null);

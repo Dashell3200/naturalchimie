@@ -6,9 +6,9 @@ import { readData } from "./items.ts";
 import type { Quantities } from "../quantities.ts";
 
 /**
- * Conditions écrites dans les données d'origine, par exemple « (sch(ap)+reput(ap,1))|reput(ap,2) » :
- * « + » veut dire et, « | » veut dire ou, « ! » veut dire non. Comme dans Script.hx,
- * ces signes n'ont pas de priorité : le reste de l'expression forme toujours le second membre.
+ * Conditions written in the original data, for example « (sch(ap)+reput(ap,1))|reput(ap,2) »:
+ * « + » means and, « | » means or, « ! » means not. As in Script.hx,
+ * these signs have no precedence: the rest of the expression always forms the second operand.
  */
 export type Condition =
   | { test: string; args: string[] }
@@ -16,7 +16,7 @@ export type Condition =
   | { all: [Condition, Condition] }
   | { any: [Condition, Condition] };
 
-/** Première quête du prologue : créer un Foloeil devant Altus. */
+/** First quest of the prologue: create a Foloeil in front of Altus. */
 export const FIRST_QUEST = "first";
 
 export function parseCondition(source: string): Condition {
@@ -52,7 +52,7 @@ export function parseCondition(source: string): Condition {
   return at === source.length ? result : fail();
 }
 
-/** Ce que les conditions regardent chez un joueur. */
+/** What the conditions look at in a player. */
 export type Facts = {
   username: string;
   school: School;
@@ -60,25 +60,25 @@ export type Facts = {
   gold: number;
   tokens: number;
   reputations: Reputations;
-  /** Collections, téléporteurs et souvenirs laissés par les dialogues. */
+  /** Collections, teleporters and mementos left by dialogues. */
   belongings: Set<string>;
   ranks: Map<string, number>;
   items: Quantities;
-  /** Quêtes terminées au moins une fois. */
+  /** Quests completed at least once. */
   quests: Set<string>;
-  /** Quête suivie, numéro de son étape et objets mis de côté pour elle. */
+  /** Followed quest, number of its step and items set aside for it. */
   quest: { id: string; step: number; bag: Quantities } | null;
-  /** Personnage du portrait, changé par certaines recettes. */
+  /** Portrait character, changed by some recipes. */
   family: number;
   season: string | null;
-  /** Jour de la semaine à Paris, de 0 pour dimanche à 6. */
+  /** Day of the week in Paris, from 0 for Sunday to 6. */
   weekday: number;
-  /** Le Poum Noël n'a pas encore photographié cette apparence. */
+  /** The Poum Noël has not yet photographed this appearance. */
   photo: boolean;
 };
 
 const isReputed = (f: Facts, school: string, rank: string) => reputationRank(f.reputations[school as School]) >= Number(rank);
-/** « Elt(9):12 » ou « Elt(9) » et « 12 » : l'archive écrit les deux. */
+/** « Elt(9):12 » or « Elt(9) » and « 12 »: the archive writes both. */
 function owns(items: Quantities, source: string, quantity?: string) {
   const [, id, inline] = /^(.*?)(?::(\d+))?$/.exec(source)!;
   return (items[id] ?? 0) >= Number(quantity ?? inline ?? 1);
@@ -99,13 +99,13 @@ const TESTS: Record<string, (facts: Facts, ...args: string[]) => boolean> = {
   hasqobject: (f, item, quantity) => owns(f.quest?.bag ?? {}, item, quantity),
   hasgold: (f, gold) => f.gold >= Number(gold),
   hastoken: (f, tokens) => f.tokens >= Number(tokens),
-  // Seul le personnage (partie 0) est testé dans les données.
+  // Only the character (part 0) is tested in the data.
   hasavatar: (f, part, value) => part === "0" && f.family === Number(value),
   worldmod: (f, season) => f.season === season,
   weekday: (f, day) => f.weekday === Number(day),
   numname: (f) => /\d$/.test(f.username),
   xmasface: (f) => f.photo,
-  // Lieux jamais ouverts et version d'essai.
+  // Places never opened and trial version.
   disable: never,
   demo: never,
   beta: never,
@@ -123,12 +123,12 @@ const collectionNames = new Map(readData<{ id: string; name: string }[]>("collec
 const questNames = new Map(readData<{ id: string; name: string }[]>("quests").map((q) => [q.id, q.name]));
 const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
 
-/** Dit en français ce qui manque au joueur, ou null si la condition n'a rien d'utile à lui apprendre. */
+/** Says in French what the player lacks, or null if the condition has nothing useful to teach them. */
 export function explain(condition: Condition | null, facts: Facts): string | null {
   if (!condition || "not" in condition) return null;
   if ("all" in condition) return condition.all.map((c) => (isTrue(c, facts) ? null : explain(c, facts))).filter(Boolean).join(" et ") || null;
   if ("any" in condition) {
-    // Une partie de la règle vise les élèves d'une école, l'autre les visiteurs : n'afficher que celle du joueur.
+    // Part of the rule targets the pupils of a school, the other the visitors: show only the player's.
     const [own, others] = condition.any;
     const school = "test" in own && ["sch", "fsch", "grade"].includes(own.test) ? own.args[0] : null;
     if (school) return explain(facts.school === school ? own : others, facts) ?? explain(own, facts);

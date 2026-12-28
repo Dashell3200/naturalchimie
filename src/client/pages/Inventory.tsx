@@ -7,7 +7,7 @@ import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
-/** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
+/** Items that are used outside a play, according to their action in the archive. */
 const USES: Record<string, string> = { ...ITEM_USES, throw: "Lancer" };
 
 export function InventoryPage() {
@@ -15,7 +15,7 @@ export function InventoryPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [used, setUsed] = useState<ItemUse | null>(null);
   const { run, busy, error } = useAction();
-  /** Poche de la ceinture en train d'être remplie. */
+  /** Belt pocket being filled. */
   const [pocket, setPocket] = useState<number | null>(null);
 
   if (!bag) return <LoadingPage error={loadError} />;

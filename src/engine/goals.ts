@@ -1,18 +1,18 @@
-/** Objectif d'une partie jouée pour une quête. Quand il est atteint, le joueur peut s'arrêter là. */
+/** Goal of a play played for a quest. When it is reached, the player can stop there. */
 import { isElement, occupied, type Grid } from "./grid.ts";
 
 export type Goal =
   | { type: "score"; score: number }
-  /** Révéler l'élément à cette position de la chaîne, de 0 à 11. */
+  /** Reveal the element at this position in the chain, from 0 to 11. */
   | { type: "chain"; index: number }
-  /** Avoir ces éléments dans la grille. */
+  /** Have these elements in the grid. */
   | { type: "create"; items: Record<string, number> }
-  /** Mettre ces objets de côté pendant la partie. */
+  /** Set these items aside during the play. */
   | { type: "collect"; items: Record<string, number> };
 
 type Progress = { grid: Grid; score: number; best: number; rewards: Record<string, number>; config: { chain: number[] } };
 
-/** Ce que la partie apporte à l'objectif, sans dépasser ce qui est demandé. */
+/** What the play contributes to the goal, without exceeding what is asked. */
 export function gathered(goal: Goal, state: Progress): Record<string, number> {
   if (goal.type !== "create" && goal.type !== "collect") return {};
   const present: Record<string, number> = goal.type === "collect" ? state.rewards : {};

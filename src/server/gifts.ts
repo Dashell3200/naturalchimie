@@ -3,19 +3,19 @@ import type { School } from "../schoolNames.ts";
 import type { Tx } from "./db.ts";
 import type { Quantities } from "../quantities.ts";
 
-/** `rank` et `title` annoncent seulement un nouveau rang de réputation ou un nouveau titre. */
+/** `rank` and `title` only announce a new reputation rank or a new title. */
 export type Gift = {
   rank?: number;
-  /** Titre gagné, comme « quest:15 ». */
+  /** Title won, like « quest:15 ». */
   title?: string;
-  /** À ajouter aux compteurs des titres. */
+  /** To add to the title counters. */
   counts?: Record<string, number>;
-  /** Joueur qui a lancé une boule de neige. */
+  /** Player who threw a snowball. */
   thrower?: string;
   items?: Quantities; reputation?: Partial<Record<School, number>>; recipe?: string; randomRecipe?: { minWeight: number; maxWeight: number };
 };
 
-/** Le joueur reçoit le cadeau à sa prochaine visite : une transaction ne touche jamais au joueur d'une autre. */
+/** The player receives the gift on their next visit: a transaction never touches another one's player. */
 export async function sendGift(tx: Tx, userIds: number[], cause: string, gift: Gift) {
   for (const id of userIds) await tx.query("INSERT INTO gifts (user_id, cause, gift) VALUES ($1, $2, $3)", [id, cause, gift]);
 }

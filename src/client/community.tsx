@@ -4,7 +4,7 @@ import type { Perks, PressItem } from "../contract.ts";
 import { plural } from "./items.tsx";
 import { Link } from "./router.tsx";
 
-/** Adresse du profil d'un joueur. */
+/** Address of a player's profile. */
 export const profileOf = (name: string) => `/joueur/${encodeURIComponent(name)}`;
 export const PlayerLink = ({ name }: { name: string | null }) =>
   name === null ? <>un ancien joueur</> : <Link href={profileOf(name)}>{name}</Link>;
@@ -22,11 +22,11 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
 
 const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={SMILEYS[id]} title={SMILEYS[id]} />;
 
-/** Texte d'un message, avec ses smileys. */
+/** Text of a message, with its smileys. */
 export const RichText = ({ text }: { text: string }) => <>{splitSmileys(text).map((part, i): ReactNode => (i % 2 ? <Smiley key={i} id={part} /> : part))}</>;
 export const inkOf = (color: string | null) => (color === null ? undefined : INKS[Number(color)]?.color);
 
-/** Zone de texte d'un message de forum, avec les couleurs et les smileys que le joueur possède. */
+/** Text area for a forum message, with the colours and smileys the player owns. */
 export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: number }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [color, setColor] = useState("");
@@ -57,7 +57,7 @@ export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: numb
   );
 }
 
-/** Demande la raison d'un signalement. Rend null si le joueur renonce. */
+/** Asks for the reason for a report. Returns null if the player gives up. */
 export function askReason(): string | null {
   const reason = prompt("Que faut-il signaler aux modérateurs ?")?.trim();
   return reason ? reason.slice(0, MAX_REASON) : null;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "./router.tsx";
 
-/** Gras et liens d'une ligne : « **gras** » et « [texte](/adresse) ». Un lien peut être en gras. */
+/** Bold and links within a line: « **bold** » and « [text](/address) ». A link can be bold. */
 const inline = (text: string): ReactNode[] =>
   text.split(/(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))/).map((part, i) => {
     if (i % 2 === 0) return part;
@@ -12,7 +12,7 @@ const inline = (text: string): ReactNode[] =>
 
 export const Inline = ({ text }: { text: string }) => <>{inline(text)}</>;
 
-/** Texte de l'aide : paragraphes, retours à la ligne et listes à tirets. */
+/** Help text: paragraphs, line breaks and dash lists. */
 export function Markup({ text }: { text: string }) {
   const blocks: { list: boolean; lines: string[] }[] = [];
   for (const paragraph of text.split(/\n{2,}/)) {

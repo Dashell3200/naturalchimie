@@ -1,4 +1,4 @@
-/** Lutte des classes : ingrédients demandés, arbre des savoirs et récompenses des rouages. */
+/** Class race: requested ingredients, knowledge tree and cogwheel rewards. */
 type Node = Record<string, any>;
 type Tools = {
   load: (file: string) => Node;
@@ -11,7 +11,7 @@ const SCHOOLS = ["ap", "jz", "gm", "sk"];
 const list = (value: unknown): Node[] => (value === undefined ? [] : Array.isArray(value) ? value : [value]) as Node[];
 
 export function convertRace({ load, plain, int, check, items }: Tools) {
-  /** « 2 » pour toutes les écoles, « ap:8;gm:5 » quand la valeur dépend de l'école. */
+  /** « 2 » for all schools, « ap:8;gm:5 » when the value depends on the school. */
   const needs: Record<string, Record<string, number>> = {};
   for (const o of [...load("elements.xml").elements.element.map((e: Node) => ({ id: `Elt(${e.id})`, need: e.need })), ...load("artefacts.xml").objects.o] as Node[]) {
     if (!o.need) continue;
@@ -36,11 +36,11 @@ export function convertRace({ load, plain, int, check, items }: Tools) {
       place: place(k),
       max,
       school: (k.school as string) ?? null,
-      /** Un seul de ces savoirs, au maximum, suffit. */
+      /** Only one of these knowledges, at most, is enough. */
       after: k.pre ? (k.pre as string).split(",") : [],
       values,
       perMember: k.values?.pmv === "1",
-      // Le prix de « Voie de la sagesse » baisse avec le niveau : « 2 rouages », puis « 1 rouage ».
+      // The price of « Voie de la sagesse » drops with the level: « 2 rouages », then « 1 rouage ».
       words: k.comp === undefined ? null : k.id === "exch" ? plain(k.comp).split("%").reverse() : plain(k.comp).split("%"),
     };
   });

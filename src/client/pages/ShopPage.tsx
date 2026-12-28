@@ -9,19 +9,19 @@ import { BackToGame, Link } from "../router.tsx";
 
 type Tab = "buy" | "sell";
 
-/** Ce qui est en vente ou repris, présenté de la même façon dans les deux onglets. */
+/** What is for sale or bought back, presented the same way in both tabs. */
 type Offer = {
   id: string;
   name: string;
   description: string;
   picture: ReactNode;
-  /** Quantité remise ou donnée à chaque fois. */
+  /** Quantity handed over or given each time. */
   lot: number;
   tokens: number;
   gold: number;
   wants: Product["wants"];
   stock: string | null;
-  /** Pourquoi l'échange est impossible, ou null. */
+  /** Why the trade is impossible, or null. */
   blocked: string | null;
   soldOut: boolean;
   max: number;
@@ -89,7 +89,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
     const body = { [tab === "buy" ? "product" : "item"]: chosen.id, quantity };
     await run(async () => {
       const answer = await api<Purchase>("POST", `${url}/${tab}`, body).catch(async (e) => {
-        await reload(); // le stock du jour a pu changer dans un autre onglet
+        await reload(); // the day's stock may have changed in another tab
         throw e;
       });
       setShop(answer.shop);
@@ -138,7 +138,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   );
 }
 
-/** Étagère de deux rangées, qu'on fait défiler avec les flèches. */
+/** Two-row shelf, scrolled with the arrows. */
 function Shelf({ offers, selected, onSelect }: { offers: Offer[]; selected: string | null; onSelect: (id: string) => void }) {
   const list = useRef<HTMLUListElement>(null);
   const scroll = (direction: number) => list.current!.scrollBy({ left: direction * list.current!.clientWidth, behavior: "smooth" });

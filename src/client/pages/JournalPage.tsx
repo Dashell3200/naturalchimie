@@ -24,7 +24,7 @@ const TABS = [
   { id: "lutte", name: "Lutte des classes" },
 ];
 
-/** Le Guildian Express : une édition par jour, la même pour tous. `detail` : jour d'un ancien numéro, ou lieu d'un classement. */
+/** The Guildian Express: one edition per day, the same for everyone. `detail`: day of a back issue, or place of a ranking. */
 export function JournalPage({ me, tab, detail }: { me: Me; tab: string; detail: string }) {
   const day = tab === "une" && detail ? `?day=${detail}` : "";
   const { data: news, error, reload } = useApi<News>(`/api/news${day}`);

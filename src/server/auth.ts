@@ -15,9 +15,9 @@ import { email, object, optional, pattern, secret, text, USERNAME, type App } fr
 import { findSponsor } from "./sponsors.ts";
 
 const SESSION_DAYS = 30;
-// @node-rs/argon2 utilise Argon2id par défaut.
+// @node-rs/argon2 uses Argon2id by default.
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
-/** Comparé quand le compte n'existe pas, pour que la durée ne le révèle pas. */
+/** Compared when the account does not exist, so that the duration does not reveal it. */
 const dummyHash = hash(randomBytes(16).toString("hex"), ARGON);
 
 const sha256 = (token: string) => createHash("sha256").update(token).digest();

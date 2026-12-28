@@ -1,4 +1,4 @@
-/** Messages privés entre joueurs, et messages du jeu. */
+/** Private messages between players, and messages from the game. */
 import type { School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Contact, Mail, Mailbox } from "../contract.ts";
@@ -16,9 +16,9 @@ import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
 
 const PER_PAGE = 20;
-/** Assez pour discuter, trop peu pour inonder tout le royaume. */
+/** Enough to chat, too few to flood the whole kingdom. */
 const MAX_PER_HOUR = 30;
-/** Le même texte, envoyé deux fois dans ce délai, passe pour du courrier indésirable. */
+/** The same text, sent twice within this delay, is treated as junk mail. */
 const SPAM_MINUTES = 10;
 const MAX_CONTACTS = 200;
 
@@ -100,7 +100,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await tx.query(`UPDATE messages SET ${message.mine ? "sender_deleted" : "recipient_deleted"} = true WHERE id = $1`, [message.id]);
-      // Un message que plus personne ne voit s'efface, sauf si un modérateur doit encore le lire.
+      // A message that nobody sees any more is erased, unless a moderator still has to read it.
       await tx.query(
         `DELETE FROM messages m WHERE id = $1 AND (sender_deleted OR sender_id IS NULL) AND (recipient_deleted OR recipient_id IS NULL)
            AND NOT EXISTS (SELECT 1 FROM reports WHERE message_id = m.id AND closed_at IS NULL)`,
@@ -121,7 +121,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     },
   );
 
-  /** Range ou marque comme lue toute la boîte de réception. */
+  /** Files away or marks as read the whole inbox. */
   app.post(
     "/api/messages/all",
     { schema: { body: object({ do: oneOf(["read", "archive"]) }) } },

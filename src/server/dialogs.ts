@@ -1,4 +1,4 @@
-/** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
+/** Conversations with characters. The server keeps the current line and checks each answer. */
 import type { School } from "../schoolNames.ts";
 import { WHEEL_PLACE } from "../landmarks.ts";
 import { acquire, lose } from "./belongings.ts";
@@ -25,22 +25,22 @@ import { change } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
 
-/** Dialogue de chaque gardien des chaudrons, et dialogues qui suivent deux recettes de quête. */
+/** Dialogue of each cauldron keeper, and dialogues that follow two quest recipes. */
 const KEEPER_DIALOGS: Record<string, string> = { tuto: "tuto_1", g1: "g1_dialog", g2: "g2_dialog", g3: "g3_dialog", g4: "g4_dialog" };
 const AFTER_RECIPE: Record<string, string> = { qkevin: "keeper_qkevin", qcthu: "keeper_cthul" };
 
-/** Étape avant la première réplique, quand c'est au joueur d'aborder le personnage. */
+/** Step before the first line, when it is up to the player to approach the character. */
 const OPENING = "";
 const CONTINUE = "continue";
 const LEAVE = "end";
-/** Pages où un dialogue peut mener. */
+/** Pages a dialogue can lead to. */
 const PAGES: readonly DialogPage[] = ["play", "quest", "profile", "album", "wheel", "sponsored", "messages"];
-/** Ceux qui reçoivent à l'entrée d'un lieu fermé. */
+/** Those who receive at the entrance of a closed place. */
 const GUIDES = new Set(places.flatMap((p) => p.closed.flatMap((c) => c.dialog ?? [])));
-/** Personnages qui changent de lieu avec le calendrier. */
+/** Characters who change place with the calendar. */
 const TRAVELLERS: Record<string, () => string> = { schoolCup: cupPlace, qpumpkintroc: trocPlace };
 
-/** Personnages à qui parler ici. Les dialogues attendus par la quête suivie passent en premier. */
+/** Characters to talk to here. Dialogues awaited by the followed quest come first. */
 export function availableDialogs(player: Player, facts: Facts, active: ActiveQuest | null): { dialog: Dialog; forQuest: boolean }[] {
   const expected = expectedDialogs(active, player.place_id);
   const open = dialogs.filter((d) => d.kind === "open" && (d.id in TRAVELLERS ? TRAVELLERS[d.id]() === player.place_id : d.place === player.place_id || (d.place === null && d.auto)) && isTrue(d.condition, facts));
@@ -51,13 +51,13 @@ export function availableDialogs(player: Player, facts: Facts, active: ActiveQue
 
 export const describeDialog = ({ dialog, forQuest }: { dialog: Dialog; forQuest: boolean }) => ({
   id: dialog.id,
-  // Certains dialogues ont un nom de travail, jamais montré dans le jeu d'origine.
+  // Some dialogues have a working name, never shown in the original game.
   name: forQuest && dialog.auto ? dialog.person ?? "Quelqu'un vous attend" : dialog.name || dialog.person || "Quelqu'un vous parle",
   forQuest,
   auto: dialog.auto,
 });
 
-/** Ce que le joueur a sous les yeux. */
+/** What the player has in front of them. */
 
 function choicesOf(dialog: Dialog, phase: string, facts: Facts): DialogView["choices"] {
   if (phase === OPENING) return ["begin", LEAVE].filter((id) => dialog.links[id]).map((id) => ({ id, text: dialog.links[id].text }));
@@ -71,7 +71,7 @@ function choicesOf(dialog: Dialog, phase: string, facts: Facts): DialogView["cho
   return choices;
 }
 
-/** Applique une réplique : ce qu'elle donne, prend ou change. */
+/** Applies a line: what it gives, takes or changes. */
 async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, active: ActiveQuest | null): Promise<Quantities> {
   const phase = dialog.phases[phaseId];
   const { user_id } = player;
@@ -89,7 +89,7 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   return addQuantities(addQuantities(phase.give ?? {}, phase.questGive ?? {}), photo);
 }
 
-/** Fait entendre une réplique et prépare les réponses possibles. */
+/** Plays a line and prepares the possible answers. */
 async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, active: ActiveQuest | null): Promise<DialogView> {
   const { user_id } = player;
   const phase = phaseId === OPENING ? null : dialog.phases[phaseId];
@@ -123,7 +123,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
   };
 }
 
-/** Prend le téléporteur des portes ouvertes vers le bureau des inscriptions d'une école. */
+/** Takes the open day teleporter to a school's enrolment office. */
 async function visitSchool(tx: Tx, player: Player, school: string) {
   await requireNoPlay(tx, player);
   const place = ENROLMENT_PLACES[school as School];
@@ -138,7 +138,7 @@ const answer = async (tx: Tx, before: Player, view: DialogView | null, notices: 
   return { view, notices: [...notices, ...settled.notices], quest: settled.active && describeQuest(settled.active, player, await readFacts(tx, player)) };
 };
 
-/** Fin d'une recette de quête : le gardien des chaudrons a parfois son mot à dire. */
+/** End of a quest recipe: the cauldron keeper sometimes has something to say. */
 export async function talkAfterRecipe(tx: Tx, player: Player, recipe: string) {
   const id = AFTER_RECIPE[recipe];
   return answer(tx, player, id ? await enter(tx, player, dialogById.get(id)!, "begin", null) : null);
@@ -151,10 +151,10 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       const { active } = await settleQuest(tx, player);
       const facts = await readFacts(tx, player);
       const available = availableDialogs(player, facts, active);
-      // On parle à ceux-là en cliquant sur leur lieu, sur la carte.
+      // Those are talked to by clicking on their place, on the map.
       const guide = GUIDES.has(request.body.dialog) && dialogById.get(request.body.dialog);
       if (guide && guideAt(findPlace(guide.place!), facts) === guide.id) available.push({ dialog: guide, forQuest: false });
-      // Katarina n'est pas dans la liste du lieu : on lui parle depuis la page de sa roue.
+      // Katarina is not in the place's list: one talks to her from her wheel's page.
       if (player.place_id === WHEEL_PLACE) available.push({ dialog: dialogById.get("wheel")!, forQuest: false });
       const found = available.find(({ dialog }) => dialog.id === request.body.dialog);
       if (!found) throw new HttpError(409, "Cette personne n'est pas disponible ici.");
@@ -176,7 +176,7 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       if (!choicesOf(dialog, row.phase, await readFacts(tx, player)).some((c) => c.id === choice)) throw new HttpError(409, "Cette réponse n'est pas possible.");
       const link = dialog.links[choice];
       const go = choice === CONTINUE ? dialog.phases[row.phase].go! : link?.go;
-      // La visite finie, l'organisateur des portes ouvertes n'attend que ceux qui sont venus de la Grande Place.
+      // Once the visit is over, the open day organizer only expects those who came from the Grande Place.
       if (GUIDES.has(dialog.id) && go?.startsWith("dialog:") && player.place_id !== OPEN_DAYS_PLACE) {
         await endConversation(tx, player.user_id);
         return answer(tx, player, null);

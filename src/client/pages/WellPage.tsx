@@ -12,7 +12,7 @@ import { Action } from "./KingdomPage.tsx";
 
 type State = NonNullable<RaceInfo["state"]>;
 type Objective = NonNullable<State["objective"]>;
-/** Le puits hermétique, sous le Donjon K : on y jette ce que demande l'objectif de la classe. */
+/** The hermetic well, under the Donjon K: you throw into it what the class goal asks for. */
 export function WellPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data: info, error, reload: reloadRace } = useApi<RaceInfo>("/api/class/race");
   const { data: bag, reload: reloadBag } = useApi<Bag>("/api/inventory");
@@ -61,7 +61,7 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   const [payments, setPayments] = useState(0);
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && (id in offers || itemInfo(id).cauldron)));
 
-  /** Dit ce que le don a changé. L'objectif impair donne un point de savoir, le pair un rouage. */
+  /** Says what the donation changed. The odd goal gives a knowledge point, the even one a cogwheel. */
   const thank = ({ given, completed }: Donation) => {
     const total = Object.values(given).reduce((sum, n) => sum + n, 0);
     if (completed) return `Félicitations, vous avez rempli l'objectif d'ingrédients demandés ! Votre classe a gagné un ${level % 2 === 0 ? "point de savoir" : "rouage"}.`;

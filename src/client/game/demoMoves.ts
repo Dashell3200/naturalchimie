@@ -3,7 +3,7 @@ import { EMPTY, isElement, LIMIT, type Grid } from "../../engine/grid.ts";
 
 const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-/** Note un coup : les voisins identiques d'abord, puis la place qui reste au-dessus. */
+/** Scores a move: identical neighbours first, then the room left above. */
 function rate(grid: Grid, cells: NonNullable<ReturnType<typeof pieceCells>>): number {
   const heights = grid.map((column) => column.findLastIndex((cell) => cell !== EMPTY) + 1);
   const landed = [...cells].sort((a, b) => a.y - b.y).map(({ x, cell }) => ({ x, y: heights[x]++, cell }));
@@ -13,7 +13,7 @@ function rate(grid: Grid, cells: NonNullable<ReturnType<typeof pieceCells>>): nu
   return pairs * 3 - top - (top >= LIMIT ? 100 : 0);
 }
 
-/** Le coup que joue la démonstration. */
+/** The move the demo plays. */
 export function bestDrop({ state: { current, grid } }: Game): Drop {
   let best = { drop: { col: 0, rotation: 0 }, rating: -Infinity };
   for (let rotation = 0; rotation < 4; rotation++) {

@@ -25,10 +25,10 @@ const TABS = [
   { id: "recrutement", name: "Recrutement" },
   { id: "membres", name: "Membres et droits" },
 ];
-/** `act` lance une action, puis relit la classe. */
+/** `act` runs an action, then reloads the class. */
 type TabProps = { data: OwnClass; me: Me; act: Act; busy: boolean; refresh: () => Promise<void> };
 
-/** Pages réservées aux membres. */
+/** Pages reserved for members. */
 export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<OwnClass>("/api/class");
   const { run, busy, error } = useAction();
@@ -37,7 +37,7 @@ export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: 
   const act: Act = (method, url, body) =>
     run(async () => {
       await api(method, url, body);
-      // Après un départ, `refresh` ramène à la liste des classes.
+      // After a departure, `refresh` leads back to the class list.
       await refresh();
       if (url !== "/api/class/leave") await reload();
     });

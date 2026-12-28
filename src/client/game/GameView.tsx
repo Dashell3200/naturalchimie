@@ -50,7 +50,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     setAudio({ ...audio, ...changes });
   };
 
-  /** Ce que l'écran de départ attend du joueur, puis les panneaux posés sur le tableau. */
+  /** What the start screen expects from the player, then the panels laid over the board. */
   const [waiting, setWaiting] = useState(play.actions === "" ? "Chargement du jeu" : null);
   const [paused, setPaused] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -62,19 +62,19 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
     if (board.current) board.current.paused = !paused;
     setPaused(!paused);
   };
-  /** Lu par les écouteurs du clavier, posés une seule fois. */
+  /** Read by the keyboard listeners, attached only once. */
   const live = useRef({ waiting, blocked, togglePause });
   live.current = { waiting, blocked, togglePause };
 
   useEffect(() => {
-    // La fin s'affiche quand l'animation ET la vérification du serveur sont terminées.
+    // The end is shown when the animation AND the server's verification are done.
     let result: Play | null = null;
     let settled = false;
     let active = true;
     let told = false;
     const finish = () => result && settled && setTimeout(() => active && onFinished(result!), 900);
 
-    // L'envoi continue si le joueur change de page : aucun coup n'est perdu.
+    // Sending continues if the player changes page: no move is lost.
     const sender = new ActionSync(play, (state) => active && setSync(state), (finished) => {
       result = finished;
       finish();
@@ -117,7 +117,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       const climb = (dy: -1 | 1) => {
         if (!choosing) return dy > 0 ? current.rotate() : current.drop();
         if (game.state.choice!.kind === "cell") return current.aimAt(0, dy);
-        // Une colonne se valide aussi avec la flèche du bas, comme dans le jeu d'origine.
+        // A column is also confirmed with the down arrow, as in the original game.
         return game.state.choice!.kind === "column" && dy < 0 ? current.drop() : current.move(dy);
       };
       const actions: Record<string, () => unknown> = {
@@ -253,7 +253,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   );
 }
 
-/** Haut-parleur et pause du son, à leur place d'origine contre le tableau. */
+/** Loudspeaker and sound pause, in their original spot against the board. */
 function SoundButtons({ audio, change }: { audio: SoundSettings; change: (changes: Partial<SoundSettings>) => void }) {
   const [open, setOpen] = useState(false);
   const silent = audio.muted || audio.volume === 0;
@@ -279,7 +279,7 @@ function SoundButtons({ audio, change }: { audio: SoundSettings; change: (change
 
 const WINDS = { bottomLeft: "en bas à gauche", bottomRight: "en bas à droite", topLeft: "en haut à gauche", topRight: "en haut à droite" };
 
-/** Règle propre au lieu, avec son compteur. */
+/** Rule specific to the place, with its counter. */
 function ModeGauge({ mode, chain }: { mode: ModeState; chain: number[] }) {
   switch (mode.mode) {
     case "ice":

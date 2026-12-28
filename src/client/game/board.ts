@@ -13,10 +13,10 @@ import { createModeView, type ModeView } from "./modeViews.ts";
 import { Spirit } from "./spirit.ts";
 import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
-/** Écran du jeu Flash, en pixels d'origine. Sans ses commandes, il ne reste que le tableau. */
+/** Flash game screen, in original pixels. Without its controls, only the board remains. */
 const SCREEN = { width: 300, height: 356, bare: 200 };
 const LIMIT_Y = BOTTOM - LIMIT * CELL;
-/** Hauteur où la pièce attend, et place de la suivante. */
+/** Height where the piece waits, and position of the next one. */
 const WAIT_Y = 60;
 const NEXT = { x: 230, y: 181 };
 const SPIRIT = { x: 247, y: 75 };
@@ -25,40 +25,40 @@ const POCKETS = [{ x: 202.8, y: 277.1 }, { x: 252.8, y: 277.1 }, { x: 204.8, y: 
 
 const key = (p: Pos) => `${p.x},${p.y}`;
 
-/** Une case du tableau : sa place dans la grille, sa chute et son rebond. */
+/** A board cell: its position in the grid, its fall and its bounce. */
 type Tile = {
   item: Item;
   at: Pos;
   speed: number;
   falling: boolean;
-  /** Lignes traversées par la colonne, pour l'objet du haut qui la fait rebondir. */
+  /** Rows crossed by the column, for the top item that makes it bounce. */
   drop: number;
   bounce: { time: number; height: number; speed: number } | null;
 };
 
-/** Un groupe d'éléments qui attend, glisse et tourne comme dans Group.hx. */
+/** A group of elements that waits, slides and turns as in Group.hx. */
 type Group = { view: Container; piece: Piece; items: Item[]; col: number; rotation: number; angle: number };
 
 type Tick = (ticks: number) => boolean;
 type BoardOptions = {
-  /** Image du lieu et son cadrage. */
+  /** Image of the place and its framing. */
   scene?: { url: string; offset: readonly [number, number] } | null;
   goldScore?: number | null;
-  /** Le tableau seul, sans score ni ceinture, pour la démonstration. */
+  /** The board alone, without score or belt, for the demo. */
   bare?: boolean;
   sound?: Sound;
-  /** Montre l'écran de départ avant la première pièce. */
+  /** Shows the start screen before the first piece. */
   intro?: boolean;
-  /** Le jeu attend un geste pour commencer ; `null` une fois qu'il l'a reçu. */
+  /** The game waits for a gesture to start; `null` once it has received it. */
   onWaiting?: (label: string | null) => void;
 };
 
-/** Dessine une partie et traduit les commandes en actions. Les règles restent dans le moteur. */
+/** Draws a play and turns controls into actions. The rules stay in the engine. */
 export class Board {
   readonly #app = new Application<Renderer>();
   readonly #game: Game;
   readonly #onAction: (action: string) => void;
-  /** Reçoit vrai quand plus rien ne bouge. */
+  /** Receives true when nothing moves any more. */
   readonly #onChange: (settled: boolean) => void;
   readonly #options: BoardOptions;
   readonly #still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,7 +67,7 @@ export class Board {
   readonly #particles = new Set<Particle>();
 
   readonly #root = new Container();
-  /** Tout ce qui tremble avec le tableau. */
+  /** Everything that shakes with the board. */
   readonly #stage = new Container();
   readonly #layer = new Container({ sortableChildren: true });
   readonly #selection = new Container();
@@ -87,7 +87,7 @@ export class Board {
   #wantsDrop: (() => void) | null = null;
   #shake = 0;
   #option = 0;
-  /** Colonne du dernier lâcher et réponses données depuis, pour les questions d'un objet. */
+  /** Column of the last drop and answers given since, for an item's questions. */
   #column = 0;
   #picks: number[] = [];
   #roulette: Roulette | null = null;
@@ -156,7 +156,7 @@ export class Board {
     this.#app.destroy(true, { children: true });
   }
 
-  /** Répond à l'écran de départ. */
+  /** Answers the start screen. */
   begin() {
     this.#press?.();
     this.#press = null;
@@ -172,14 +172,14 @@ export class Board {
     });
   };
 
-  /** Fige la partie. */
+  /** Freezes the play. */
   set paused(paused: boolean) {
     if (!this.#ready || this.#destroyed) return;
     if (paused) this.#app.ticker.stop();
     else this.#app.ticker.start();
   }
 
-  /** Déplace la pièce d'une colonne, ou passe au choix voisin quand un objet pose une question. */
+  /** Moves the piece by one column, or goes to the neighbouring choice when an item asks a question. */
   move(direction: -1 | 1) {
     if (this.#busy) return;
     const { choice } = this.#game.state;
@@ -193,7 +193,7 @@ export class Board {
     group.col = clamp(group.col + direction, 0, maxCol(group.piece, group.rotation));
   }
 
-  /** Passe à la case occupée la plus proche dans une direction, pour l'objet qui en vise une. */
+  /** Moves to the nearest occupied cell in a direction, for the item that targets one. */
   aimAt(dx: number, dy: number) {
     const { choice } = this.#game.state;
     if (this.#busy || choice?.kind !== "cell") return;
@@ -207,7 +207,7 @@ export class Board {
     } while (x >= 0 && x < WIDTH && y >= 0 && y < LIMIT);
   }
 
-  /** La pièce glisse tant que la direction reste appuyée. */
+  /** The piece slides as long as the direction stays pressed. */
   hold(direction: -1 | 0 | 1) {
     this.#held = direction;
   }
@@ -219,14 +219,14 @@ export class Board {
     this.#options.sound?.rotate();
   }
 
-  /** Vise un coup, pour la démonstration. */
+  /** Aims a move, for the demo. */
   aim({ col, rotation }: Drop) {
     if (this.#busy || !this.#group) return;
     this.#group.rotation = rotation;
     this.#group.col = col;
   }
 
-  /** Lâche la pièce dès qu'elle est en place, ou valide le choix en cours. */
+  /** Drops the piece as soon as it is in place, or confirms the current choice. */
   async drop() {
     if (this.#busy) return;
     const { choice, current } = this.#game.state;
@@ -259,7 +259,7 @@ export class Board {
     const { choice, belt } = this.#game.state;
     if (choice || !belt[slot]) return;
     if (this.#busy) {
-      this.#wanted = slot; // servi dès la fin de l'animation
+      this.#wanted = slot; // served as soon as the animation ends
       return;
     }
     playAction(this.#game, encodeUse(slot));
@@ -268,7 +268,7 @@ export class Board {
     this.#usePocket(slot);
   }
 
-  /** L'objet d'une poche grossit sous le pointeur. */
+  /** A pocket's item grows under the pointer. */
   hover(slot: number, over: boolean) {
     const item = this.#pockets[slot];
     if (!item) return;
@@ -277,7 +277,7 @@ export class Board {
     this.#animate(1 / 0.06, (k) => !item.destroyed && item.body.scale.set(from + (to - from) * curve(k)));
   }
 
-  /** Termine la partie une fois l'objectif de la quête atteint. */
+  /** Ends the play once the quest goal is reached. */
   stop() {
     if (this.#busy || !this.#game.canStop) return;
     this.#busy = true;
@@ -288,7 +288,7 @@ export class Board {
     void this.#gameOver();
   }
 
-  // ---- Décor ----
+  // ---- Scenery ----
 
   #draw(place: Sprite | null, goldScore: number | null) {
     const at = (view: Container, x: number, y: number) => (view.position.set(x, y), view);
@@ -364,9 +364,9 @@ export class Board {
     }
   }
 
-  /** Répète `run` à chaque image, tant qu'il renvoie vrai. */
+  /** Repeats `run` on each frame, as long as it returns true. */
   #until(run: Tick): Promise<void> {
-    if (this.#destroyed) return new Promise(() => {}); // plus rien à montrer : la suite n'a pas lieu
+    if (this.#destroyed) return new Promise(() => {}); // nothing left to show: what follows does not happen
     if (this.#still) {
       while (run(1));
       return Promise.resolve();
@@ -407,7 +407,7 @@ export class Board {
     return group;
   }
 
-  /** Les cases du bas et de gauche passent devant, quel que soit le sens de la pièce. */
+  /** The bottom and left cells are drawn in front, whatever the piece's orientation. */
   #sortGroup(group: Group) {
     group.items.forEach((item, i) => {
       const { x, y } = this.#itemOffset(group, i);
@@ -431,7 +431,7 @@ export class Board {
     this.#nextBox.addChild(group.view);
   }
 
-  /** Fait glisser une pièce dans sa boîte, ou hors d'elle. */
+  /** Slides a piece into its box, or out of it. */
   #slide(group: Group, from: number, to: number, duration: number, curve: (t: number) => number) {
     return this.#animate(duration, (k) => !group.view.destroyed && (group.view.y = from + (to - from) * k), curve);
   }
@@ -441,7 +441,7 @@ export class Board {
     this.#group = null;
   }
 
-  /** Abscisse de la pièce quand sa colonne est `col`. */
+  /** X position of the piece when its column is `col`. */
   #groupX({ piece, rotation }: Group, col: number) {
     if (piece.length === 2) return cellX(col) + (rotation % 2 ? 0 : CELL / 2);
     return cellX(col) + (rotation === 0 || rotation === 3 ? CELL : 0);
@@ -451,7 +451,7 @@ export class Board {
     return Math.abs(turnLeft(group)) > 8;
   }
 
-  /** Suit les touches, tourne et recale la pièce sur sa colonne. */
+  /** Follows the keys, rotates and realigns the piece on its column. */
   #moveGroup(group: Group, t: number) {
     const { view, piece } = group;
     if (this.#busy) return;
@@ -483,7 +483,7 @@ export class Board {
     }
   }
 
-  /** Amène la pièce suivante au-dessus du tableau, puis en montre une nouvelle dans la boîte. */
+  /** Brings the next piece above the board, then shows a new one in the box. */
   async #turn() {
     const { current, queue } = this.#game.state;
     let group = this.#next;
@@ -517,7 +517,7 @@ export class Board {
     void this.#slide(next, -194.4, next.view.y, 1 / 0.05, out(quart));
   }
 
-  /** L'objet choisi s'éclaire, disparaît dans un halo, et prend la place de la pièce suivante. */
+  /** The chosen item lights up, vanishes in a halo, and takes the place of the next piece. */
   #usePocket(slot: number) {
     const item = this.#pockets[slot];
     this.#pockets[slot] = null;
@@ -528,7 +528,7 @@ export class Board {
     const { y } = this.#next.view;
     if (old) void this.#slide(old, old.view.y, old.view.y - 100, 1 / 0.05, out(quart)).then(() => old.view.destroy({ children: true }));
     if (item?.cell === "RazKroll") {
-      // La pièce changée jaillit de sa boîte au lieu d'y monter.
+      // The changed piece bursts out of its box instead of rising into it.
       const { view } = this.#next;
       void this.#animate(100, (k) => !view.destroyed && view.scale.set(k), out(elastic(0.8))).then(() => !view.destroyed && view.scale.set(1));
     } else void this.#slide(this.#next, y + 100, y, 1 / 0.05, out(quart));
@@ -552,7 +552,7 @@ export class Board {
     else this.#help.hide();
   }
 
-  // ---- Déroulement d'un coup ----
+  // ---- Course of a move ----
 
   async #run(action: string, placePiece?: () => void) {
     this.#busy = true;
@@ -581,7 +581,7 @@ export class Board {
       if (over) return this.#gameOver();
       return this.#turn();
     }
-    // L'objet s'efface, puis pose sa question.
+    // The item fades out, then asks its question.
     const { view } = this.#group!;
     if (placePiece) await this.#animate(10, (k) => (view.alpha = 1 - k));
     if (!this.#destroyed) this.#wait();
@@ -595,7 +595,7 @@ export class Board {
     for (const { item } of this.#tiles.values()) item.glow = null;
   }
 
-  /** Attend le joueur : prochaine pièce ou question d'un objet. */
+  /** Waits for the player: next piece or an item's question. */
   #wait() {
     const { choice } = this.#game.state;
     if (choice) {
@@ -609,7 +609,7 @@ export class Board {
     if (wanted !== null) this.use(wanted);
   }
 
-  /** Le choix commence sous l'objet lâché, ou au milieu des lignes, comme dans LineSelector.hx. */
+  /** The choice starts under the dropped item, or in the middle of the rows, as in LineSelector.hx. */
   #firstOption({ kind, options }: Choice): number {
     if (kind === "shift" || kind === "roll") return 0;
     if (kind === "row") return Math.floor(options.length / 2);
@@ -627,7 +627,7 @@ export class Board {
     this.#onChange(true);
   }
 
-  /** Le grand panneau noir « Fin de partie » tombe devant le tableau. */
+  /** The big black « Fin de partie » panel falls in front of the board. */
   async #gameOver() {
     this.#busy = true;
     for (const combo of [1, 2]) this.#spirit?.cheer(combo);
@@ -636,14 +636,14 @@ export class Board {
     let hit = false;
     await this.#help.fall((duration, update, sleep) => this.#animate(duration, (k) => {
       update(k);
-      // Les bruitages d'origine de la fin (« shake » et « interface_endgame ») sont perdus : le choc d'une pièce les remplace.
+      // The original end sound effects (« shake » and « interface_endgame ») are lost: the impact of a piece replaces them.
       if (!hit && k > 0.98) { hit = true; this.#options.sound?.play("chute_choc"); }
     }, out(bounce), sleep));
     if (!this.#destroyed) await this.#gather();
     if (!this.#destroyed) this.#settle();
   }
 
-  /** Les éléments créés pour une quête quittent le tableau et rejoignent la pyramide. */
+  /** Elements created for a quest leave the board and join the pyramid. */
   async #gather() {
     const { goal, chain } = this.#game.state.config;
     if (goal?.type !== "create") return;
@@ -703,7 +703,7 @@ export class Board {
     });
   }
 
-  /** La colonne entière s'écrase un peu sous le choc, de moins en moins vers le bas. */
+  /** The whole column squashes a little under the impact, less and less towards the bottom. */
   #startBounce(top: Tile) {
     const speed = ((pick(2) * 2 - 1) * pick(10)) / 1000;
     let deep = 3;
@@ -732,7 +732,7 @@ export class Board {
     tile.item.y = cellY(tile.at.y);
   }
 
-  /** Les éléments blanchissent, éclatent, et leurs éclats se rassemblent pour former le nouveau. Porté d'Element.hx. */
+  /** The elements turn white, burst, and their shards gather to form the new one. Ported from Element.hx. */
   async #transmute(step: Extract<Step, { type: "merge" }>, combo: number) {
     this.#options.sound?.play("transmutation_start");
     if (step.destroyed.length) this.#options.sound?.play("transmutation_destructrice");
@@ -747,7 +747,7 @@ export class Board {
     await Promise.all(work);
   }
 
-  /** Blanchit une case. */
+  /** Turns a cell white. */
   #warm({ item }: Tile) {
     return this.#animate(5, (k) => (item.light = k));
   }
@@ -756,7 +756,7 @@ export class Board {
     return this.#animate(5, (k) => (item.alpha = 1 - k)).then(() => item.destroy({ children: true }));
   }
 
-  /** Disparaît dans des éclats, confiés à `parts` quand ils doivent former un nouvel élément. */
+  /** Vanishes into shards, handed to `parts` when they must form a new element. */
   async #vanish(tile: Tile, parts?: Particle[]) {
     await this.#warm(tile);
     const burst = this.#burst(centerOf(tile));
@@ -798,7 +798,7 @@ export class Board {
     await this.#cool(this.#place(at, to));
   }
 
-  /** Revient du blanc à sa couleur. */
+  /** Returns from white to its colour. */
   #cool({ item }: Tile) {
     let heat = 0;
     item.light = 1;
@@ -809,7 +809,7 @@ export class Board {
     });
   }
 
-  /** Un voisin de la transmutation disparaît, ou part vers la pyramide s'il se ramasse. */
+  /** A neighbour of the transmutation vanishes, or goes to the pyramid if it can be picked up. */
   async #clear(tile: Tile, picked = false) {
     await this.#warm(tile);
     const parts = this.#burst(centerOf(tile));
@@ -819,7 +819,7 @@ export class Board {
     await this.#fade(tile);
   }
 
-  /** Un bloc s'abîme d'un cran. */
+  /** A block gets damaged by one notch. */
   async #wear(at: Pos, cell: Cell) {
     const tile = this.#take(at)!;
     await this.#warm(tile);
@@ -828,7 +828,7 @@ export class Board {
     await this.#cool(this.#place(at, cell));
   }
 
-  /** Les éclats volent vers la pyramide, d'où sort l'objet gagné. Porté de PickUp.hx. */
+  /** The shards fly to the pyramid, from which the item won comes out. Ported from PickUp.hx. */
   #collect(parts: Particle[], cell: Cell) {
     for (const p of parts) p.chase = new Chase(SPIRIT);
     void this.#until(() => {
@@ -866,7 +866,7 @@ export class Board {
     return p;
   }
 
-  /** Un éclat blanc et six étincelles autour d'une case qui se transforme. */
+  /** A white flash and six sparks around a cell that transforms. */
   #burst(center: Point): Particle[] {
     if (this.#still) return [];
     this.#flash("transformExplosion", center, 0.6 + Math.random() * 0.3, "max");
@@ -880,7 +880,7 @@ export class Board {
     });
   }
 
-  /** Joue une fois une animation du SWF. */
+  /** Plays an SWF animation once. */
   #flash(name: string, { x, y }: Point, scale = 1, blendMode: Clip["blendMode"] = "normal") {
     if (this.#still) return;
     const clip = new Clip(name);
@@ -900,7 +900,7 @@ export class Board {
     this.#addParticle(p);
   }
 
-  /** Une case disparaît dans les flammes, avec ou sans braises. */
+  /** A cell vanishes in flames, with or without embers. */
   #burn(tile: Tile, embers: boolean) {
     const center = centerOf(tile);
     tile.item.destroy({ children: true });
@@ -924,7 +924,7 @@ export class Board {
     if (!this.#still && !step.by.length && this.#mode?.play) await this.#mode.play(step);
     const arrived = !this.#still && (await playObjects(this.#theatre(), step));
     if (this.#destroyed) return;
-    // Ce que l'animation n'a pas fait elle-même : l'objet s'efface, les cases détruites brûlent.
+    // What the animation did not do itself: the item fades out, the destroyed cells burn.
     const work = step.by.filter((b) => b.y >= HEIGHT - 2).flatMap((b) => this.#take(b) ?? []).map((tile) => this.#vanish(tile));
     const burning = step.destroyed.flatMap((p) => this.#take(p) ?? []);
     for (const tile of burning) this.#burn(tile, true);
@@ -935,7 +935,7 @@ export class Board {
     await Promise.all(work);
     if (this.#destroyed) return;
 
-    // Part de la position affichée : le joueur a peut-être déjà fait glisser la rangée.
+    // Starts from the displayed position: the player may already have slid the row.
     const moves = step.moved.map(({ from, to }) => {
       const tile = this.#take(from)!;
       return { tile, to, x: tile.item.x, y: tile.item.y };
@@ -952,7 +952,7 @@ export class Board {
     await Promise.all([...step.changed, ...added].map(({ cell, ...p }) => this.#cool(this.#place(p, cell))));
   }
 
-  /** Ce dont les objets ont besoin pour jouer leur animation. */
+  /** What items need to play their animation. */
   #theatre(): Theatre<Tile> {
     return {
       layer: this.#layer,
@@ -1007,7 +1007,7 @@ export class Board {
     if (kind === "column" && this.#picks.length) mark("selectedLine", cellX(this.#picks[0]), BOTTOM - 210);
     if (kind === "cell") this.#tiles.get(key(numberedCell(value)))!.item.glow = 0xffffff;
     if (kind !== "shift") return;
-    // Montre tout de suite la ligne ou la colonne une fois glissée.
+    // Shows the row or column as slid right away.
     if (row === undefined) mark("columnSelector", cellX(column!), BOTTOM - 210);
     else mark("lineSelector", LEFT, cellY(row));
     for (const { item, at } of this.#tiles.values()) {
@@ -1016,7 +1016,7 @@ export class Board {
     }
   }
 
-  /** Lance la lumière du patchinkrop, qui court jusqu'à ce que le joueur l'arrête. */
+  /** Starts the patchinkrop light, which runs until the player stops it. */
   #roll(options: number[]) {
     const tiles = options.map((n) => this.#tiles.get(key(numberedCell(n)))!);
     const roulette = new Roulette(tiles, (id) => this.#options.sound?.play(id));
@@ -1024,7 +1024,7 @@ export class Board {
     this.#ticks.add((t) => this.#roulette === roulette && !this.#busy && roulette.update(t));
   }
 
-  // ---- Grille affichée ----
+  // ---- Displayed grid ----
 
   #place(p: Pos, cell: Cell) {
     return this.#addTile(p, new Item(cell, this.#game.state.config.chain), cellX(p.x), cellY(p.y));
@@ -1052,7 +1052,7 @@ export class Board {
     return tile;
   }
 
-  /** En développement : l'affichage doit correspondre exactement à la grille du moteur. */
+  /** In development: the display must match the engine grid exactly. */
   #check() {
     const describe = (cells: [string, string][]) => cells.map((c) => c.join("=")).sort().join(" ");
     const shown = describe([...this.#tiles].map(([position, { item }]) => [position, String(item.cell)]));
@@ -1061,7 +1061,7 @@ export class Board {
   }
 }
 
-/** Degrés qui restent à tourner, par le plus court chemin. */
+/** Degrees left to rotate, by the shortest path. */
 function turnLeft({ angle, rotation }: Group) {
   const turn = (((rotation * 90 - angle) % 360) + 360) % 360;
   return turn > 180 ? turn - 360 : turn;
@@ -1075,13 +1075,13 @@ function scatter(parts: Particle[]) {
   }
 }
 
-/** Le mode « overlay » de Flash avec du blanc double la lumière du fond. Pixi ne le propose qu'en filtre, très lent : on détourne « max », inutilisé ici. */
+/** Flash's « overlay » mode with white doubles the background light. Pixi only offers it as a filter, very slow: we repurpose « max », unused here. */
 function addGlow(renderer: Renderer) {
   const { gl, state } = renderer as unknown as { gl?: WebGLRenderingContext; state: { blendModesMap: Record<string, number[]> } };
   if (gl) state.blendModesMap.max = [gl.DST_COLOR, gl.ONE, gl.ZERO, gl.ONE];
 }
 
-/** Panneau à rouages qui descend du haut du tableau pour expliquer un objet, puis annonce la fin de la partie. */
+/** Cogwheel panel that comes down from the top of the board to explain an item, then announces the end of the play. */
 class Help {
   readonly #view = new Container();
   #panel = new Clip("help");
@@ -1107,7 +1107,7 @@ class Help {
       return { clip, steps, step: 0, wait: 10 };
     };
     this.#wheels = [wheel(40, 80.5, 1.2, [16, 3, 4]), wheel(190.2, 124.3, 0.5, [6, 2, 2]), wheel(161.3, 71.3, 0.75, [8, 3, 3]), wheel(108.4, 85.7, 0.5, [7, 2, 2])];
-    // Un peu plus bas que dans Flash, où le cadre rognait la première ligne.
+    // A bit lower than in Flash, where the frame clipped the first row.
     this.#text.position.set(70.6, 21);
     this.#left.position.set(25, 89);
     this.#icon.position.set(24, 56);

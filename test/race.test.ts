@@ -17,7 +17,7 @@ const ELEMENT = "Elt(4)";
 
 const nothing: Learned = { points: {}, spied: null };
 const knowing = (points: Record<string, number>): Learned => ({ points, spied: null });
-/** Suite de hasards reproductible. */
+/** Reproducible sequence of random values. */
 const seeded = (seed = 1) => (n: number) => (seed = (seed * 48271) % 2147483647) % n;
 
 describe("règles de la lutte", () => {
@@ -46,7 +46,7 @@ describe("règles de la lutte", () => {
     const needs = [{ item: "Elt(9)", quantity: 1, given: 0 }, { item: "Elt(2)", quantity: 3, given: 0 }];
     expect(isAccepted("Pa", needs, nothing)).toBe(false);
     expect(contribute(needs, { Pa: 5 }, 0, "sk", knowing({ vigor: 1 }), seeded())).toMatchObject({ used: { Pa: 2 }, given: { "Elt(2)": 3 }, powers: ["vigor"] });
-    // Un bakchich paie d'abord l'élément le plus rare.
+    // A bribe pays for the rarest element first.
     expect(contribute(needs, {}, 1, "ap", knowing({ bakch: 1 }), seeded())).toMatchObject({ payments: 1, given: { "Elt(9)": 1 } });
     const random = contribute([{ item: "Elt(2)", quantity: 50, given: 0 }], { "Dynamit(0)": 2 }, 0, "jz", knowing({ random: 1 }), seeded());
     expect(random).toMatchObject({ used: { "Dynamit(0)": 2 }, powers: ["random"] });
@@ -59,7 +59,7 @@ describe("règles de la lutte", () => {
     expect(blocker("gugive", nothing, 4)).toContain("Recours en grâce");
     expect(blocker("gugive", knowing({ jk: 1 }), 3)).toContain("4 points");
     expect(blocker("gugive", knowing({ jk: 1 }), 4)).toBeNull();
-    // Un seul des savoirs précédents suffit, celui de l'école.
+    // Only one of the previous knowledges is enough, the school's one.
     expect(blocker("spy", knowing({ catz: 3 }), 8)).toBeNull();
     expect(blocker("score", knowing({ bonus: 1 }), 30)).toBeNull();
     for (let i = 1; i < 30; i++) expect(knowledgeById.get(spyOn("ap", seeded(i)))!.school).not.toBe("ap");
@@ -79,7 +79,7 @@ describe("lutte des classes", () => {
 
   const NAMES = ["Altus", "Bella", "Carlo", "Diane", "Ernest"];
   const userId = async (name: string) => (await db.query("SELECT id FROM users WHERE username = $1", [name])).rows[0].id as number;
-  /** Classe de cinq membres dont la première personne a tous les droits, formée avant la lutte. */
+  /** Class of five members whose first person has all the rights, formed before the race. */
   async function team({ names = NAMES, name = "Les Potions", school = "ap" as School } = {}) {
     const calls: Call[] = [];
     const { rows: [{ id }] } = await db.query("INSERT INTO classes (name, school, created_at) VALUES ($1, $2, '2026-11-01') RETURNING id", [name, school]);
@@ -128,11 +128,11 @@ describe("lutte des classes", () => {
     await db.query("UPDATE players SET place_id = 'kirvie'");
     expect((await race(boss)).state.objective).toMatchObject({ atWell: true, offers: { [ELEMENT]: 3 } });
     expect(await post(boss, "race/give", { level: 0, items: { [ELEMENT]: 4 } })).toContain("pas");
-    // Le puits rend ce qui ne sert à rien.
+    // The well gives back what is of no use.
     expect((await boss("POST", "/api/class/race/give", { level: 0, items: { "Elt(28)": 1 } })).body).toEqual({ given: {}, used: {}, completed: false });
     expect((await boss("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 3 } })).body).toEqual({ given: { [ELEMENT]: 3 }, completed: false, used: { [ELEMENT]: 3 } });
     expect((await calls[1]("POST", "/api/class/race/give", { level: 0, items: { [ELEMENT]: 9 } })).body).toEqual({ given: { [ELEMENT]: 2 }, completed: true, used: { [ELEMENT]: 2 } });
-    // Le surplus reste au joueur, et un don fait sur une page périmée est refusé.
+    // The surplus stays with the player, and a donation made on an outdated page is refused.
     expect((await db.query("SELECT quantity FROM inventory_items WHERE item = $1 AND quantity > 0", [ELEMENT])).rows).toEqual([{ quantity: 7 }]);
     expect(await post(calls[1], "race/give", { level: 0, items: { [ELEMENT]: 1 } })).toContain("autre membre");
     expect((await race(boss)).state).toMatchObject({ level: 1, points: 1, wheels: 0 });
@@ -209,7 +209,7 @@ describe("lutte des classes", () => {
     expect(await post(boss, "race/action", { id: "gugive", item: ELEMENT })).toBe(204);
     expect(await post(boss, "race/action", { id: "scgive", item: "Elt(5)" })).toBe(204);
     expect((await race(boss)).state).toMatchObject({ points: 1, objective: { needs: [{ item: ELEMENT, quantity: 4 }, { item: "Elt(6)" }] } });
-    // Le téléporteur sert à tous, deux fois par jour et par classe.
+    // The teleporter serves everyone, twice per day and per class.
     expect(await post(calls[1], "race/action", { id: "tp" })).toContain("déjà au puits");
     await db.query("UPDATE players SET place_id = 'agoraa'");
     expect(await post(calls[1], "race/action", { id: "tp" })).toBe(204);
@@ -240,7 +240,7 @@ describe("lutte des classes", () => {
     await db.query("UPDATE players SET place_id = 'agoraa'");
     const play = (await boss("POST", "/api/plays")).body;
     const { gains } = (await boss("POST", `/api/plays/${play.id}/actions`, { from: 0, actions: finishedGame(play).actions })).body;
-    // La base garde son horloge : la partie doit dater de cette lutte.
+    // The database keeps its clock: the play must date from this race.
     await db.query("UPDATE plays SET ended_at = $1", [RACE]);
     const elements = Object.fromEntries(Object.entries(gains.items).filter(([item]) => item.startsWith("Elt(")));
     expect((await boss("POST", "/api/class/race/double", { what: "play" })).body).toEqual({ items: elements });
@@ -267,7 +267,7 @@ describe("lutte des classes", () => {
     expect((await first.boss("GET", `/api/classes/${second.id}`)).body).toMatchObject({ victories: 1, grade: 10 });
     expect((await race(first.boss)).doublers).toEqual({ play: 0, brew: 0 });
     expect((await logOf(first.boss)).filter((l: any) => l.kind === "ranked")).toMatchObject([{ author: null, details: { rank: 2, wheels: 5 } }]);
-    // La lutte suivante repart de zéro.
+    // The next race starts from zero.
     vi.setSystemTime(NEXT_RACE);
     expect((await race(first.boss)).state).toMatchObject({ level: 0, wheels: 0, earned: 0 });
   });
@@ -278,7 +278,7 @@ describe("lutte des classes", () => {
     await edit({ level: 4, wheels: 40, school_points: 100, last_completed_at: RACE });
     const lines = [9, 8, 10];
     expect(await post(boss, "race/wheels", { lines })).toContain("trêve");
-    // Arrivé pendant la lutte sans avoir vécu un objectif entier : pas de récompense.
+    // Arrived during the race without having lived through a whole objective: no reward.
     await db.query("UPDATE class_members SET joined_at = $2 WHERE user_id = $1", [await userId("Ernest"), RACE]);
     vi.setSystemTime(TRUCE);
     expect(await post(calls[1], "race/wheels", { lines })).not.toBe(204);
@@ -287,12 +287,12 @@ describe("lutte des classes", () => {
     expect(await post(boss, "race/wheels", { lines: [14, 14, 14] })).toContain("rouages");
     const { prizes, receivers } = await race(boss);
     expect(receivers).toEqual(["Altus", "Bella", "Carlo", "Diane"]);
-    // Un, quatre, puis un chronium par membre.
+    // One, four, then one chronium per member.
     expect(prizes.find((p: any) => p.item === "Elt(28)").quantity).toBe(10);
     const count = (secret: boolean) => prizes.filter((p: any) => p.isRecipe && recipeById.get(p.item.slice(7, -1))!.sources.some((s) => s.way === (secret ? "secretrace" : "race"))).reduce((sum: number, p: any) => sum + p.quantity, 0);
     expect(count(true) + count(false)).toBeGreaterThanOrEqual(15);
     const before = (await me(boss)).tokens;
-    // Arrivé trop tard pour les récompenses, il garde le titre de la meilleure classe.
+    // Arrived too late for the rewards, they keep the title of the best class.
     expect((await me(calls[4])).notices).toMatchObject([{ text: expect.stringContaining("meilleure classe de la lutte") }]);
     const bella = await me(calls[1]);
     expect(bella.notices[0]).toMatchObject({ items: { "Surprise(0)": 1, "Surprise(1)": 1 }, rewards: expect.arrayContaining(["6 pyrams"]) });

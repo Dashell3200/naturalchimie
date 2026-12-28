@@ -9,7 +9,7 @@ import { LevelUp } from "./LevelUp.tsx";
 import { Result } from "./Result.tsx";
 
 export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
-  // undefined : on ne sait pas encore si une partie est en cours
+  // undefined: we do not know yet whether a play is in progress
   const [play, setPlay] = useState<Play | null | undefined>();
   const [result, setResult] = useState<Play | null>(null);
   const { run, busy, error, setError } = useAction();
@@ -23,11 +23,11 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
     if (!started) setPlay(null);
   };
 
-  /** Reprend la partie en cours. Sinon, `opening` en commence une aussitôt : recharger la page ne doit pas coûter un pyram. */
+  /** Resumes the current play. Otherwise, `opening` starts one right away: reloading the page must not cost a pyram. */
   const load = async (opening: boolean, isActive = () => true) => {
     setError("");
     try {
-      await pendingActions(); // sinon la partie reprendrait sans les derniers coups
+      await pendingActions(); // otherwise the play would resume without the latest moves
       const { activePlay, gradeUp } = await api<Me>("GET", "/api/me");
       if (!isActive()) return;
       if (activePlay) return setPlay(activePlay);
@@ -44,7 +44,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
     return () => { active = false; };
   }, []);
 
-  // Sans partie, ni résultat, ni niveau à passer, il n'y a rien à montrer ici.
+  // With no play, result, or level to pass, there is nothing to show here.
   const isDone = play === null && !result && !me.gradeUp && !error;
   useEffect(() => {
     if (isDone) navigate("/", { replace: true });

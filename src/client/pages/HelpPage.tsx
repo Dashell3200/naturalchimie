@@ -5,7 +5,7 @@ import { Link } from "../router.tsx";
 const sections = new Map(help.sections.map((s) => [s.id, s]));
 const order = help.menu.flatMap((m) => m.pages);
 
-/** L'aide d'origine, avec ses illustrations, corrigée là où ce remake suit d'autres règles. */
+/** The original help, with its illustrations, corrected where this remake follows other rules. */
 export function HelpPage({ id }: { id: string }) {
   const section = sections.get(id);
   const next = sections.get(order[order.indexOf(id) + 1] ?? "");

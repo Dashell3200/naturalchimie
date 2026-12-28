@@ -10,7 +10,7 @@ import { trocDeals, trocPlace } from "../src/server/troc.ts";
 import { change } from "../src/server/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
-const NOW = new Date("2027-01-13T12:00:00Z"); // un mercredi
+const NOW = new Date("2027-01-13T12:00:00Z"); // a Wednesday
 const NEXT_WEEK = new Date("2027-01-18T12:00:00Z");
 const WEEK = cupWeek(parisDay(NOW));
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: NOW }));
@@ -21,13 +21,13 @@ const me = async (call: Call) => (await call("GET", "/api/me")).body;
 async function pupil(name: string, school: School, grade = 8) {
   const call = await player(name);
   await db.query("UPDATE players SET school = $2, grade = $3, place_id = $4 WHERE user_id = (SELECT id FROM users WHERE username = $1)", [name, school, grade, cupPlace(WEEK)]);
-  // Certains lieux de coupe demandent un peu de réputation.
+  // Some cup places require a little reputation.
   const { rows: [{ id }] } = await db.query("SELECT id FROM users WHERE username = $1", [name]);
   await transaction(db, (tx) => changeReputation(tx, id, { ap: 100, gm: 100, jz: 100, sk: 100 }, "test"));
   await db.query("DELETE FROM gifts");
   return call;
 }
-/** Partie déjà finie, avec un score choisi. */
+/** Already finished play, with a chosen score. */
 const scored = (username: string, score: number, { week = WEEK as number | null, at = NOW, mode = null as string | null, quest = null as string | null } = {}) =>
   db.query(
     `INSERT INTO plays (user_id, place_id, rules_version, config, seed, status, score, level, ended_at, cup_week, cup_school, quest)
@@ -89,7 +89,7 @@ describe("Coupe des écoles", () => {
     const bella = await pupil("Bella", "gm");
     const carlo = await pupil("Carlo", "gm");
     await scored("Altus", 4000);
-    await scored("Altus", 100); // seul le meilleur score compte
+    await scored("Altus", 100); // only the best score counts
     await scored("Bella", 3000);
     await scored("Carlo", 2000);
     const trophies = Object.fromEntries((await news(altus)).cup.trophies.map((t: any) => [t.id, t]));

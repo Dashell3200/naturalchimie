@@ -23,7 +23,7 @@ import { seasonChanges } from "./seasons.ts";
 import { thankSponsor } from "./sponsors.ts";
 
 const MAX_ACTIONS = 20_000;
-/** L'Aurificateur Portatif Alchimique : un score à battre un peu au-dessus de la moyenne, et des kubors en plus. Ces deux nombres sont choisis pour ce remake. */
+/** The Portable Alchemical Aurifier: a score to beat slightly above average, and extra kubors. These two numbers were chosen for this remake. */
 const GOLD_MAKER = { belonging: "apa", ratio: 1.1, bonus: 0.5 };
 
 type PlayRow = {
@@ -68,7 +68,7 @@ const tally = (items: (string | null)[]): Quantities => {
   return quantities;
 };
 
-/** Sort de l'inventaire les objets de la ceinture ; ceux qui ne servent pas reviennent à la fin de la partie. */
+/** Takes the belt items out of the inventory; unused ones come back at the end of the play. */
 async function takeBelt(tx: Tx, player: Player, changes: PlayChanges[], isCup: boolean, cause: string): Promise<string[]> {
   if (!isCup && !beltAllowed(player.place_id, changes)) return [];
   const stock = await readInventory(tx, player.user_id);
@@ -81,7 +81,7 @@ const returnBelt = async (tx: Tx, userId: number, play: PlayRow, game: Game) => 
   if (!play.config.lentBelt) await change(tx, userId, tally(game.state.belt), `belt:${play.id}`);
 };
 
-/** Compteurs de titres : objets magiques sortis de la ceinture et éléments rapportés. */
+/** Title counters: magic items taken out of the belt and elements brought back. */
 const OBJECT_COUNTERS: Record<string, string> = {
   Dynamit: "adyn", "Grenade(0)": "agren", "Grenade(1)": "agren", "Grenade(2)": "agrte", MentorHand: "apick", Patchinko: "apick",
   Dollyxir: "adolly", RazKroll: "araz", Wombat: "awomb", Skater: "apelu", Slide: "aslid",
@@ -107,11 +107,11 @@ async function countPlay(tx: Tx, userId: number, play: PlayRow, { state }: Game,
   await reach(tx, userId, "chaine", places);
 }
 
-/** Une quête peut prêter sa propre ceinture, ou décider si celle du joueur est permise. */
+/** A quest can lend its own belt, or decide whether the player's is allowed. */
 const beltAllowed = (place: string, changes: PlayChanges[]) =>
   !changes.some((c) => c.lentBelt) && (changes.findLast((c) => c.belt !== undefined)?.belt ?? allowsBelt(place));
 
-/** Ce que la fête en cours et la quête suivie changent à la prochaine partie. */
+/** What the ongoing festival and the followed quest change in the next play. */
 export function nextPlay(player: Player, active: ActiveQuest | null) {
   const quest = questPlay(active, player.place_id);
   return { quest, changes: [...seasonChanges(findPlace(player.place_id)), ...(quest ? [quest.changes] : [])] };
@@ -127,7 +127,7 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
   app.post("/api/plays", async (request, reply) => {
     const play = await asPlayer(request, async (tx, player) => {
       const userId = player.user_id;
-      // Un double clic retrouve la partie en cours et ne débite rien.
+      // A double click finds the play in progress and charges nothing.
       const existing = await activePlay(tx, userId);
       if (existing) return existing;
       const blocker = closedReason(findPlace(player.place_id), await readFacts(tx, player));
@@ -154,7 +154,7 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
     return reply.code(201).send(publicPlay(play));
   });
 
-  /** Ferme la partie et donne ses gains, une seule fois : la ligne de la partie est verrouillée. */
+  /** Closes the play and gives its rewards, only once: the play's row is locked. */
   const finish = async (tx: Tx, player: Player, play: PlayRow, actions: string, game: Game) => {
     const userId = player.user_id;
     const { rows: [spirit] } = await tx.query<{ bonus: number }>(
@@ -180,14 +180,14 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
     await thankSponsor(tx, userId);
     await remindBeginner(tx, player, (await currentQuest(tx, userId))?.quest.id ?? null);
     return tx.query<PlayRow>(
-      // Une partie finie après la semaine de coupe arrive trop tard.
+      // A play finished after the cup week arrives too late.
       `UPDATE plays SET actions = $2, status = 'finished', score = $3, level = $4, gains = $5, quest_report = $6, ended_at = now(),
          cup_week = CASE WHEN cup_week = $7 THEN cup_week END WHERE id = $1 RETURNING *`,
       [play.id, actions, game.state.score, game.state.best, gains, report, cupWeek()],
     );
   };
 
-  /** Ajoute des actions. `from` est leur position, ce qui rend un nouvel envoi sans effet. */
+  /** Appends actions. `from` is their position, which makes a resend have no effect. */
   app.post(
     "/api/plays/:id/actions",
     { schema: { params: byId, body: object({ from: integer(0), actions: pattern(ACTIONS) }) } },

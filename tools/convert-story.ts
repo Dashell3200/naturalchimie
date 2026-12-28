@@ -1,25 +1,25 @@
-/** Convertit les quêtes, les dialogues et les personnages de l'archive, et vérifie tous leurs renvois. */
+/** Converts the quests, dialogues and characters of the archive, and checks all their references. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 
-/** Noms connus des autres données, pour vérifier chaque renvoi. */
+/** Names known from the other data, to check each reference. */
 type Known = { items: Set<string>; places: Set<string>; recipes: Set<string>; collections: Set<string>; effects: Set<string> };
 type Tag = { name: string; attributes: Record<string, string>; children: Tag[]; text: string };
 
 const SCHOOLS = ["gu", "ap", "jz", "gm", "sk"];
 
 /**
- * Dialogues laissés de côté. Ils servaient à la version d'essai ou aux tests, annonçaient un numéro offert du journal,
- * gratuit ici, ou doublent un bouton de la page.
+ * Dialogues left aside. They were used by the trial version or tests, announced a free issue of the newspaper,
+ * free here, or duplicate a button on the page.
  */
 const UNUSED = new Set(["begin0-3", "callChx", "newsChx", "no_aparmy_reput", "testPnj", "keeper_buy", "keeper_cant_buy", "keeper_help"]);
-/** Visites que le serveur d'origine déclenchait lui-même : elles attendent ici un souvenir du joueur, qu'elles effacent. */
+/** Visits that the original server triggered itself: here they wait for a player memory, which they erase. */
 const TRIGGERS: Record<string, string> = { newMsg: "newmsg", helpChx: "tired" };
 
-/** Fins de dialogue où le joueur n'a pas fait ce qu'on attendait de lui : la quête n'avance pas. */
+/** Dialogue endings where the player did not do what was expected of them: the quest does not advance. */
 const FAILED_ENDINGS = new Set(["mitecd:nocock", "siflec:imp"]);
-/** Corrections de fautes de l'archive : la condition d'origine regarde l'inventaire au lieu des objets de la quête. */
+/** Fixes of mistakes in the archive: the original condition looks at the inventory instead of the quest items. */
 const CONDITION_FIXES: Record<string, string> = { "mitecd:nocock": "!hasqobject(Dalton:1)" };
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "", parseTagValue: false, preserveOrder: true, trimValues: false });
@@ -35,7 +35,7 @@ function readTags(file: string): Tag[] {
   return visit(parser.parse(readFileSync(file, "utf8")));
 }
 
-/** Retire les pauses, les expressions du personnage et les mises en valeur du texte d'origine. */
+/** Removes the pauses, the character's expressions and the highlighting of the original text. */
 const clean = (source: string) =>
   source
     .replace(/%\w+%/g, "")
@@ -72,7 +72,7 @@ export function convertStory(source: string, known: Known) {
   const people = readTags(join(source, "questPnjs.xml"))[0].children.map(({ attributes: a }) => ({ id: a.id, name: a.name, look: a.gid, place: place(a.zone)! }));
   const giver = new Map(people.map((p) => [p.id, p]));
 
-  // --- Quêtes ---
+  // --- Quests ---
   const play = (tag: Tag | undefined) => {
     if (!tag) return undefined;
     const { mode, artft, replace, replaceDefault, obj, fuo } = tag.attributes;
@@ -213,7 +213,7 @@ export function convertStory(source: string, known: Known) {
         id,
         place: place(d.place) ?? null,
         name: clean(d.name),
-        // Katarina n'a de dessin que sur la page de la roue.
+        // Katarina only has a drawing on the wheel page.
         look: d.gfx || (id === "wheel" ? "kat" : ""),
         kind: folder === "dialogs/quest" ? "quest" : folder === "dialogs/cauldron" ? "cauldron" : "open",
         condition: trigger ? `fx(${trigger})` : d.cond ?? null,
@@ -230,7 +230,7 @@ export function convertStory(source: string, known: Known) {
     if (p.go?.startsWith("dialog:")) check(dialogIds.has(p.go.slice(7)), `dialogue inconnu : ${p.go}`);
   }
 
-  // --- Quêtes tirées au sort ---
+  // --- Randomly drawn quests ---
   const texts = new Map(readTags(join(source, "texts.xml"))[0].children.map((t) => [t.attributes.id, t.text]));
   const dailyTexts = Array.from({ length: 8 }, (_, type) => {
     const list = [];
@@ -247,7 +247,7 @@ export function convertStory(source: string, known: Known) {
     name: mod.attributes.name,
     mods: mod.children.map((m) => ({ school: m.attributes.align ?? null, place: m.attributes.zone || null, play: play(m)! })),
   }));
-  // --- Gardiens des chaudrons : ce qu'ils disent d'une recette ---
+  // --- Cauldron keepers: what they say about a recipe ---
   const keepers = readTags(join(source, "keepers.xml"))[0].children.map(({ attributes, children }) => {
     const remarks = (name: string) =>
       children.filter((c) => c.name === name).map((c) => ({

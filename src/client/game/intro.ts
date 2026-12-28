@@ -1,4 +1,4 @@
-/** Écran de départ : la pyramide dort, se réveille au premier geste, et ouvre le tableau. Porté de Loader.hx. */
+/** Start screen: the pyramid sleeps, wakes at the first gesture, and opens the board. Ported from Loader.hx. */
 import { Container, Graphics, Text } from "pixi.js";
 import { elastic, linear, out, Particle, quint } from "./motion.ts";
 import type { Theatre } from "./objects.ts";
@@ -70,7 +70,7 @@ export async function openCurtain(root: Container, theatre: Theatre, goldScore: 
   [p.x, p.y, p.timer] = [pyramid.x, pyramid.y, 20];
   theatre.add(p);
   void theatre.until((t) => !spark.destroyed && spark.play(t));
-  // Le tableau apparaît dans un cercle qui grandit.
+  // The board appears in a growing circle.
   const hole = new Graphics();
   curtain.addChild(hole);
   curtain.setMask({ mask: hole, inverse: true });

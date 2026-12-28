@@ -10,7 +10,7 @@ const CONFIG: GameConfig = {
   belt: [],
 };
 
-/** Joue toute seule dans `host`, et recommence quand la partie est perdue. Renvoie de quoi l'arrêter. */
+/** Plays by itself in `host`, and starts again when the play is lost. Returns what is needed to stop it. */
 export function playDemo(host: HTMLElement, place: string): () => void {
   let board: Board | null = null;
   let timer = 0;
@@ -34,7 +34,7 @@ export function playDemo(host: HTMLElement, place: string): () => void {
       wait(500, step);
     }, { scene: sceneView(place), bare: true });
     board = current;
-    // Sans affichage possible, la page d'accueil garde simplement son décor.
+    // If display is not possible, the home page simply keeps its scenery.
     current.mount(host).catch(() => {});
   };
   start();

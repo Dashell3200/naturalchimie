@@ -21,7 +21,7 @@ describe("conditions", () => {
   });
 
   it("suit l'ordre de lecture de Script.hx, sans priorité entre « et » et « ou »", () => {
-    // faux et (vrai ou vrai) : faux, alors qu'une lecture habituelle donnerait vrai
+    // false and (true or true): false, whereas a usual reading would give true
     expect(check("sch(ap)+sch(gu)|sch(gu)")).toBe(false);
     expect(check("(sch(ap)+sch(gu))|sch(gu)")).toBe(true);
     expect(check("!sch(gu)|sch(gu)")).toBe(true);

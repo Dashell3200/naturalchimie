@@ -1,24 +1,24 @@
-/** Récipient de cauldron.swf : le chaudron du Donjon K ou le puits hermétique, avec les mesures de Const.hx. */
+/** Vessel from cauldron.swf: the Donjon K cauldron or the hermetic well, with the measurements from Const.hx. */
 export type Vessel = {
   sprite: string;
   soupSprite: string;
   x: number;
   y: number;
   soup: { x: number; y: number };
-  /** Hauteur de la soupe au repos, sous le niveau le plus haut. */
+  /** Height of the soup at rest, below the highest level. */
   start: number;
-  /** Endroit où tombent les ingrédients, compté depuis la soupe, et son étendue. */
+  /** Spot where ingredients fall, counted from the soup, and its extent. */
   drop: { x: number; y: number; width: number; height: number };
   color: string;
   opacity: number;
-  /** Couleur des éclaboussures, si elles ne gardent pas la leur. */
+  /** Colour of the splashes, if they do not keep their own. */
   splash: string | null;
-  /** Vrai si la soupe a des remous et des bulles. */
+  /** True if the soup has swirls and bubbles. */
   boils: boolean;
   backdrop: { x: number; y: number };
-  /** L'intérieur, qui borne la soupe. */
+  /** The inside, which bounds the soup. */
   inside: string;
-  /** Ce que le bord ne cache pas aux ingrédients qui tombent. */
+  /** What the rim does not hide from falling ingredients. */
   aboveRim: string;
 };
 

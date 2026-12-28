@@ -1,4 +1,4 @@
-/** La fête de Noël : photos avec le Poum Noël, cadeaux, boules de Noël et boules de neige. Chances et quantités de Data.hx. */
+/** The Christmas festival: photos with the Poum Noël, gifts, Christmas baubles and snowballs. Odds and quantities from Data.hx. */
 import { randomInt } from "node:crypto";
 import type { Photo, ItemUse } from "../contract.ts";
 import { acquire } from "./belongings.ts";
@@ -24,16 +24,16 @@ import { currentSeason } from "./seasons.ts";
 const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
 export const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
 
-/** Tire une clé selon son poids. */
+/** Draws a key according to its weight. */
 const draw = <K extends string>(weights: Record<K, number>) => (Object.keys(weights) as K[])[pickIndex(Object.values(weights))];
 
-/** Année où commence la fête : janvier appartient au Noël précédent. */
+/** Year the festival starts: January belongs to the previous Christmas. */
 const christmasOf = (day: string) => Number(day.slice(0, 4)) - (day.slice(5, 7) === "01" ? 1 : 0);
 
 const readFace = async (tx: Tx, player: Player) =>
   (await tx.query<{ face: number[] }>(`SELECT ${wornFace("players")} AS face FROM players WHERE user_id = $1`, [player.user_id])).rows[0].face;
 
-/** Le Poum Noël reconnaît les visages : il offre un cadeau par apparence. */
+/** The Poum Noël recognizes faces: it offers one gift per appearance. */
 export async function deservesPhoto(tx: Tx, player: Player): Promise<boolean> {
   if (currentSeason() !== "xmas") return false;
   const { rowCount } = await tx.query("SELECT 1 FROM christmas_photos WHERE user_id = $1 AND year = $2 AND face = $3", [player.user_id, christmasOf(parisDay()), await readFace(tx, player)]);
@@ -52,7 +52,7 @@ export async function takePhoto(tx: Tx, player: Player): Promise<Quantities> {
   return { Gift: 1 };
 }
 
-/** Choisit la photo du jour, une seule fois : le journal n'est composé qu'une fois. */
+/** Chooses the photo of the day, only once: the newspaper is composed only once. */
 export async function drawPhoto(tx: Tx, day: string): Promise<void> {
   if (currentSeason() !== "xmas") return;
   const { rows: [winner] } = await tx.query<{ user_id: number }>(
@@ -70,7 +70,7 @@ const receiveItems = async (tx: Tx, player: Player, item: string, quantity: numb
   await change(tx, player.user_id, { [item]: quantity }, cause);
   return { text: `${quantity} × ${itemName(item)}`, items: { [item]: quantity } };
 };
-/** Donne la recette, ou null si le joueur l'a déjà. */
+/** Gives the recipe, or null if the player already has it. */
 async function giveRecipe(tx: Tx, player: Player, id: string): Promise<ItemUse | null> {
   if ((await knownRecipes(tx, player.user_id)).has(id)) return null;
   await learnRecipe(tx, player.user_id, id);
@@ -94,7 +94,7 @@ export async function openGift(tx: Tx, player: Player): Promise<ItemUse> {
   };
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? tokens(1);
   if (kind !== "element") return tokens(Number(kind));
-  // Les quatre derniers sont les plus rares de leur famille.
+  // The last four are the rarest of their family.
   const elements = [14, 18, 22, 26, 15, 19, 23, 27];
   const index = randomInt(elements.length);
   const quantity = pick([1, 1, 1, 1, 1, 2, 2, 2, 2, 3]);
@@ -102,7 +102,7 @@ export async function openGift(tx: Tx, player: Player): Promise<ItemUse> {
 }
 
 export function registerChristmas(app: App, asPlayer: AsPlayer) {
-  /** Lance une boule de neige : la cible devient un bonhomme de neige. */
+  /** Throws a snowball: the target turns into a snowman. */
   app.post(
     "/api/items/throw",
     { schema: { body: object({ to: USERNAME }) } },

@@ -8,7 +8,7 @@ const RACE = new Date("2026-12-28T12:00:00Z");
 
 describe("calendrier de la lutte", () => {
   it("alterne trois semaines de lutte et une de trêve, comme le jeu d'origine", () => {
-    // L'historique d'origine montre une fin le 22/01/22 et la suivante le 19/02/22, à 0 h 30.
+    // The original history shows one end on 22/01/22 and the next on 19/02/22, at 0:30.
     expect(raceAt(new Date("2022-01-21T23:29:00Z"))).toEqual({ season: 0, running: true, until: "2022-01-22" });
     expect(raceAt(new Date("2022-01-21T23:30:00Z"))).toEqual({ season: 0, running: false, until: "2022-01-29" });
     expect(raceAt(new Date("2022-02-08T12:00:00Z"))).toEqual({ season: 1, running: true, until: "2022-02-19" });
@@ -27,7 +27,7 @@ describe("classes", () => {
   beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: TRUCE }));
   afterEach(() => void vi.useRealTimers());
 
-  /** Un joueur prêt à entrer dans une classe, avec un journal qui explique ses kubors. */
+  /** A player ready to join a class, with a log that explains their kubors. */
   async function schooled(name: string, { school = "ap", grade = 3, gold = 5000 } = {}) {
     const call = await player(name);
     await db.query("UPDATE players SET school = $2, grade = $3, gold = $4 WHERE user_id = (SELECT id FROM users WHERE username = $1)", [name, school, grade, gold]);
@@ -79,7 +79,7 @@ describe("classes", () => {
     expect((await own(boss)).applicants).toMatchObject([{ username: "Bella", grade: 2 }]);
     expect((await boss("POST", "/api/class/applicants/bella", { accept: true })).status).toBe(204);
     expect((await me(bella)).schoolClass).toEqual({ id, name: "Les Potions" });
-    // Une simple membre ne voit pas les candidatures et ne décide de rien.
+    // A plain member does not see the applications and decides nothing.
     expect(await own(bella)).toMatchObject({ rights: [], applicants: null });
     expect((await bella("POST", "/api/class/recruiting", { open: false })).status).toBe(403);
     expect((await bella("POST", "/api/class/presentation", { text: "Bonjour" })).status).toBe(403);

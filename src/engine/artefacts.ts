@@ -1,4 +1,4 @@
-/** Effets des objets magiques, portés de fla/game/src/artefact (Motion Twin). */
+/** Effects of the magic items, ported from fla/game/src/artefact (Motion Twin). */
 import {
   cellAt, columnHeight, EMPTY, HEIGHT, isElement, LIMIT, occupied, parseObject, WIDTH,
   type Cell, type Grid, type Placed, type Pos,
@@ -9,7 +9,7 @@ type EffectKind = "same" | "triple" | "quad" | "reverse" | "double";
 export type Effect = { kind: EffectKind; left: number; by: string };
 export type Choice = { by: string; kind: "row" | "column" | "cell" | "roll" | "shift"; options: number[]; row?: number; column?: number };
 
-/** Ce qu'un objet change dans la grille ; le moteur l'applique ensuite. */
+/** What an item changes in the grid; the engine then applies it. */
 export type Outcome = {
   destroyed?: Pos[];
   moved?: { from: Pos; to: Pos }[];
@@ -17,7 +17,7 @@ export type Outcome = {
   changed?: Placed[];
   rewards?: string[];
   effect?: Effect;
-  /** Trajet du wombat, case par case. */
+  /** Path of the wombat, cell by cell. */
   path?: Pos[];
 };
 
@@ -37,18 +37,18 @@ const EFFECTS: Record<string, Effect> = {
   "Dollyxir(1)": { kind: "double", left: 6, by: "Dollyxir(1)" },
 };
 
-/** Ces objets changent aussi la pièce suivante dès qu'ils arrivent en jeu. */
+/** These items also change the next piece as soon as they come into play. */
 export const earlyEffect = (cell: Cell): Effect | null =>
   typeof cell === "string" && /^(Dalton|Jeseleet)/.test(cell) ? EFFECTS[cell] : null;
 
 const same = (grid: Grid, chain: number[], id: number): Pos[] =>
   occupied(grid).filter(({ cell }) => isElement(cell) && chain[cell] === id).map(({ x, y }) => ({ x, y }));
 
-/** Une case, écrite comme un seul nombre dans les réponses du joueur. */
+/** A cell, written as a single number in the player's answers. */
 const cellNumber = ({ x, y }: Pos) => y * WIDTH + x;
 export const numberedCell = (n: number): Pos => ({ x: n % WIDTH, y: Math.floor(n / WIDTH) });
 
-/** Prochaine question posée au joueur, ou null quand l'effet peut se jouer. La grille ne contient plus l'objet. */
+/** Next question asked to the player, or null when the effect can play out. The grid no longer contains the item. */
 export function nextChoice(id: string, grid: Grid, picks: number[]): Choice | null {
   const heights = grid.map(columnHeight);
   const top = Math.max(...heights);
@@ -66,7 +66,7 @@ export function nextChoice(id: string, grid: Grid, picks: number[]): Choice | nu
     case "Grenade":
       return id === "Grenade(2)" && !picks.length ? ask({ kind: "cell", options: occupied(grid).filter((c) => c.y < LIMIT).map(cellNumber) }) : null;
     case "Patchinko": {
-      // La lumière part du haut et parcourt chaque ligne de gauche à droite.
+      // The light starts at the top and runs along each row from left to right.
       const elements = occupied(grid).filter((c) => c.y < LIMIT && isElement(c.cell)).sort((a, b) => b.y - a.y || a.x - b.x);
       return picks.length ? null : ask({ kind: "roll", options: elements.map(cellNumber) });
     }
@@ -81,7 +81,7 @@ export function nextChoice(id: string, grid: Grid, picks: number[]): Choice | nu
   }
 }
 
-/** Objets qui agissent dès le lâcher, sans tomber jusqu'en bas. Null pour les autres. */
+/** Items that act on drop, without falling to the bottom. Null for the others. */
 export function dropOutcome(id: string, at: Pos, { grid, chain, rng, drawElement }: Context, picks: number[]): Outcome | null {
   const { kind, arg } = parseObject(id);
   const cells = occupied(grid);
@@ -124,7 +124,7 @@ export function dropOutcome(id: string, at: Pos, { grid, chain, rng, drawElement
   }
 }
 
-/** Le wombat grignote de gauche à droite, avec des détours au hasard. */
+/** The wombat nibbles from left to right, with random detours. */
 function wombat(grid: Grid, line: number, rng: Rng): Outcome {
   const eaten = grid.map((column) => column.map((cell) => cell !== EMPTY));
   const filled = (x: number, y: number) => eaten[x]?.[y] ?? false;
@@ -143,7 +143,7 @@ function wombat(grid: Grid, line: number, rng: Rng): Outcome {
     if (!filled(x, y - 1) && (direction !== 0 || !ways.length)) {
       direction = y === 0 ? 1 : 2;
       if (direction === 2) {
-        y = eaten[x].indexOf(false); // il retombe sur la pile
+        y = eaten[x].indexOf(false); // it falls back onto the pile
         continue;
       }
     } else {
@@ -156,7 +156,7 @@ function wombat(grid: Grid, line: number, rng: Rng): Outcome {
   return { path, destroyed };
 }
 
-/** Effet d'un objet qui vient de toucher le sol, ou null s'il attend. */
+/** Effect of an item that has just touched the ground, or null if it waits. */
 export function landOutcome(id: string, { x, y }: Pos, { grid, chain }: Context): Outcome | null {
   const { kind, arg } = parseObject(id);
   const at = { x, y };
@@ -176,7 +176,7 @@ export function landOutcome(id: string, { x, y }: Pos, { grid, chain }: Context)
   }
 }
 
-/** Deux bombes ou plus sur une ligne ou une colonne détruisent tout ce qui les sépare. */
+/** Two or more bombs on a row or a column destroy everything between them. */
 function polarBomb(grid: Grid, { x, y }: Pos): Outcome | null {
   const lines = [COLUMNS.map((i) => ({ x: i, y })), ROWS.map((i) => ({ x, y: i }))];
   const destroyed = lines.flatMap((line) => {
@@ -187,7 +187,7 @@ function polarBomb(grid: Grid, { x, y }: Pos): Outcome | null {
   return destroyed.length ? { destroyed } : null;
 }
 
-/** Charcleur à retardement : tout saute autour, sauf ce qui a appuyé sur le bouton. */
+/** Delayed-action Charcleur: everything around blows up, except what pressed the button. */
 export const pressedOutcome = (grid: Grid, { x, y }: Pos): Outcome => ({
   destroyed: [[0, 0], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]]
     .map(([dx, dy]) => ({ x: x + dx, y: y + dy }))

@@ -17,7 +17,7 @@ describe("dessin des personnages", () => {
         const svg = drawAvatar(data, plain.with(0, character).with(1, i).with(2, i % 5).with(3, i), "full");
         expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 200 300">/);
         expect(svg).not.toMatch(/NaN|undefined/);
-        // Chaque dégradé et chaque masque cité existe.
+        // Every gradient and every mask mentioned exists.
         for (const [, id] of svg.matchAll(/url\(#(\w+)\)/g)) expect(svg).toContain(`id="${id}"`);
       }
     }
@@ -42,7 +42,7 @@ describe("dessin des personnages", () => {
   });
 
   it("suit chaque partie et chaque couleur de départ", () => {
-    // La silhouette 0 et l'école 0 suffisent : seules les parties à choisir comptent ici.
+    // Silhouette 0 and school 0 are enough: only the parts to choose matter here.
     const unchanged = START_CHOICES.flatMap((n, part) => (n > 1 && drawAvatar(data, withPart(part, 1), "full") === drawAvatar(data, plain, "full") ? [part] : []));
     expect(unchanged).toEqual([]);
   });
@@ -57,7 +57,7 @@ describe("dessin des personnages", () => {
 
   it("habille selon l'école et le niveau", () => {
     const uniform = (school: "gu" | "gm" | "ap" | "sk" | "jz", grade: number) => avatarOf({ face: plain, school, grade }).split(".").slice(2, 4).map(Number);
-    // La suite vient de GRADE_AVATAR, dans Data.hx.
+    // The rest comes from GRADE_AVATAR, in Data.hx.
     expect(Array.from({ length: 16 }, (_, grade) => uniform("jz", grade)[1])).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5]);
     expect((["gu", "gm", "ap", "sk", "jz"] as const).map((school) => uniform(school, 0)[0])).toEqual([0, 1, 2, 3, 4]);
   });

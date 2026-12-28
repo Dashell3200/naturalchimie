@@ -1,4 +1,4 @@
-/** Nomme un modérateur, ou lui retire ce rôle : node src/server/moderator.ts <pseudo> [non] */
+/** Appoints a moderator, or removes that role: node src/server/moderator.ts <pseudo> [non] */
 import { loadConfig } from "./config.ts";
 import { connect } from "./db.ts";
 

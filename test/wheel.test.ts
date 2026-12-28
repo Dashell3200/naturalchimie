@@ -111,7 +111,7 @@ describe("le parrainage", () => {
       expect((await sponsor("GET", "/api/sponsored")).body.friends[0].games).toBe(games);
     }
 
-    // La chouette facteur l'annonce une seule fois.
+    // The postman owl announces it only once.
     const waiting = async () => (await sponsor("GET", "/api/kingdom")).body.people.some((p: { id: string }) => p.id === "gfCall");
     expect(await waiting()).toBe(true);
     let { body } = await sponsor("POST", "/api/talk", { dialog: "gfCall" });

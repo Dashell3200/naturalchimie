@@ -13,12 +13,12 @@ import { Conversation } from "../Talk.tsx";
 type Props = {
   me: Me;
   refresh: () => Promise<void>;
-  /** Conversation ou carte montrée à la place du chaudron. */
+  /** Conversation or map shown in place of the cauldron. */
   cover: ReactNode;
   children: (stage: ReactNode, book: ReactNode) => ReactNode;
 };
 
-/** La salle des chaudrons : le chaudron animé à la place du décor, et le grimoire dessous. */
+/** The cauldron room: the animated cauldron in place of the scenery, and the grimoire below. */
 export function CauldronRoom({ me, refresh, cover, children }: Props) {
   const { data: bag, error: bagError, reload: reloadBag } = useApi<Bag>("/api/inventory");
   const { data: grimoire, error: bookError, reload: reloadGrimoire } = useApi<Grimoire>("/api/grimoire");
@@ -68,7 +68,7 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
 type ViewProps = {
   owned: Record<string, number>;
   keeper: string | null;
-  /** Recette dont il faut jeter les ingrédients ; un nouvel objet à chaque demande. */
+  /** Recipe whose ingredients must be thrown in; a new object on each request. */
   recipe: { needs: KnownRecipe["needs"] } | null;
   onBusy: (busy: boolean) => void;
   onDone: () => Promise<void>;
@@ -76,7 +76,7 @@ type ViewProps = {
 };
 
 const PICTURED = new Set(["face", "spirit", "smiley"]);
-/** Image à montrer sur la carte du résultat : la nouvelle apparence du joueur, ou le smiley gagné. */
+/** Image to show on the result card: the player's new appearance, or the smiley won. */
 async function pictureOf(outcome: CauldronOutcome): Promise<HTMLImageElement | null> {
   if (!outcome.success || outcome.confiscated || !PICTURED.has(outcome.result.type)) return null;
   const { type, detail } = outcome.result;
@@ -84,7 +84,7 @@ async function pictureOf(outcome: CauldronOutcome): Promise<HTMLImageElement | n
   return loadImage(url).catch(() => null);
 }
 
-/** Délai avant que le gardien parle, en millisecondes : l'explosion et le résultat passent d'abord. */
+/** Delay before the keeper speaks, in milliseconds: the explosion and the result come first. */
 const REMARK_DELAY = 1250;
 
 function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewProps) {
@@ -114,7 +114,7 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
       }, answer.success && answer.result.type === "keeper" ? 0 : answer.success ? REMARK_DELAY : 2 * REMARK_DELAY);
       await stage.reveal(answer, picture);
       if (answer.success && speaking) {
-        // Le joueur a fini de regarder : le gardien se tait.
+        // The player has finished looking: the keeper falls silent.
         clearTimeout(speaking);
         setRemark(null);
       }
@@ -138,7 +138,7 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
   useEffect(() => {
     if (loaded && recipe) scene.current!.dropAll(recipe.needs);
   }, [recipe, loaded]);
-  // Le gardien reprend son air habituel dès qu'on se remet à l'ouvrage.
+  // The keeper resumes their usual look as soon as you get back to work.
   useEffect(() => {
     if (!state.ready || !remark) return;
     setRemark(null);
@@ -154,7 +154,7 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
   );
 }
 
-/** Le dessin montre le résultat ; le texte le dit à qui ne voit pas l'écran, et précise ce que le dessin ne montre pas. */
+/** The drawing shows the result; the text says it to those who cannot see the screen, and specifies what the drawing does not show. */
 function OutcomeText({ outcome }: { outcome: CauldronOutcome }) {
   if (!outcome.success) return <p className="sr-only">Le mélange explose. Ces ingrédients ne forment aucune recette.</p>;
   const { recipe, confiscated, result, rankUp, forQuest } = outcome;

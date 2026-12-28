@@ -9,7 +9,7 @@ import { longTime } from "../dates.ts";
 import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
-/** Adresses : /messages, /messages/envoyes, /messages/archives, /messages/contacts, /messages/ecrire[/pseudo] et /messages/<numéro>. */
+/** Addresses: /messages, /messages/envoyes, /messages/archives, /messages/contacts, /messages/ecrire[/pseudo] and /messages/<numéro>. */
 export function MessagesPage({ tab, to, refresh }: { tab: string; to: string; refresh: () => Promise<void> }) {
   const box = tab === "envoyes" ? "sent" : tab === "archives" ? "archive" : "inbox";
   return (
@@ -60,7 +60,7 @@ function Box({ box, refresh }: { box: "inbox" | "archive" | "sent"; refresh: () 
   );
 }
 
-/** Contacts du joueur, et sa liste noire. */
+/** The player's contacts, and their blacklist. */
 function Contacts() {
   const contacts = useApi<Contact[]>("/api/contacts");
   const box = useApi<Mailbox>("/api/messages?box=sent");
@@ -106,7 +106,7 @@ function Reader({ id, refresh }: { id: string; refresh: () => Promise<void> }) {
   const { data: mail, error: loadError } = useApi<Mail & { body: string }>(`/api/messages/${id}`);
   const { act, busy, error } = useAct(async () => {});
   const [done, setDone] = useState("");
-  // La lecture change le nombre de messages non lus du menu.
+  // Reading changes the number of unread messages in the menu.
   useEffect(() => { if (mail) void refresh(); }, [mail, refresh]);
   if (!mail) return <Loading error={loadError} />;
   const isFromPlayer = !mail.sent && !mail.fromGame && mail.other !== null;

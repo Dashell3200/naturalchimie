@@ -1,4 +1,4 @@
-/** Le Guildian Express : la coupe, les meilleurs scores de la semaine et les rubriques du jour. */
+/** The Guildian Express: the cup, the week's best scores and the day's columns. */
 import type { School } from "../schoolNames.ts";
 import type { News } from "../contract.ts";
 import type { Mode } from "../engine/modes.ts";
@@ -20,7 +20,7 @@ import { trocPlace } from "./troc.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
 const SCORES_SHOWN = 5;
-/** Chaque mode de jeu, sous son nom de l'époque, et le lieu où il se joue. */
+/** Each game mode, under its name of the time, and the place where it is played. */
 const BOARDS: { mode: Mode | null; name: string; place: string | null }[] = [
   { mode: null, name: "Normal", place: null },
   { mode: "ice", name: "Ice Attack", place: "apcol" },
@@ -29,12 +29,12 @@ const BOARDS: { mode: Mode | null; name: string; place: string | null }[] = [
   { mode: "mission", name: "Mission", place: "gmclim" },
 ];
 const zooms = readData<{ id: string; title: string; item: string; text: string }[]>("zooms");
-/** Les recettes réservées à une quête ou à un événement ne paraissent pas dans le journal. */
+/** Recipes reserved for a quest or an event do not appear in the newspaper. */
 const printable = recipes.filter((r) => !r.questOnly && !r.flash && r.id !== "beta");
 const pickFor = <T>(rubric: string, day: string, from: T[]): T => pick(from, seeded(`${rubric}:${day}`));
 
 async function bestScores(tx: Tx, week: number) {
-  // Une quête peut changer la partie : ses scores ne se comparent pas aux autres.
+  // A quest can change the play: its scores are not comparable to the others.
   const { rows } = await tx.query<{ mode: Mode | null; username: string; school: School; score: number }>(
     `SELECT mode, username, school, score FROM (
        SELECT mode, user_id, score, row_number() OVER (PARTITION BY mode ORDER BY score DESC, ended_at) AS position FROM (
@@ -52,7 +52,7 @@ async function bestScores(tx: Tx, week: number) {
   }));
 }
 
-/** Nouveautés du royaume, avec les phrases de texts.xml. */
+/** News of the kingdom, with the sentences from texts.xml. */
 async function readNews(tx: Tx, day: string) {
   const cups = (await pastCups(tx, day)).map((cup) => {
     const won = cup.winners.flatMap((w) => w.school ?? []);
@@ -73,7 +73,7 @@ async function readNews(tx: Tx, day: string) {
 }
 
 export function registerNews(app: App, asPlayer: AsPlayer) {
-  /** Sans jour demandé, le journal d'aujourd'hui. Les anciens numéros gardent leur une et leurs annonces. */
+  /** With no day requested, today's newspaper. Old issues keep their front page and their ads. */
   app.get("/api/news", { schema: { querystring: object({ day: optional(day) }) } }, (request) =>
     asPlayer<News>(request, async (tx, player) => {
       const today = parisDay();

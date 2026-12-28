@@ -1,9 +1,9 @@
-/** Mouvement de la Chouette Roue de la Chance, repris de Wheel.hx : des angles en radians, et 32 pas par seconde. */
+/** Motion of the Lucky Owl Wheel, taken from Wheel.hx: angles in radians, and 32 steps per second. */
 import type { Prize } from "../contract.ts";
 
 export const TICKS_PER_SECOND = 32;
 const TAU = 2 * Math.PI;
-/** Angle de la roue quand chaque case commence à passer devant l'aile. */
+/** Angle of the wheel when each cell starts passing in front of the wing. */
 const SLICES: Record<Prize, number[]> = {
   elt_wind: [0.2], pa: [0.73, 3.87], pyram1: [1.26, 4.4], recipe: [1.78], elt_water: [2.31], pyram5: [2.83], elt_earth: [3.36], slot: [4.93], elt_fire: [5.45], pyram3: [5.95],
 };
@@ -12,7 +12,7 @@ const START_SPEED = 0.015;
 const MAX_SPEED = 0.2;
 const FULL_TURNS = 10;
 const LAST_TURNS = 26;
-/** Taille de la roue, puis des quatre engrenages, attente avant leur départ et frottement. */
+/** Size of the wheel, then of the four gears, delay before they start, and friction. */
 const WHEEL_SIZE = 257;
 const WHEEL_WAIT = 31;
 const GEARS = [
@@ -22,19 +22,19 @@ const GEARS = [
   { size: 83, wait: 0, friction: 0.96 },
 ];
 
-export type Motion = { angle: number; gears: number[]; /** Vitesse de 0 à 1, pour le flou. */ blur: number; wing: number };
+export type Motion = { angle: number; gears: number[]; /** Speed from 0 to 1, for the blur. */ blur: number; wing: number };
 
 const pick = (random: () => number, list: number[]) => list[Math.floor(random() * list.length)];
-/** Un angle où la case reste devant l'aile, sans toucher ses clous. */
+/** An angle where the slice stays in front of the wing, without touching its pegs. */
 export const restAngle = (prize: Prize, random = Math.random) => pick(random, SLICES[prize]) + 0.16 + random() * 0.18;
-/** Case montrée par l'aile. */
+/** Slice shown by the wing. */
 export function sliceAt(angle: number): Prize {
   const turned = ((angle % TAU) + TAU) % TAU;
   const start = PEGS.findLast((peg) => peg <= turned) ?? PEGS.at(-1)!;
   return (Object.keys(SLICES) as Prize[]).find((prize) => SLICES[prize].includes(start))!;
 }
 
-/** L'aile est poussée par le clou qui arrive, puis revient d'un coup sec. */
+/** The wing is pushed by the incoming peg, then snaps back. */
 function pushedWing(angle: number): number {
   const turned = ((angle % TAU) + TAU) % TAU;
   const next = PEGS.find((peg) => peg > turned) ?? PEGS[0] + TAU;
@@ -42,7 +42,7 @@ function pushedWing(angle: number): number {
   return gap < 0.16 ? (-0.4 * (0.16 - gap)) / 0.16 : 0;
 }
 
-/** Lance la roue. Chaque appel avance d'autant de pas et rend la position, ou null une fois la roue arrêtée. */
+/** Starts the wheel. Each call advances by that many steps and returns the position, or null once the wheel has stopped. */
 export function startSpin(from: Motion, target: number): (ticks: number) => Motion | null {
   const motion = { ...from, gears: [...from.gears] };
   const launch = TAU - (from.angle % TAU) + TAU + target;
@@ -86,7 +86,7 @@ export function startSpin(from: Motion, target: number): (ticks: number) => Moti
       });
     }
     motion.blur = blur;
-    // Trop rapide pour suivre chaque clou : l'aile claque sans arrêt.
+    // Too fast to follow each peg: the wing clacks nonstop.
     motion.wing = step === 1 || (step === 2 && speed > MAX_SPEED * 0.1) ? -0.52 * Math.abs(Math.sin(clock * 0.9)) : pushedWing(motion.angle);
     return { ...motion, gears: [...motion.gears] };
   };

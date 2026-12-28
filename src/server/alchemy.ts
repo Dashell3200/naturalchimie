@@ -23,14 +23,14 @@ import { change, readBelt, readInventory } from "./wallet.ts";
 import { categoryName, rankChance, rankList, rankOf, readRanks } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 
-/** Compteur de titres de chaque catégorie de recettes. */
+/** Title counter of each recipe category. */
 const CATEGORY_COUNTERS: Record<string, string> = { elem: "relem", morph: "rcos", cloth: "rvest", object: "rcomb", stupid: "rstup" };
 const SPIRIT_HOURS: Record<string, number> = { pkav: 120, apav: 720, gmav: 720, jzav: 720, skav: 720 };
-/** Nombre d'exemplaires d'un même objet dans la ceinture. */
+/** Number of copies of the same item in the belt. */
 const beltLimit = (item: string) => ({ Empty: 4, PolarBomb: 2 })[item] ?? 1;
 
 for (const { result } of recipes) {
-  // Une erreur dans les données doit arrêter le serveur au démarrage, pas une recette en cours.
+  // An error in the data must stop the server at startup, not a recipe in progress.
   if (result.type === "add") {
     if (!itemInfo(result.item)?.inventory) throw new Error(`résultat hors inventaire : ${result.item}`);
     const element = elementOf(result.item);
@@ -39,10 +39,10 @@ for (const { result } of recipes) {
   if (result.type === "spirit" && !SPIRIT_HOURS[result.effect]) throw new Error(`effet inconnu : ${result.effect}`);
 }
 
-/** Objets produits par une recette, connus d'avance. */
+/** Items produced by a recipe, known in advance. */
 const productsOf = ({ result }: Recipe): Quantities => (result.type === "add" && itemInfo(result.item) ? { [result.item]: result.quantity } : {});
 
-/** Les objets de la quête ne servent qu'à la recette qu'elle demande : une erreur de mélange ne doit pas la bloquer. */
+/** Quest items are only used by the recipe it asks for: a mixing mistake must not block it. */
 async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, active: ActiveQuest | null, forQuest: boolean) {
   const bag = active?.progress.bag ?? {};
   const fromBag = Object.fromEntries(Object.entries(ingredients).flatMap(([item, n]) => (isQuestObject(item) && bag[item] ? [[item, Math.min(n, bag[item])]] : [])));
@@ -56,7 +56,7 @@ async function takeIngredients(tx: Tx, userId: number, ingredients: Quantities, 
   await change(tx, userId, Object.fromEntries(paid), "cauldron");
 }
 
-/** Jette les ingrédients dans le chaudron. Ils sont perdus dans tous les cas. */
+/** Throws the ingredients into the cauldron. They are lost in every case. */
 export async function brew(tx: Tx, player: Player, ingredients: Quantities, random: (n: number) => number = randomInt): Promise<Brew> {
   const userId = player.user_id;
   const active = await currentQuest(tx, player.user_id);
@@ -76,7 +76,7 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
   const confiscated = !isKeeperAway(player) && !step && isForbidden(recipe, player.school);
   const kept = step ? await recordBrew(tx, userId, active!, step.index, products) : {};
   const result = await applyResult(tx, player, recipe, joker, confiscated, kept);
-  // Seuls les éléments et les objets de combat peuvent être doublés par la classe.
+  // Only elements and combat items can be doubled by the class.
   const [made] = Object.entries(products).map(([item, n]) => ({ item, quantity: n - (kept[item] ?? 0) }));
   const doubles = !confiscated && made?.quantity > 0 && (recipe.category === "elem" || recipe.category === "object");
   await tx.query("UPDATE players SET last_brew = $2 WHERE user_id = $1", [userId, doubles ? made : null]);
@@ -100,7 +100,7 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
     if (rankOf(points).level > rankOf(points - 1).level) {
       const { category, rank } = rankList([{ category: recipe.category, points }]).find((r) => r.id === recipe.category)!;
       rankUp = { category, rank };
-      // Chouettex viendra l'annoncer au nom de la Guilde.
+      // Chouettex will come to announce it on behalf of the Guild.
       await acquire(tx, userId, "nrank");
     }
   }
@@ -121,11 +121,11 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
   const userId = player.user_id;
   const { result } = recipe;
   const cause = `recipe:${recipe.id}`;
-  // Un ingrédient libre qui n'est pas un élément donne un résultat au hasard.
+  // A free ingredient that is not an element gives a random result.
   const jokerId = joker === null ? 0 : elementOf(joker) ?? randomInt(27);
   const onlyText = (text: string) => ({ text, items: {} });
   const newFace = (changes: FaceChange[]) =>
-    // Le pyram flottant garde sa forme : seule sa couleur suit l'ingrédient libre.
+    // The floating pyram keeps its shape: only its color follows the free ingredient.
     changeFace(player.face, changes, (part) => (recipe.id === "scthat" && part !== 25 ? 0 : jokerId));
 
   switch (result.type) {
@@ -162,7 +162,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       }
       return onlyText("Une nouvelle couleur d'écriture pour le forum.");
     case "keeper":
-      // Le gardien revient à la relève suivante.
+      // The keeper returns at the next changing of the guard.
       await tx.query("UPDATE players SET keeper_away_until = $2 WHERE user_id = $1", [userId, nextShift()]);
       return onlyText("Le gardien des chaudrons s'est absenté. Personne ne surveille vos recettes.");
     case "kaboom":
@@ -179,7 +179,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
       items: await readInventory(tx, player.user_id),
       belt: await readBelt(tx, player),
       quest: active?.progress.bag ?? {},
-      // Seule une recette demandée par la quête peut consommer ses objets.
+      // Only a recipe asked for by the quest can consume its items.
       questIngredients: brewing ? Object.fromEntries(Object.entries(active!.progress.bag).filter(([item]) => isQuestObject(item))) : {},
     };
   };
@@ -244,7 +244,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
       }),
   );
 
-  /** Valide le passage au niveau suivant, avec une recette en récompense. */
+  /** Validates the move to the next level, with a recipe as a reward. */
   app.post(
     "/api/grade",
     { schema: { body: object({ recipe: orNull(ITEM) }) } },
@@ -256,7 +256,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
         if (options.length ? !recipe || !options.includes(recipe) : recipe) throw new HttpError(422, "Choisissez une des recettes proposées.");
         await tx.query("UPDATE players SET grade = grade + 1, grade_choice = NULL WHERE user_id = $1", [player.user_id]);
         await change(tx, player.user_id, { xp: -xpNeeded(player.grade)! }, `grade:${player.grade + 1}`);
-        // Avant la recette choisie, pour offrir celle que la page a annoncée.
+        // Before the chosen recipe, so as to offer the one the page announced.
         const gift = await schoolGift(tx, player, player.grade + 1);
         for (const id of new Set([gift?.id, recipe])) if (id) await learnRecipe(tx, player.user_id, id);
         await prepareGrade(tx, player.user_id);

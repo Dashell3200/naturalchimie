@@ -13,13 +13,13 @@ for (const { id, name, price, action } of elements) items.set(`Elt(${id})`, { id
 export const itemInfo = (id: string): ItemInfo | undefined => items.get(id);
 export const inventoryItems = [...items.values()].filter((i) => i.inventory).map((i) => i.id);
 export const itemName = (id: string) => items.get(id)?.name ?? id;
-/** Objets propres aux quêtes : skats, formulaires, amulettes… */
+/** Quest-specific items: skats, forms, amulets… */
 export const isQuestObject = (id: string) => id.startsWith("QuestObj(");
 
-/** Numéro de l'élément, ou null pour un autre objet. */
+/** Number of the element, or null for another item. */
 export const elementOf = (item: string): number | null => {
   const id = /^Elt\((\d+)\)$/.exec(item)?.[1];
   return id === undefined ? null : Number(id);
 };
-/** « 2 pyrams », sans séparer les milliers. */
+/** « 2 pyrams », without separating thousands. */
 export const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Notice } from "../contract.ts";
 
 export class ApiError extends Error {
-  /** 0 quand le serveur n'a pas pu être joint. */
+  /** 0 when the server could not be reached. */
   readonly status: number;
   constructor(status: number, message: string) {
     super(message);
@@ -12,7 +12,7 @@ export class ApiError extends Error {
 
 type NoticeListener = (notices: Notice[]) => void;
 const noticeListeners = new Set<NoticeListener>();
-/** Le serveur n'annonce chaque événement qu'une fois, dans la réponse de n'importe quelle action. */
+/** The server announces each event only once, in the response to any action. */
 export function listenNotices(listener: NoticeListener): () => void {
   noticeListeners.add(listener);
   return () => void noticeListeners.delete(listener);
@@ -23,7 +23,7 @@ export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, bod
   try {
     response = await fetch(url, {
       method,
-      keepalive: true, // un coup joué juste avant de fermer la page part quand même
+      keepalive: true, // a move played just before closing the page is still sent
       headers: body ? { "content-type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -39,7 +39,7 @@ export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, bod
 export const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : "Une erreur est survenue. Réessayez.";
 
-/** Lit une adresse de l'API et garde la dernière réponse. */
+/** Reads an API address and keeps the last response. */
 export function useApi<T>(url: string) {
   const [data, setAnswer] = useState<T | null>(null);
   const [error, setError] = useState("");
@@ -50,7 +50,7 @@ export function useApi<T>(url: string) {
     setError("");
   }, []);
   const reload = useCallback(async () => {
-    const request = ++latest.current; // une réponse en retard ne remplace pas la plus récente
+    const request = ++latest.current; // a late response does not replace the most recent one
     try {
       const answer = await api<T>("GET", url);
       if (request !== latest.current) return;

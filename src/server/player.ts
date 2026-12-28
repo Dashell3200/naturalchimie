@@ -14,35 +14,35 @@ export type Player = {
   belt_size: number;
   school: School;
   schools_left: number;
-  /** Points de déplacement. */
+  /** Movement points. */
   energy: number;
   grade_choice: string[] | null;
   keeper_away_until: Date | null;
   face: number[];
-  /** Faux tant que le joueur n'a pas choisi son personnage. */
+  /** False until the player has chosen their character. */
   face_chosen: boolean;
-  /** Titre affiché, comme « quest:15 ». */
+  /** Displayed title, such as « quest:15 ». */
   title: string | null;
-  /** Privé de parole jusqu'à cette date par un modérateur. */
+  /** Barred from speaking until this date by a moderator. */
   muted_until: Date | null;
-  /** Délai après avoir quitté sa classe pendant une lutte. */
+  /** Delay after leaving their class during a class race. */
   no_class_until: Date | null;
-  /** Semaine de coupe où le joueur a quitté une école. */
+  /** Cup week in which the player left a school. */
   left_school_week: number | null;
-  /** Mode admin des essais : ne manque jamais de rien. */
+  /** Admin test mode: never runs out of anything. */
   admin: boolean;
-  /** Dernier objet transmuté, que la classe peut doubler. */
+  /** Last transmuted item, which the class can double. */
   last_brew: { item: string; quantity: number } | null;
 };
 
-/** Vrai quand une recette a fait fuir le gardien des chaudrons, jusqu'à la relève. */
+/** True when a recipe has made the cauldron keeper flee, until the changing of the guard. */
 export const isKeeperAway = (player: Player): boolean => player.keeper_away_until !== null && player.keeper_away_until > new Date();
 
 export const readPlayer = async (tx: Tx, userId: number): Promise<Player> => (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [userId])).rows[0];
-/** Relit le joueur après un changement, dans la même transaction. */
+/** Reads the player again after a change, in the same transaction. */
 export const reread = (tx: Tx, player: Player): Promise<Player> => readPlayer(tx, player.user_id);
 
-/** `part` compte depuis 0, comme dans avatarParts.ts ; les tableaux de PostgreSQL comptent depuis 1. */
+/** `part` counts from 0, as in avatarParts.ts; PostgreSQL arrays count from 1. */
 export async function changeFacePart(tx: Tx, player: Player, part: number, value: number): Promise<void> {
   await tx.query("UPDATE players SET face[$2] = $3 WHERE user_id = $1", [player.user_id, part + 1, value]);
 }
@@ -51,12 +51,12 @@ export async function endConversation(tx: Tx, userId: number): Promise<void> {
   await tx.query("DELETE FROM conversations WHERE user_id = $1", [userId]);
 }
 
-/** Certaines actions changeraient le lieu ou l'école au milieu d'une partie. */
+/** Some actions would change the place or the school in the middle of a play. */
 export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
   const { rowCount } = await tx.query("SELECT 1 FROM plays WHERE user_id = $1 AND status = 'active'", [player.user_id]);
   if (rowCount) throw new HttpError(409, "Terminez d'abord votre partie en cours.");
 }
-/** Change de lieu. La conversation en cours s'arrête là. */
+/** Changes place. The conversation in progress stops there. */
 export async function goTo(tx: Tx, player: Player, place: string): Promise<void> {
   await endConversation(tx, player.user_id);
   await tx.query("UPDATE players SET place_id = $2 WHERE user_id = $1", [player.user_id, place]);

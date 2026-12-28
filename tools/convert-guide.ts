@@ -1,4 +1,4 @@
-/** Convertit l'aide du jeu (help.xml) et les titres (goals.xml). */
+/** Converts the game help (help.xml) and the titles (goals.xml). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -6,7 +6,7 @@ const attribute = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)
 const elements = (source: string, name: string) => [...source.matchAll(new RegExp(`<${name}\\b([^>]*)>([\\s\\S]*?)</${name}>`, "g"))].map(([, head, body]) => ({ head, body }));
 const read = (source: string, file: string) => readFileSync(join(source, file), "utf8").replace(/<!--[\s\S]*?-->/g, "");
 
-/** Titres qui demandent une fonction absente du remake : version d'essai, salon de 2010 et manifestation. */
+/** Titles that require a feature absent from the remake: trial version, 2010 trade show and demonstration. */
 const LOST_TITLES = ["tbeta", "fjv", "amanif"];
 
 export const convertTitles = (source: string) =>
@@ -16,14 +16,14 @@ export const convertTitles = (source: string) =>
     return titles.length && !LOST_TITLES.includes(id) ? [{ id, name: attribute(head, "name"), titles }] : [];
   });
 
-/** Pages de l'aide d'origine et leur équivalent ici. Les autres liens deviennent du texte. */
+/** Pages of the original help and their equivalent here. Other links become text. */
 const PAGES: Record<string, string> = { "/act/bag": "/inventaire", "/sct": "/classes" };
 const SECTION_FIXES: Record<string, string> = { zone: "zones", caul: "cauldron", exp: "level" };
 
-/** Passages sur la banque ou le support, qui n'existent pas ici : « section:titre ». */
+/** Passages about the bank or support, which do not exist here: « section:titre ». */
 const DROPPED = new Set(["bank:Obtenir des pyrams", "faq:La Foire aux Questions"]);
 const DROPPED_SECTIONS = new Set(["support"]);
-/** Phrases d'origine qui ne décrivent plus ce remake, et ce qui les remplace. */
+/** Original sentences that no longer describe this remake, and what replaces them. */
 const FIXES: [string, string][] = [
   ["les touches nécessaires sont indiquées en jeu. Ouf !", "les touches nécessaires sont indiquées en jeu. Ouf !\n\nSur téléphone, des boutons remplacent les touches."],
   ["Un alchimiste peut être de niveau 15 au maximum.", "Un alchimiste peut être de niveau 19 au maximum."],
@@ -55,7 +55,7 @@ export function convertHelp(source: string) {
     return page ? `[${text}](${page})` : text;
   };
   const used = new Set<string>();
-  /** Garde les paragraphes, les listes, le gras et les liens, dans une écriture que la page sait lire. */
+  /** Keeps paragraphs, lists, bold and links, in a notation the page can read. */
   const rich = (html: string) => {
     let text = html
       .replace(/\s+/g, " ")
@@ -76,7 +76,7 @@ export function convertHelp(source: string) {
     }
     return text;
   };
-  /** Certaines illustrations citées par l'archive n'ont pas été retrouvées. */
+  /** Some illustrations cited by the archive have not been found. */
   const illustration = (head: string) => {
     const image = `/help/${attribute(head, "img").toLowerCase()}`;
     return existsSync(join(import.meta.dirname, "../public", image)) ? image : undefined;

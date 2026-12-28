@@ -1,4 +1,4 @@
-/** Panneaux d'origine posés sur le tableau : la pause et la fin de quête. */
+/** Original panels laid over the board: pause and end of quest. */
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { MAX_VOLUME, type SoundSettings } from "./sound.ts";
 
@@ -23,7 +23,7 @@ export function PausePanel({ audio, change, resume }: AudioProps & { resume: () 
   );
 }
 
-/** `fragile` : les éléments demandés sont encore dans la grille et peuvent être détruits. */
+/** `fragile`: the requested elements are still in the grid and can be destroyed. */
 export function QuestDone({ fragile, answer }: { fragile: boolean; answer: (stop: boolean) => void }) {
   const buttons = useRef<HTMLDivElement>(null);
   const focus = (n: number) => (buttons.current?.children[n] as HTMLButtonElement | undefined)?.focus();
@@ -31,7 +31,7 @@ export function QuestDone({ fragile, answer }: { fragile: boolean; answer: (stop
   const onKey = (event: KeyboardEvent) => {
     if (event.key === "ArrowLeft") focus(0);
     else if (event.key === "ArrowRight") focus(1);
-    // La barre d'espace tourne les pièces : elle ne doit pas arrêter la partie par mégarde.
+    // The space bar rotates the pieces: it must not stop the play by accident.
     else if (event.key !== " ") return;
     event.preventDefault();
   };

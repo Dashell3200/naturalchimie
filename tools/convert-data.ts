@@ -1,6 +1,6 @@
 /**
- * Convertit les fichiers XML de l'archive de Motion Twin en JSON vérifié.
- * Usage : node tools/convert-data.ts <chemin de Naturalchimie2/data>
+ * Converts the XML files of the Motion Twin archive into validated JSON.
+ * Usage: node tools/convert-data.ts <path to Naturalchimie2/data>
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,7 +30,7 @@ const int = (value: string) => {
   if (!Number.isInteger(n)) throw new Error(`entier attendu : ${value}`);
   return n;
 };
-/** Retire les balises de mise en forme du jeu d'origine, comme [g]gras[/g]. */
+/** Removes the formatting tags of the original game, such as [g]gras[/g]. */
 const plain = (node: unknown) => text(node).replace(/\[\/?[a-z]{1,2}\]/g, "").replace(/(éputation )\[([^\]]*)\]/g, "$1« $2 »").replace(/\[([^\]]*)\]/g, "$1").replace(/\s+/g, " ");
 const check = (ok: unknown, message: string) => {
   if (!ok) throw new Error(message);
@@ -46,11 +46,11 @@ const elements = load("elements.xml").elements.element.map((e: Node) => ({
 }));
 elements.forEach((e: Node, i: number) => check(e.id === i, `élément ${i} manquant`));
 
-/** Tracé du chemin sur la carte, dans le sens de la marche, ou null s'il n'est pas dessiné. */
+/** Path drawn on the map, in the walking direction, or null if it is not drawn. */
 const road = (from: Node, move: Node): [number, number][] | null => {
   if (!move.road?.trim()) return null;
   const points = move.road.trim().split(",").map((point: string) => point.split(":").slice(0, 2).map(parseFloat)) as [number, number][];
-  if (points.length < 2) return null; // chemins jamais finis de l'archive
+  if (points.length < 2) return null; // paths of the archive that were never finished
   check(points.flat().every(Number.isFinite), `tracé illisible : ${from.id} vers ${move.to}`);
   const [x, y] = from.inf.split(":").map(Number);
   const distance = (p: [number, number]) => Math.hypot(p[0] - x, p[1] - y);
@@ -67,16 +67,16 @@ const places = load("map.xml").map.place.map((p: Node) => {
     school: p.align,
     description: plain(p.desc),
     position: p.inf.split(":").map(Number),
-    // 1 ou 2 : la coupe des écoles et le Troc Trotteur peuvent y passer.
+    // 1 or 2: the school cup and the Troc Trotteur can go through it.
     event: int(p.randevent ?? "0"),
     condition: text(p.pre) || null,
-    // Raisons affichées quand le lieu est fermé, dans l'ordre où il faut les essayer.
+    // Reasons shown when the place is closed, in the order in which they must be tried.
     closed: (p.noway ?? []).map((n: Node) => ({ condition: n.cond ?? null, text: plain(n) || null, dialog: n.did ?? null })),
     cauldron: p.cauldron?.forced === "1",
     rest: (p.extraaction ?? []).filter((a: Node) => a.aid === "rest").map((a: Node) => a.cond)[0] ?? null,
     game: {
       mode: p.game.mode ?? "dft",
-      // Coin du décor visible derrière la partie.
+      // Corner of the scenery visible behind the play.
       view: (p.game.bg ?? "0:0").split(":").slice(0, 2).map(int),
       chain,
       artefacts: p.game.artft ?? "default",
@@ -101,15 +101,15 @@ const objects = load("artefacts.xml").objects.o.flatMap((o: Node) => {
     flavor: plain(o.flavor),
     help: plain(o.gameHelp) || null,
     price: o.price ? int(o.price) : null,
-    // Inventory.addObject ignore ces objets, qui n'existent que dans le puzzle.
+    // Inventory.addObject ignores these items, which only exist in the puzzle.
     inventory: !/^(Neutral|Block|CountBlock|Joker|Sct)\b/.test(o.id),
-    // Valeurs par défaut de src/data/Object.hx.
+    // Default values from src/data/Object.hx.
     cauldron: o.nocaul !== "1",
     playable: o.playable === "1",
     action: o.action ?? null,
   };
   if (o.id !== "Destroyer") return [base];
-  // Il existe un crux à vide pour chaque élément.
+  // There is an empty crux for each element.
   return elements.map((e: Node) => ({
     ...base,
     id: `Destroyer(${e.id})`,
@@ -120,7 +120,7 @@ const objects = load("artefacts.xml").objects.o.flatMap((o: Node) => {
 const objectIds = new Set<string>(objects.map((o: Node) => o.id));
 check(objectIds.size === objects.length, "objet en double");
 
-/** Trois recettes de visage que Motion Twin avait mises en commentaire, remises en jeu dans ce remake. */
+/** Three face recipes that Motion Twin had commented out, brought back into play in this remake. */
 const UNRELEASED = ["bnose", "amouth", "bmouth"];
 const recipesXml = readFileSync(join(source, "recipes.xml"), "utf8").replace(/<!--((?:(?!-->)[\s\S])*<recipe (?:(?!-->)[\s\S])*)-->/g, "$1");
 const recipes = parser.parse(recipesXml).recipes.recipe.map((r: Node) => ({
@@ -138,7 +138,7 @@ const recipes = parser.parse(recipesXml).recipes.recipe.map((r: Node) => ({
     return { item: need.slice(0, i), quantity: int(need.slice(i + 1)) };
   }),
   result: text(r.result),
-  // « Extra Vexillum » devait se vendre au marché noir, jamais ouvert : on la trouve ici au hasard, avec le même poids.
+  // « Extra Vexillum » was to be sold on the black market, never opened: it is found here at random, with the same weight.
   sources: (r.id === "ctoken" ? [{ way: "random", weight: "5" }] : r.disp ?? []).map((d: Node) => ({ way: d.way, weight: int(d.weight ?? "0"), condition: d.cond ?? null })),
 }));
 check(new Set(recipes.map((r: Node) => r.id)).size === recipes.length, "recette en double");
@@ -178,7 +178,7 @@ const merchants = load("merchants.xml").merchants.m.map((m: Node) => {
       gold,
       quantity: int(o.qty ?? "1"),
       max: int(o.max ?? "1000"),
-      // Nombre vendu chaque jour, ou null si l'article est toujours disponible.
+      // Number sold each day, or null if the article is always available.
       perDay: o.disp === "a" ? null : int(o.disp ?? "1"),
       condition: o.cond ?? null,
       visible: o.hideCond ?? null,
@@ -205,7 +205,7 @@ const { dailyTexts, seasons, people, quests, dialogs, keepers } = convertStory(s
   effects: new Set<string>(effects.map((e: Node) => e.id)),
 });
 
-/** « Le saviez-vous ? » du journal. Les réclames n'avaient que des images, perdues. */
+/** The newspaper's « Le saviez-vous ? ». The adverts only had images, now lost. */
 const zooms = load("guildian.xml").guildian.g.flatMap((g: Node) => {
   const element = /elt(\d+)\.png$/.exec(g.img)?.[1];
   return element ? [{ id: g.id, title: g.title, item: `Elt(${element})`, text: plain(g) }] : [];

@@ -1,16 +1,16 @@
-/** Modes de jeu spéciaux de quatre lieux, portés de fla/game/src/mode (Motion Twin). */
+/** Special game modes of four places, ported from fla/game/src/mode (Motion Twin). */
 import { EMPTY, HEIGHT, isElement, LIMIT, neighbours, occupied, parseObject, WIDTH, type Cell, type Corner, type Grid, type Placed, type Pos } from "./grid.ts";
 import { pickWeighted, type Rng } from "./rng.ts";
 
 export type Mode = "ice" | "wind" | "dig" | "mission";
 export type ModeState =
-  /** Le froid monte à chaque pièce et redescend à chaque transmutation. */
+  /** The cold rises with each piece and goes back down with each transmutation. */
   | { mode: "ice"; ice: number }
-  /** Le vent choisit la case où apparaît le résultat d'une transmutation. */
+  /** The wind chooses the cell where the result of a transmutation appears. */
   | { mode: "wind"; corner: Corner; calm: number }
-  /** Fouilles : il faut briser tous les blocs pour descendre d'un étage. */
+  /** Excavations: all the blocks must be broken to go down one floor. */
   | { mode: "dig"; floor: number; hits: number; found: number }
-  /** Trois éléments demandés, à réunir avant la fin du compte à rebours. */
+  /** Three requested elements, to gather before the countdown ends. */
   | { mode: "mission"; wanted: number[]; turns: number; done: number };
 
 // --- Glace (IceAttack.hx) ---
@@ -43,19 +43,19 @@ const REWARDS: [number, string][] = [
   [80, "Delorean(0)"], [1, "Dollyxir(0)"], [5, "RazKroll"], [110, "Detartrage"], [135, "Grenade(0)"], [60, "Grenade(1)"], [2, "Teleport"],
   [120, "PolarBomb"], [2, "Pistonide"], [1, "Tejerkatum"], [1, "Patchinko"],
 ];
-/** Part des blocs de solidité 1 à 4, étage par étage. */
+/** Share of blocks of solidity 1 to 4, floor by floor. */
 const BLOCK_SHARES = [
   [45, 25, 25, 5], [25, 45, 25, 5], [20, 45, 25, 10], [20, 40, 25, 15], [17, 43, 25, 15], [15, 38, 27, 20], [14, 33, 29, 24], [11, 29, 33, 27],
   [11, 29, 30, 30], [12, 30, 28, 35], [12, 30, 28, 35], [10, 22, 28, 40], [10, 20, 30, 40], [5, 15, 30, 50], [0, 20, 30, 50],
 ];
-/** Hauteur des six colonnes, puis hauteur qu'on peut encore ajouter partout, puis retournement permis. */
+/** Height of the six columns, then height that can still be added everywhere, then flipping allowed. */
 const PATTERNS: [string, number, boolean][] = [
   ["012345", 2, true], ["123456", 1, true], ["120456", 1, true], ["234567", 0, true], ["321123", 4, false], ["021120", 5, false], ["022100", 5, true], ["033000", 4, true],
   ["032022", 4, true], ["033010", 4, true], ["033020", 4, true], ["033010", 4, true], ["032302", 4, true], ["304403", 3, false], ["314122", 3, true], ["030110", 4, true],
   ["121212", 5, true], ["202020", 4, true], ["341143", 3, true], ["362254", 1, true], ["434425", 2, true], ["563330", 1, true], ["753100", 0, true], ["642001", 1, true],
 ];
 
-/** Blocs et trouvailles d'un nouvel étage. */
+/** Blocks and finds of a new floor. */
 export function digFloor(dig: Extract<ModeState, { mode: "dig" }>, rng: Rng): Placed[] {
   const { floor } = dig;
   const random = (bound: number) => (bound > 0 ? rng.next(bound) : 0);
@@ -90,7 +90,7 @@ export function digFloor(dig: Extract<ModeState, { mode: "dig" }>, rng: Rng): Pl
   });
 }
 
-/** Remplace de zéro à trois blocs par une trouvaille. */
+/** Replaces zero to three blocks with a find. */
 function hideRewards(dig: Extract<ModeState, { mode: "dig" }>, blocks: Cell[], rng: Rng) {
   const { floor } = dig;
   const deep = 10 + Math.trunc(dig.found / 4);
@@ -112,12 +112,12 @@ export const hasBlocks = (grid: Grid) => occupied(grid).some(({ cell }) => typeo
 const MISSION_SIZE = 3;
 export function newMission(mission: Extract<ModeState, { mode: "mission" }>, drawElement: () => number, rng: Rng) {
   mission.wanted = Array.from({ length: MISSION_SIZE }, drawElement);
-  // Le dernier élément diffère du précédent, sauf malchance répétée.
+  // The last element differs from the previous one, barring repeated bad luck.
   for (let i = 0; i < 20 && mission.wanted[2] === mission.wanted[1]; i++) mission.wanted[2] = drawElement();
   mission.turns = Math.trunc(Math.max(5, 13 - mission.done * 0.07)) + (rng.next(2) * 2 - 1) * rng.next(3);
 }
 
-/** Cherche les éléments demandés, reliés entre eux dans n'importe quel ordre. */
+/** Looks for the requested elements, linked together in any order. */
 export function findMission(grid: Grid, wanted: number[]): Pos[] | null {
   const extend = (cells: Pos[], missing: number[]): Pos[] | null => {
     if (!missing.length) return cells;
@@ -139,7 +139,7 @@ export function findMission(grid: Grid, wanted: number[]): Pos[] | null {
   return null;
 }
 
-/** Une mission manquée fait pleuvoir un élément sur chaque colonne qui a encore de la place. */
+/** A missed mission rains an element on each column that still has room. */
 export const missionRain = (grid: Grid, drawElement: () => number): Placed[] =>
   grid.flatMap((column, x) => (column[LIMIT - 1] === EMPTY ? [{ x, y: HEIGHT - 3, cell: drawElement() }] : []));
 

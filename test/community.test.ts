@@ -11,7 +11,7 @@ beforeEach(async () => {
   brena = await player("Brena");
   modo = await player("Modo");
   await db.query("UPDATE users SET moderator = true WHERE username = 'Modo'");
-  // La Boule à papote ouvre les forums de partout : ces tests commencent sans elle.
+  // The Boule à papote opens the forums from everywhere: these tests start without it.
   await db.query("DELETE FROM belongings WHERE item = 'papote'");
 });
 const post = async (call: Call, url: string, body?: object) => (await call("POST", url, body)).status;
@@ -249,7 +249,7 @@ describe("Articles et petites annonces", () => {
     expect(await post(altus, `/api/press/${id}`, { ...ad, days: 1 })).toBe(204);
     expect(await post(altus, `/api/press/${id}/submit`)).toBe(204);
     expect(await gold()).toBe(700);
-    // Reprise avant la réponse du comité, elle est rendue une seule fois.
+    // Taken back before the committee's answer, it is returned only once.
     expect((await altus("DELETE", `/api/press/${id}`)).status).toBe(204);
     expect((await altus("DELETE", `/api/press/${id}`)).status).toBe(404);
     expect(await gold()).toBe(1400);

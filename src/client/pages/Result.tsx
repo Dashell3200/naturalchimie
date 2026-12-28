@@ -5,7 +5,7 @@ import { Failure } from "../requests.tsx";
 import { navigate } from "../router.tsx";
 import { ReputationGains } from "../schools.tsx";
 
-/** Récompenses d'une partie, sur le panneau de bois d'origine. */
+/** Rewards of a play, on the original wooden panel. */
 export function Result({ play, me, busy, error, replay, levelUp }: { play: Play; me: Me; busy: boolean; error: string; replay: () => void; levelUp: () => void }) {
   const { gains, questReport: report, goldScore } = play;
   const collected = report && Object.keys(report.items).length > 0;

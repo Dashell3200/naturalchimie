@@ -4,7 +4,7 @@ import { pageCount } from "../paging.ts";
 import type { Quantities } from "../quantities.ts";
 import { formatNumber, ItemIcon, plural } from "./items.tsx";
 
-/** Chapitres du grimoire, dans l'ordre des images de titre, avec le nom de leur signet et leur texte d'introduction. */
+/** Grimoire chapters, in the order of the title images, with their bookmark name and introduction text. */
 const CHAPTERS: { id: string; tab: string; intro: string }[] = [
   { id: "elem", tab: "elem", intro: "La flemme d'aller au bout du monde chercher l'élément qui vous manque ? Créez-le vous-même !" },
   { id: "morph", tab: "cos", intro: "Altération du corps et souvent un peu de l'esprit, mais sans faire exprès." },
@@ -17,10 +17,10 @@ const LAST_RANK_IMAGE = 3;
 
 export const hasAll = (owned: Quantities, needs: KnownRecipe["needs"]) => needs.every((n) => (owned[n.item] ?? 0) >= n.quantity);
 
-/** Objet avec sa quantité dans le coin, comme dans le livre d'origine. */
+/** Item with its quantity in the corner, as in the original book. */
 const Counted = ({ id, quantity }: { id: string; quantity: number }) => <span className="counted"><ItemIcon id={id} /><b>{quantity}</b></span>;
 
-/** Le livre de recettes : la liste d'un chapitre à gauche, la recette choisie à droite. */
+/** The recipe book: a chapter's list on the left, the chosen recipe on the right. */
 export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Quantities; action?: (recipe: KnownRecipe) => ReactNode }) {
   const [chapter, setChapter] = useState(() => Math.max(0, grimoire.ranks.findIndex((r) => grimoire.recipes.some((k) => k.category === r.category))));
   const [page, setPage] = useState(0);
@@ -70,7 +70,7 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
         <ul>
           {recipes.slice(shown * PER_PAGE, (shown + 1) * PER_PAGE).map((r) => (
             <li key={r.id}>
-              {/* Sur téléphone, la recette s'affiche au-dessus de la liste. */}
+              {/* On phones, the recipe is shown above the list. */}
               <button className="recipe" aria-pressed={r === recipe} onClick={() => { setSelected(r.id); right.current?.scrollIntoView({ block: "nearest" }); }}>
                 {heading(r)}
                 <span className="recipe-result">{result(r)}</span>

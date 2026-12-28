@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllEnvs());
 const me = async (call: Call) => (await call("GET", "/api/me")).body;
 const counters = async (userId = 1) =>
   Object.fromEntries((await db.query("SELECT counter, value FROM counters WHERE user_id = $1", [userId])).rows.map((r) => [r.counter, r.value]));
-/** Parle à quelqu'un et donne ces réponses, dans l'ordre. */
+/** Talks to someone and gives these answers, in order. */
 async function talk(call: Call, dialog: string, answers: string[]) {
   let last = await call("POST", "/api/talk", { dialog });
   for (const choice of answers) {
@@ -62,11 +62,11 @@ describe("Titres", () => {
     expect((await page()).dedication).toBe("Bonjour à tous");
     expect((await altus("POST", "/api/me/dedication", { text: "Coucou :carg:" })).status).toBe(409);
     expect((await altus("POST", "/api/me/dedication", { text: "x".repeat(141) })).status).toBe(400);
-    // Un joueur privé de parole ne montre plus sa dédicace et ne peut plus la changer.
+    // A player barred from speaking no longer shows their dedication and can no longer change it.
     await db.query("UPDATE players SET muted_until = now() + interval '1 day' WHERE user_id = 1");
     expect((await page()).dedication).toBeNull();
     expect((await altus("POST", "/api/me/dedication", { text: "Encore" })).status).toBe(403);
-    // Les marques de quête restent cachées.
+    // Quest marks stay hidden.
     await db.query("INSERT INTO belongings (user_id, item) VALUES (1, 'siflex'), (1, 'welcom'), (1, 'tpap') ON CONFLICT DO NOTHING");
     expect((await page()).collection.map((c: any) => c.id)).toEqual(expect.arrayContaining(["siflex", "tpap"]));
     expect((await page()).collection.map((c: any) => c.id)).not.toContain("welcom");

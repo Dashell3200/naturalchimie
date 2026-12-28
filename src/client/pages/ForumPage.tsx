@@ -91,7 +91,7 @@ export function TopicPage({ id }: { id: string }) {
     const values = new FormData(form);
     if (!(await act("POST", `/api/topics/${id}`, { body: values.get("body"), color: values.get("color") || null }))) return;
     form.reset();
-    setPage(undefined); // la réponse est sur la dernière page
+    setPage(undefined); // the reply is on the last page
   };
   const report = async (post: number) => {
     const reason = askReason();

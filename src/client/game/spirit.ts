@@ -2,24 +2,24 @@ import { Container, Graphics } from "pixi.js";
 import { elastic, out, pick } from "./motion.ts";
 import { Clip } from "./swf.ts";
 
-/** Première et dernière image de chaque humeur dans game.swf. */
+/** First and last frame of each mood in game.swf. */
 const MOODS = {
   stand: [1, 45], combo0: [46, 89], combo0End: [90, 100], combo1: [101, 139], combo1End: [140, 150], combo2: [151, 196], combo3: [197, 240], bravo: [241, 310],
 } as const;
 type Mood = keyof typeof MOODS;
 
-/** Place de la boîte dans l'écran, et de la pyramide dans la boîte. */
+/** Position of the box on the screen, and of the pyramid in the box. */
 const HOLD = { x: 201.5, y: 48.2 };
 const HOME = { x: 46.8, y: 82.6 };
 
-/** La pyramide qui flotte dans sa boîte et réagit aux transmutations en chaîne. Portée de Spirit.hx. */
+/** The pyramid that floats in its box and reacts to chain transmutations. Ported from Spirit.hx. */
 export class Spirit extends Container {
   readonly #clip = new Clip("spirit");
   readonly #front = new Clip("spiritFront");
   readonly #queue: Mood[] = [];
   #mood: Mood = "stand";
   #after: Mood = "stand";
-  /** Vrai tant qu'une réaction joue : la suivante attend son tour. */
+  /** True while a reaction is playing: the next one waits its turn. */
   #reacting = false;
   #frame = 1;
   #phase = Math.PI / 2;
@@ -30,7 +30,7 @@ export class Spirit extends Container {
   #trembling = false;
   #intro: number | null = null;
 
-  /** `guest` prend la place de la pyramide dans sa boîte, pour les modes spéciaux. */
+  /** `guest` takes the pyramid's place in its box, for special modes. */
   constructor(guest: Container | null = null) {
     super();
     const mask = new Graphics().rect(-8, -48, 98, 111).ellipse(46, 63, 40, 13.3).fill(0xffffff);
@@ -43,7 +43,7 @@ export class Spirit extends Container {
     shadow.scale.y = 0.281;
     this.#clip.visible = !guest;
     if (guest) {
-      // Ses dessins sont placés par rapport à l'écran.
+      // Its drawings are positioned relative to the screen.
       guest.position.set(-HOLD.x, -HOLD.y);
       body.addChild(guest);
     }
@@ -53,12 +53,12 @@ export class Spirit extends Container {
     this.position.copyFrom(HOLD);
   }
 
-  /** Sort de sa boîte au début de la partie. */
+  /** Comes out of its box at the start of the play. */
   start() {
     this.#intro ??= -12;
   }
 
-  /** Réagit à la énième transmutation d'affilée d'un même coup, à partir de 0. */
+  /** Reacts to the nth transmutation in a row within a single move, starting from 0. */
   cheer(combo: number) {
     if (combo > 4) return;
     this.#queue.push(combo === 4 ? "bravo" : (`combo${combo}` as Mood));

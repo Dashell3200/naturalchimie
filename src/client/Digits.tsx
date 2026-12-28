@@ -1,6 +1,6 @@
 import { byOrder, formatNumber, ItemIcon, plural } from "./items.tsx";
 
-/** Chiffres dessinés du jeu d'origine : hauteur, largeur et position dans user_digits.webp. */
+/** Drawn digits from the original game: height, width and position in user_digits.webp. */
 const DIGITS = { gold: [8, 14, 0], token: [7, 14, 14], xp: [6, 11, 28], moves: [6, 11, 39], grade: [10, 18, 50] };
 
 export const Digits = ({ kind, value }: { kind: keyof typeof DIGITS; value: number }) => {
@@ -12,7 +12,7 @@ export const Digits = ({ kind, value }: { kind: keyof typeof DIGITS; value: numb
   );
 };
 
-/** Prix en chiffres d'origine, avec les pyrams puis les kubors. */
+/** Price in original digits, with pyrams then kubors. */
 export const Price = ({ tokens, gold }: { tokens: number; gold: number }) => (
   <span className="price">
     <span className="sr-only">{[tokens && plural(tokens, "pyram"), gold && plural(gold, "kubor")].filter(Boolean).join(" et ") || "Gratuit"}</span>
@@ -28,14 +28,14 @@ const FONTS = {
   xp: ["/skin/xp.gif", "points d'expérience"],
   kubor: ["/skin/kubor.gif", "kubors"],
 };
-/** Gain en petits chiffres d'origine, suivi de son icône. */
+/** Gain in small original digits, followed by its icon. */
 export const Won = ({ kind, value }: { kind: keyof typeof FONTS; value: number }) => (
   <span className="won">
     <span className="sr-only">{formatNumber(value)} {FONTS[kind][1]}</span>
     <span aria-hidden="true">{[...String(value)].map((c, i) => <img key={i} src={`/font/${kind}/${c}.png`} alt="" />)} <img src={FONTS[kind][0]} alt="" /></span>
   </span>
 );
-/** Éléments ou objets gagnés, avec leur quantité posée dans le coin. */
+/** Elements or items won, with their quantity placed in the corner. */
 export const WonItems = ({ items }: { items: Record<string, number> }) => (
   <ul className="won-items">
     {Object.entries(items).sort(([a], [b]) => byOrder(a, b)).map(([id, n]) => (
@@ -44,7 +44,7 @@ export const WonItems = ({ items }: { items: Record<string, number> }) => (
   </ul>
 );
 
-/** Score en chiffres d'origine, comme « 1.302.194Pts ». */
+/** Score in original digits, like « 1.302.194Pts ». */
 export const ScoreDigits = ({ value }: { value: number }) => (
   <span className="score-digits">
     <span className="sr-only">{formatNumber(value)} points</span>

@@ -5,13 +5,13 @@ import { useApi } from "../api.ts";
 import type { AdminView } from "../../contract.ts";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 
-/** Pour essayer le jeu chez soi sans attendre ni compter. */
+/** To try the game at home without waiting or counting. */
 export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<AdminView>("/api/admin");
   const { act, busy, error } = useAct(async () => { await Promise.all([reload(), refresh()]); });
   if (!data) return <LoadingPage error={loadError} />;
 
-  /** Envoie les champs du formulaire ; les nombres restent des nombres. */
+  /** Sends the form fields; numbers stay numbers. */
   const send = (url: string, numbers: string[] = []) => (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([k, v]) => [k, numbers.includes(k) ? Number(v) : v]));

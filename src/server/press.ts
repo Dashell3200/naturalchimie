@@ -1,4 +1,4 @@
-/** Articles et petites annonces des joueurs dans le Guildian Express. */
+/** Players' articles and classified ads in the Guildian Express. */
 import type { Created, News, PressItem } from "../contract.ts";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "../community.ts";
 import { drawPhoto } from "./christmas.ts";
@@ -13,7 +13,7 @@ import { byId, either, flag, integer, object, oneOf, optional, text, writing, ty
 import { change } from "./wallet.ts";
 
 const MAX_DRAFTS = 20;
-/** Annonces montrées le même jour. Les autres attendent leur tour. */
+/** Ads shown on the same day. The others wait their turn. */
 const ADS_SHOWN = 8;
 const ARCHIVES_KEPT = 60;
 const FROM = "Guildian Express";
@@ -21,13 +21,13 @@ const FROM = "Guildian Express";
 type Press = {
   id: number; user_id: number; class_id: number | null; published_on: string | null;
 } & Pick<PressItem, "kind" | "rubric" | "title" | "body" | "days" | "status" | "refusal">;
-// La date sort en texte : elle ne dépend alors d'aucun fuseau horaire.
+// The date comes out as text: it then depends on no time zone.
 const COLUMNS = "id, user_id, class_id, kind, rubric, title, body, days, status, refusal, published_on::text AS published_on";
 const describe = (p: Press): PressItem => ({
   id: p.id, kind: p.kind, rubric: p.rubric, title: p.title, body: p.body, days: p.days, status: p.status, refusal: p.refusal, publishedOn: p.published_on, forClass: p.class_id !== null,
 });
 
-/** Paie une annonce, ou la rembourse si `gold` est positif. */
+/** Charges for an ad, or refunds it if `gold` is positive. */
 async function pay(tx: Tx, item: Press, gold: number): Promise<void> {
   if (item.class_id === null) return change(tx, item.user_id, { gold }, `press:${item.id}`);
   await changeChest(tx, item.class_id, { gold });
@@ -43,8 +43,8 @@ async function findOwn(tx: Tx, player: Player, id: number): Promise<Press> {
 }
 
 /**
- * Compose le journal du jour à sa première lecture : le plus ancien article accepté fait la une,
- * et les annonces en attente prennent les places libres.
+ * Composes the day's newspaper on its first reading: the oldest accepted article makes the front page,
+ * and pending ads take the free slots.
  */
 export async function composeEdition(tx: Tx, day: string): Promise<void> {
   const isReady = async () => (await tx.query("SELECT 1 FROM editions WHERE day = $1", [day])).rowCount;
@@ -73,11 +73,11 @@ export const readAds = async (tx: Tx, day: string) =>
     [day],
   )).rows.map(({ id, body, author, school_class }) => ({ id, body, author, className: school_class }));
 
-/** Jours des derniers numéros, du plus récent au plus ancien. */
+/** Days of the latest issues, from the most recent to the oldest. */
 export const readArchives = async (tx: Tx) =>
   (await tx.query<{ day: string }>("SELECT day::text FROM editions ORDER BY editions.day DESC LIMIT $1", [ARCHIVES_KEPT])).rows.map((r) => r.day);
 
-/** Article à la une. Faute de nouveauté, le dernier paru y reste. */
+/** Front page article. When there is nothing new, the last one published stays there. */
 export async function readFrontPage(tx: Tx, day: string): Promise<News["article"]> {
   const { rows: [article] } = await tx.query<Press & { author: string }>(
     `SELECT press.id, rubric, title, body, username AS author, published_on::text AS published_on FROM press JOIN users ON users.id = user_id
@@ -145,13 +145,13 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
 
   app.delete("/api/press/:id", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
-      // Un modérateur retire un texte déjà paru.
+      // A moderator removes an already published text.
       if (await isModerator(tx, player.user_id)) {
         const { rowCount } = await tx.query("DELETE FROM press WHERE id = $1 AND status = 'published'", [request.params.id]);
         if (rowCount) return;
       }
       const item = await findOwn(tx, player, request.params.id);
-      // Une annonce qui n'est pas encore parue est remboursée.
+      // An ad that has not been published yet is refunded.
       if (item.kind === "ad" && (item.status === "submitted" || item.status === "accepted")) await pay(tx, item, adPrice(item.days!)!);
       await tx.query("DELETE FROM press WHERE id = $1", [item.id]);
     });

@@ -1,4 +1,4 @@
-/** Recherche des groupes à transmuter, portée de Stage.check, GameMode.transformInfos et artefact/Empty. */
+/** Search for groups to transmute, ported from Stage.check, GameMode.transformInfos and artefact/Empty. */
 import { cellAt, CHAIN_LENGTH, isElement, neighbour, neighbours, parseObject, targetCell, type Cell, type Corner, type Grid, type Pos } from "./grid.ts";
 import type { Rng } from "./rng.ts";
 
@@ -12,7 +12,7 @@ type Options = {
   double: boolean;
   rng: Rng;
   corner?: Corner;
-  /** Groupe déjà choisi, qui passe avant tous les autres. */
+  /** Group already chosen, which takes precedence over all the others. */
   first?: Group | null;
 };
 
@@ -23,7 +23,7 @@ export function findMerges(grid: Grid, { chain, reverse, double, rng, corner, fi
   const groups: Group[] = first ? [first] : [];
   if (first) take(first.cells);
 
-  // Les bouteilles vides cherchent leurs ingrédients avant les groupes ordinaires.
+  // Empty bottles look for their ingredients before ordinary groups.
   grid.forEach((column, x) =>
     column.forEach((cell, y) => {
       if (cell !== "Empty" || isTaken({ x, y })) return;
@@ -53,7 +53,7 @@ export function findMerges(grid: Grid, { chain, reverse, double, rng, corner, fi
   return groups.flatMap(({ cells, from, to }): Merge[] => {
     const target = targetCell(cells, corner);
     if (!double) return [{ cells, target, from, to }];
-    // Dollyxir : le reste du groupe forme un second élément, parfois raté.
+    // Dollyxir: the rest of the group forms a second element, sometimes botched.
     const rest = cells.filter((p) => p !== target);
     const close = rest.filter((p) => Math.abs(p.x - target.x) + Math.abs(p.y - target.y) === 1);
     const second = targetCell(close.length ? close : rest, corner);
@@ -98,7 +98,7 @@ function fillBottle(grid: Grid, chain: number[], bottle: Pos, isTaken: (p: Pos) 
 
 type Collateral = Pos & { cell: string; to: Cell | null; reward: boolean };
 
-/** Objets touchés par une transmutation voisine : blocs abîmés, trouvailles ramassées. */
+/** Items affected by a neighboring transmutation: damaged blocks, collected finds. */
 export function findCollaterals(grid: Grid, chain: number[], merges: Merge[]): Collateral[] {
   const found = new Map<string, Collateral>();
   for (const p of merges.flatMap((m) => m.cells)) {

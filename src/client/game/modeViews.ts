@@ -1,4 +1,4 @@
-/** Affichage des quatre modes spéciaux, porté de fla/game/src/mode. Les règles sont dans src/engine/modes.ts. */
+/** Display of the four special modes, ported from fla/game/src/mode. The rules are in src/engine/modes.ts. */
 import { Container } from "pixi.js";
 import type { Step } from "../../engine/game.ts";
 import { melt, type ModeState, ICE_LIMIT, ICE_START } from "../../engine/modes.ts";
@@ -8,17 +8,17 @@ import { Item } from "./pieces.ts";
 import { Clip, Digits } from "./swf.ts";
 
 export type ModeView = {
-  /** Dessins posés sur le tableau, puis à la place de la pyramide, dans sa boîte ou par-dessus. */
+  /** Drawings laid on the board, then in place of the pyramid, in its box or on top. */
   screen?: Container;
   box?: Container;
   panel?: Container;
-  /** Une pièce de cette taille vient d'être lâchée, puis de se poser. */
+  /** A piece of this size has just been dropped, then has just landed. */
   dropped?(size: number): void;
   landed?(size: number): void;
   merged?(step: Extract<Step, { type: "merge" }>): void;
-  /** Le tour est fini : voici l'état exact du mode. */
+  /** The turn is over: here is the exact state of the mode. */
   settled?(mode: ModeState): void;
-  /** Joue une étape que le mode a provoquée lui-même. */
+  /** Plays a step that the mode triggered itself. */
   play?(step: Artefact): Promise<void>;
 };
 
@@ -31,7 +31,7 @@ export function createModeView(mode: ModeState, theatre: () => Theatre, current:
   }
 }
 
-/** Le givre gagne le tableau et les glaçons s'empilent ; une transmutation les fait éclater. */
+/** Frost spreads over the board and ice cubes pile up; a transmutation shatters them. */
 function iceView(start: number, theatre: () => Theatre): ModeView {
   const frost = new Clip("iceScreen");
   frost.position.set(8, 5);
@@ -76,7 +76,7 @@ function iceView(start: number, theatre: () => Theatre): ModeView {
     shown = to;
     for (let i = from; i < to; i++) {
       const cube = cubes[i];
-      if (!cube) continue; // tout est gelé
+      if (!cube) continue; // everything is frozen
       work = work.then(() => {
         if (cube.destroyed) return;
         cube.alpha = 1;
@@ -108,7 +108,7 @@ function iceView(start: number, theatre: () => Theatre): ModeView {
   };
 }
 
-/** La girouette tourne plusieurs fois avant de se fixer. */
+/** The weathervane spins several times before settling. */
 function windView(start: Extract<ModeState, { mode: "wind" }>, theatre: () => Theatre): ModeView {
   const ANGLES = { bottomLeft: 225, bottomRight: 135, topLeft: 315, topRight: 45 };
   const arrow = new Clip("windArrow");
@@ -139,7 +139,7 @@ function windView(start: Extract<ModeState, { mode: "wind" }>, theatre: () => Th
   };
 }
 
-/** Un étage vidé explose, puis le suivant monte du fond. */
+/** A cleared floor explodes, then the next one rises from the bottom. */
 const digView = (theatre: () => Theatre): ModeView => ({
   async play({ destroyed, added }) {
     const t = theatre();
@@ -163,7 +163,7 @@ const digView = (theatre: () => Theatre): ModeView => ({
   },
 });
 
-/** Les trois éléments demandés prennent la place de la pyramide, avec les coups qui restent. */
+/** The three requested elements take the pyramid's place, with the moves left. */
 function missionView(start: Extract<ModeState, { mode: "mission" }>, theatre: () => Theatre, current: () => ModeState, chain: number[]): ModeView {
   const PLACES = [{ x: 248, y: 98 }, { x: 218, y: 98 }, { x: 218, y: 68 }];
   const box = new Container();
@@ -182,7 +182,7 @@ function missionView(start: Extract<ModeState, { mode: "mission" }>, theatre: ()
     turns = mission.turns;
     left.value = Math.max(turns, 0);
     pieces = mission.wanted.map((cell, i) => ({ item: new Item(cell, chain), at: PLACES[i] }));
-    // Le premier passe devant les autres.
+    // The first one is drawn in front of the others.
     for (const { item } of pieces.toReversed()) box.addChild(item);
     for (const { item, at } of pieces) {
       item.alpha = 0.65;

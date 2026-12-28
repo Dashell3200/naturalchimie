@@ -1,4 +1,4 @@
-/** Les classes : des groupes de 5 à 20 joueurs d'une même école, avec un coffre commun. */
+/** Classes: groups of 5 to 20 players from the same school, with a shared chest. */
 import {
   ALL_RIGHTS, APPLICATION_COST, APPLICATION_GRADE, CLASS_NAME, CREATION_COST, CREATION_GRADE, hasRight, MAX_DELEGATES, MAX_MEMBERS, MAX_PRESENTATION,
   MIN_MEMBERS, RIGHTS, type Right,
@@ -22,14 +22,14 @@ const LOG_LINES = 50;
 export type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; guild_reputation: number; school_reputation: number; victories: number; created_at: Date };
 export type Member = { user_id: number; username: string; face: number[]; school: School; grade: number; rights: Right[]; joined_at: Date };
 
-/** Écrit dans l'historique. Sans auteur, la ligne vient du jeu lui-même. */
+/** Writes into the history. Without an author, the line comes from the game itself. */
 export const log = (tx: Tx, classId: number, author: Player | null, kind: LogKind, { target = null, gold = null, details = null }: { target?: number | null; gold?: number | null; details?: LogDetails | null } = {}) =>
   tx.query(
     "INSERT INTO class_log (class_id, user_id, kind, target_id, gold, details, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
     [classId, author?.user_id ?? null, kind, target, gold, details, new Date()],
   );
 
-/** Ce que le coffre d'une classe contient, dans les colonnes du même nom. */
+/** What a class chest contains, in the columns of the same name. */
 type Chest = Pick<SchoolClass, "gold" | "guild_reputation" | "school_reputation">;
 export async function changeChest(tx: Tx, classId: number, deltas: Partial<Chest>): Promise<void> {
   for (const [column, delta] of Object.entries(deltas)) {
@@ -46,7 +46,7 @@ export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
     [classId],
   )).rows;
 
-/** Pourquoi cette classe n'accepte personne, ou null. */
+/** Why this class accepts nobody, or null. */
 function recruitingBlocker(schoolClass: SchoolClass, members: number): string | null {
   if (members >= MAX_MEMBERS) return "Cette classe est complète.";
   if (!schoolClass.recruiting) return "Cette classe ne recrute pas.";
@@ -56,7 +56,7 @@ function recruitingBlocker(schoolClass: SchoolClass, members: number): string | 
   return null;
 }
 
-/** Pourquoi ce joueur ne peut entrer dans aucune classe, ou null. */
+/** Why this player cannot join any class, or null. */
 async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<string | null> {
   if (player.school === "gu") return "Il faut appartenir à une école d'alchimie.";
   if (player.grade < grade) return `Il faut être au moins niveau ${grade}.`;
@@ -72,12 +72,12 @@ async function playerBlocker(tx: Tx, player: Player, grade: number): Promise<str
   return null;
 }
 
-/** Classe du joueur, avec ses droits, ou null. `lock` évite que deux membres la changent ensemble. */
+/** The player's class, with their rights, or null. `lock` prevents two members from changing it at once. */
 export async function findOwnClass(tx: Tx, player: Player, lock = false): Promise<{ schoolClass: SchoolClass; rights: Right[] } | null> {
   const { rows: [membership] } = await tx.query<{ class_id: number }>("SELECT class_id FROM class_members WHERE user_id = $1", [player.user_id]);
   if (!membership) return null;
   const { rows: [schoolClass] } = await tx.query<SchoolClass>(`SELECT * FROM classes WHERE id = $1${lock ? " FOR UPDATE" : ""}`, [membership.class_id]);
-  // Relu une fois la classe verrouillée : un délégué a pu changer ces droits entre-temps.
+  // Read again once the class is locked: a delegate may have changed these rights in the meantime.
   const { rows: [current] } = await tx.query<{ rights: Right[] }>("SELECT rights FROM class_members WHERE user_id = $1", [player.user_id]);
   return schoolClass && current ? { schoolClass, rights: current.rights } : null;
 }
@@ -101,20 +101,20 @@ export const findMember = (members: Member[], username: string): Member => {
   return member;
 };
 
-/** Ce que le menu a besoin de savoir. */
+/** What the menu needs to know. */
 export async function classOf(tx: Db | Tx, userId: number): Promise<{ id: number; name: string } | null> {
   const { rows } = await tx.query<{ id: number; name: string }>("SELECT id, name FROM classes JOIN class_members ON class_id = id WHERE user_id = $1", [userId]);
   return rows[0] ?? null;
 }
 
-/** Ferme la candidature du joueur et lui rend ses kubors. */
+/** Closes the player's application and gives them back their kubors. */
 export async function closeApplication(tx: Tx, player: Player): Promise<boolean> {
   const { rowCount } = await tx.query("DELETE FROM class_applications WHERE user_id = $1", [player.user_id]);
   if (rowCount) await change(tx, player.user_id, { gold: APPLICATION_COST }, "class:refund");
   return Boolean(rowCount);
 }
 
-/** Retire le joueur de sa classe. La dernière personne à partir la dissout. */
+/** Removes the player from their class. The last person to leave dissolves it. */
 async function leaveClass(tx: Tx, player: Player): Promise<void> {
   const schoolClass = await ownClass(tx, player);
   const others = (await readMembers(tx, schoolClass.id)).filter((m) => m.user_id !== player.user_id);
@@ -128,7 +128,7 @@ async function leaveClass(tx: Tx, player: Player): Promise<void> {
   await log(tx, schoolClass.id, player, "left");
 }
 
-/** Avant la suppression d'un compte : la classe garde un délégué, le plus ancien membre à défaut. */
+/** Before deleting an account: the class keeps a delegate, the oldest member failing that. */
 export async function forgetMember(tx: Tx, player: Player): Promise<void> {
   const own = await findOwnClass(tx, player, true);
   if (!own) return;
@@ -212,7 +212,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
     });
   });
 
-  /** Annule une candidature, ou ferme celle qui a été refusée. */
+  /** Cancels an application, or closes one that was refused. */
   app.delete("/api/classes/application", async (request) => {
     const closed = await asPlayer(request, closeApplication);
     if (!closed) throw new HttpError(404, "Vous n'avez pas de candidature.");
@@ -247,7 +247,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         race: raceAt(),
         rights,
         recruiting: schoolClass.recruiting,
-        /** Ce qui empêche d'accepter une candidature, même recrutement ouvert. */
+        /** What prevents accepting an application, even with recruitment open. */
         recruitingBlocked: recruitingBlocker({ ...schoolClass, recruiting: true }, members.length),
         members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade, rights: m.rights, since: m.joined_at.toISOString() })),
         applicants: hasRight(rights, "hunter") ? applicants.map((a) => ({ username: a.username, avatar: avatarOf(a), grade: a.grade, since: a.created_at.toISOString() })) : null,

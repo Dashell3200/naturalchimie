@@ -2,13 +2,13 @@ export type ServerConfig = {
   databaseUrl: string;
   host: string;
   port: number;
-  /** Adresse publique du site. Elle sert à refuser les requêtes venues d'autres sites. */
+  /** Public address of the site. It is used to refuse requests coming from other sites. */
   origin: string;
   dailyTokens: number;
   trustProxy: boolean;
-  /** Ouvre le mode admin à tous les joueurs. Pour les essais seulement. */
+  /** Opens admin mode to all players. For testing only. */
   adminMode: boolean;
-  /** Journal du serveur. */
+  /** Server log. */
   log: boolean;
 };
 
@@ -30,5 +30,5 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   };
 }
 
-/** Fête imposée par SEASON, ou null pour suivre le calendrier. Relue à chaque fois : les règles du monde n'ont pas la configuration sous la main. */
+/** Festival forced by SEASON, or null to follow the calendar. Read again every time: the world's rules do not have the configuration at hand. */
 export const forcedSeason = (): string | null => process.env.SEASON || null;

@@ -6,7 +6,7 @@ import { Digits } from "./Digits.tsx";
 import { formatNumber, plural } from "./items.tsx";
 import { Link } from "./router.tsx";
 
-/** Pages du menu d'origine. */
+/** Pages of the original menu. */
 const WORLD = [
   { name: "Journal", image: "guildian", href: "/journal" },
   { name: "Monde", image: "map", href: "/royaume" },
@@ -15,7 +15,7 @@ const WORLD = [
   { name: "Aide", image: "help", href: "/aide" },
 ];
 
-/** Cadre commun à toutes les pages, repris du site d'origine. */
+/** Frame shared by all pages, taken from the original site. */
 export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () => void; children: ReactNode }) {
   return (
     <div className="site">
@@ -79,13 +79,13 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
   );
 }
 
-/** Liquide d'une fiole, parmi cent niveaux dessinés. */
+/** Liquid of a vial, among a hundred drawn levels. */
 const Gauge = ({ kind, ratio }: { kind: "xp" | "moves"; ratio: number }) => {
   const level = Math.ceil(Math.min(1, ratio) * 100) - 1;
   return level < 0 ? null : <i className={`gauge ${kind}`} style={{ backgroundPosition: `${-50 * (level % 10)}px ${-50 * Math.floor(level / 10)}px` }} />;
 };
 
-/** Le personnage dans son cadre d'origine : kubors, pyrams, expérience, niveau et déplacements. */
+/** The character in its original frame: kubors, pyrams, experience, grade and moves. */
 function UserBox({ me, href }: { me: Me; href: string }) {
   const progress = me.xpNeeded === null ? 1 : me.xp / me.xpNeeded;
   const facts = {

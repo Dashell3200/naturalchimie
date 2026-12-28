@@ -2,7 +2,7 @@ import { MAX_BATCH } from "../../engine/replay.ts";
 import { api, ApiError, messageOf } from "../api.ts";
 import type { Play } from "../../contract.ts";
 
-/** Envois encore en cours, y compris ceux d'une page déjà quittée. */
+/** Sends still in progress, including those of a page already left. */
 const pending = new Set<Promise<void>>();
 export const pendingActions = () => Promise.all(pending);
 
@@ -10,7 +10,7 @@ const RETRY_MS = [1000, 2000, 5000, 10000];
 
 export type SyncState = { status: "ok" | "retrying" } | { status: "failed"; message: string };
 
-/** Envoie les actions au serveur dans l'ordre, en réessayant après une coupure. */
+/** Sends actions to the server in order, retrying after a disconnection. */
 export class ActionSync {
   #sent: number;
   #actions: string;
@@ -50,7 +50,7 @@ export class ActionSync {
         const temporary = error instanceof ApiError && (error.status === 0 || error.status === 429 || error.status >= 500);
         if (!temporary) {
           this.#onState({ status: "failed", message: messageOf(error) });
-          return; // reste « en cours » : aucun autre envoi ne pourrait réussir
+          return; // stays « in progress »: no other send could succeed
         }
         this.#onState({ status: "retrying" });
         await new Promise((resolve) => setTimeout(resolve, RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]));

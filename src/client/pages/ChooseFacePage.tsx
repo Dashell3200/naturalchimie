@@ -5,10 +5,10 @@ import { Avatar } from "../Avatar.tsx";
 import { pick } from "../random.ts";
 import { useAction, Failure } from "../requests.tsx";
 
-// Dans l'ordre des dessins du jeu d'origine : deux genres pour chacune des trois familles.
+// In the order of the original game's drawings: two genders for each of the three families.
 const CHARACTERS = 6;
 const UNIFORM = [19, 20, 21];
-/** Parties tirées au hasard ensemble, comme dans l'éditeur d'origine. */
+/** Parts drawn at random together, as in the original editor. */
 const GROUPS = [
   { name: "Visage", parts: [8, 9, 10, 11, 16, 18] },
   { name: "Coiffure", parts: [7, 17] },
@@ -23,7 +23,7 @@ const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
 function reroll(face: number[], parts: number[]): number[] {
   const next = [...face];
   for (const part of parts) {
-    // Une autre valeur que l'actuelle, et trois couleurs d'uniforme différentes entre elles.
+    // A value other than the current one, and three uniform colours different from each other.
     const taken = UNIFORM.includes(part) ? UNIFORM.filter((p) => p < part).map((p) => next[p]) : [face[part]];
     next[part] = pick(upTo(START_CHOICES[part]).filter((v) => !taken.includes(v)));
   }

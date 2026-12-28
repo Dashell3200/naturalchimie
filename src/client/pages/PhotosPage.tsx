@@ -5,7 +5,7 @@ import { Avatar } from "../Avatar.tsx";
 import { LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 
-/** L'album de Noël : une photo par apparence et par année. */
+/** The Christmas album: one photo per appearance and per year. */
 export function PhotosPage() {
   const { data: photos, error } = useApi<Photo[]>("/api/photos");
   if (!photos) return <LoadingPage error={error} />;

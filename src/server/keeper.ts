@@ -1,4 +1,4 @@
-/** Le gardien des chaudrons : qui est de garde, et ce qu'il dit d'une recette. */
+/** The cauldron keeper: who is on duty, and what they say about a recipe. */
 import { randomInt } from "node:crypto";
 import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { Brew, KeeperRemark } from "../contract.ts";
@@ -11,16 +11,16 @@ type Remark = { text: string; frame: string; effect?: string; category?: string 
 type Keeper = { id: string; look: string; forbidden: Remark; fail: Remark; luck: Remark; goOut: Remark[]; success: Remark[] };
 export const keepers = readData<Keeper[]>("keepers");
 
-/** Le nouveau suit sa première leçon avec un gardien qui n'est là que pour lui. */
+/** The newcomer takes their first lesson with a keeper who is there just for them. */
 const LESSON_QUEST = "grim";
 const LESSON_KEEPER = "tuto";
 const SHIFTS = ["g1", "g2", "g3", "g4"];
 const FIRST_SHIFT = 5;
 const SHIFT_HOURS = 6;
-/** La fréquence d'origine n'est pas connue : le gardien commente une recette ordinaire sur trois. */
+/** The original frequency is unknown: the keeper comments on one ordinary recipe in three. */
 const REMARK_ODDS = 3;
 
-/** Les gardiens se relaient à 5 h, 11 h, 17 h et 23 h, heure de Paris. Aucun n'est là si une recette l'a fait fuir. */
+/** The keepers take turns at 5 h, 11 h, 17 h and 23 h, Paris time. None is there if a recipe made them flee. */
 export function keeperOnDuty(player: Player, quest: string | null, now = new Date()): Keeper | null {
   if (player.place_id !== CAULDRON_PLACE) return null;
   const byId = (id: string) => keepers.find((k) => k.id === id)!;
@@ -37,7 +37,7 @@ export function nextShift(now = new Date()): Date {
 
 export const keeperFace = (keeper: Keeper | null) => keeper && faceOf(keeper.look);
 
-/** Ce que le gardien lance après une transmutation, avec son expression. */
+/** What the keeper throws out after a transmutation, with their expression. */
 export function remarkOn(keeper: Keeper | null, brew: Brew, random: (n: number) => number = randomInt): KeeperRemark | null {
   if (!keeper) return null;
   const say = (remark: Remark | undefined) => remark && { text: remark.text, face: faceOf(keeper.look, remark.frame) };

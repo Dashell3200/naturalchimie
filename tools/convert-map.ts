@@ -1,7 +1,7 @@
 /**
- * Tire de mapData.swf le contour de chaque lieu, les pierres du chemin survolé et les deux drapeaux de la carte.
- * Usage : node tools/convert-map.ts <mapData.swf> <dossier shapes/SVG exporté par JPEXS>
- * Les deux viennent de https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra.
+ * Extracts from mapData.swf the outline of each place, the stones of the hovered path and the two flags of the map.
+ * Usage: node tools/convert-map.ts <mapData.swf> <shapes/SVG folder exported by JPEXS>
+ * Both come from https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra.
  */
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ const [swfFile, svgFolder] = process.argv.slice(2);
 if (!svgFolder) throw new Error("usage : node tools/convert-map.ts <mapData.swf> <shapes/SVG>");
 const swf = inflateSync(readFileSync(swfFile).subarray(8));
 
-/** Symboles exportés : nom et numéro. Chacun contient une seule forme, sans décalage, numérotée juste avant lui. */
+/** Exported symbols: name and number. Each contains a single shape, with no offset, numbered just before it. */
 const symbols = new Map<string, number>();
 for (let p = Math.ceil((5 + 4 * (swf[0] >> 3)) / 8) + 4; p < swf.length; ) {
   const head = swf.readUInt16LE(p);

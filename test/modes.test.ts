@@ -72,7 +72,7 @@ describe("fouilles", () => {
   it("compte 100 points par bloc touché et descend quand il n'en reste plus", () => {
     const game = setup({ mode: "dig" }, [["Block(2)", 0], ["DigReward(Elt(3))"]], [0, 0]);
     game.state.grid[2][0] = 5;
-    game.drop({ col: 1, rotation: 0 }); // trois 0 au-dessus du bloc, de la trouvaille et du 5
+    game.drop({ col: 1, rotation: 0 }); // three 0s above the block, the find and the 5
     expect(game.state.grid[0][0]).toBe("Block(1)");
     expect(game.state.rewards).toEqual({ "Elt(3)": 1 });
     expect(game.state.score).toBe(100);

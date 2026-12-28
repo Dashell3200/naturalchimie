@@ -15,10 +15,10 @@ const COMPLIMENTS = [
   "J'adore votre couvre-chef, soit dit en passant.",
 ];
 
-/** Place un dessin dans la scène d'origine, large de 500 et haute de 300. */
+/** Places a drawing in the original scene, 500 wide and 300 high. */
 const at = (x: number, y: number, width: number, height = width): CSSProperties => ({ left: `${x / 5}%`, top: `${y / 3}%`, width: `${width / 5}%`, height: `${height / 3}%` });
 const turned = (angle: number) => ({ transform: `rotate(${angle}rad)` });
-/** Centre et taille des quatre engrenages. */
+/** Centre and size of the four gears. */
 const GEARS: [number, number, number][] = [[131.3, 93.2, 128], [369.55, 68.85, 108], [386.35, 185.7, 180], [61.95, 190.05, 84]];
 
 type Result = Spin & { remark: string };
@@ -58,7 +58,7 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
   if (!data) return <LoadingPage error={closed}><BackToGame /></LoadingPage>;
   const left = owls ?? data.owls;
 
-  // Le titre gagné et la casquette n'apparaissent qu'après la discussion.
+  // The title won and the cap only appear after the discussion.
   const finish = () => {
     setResult(null);
     void refresh();

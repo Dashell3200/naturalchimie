@@ -6,19 +6,19 @@ import type { Quantities } from "./quantities.ts";
 import type { School } from "./schoolNames.ts";
 
 export type ReputationGain = { school: School; name: string; gained: number; rank: number; rankName: string; percent: number };
-/** Ce qui vient de se passer, à montrer au joueur. Le texte peut mettre des mots **en gras**. */
+/** What just happened, to show the player. The text may put words **in bold**. */
 export type Notice = {
   title?: string; text: string; rewards?: string[]; items?: Quantities;
-  /** Fin d'une quête : ses gains chiffrés sont montrés à part. */
+  /** End of a quest: its numeric rewards are shown separately. */
   quest?: { name: string; xp: number; gold: number; reputations: ReputationGain[] };
 };
 
-/** Ce qui vient d'être créé. */
+/** What has just been created. */
 export type Created = { id: number };
-/** Le navigateur montre les nouvelles jointes à n'importe quelle réponse. */
+/** The browser shows the news attached to any response. */
 export type WithNotices<T> = T & { notices: Notice[] };
 
-/** Une transmutation, avant que le gardien ne la commente. */
+/** A transmutation, before the keeper comments on it. */
 export type Brew =
   | { success: false }
   | {
@@ -26,18 +26,18 @@ export type Brew =
       recipe: string;
       recipeId: string;
       category: string;
-      /** Vrai si le joueur connaissait déjà la recette. */
+      /** True if the player already knew the recipe. */
       wasKnown: boolean;
-      /** Vrai si le gardien a confisqué le résultat d'une recette interdite. */
+      /** True if the keeper confiscated the result of a forbidden recipe. */
       confiscated: boolean;
-      /** `detail` nomme le smiley, la couleur ou l'effet produit. */
+      /** `detail` names the smiley, color or effect produced. */
       result: { type: "add" | "win" | "face" | "spirit" | "smiley" | "color" | "keeper" | "kaboom"; text: string; items: Quantities; detail: string | null };
-      /** Catégorie qui vient de gagner un point de rang. */
+      /** Category that has just gained a rank point. */
       rankPoint: string | null;
       rankUp: { category: string; rank: string } | null;
-      /** Vrai si la quête suivie demandait cette transmutation. */
+      /** True if the followed quest asked for this transmutation. */
       forQuest: boolean;
-      /** Élément rendu par un savoir de la classe. */
+      /** Element given back by a class knowledge. */
       saved: string | null;
     };
 export type KeeperRemark = { text: string; face: string | null };
@@ -47,22 +47,22 @@ export type KeeperRemark = { text: string; face: string | null };
 export type LogKind =
   | "created" | "joined" | "left" | "fired" | "rights" | "gold" | "reputation"
   | "given" | "completed" | "learned" | "joker" | "jokerUsed" | "action" | "ranked" | "rewards" | "awarded" | "ad";
-/** Précisions propres à chaque sorte de ligne : objets donnés, savoir appris, rang… */
+/** Details specific to each kind of line: items given, knowledge learned, rank… */
 export type LogDetails = {
   given?: Quantities; powers?: string[]; level?: number; prize?: "wheel" | "knowledge"; knowledge?: string; points?: number;
   school?: School; rank?: number; wheels?: number; rewards?: string[]; item?: string;
 };
 export type RaceTime = {
-  /** Numéro de la lutte en cours, ou de celle qui vient de finir. */
+  /** Number of the current race, or of the one that just ended. */
   season: number;
   running: boolean;
-  /** Jour de la prochaine bascule, à 0 h 30. */
+  /** Day of the next switch, at 0:30. */
   until: string;
 };
 export type ClassList = {
   race: RaceTime;
   classes: { id: number; name: string; school: School; grade: number; members: number; open: boolean }[];
-  /** Sans nom quand la classe a été dissoute. */
+  /** No name when the class has been dissolved. */
   application: { id: number | null; name: string | null; refused: boolean } | null;
   creationBlocked: string | null;
 };
@@ -93,13 +93,13 @@ export type RaceInfo = {
     level: number;
     rank: number | null;
     wheels: number;
-    /** null pendant la trêve. */
+    /** null during the truce. */
     objective: {
       needs: { item: string; quantity: number; given: number; actions: RaceAction[] }[];
       atWell: boolean;
-      /** Ce que le joueur possède et peut donner. */
+      /** What the player owns and can give. */
       offers: Quantities;
-      /** Prix d'un élément en kubors, ou null. */
+      /** Price of an element in kubors, or null. */
       payment: number | null;
     } | null;
     jokers: { owned: number; price: number; buyBlocked: string | null; useBlocked: string | null };
@@ -114,7 +114,7 @@ export type RaceInfo = {
     rewards: { id: string; name: string; summary: string; line: number; step: number }[];
   } | null;
 };
-/** Ce que la classe a accepté d'un don au puits. */
+/** What the class accepted from a donation to the well. */
 export type Donation = { given: Quantities; used: Quantities; completed: boolean };
 export type RaceScores = {
   race: RaceTime;
@@ -135,39 +135,39 @@ export type OwnClass = {
   recruiting: boolean;
   recruitingBlocked: string | null;
   members: { username: string; avatar: string; grade: number; rights: Right[]; since: string }[];
-  /** null sans le droit de recruter. */
+  /** null without the right to recruit. */
   applicants: { username: string; avatar: string; grade: number; since: string }[] | null;
   log: ClassLogLine[];
 };
 
-// --- Quêtes, dialogues et parties ---
+// --- Quests, dialogues and plays ---
 
 export type QuestStep = {
   index: number;
   done: boolean;
   title: string;
-  /** Lieu de l'étape, ou null quand elle le garde secret. */
+  /** Place of the step, or null when it keeps it secret. */
   place: { id: string; name: string } | null;
   needs: { item: string; want: number; have: number }[];
-  /** Tous ces éléments doivent être réunis dans la même partie. */
+  /** All these elements must be gathered in the same play. */
   together: boolean;
   gold: number;
   score: number | null;
   recipe: { name: string; times: number; made: number } | null;
-  /** Geste à faire sur place, quand le joueur y est. */
+  /** Action to perform on site, when the player is there. */
   action: { label: string; possible: boolean } | null;
 };
 export type QuestView = {
   id: string;
   name: string;
-  /** null quand personne ne la donne. */
+  /** null when nobody gives it. */
   giver: string | null;
   text: string;
-  /** Vrai pour la quête suivie. */
+  /** True for the followed quest. */
   current: boolean;
   canAbandon: boolean;
   goals: QuestStep[];
-  /** Vrai s'il reste des étapes à découvrir. */
+  /** True if there are steps left to discover. */
   more: boolean;
   bag: Quantities;
   end: { place: { id: string; name: string } | null; here: boolean } | null;
@@ -180,14 +180,14 @@ export type DialogView = {
   person: string;
   text: string;
   narration: boolean;
-  /** Lieu à montrer, quand la scène se passe ailleurs que là où est le joueur. */
+  /** Place to show, when the scene happens somewhere other than where the player is. */
   scene: string | null;
-  /** Dessin de celui qui parle. */
+  /** Drawing of the one speaking. */
   face: string | null;
   choices: Choice[];
-  /** Page à ouvrir ensuite. */
+  /** Page to open next. */
   go: DialogPage | null;
-  /** Vrai quand un halo vert baigne les lieux. */
+  /** True when a green halo bathes the places. */
   haunted: boolean;
   items: Quantities;
   offers: { id: string; name: string; text: string; daily: boolean }[] | null;
@@ -207,19 +207,19 @@ export type Play = {
   score: number | null;
   level: number | null;
   gains: { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; standing?: ReputationGain[] } | null;
-  /** Partie comptée pour la Coupe des écoles. */
+  /** Play counted for the Schools' Cup. */
   isCup: boolean;
-  /** Score à battre donné par l'aurificateur, ou null. */
+  /** Score to beat given by the aurificateur, or null. */
   goldScore: number | null;
-  /** Ce que la partie a apporté à la quête suivie. */
+  /** What the play brought to the followed quest. */
   questReport: PlayReport | null;
 };
 export type Me = {
   username: string;
-  /** À donner au composant Avatar. */
+  /** To pass to the Avatar component. */
   avatar: string;
   faceChosen: boolean;
-  /** Un halo vert baigne chaque lieu. */
+  /** A green halo bathes each place. */
   haunted: boolean;
   tokens: number;
   dailyTokens: number;
@@ -228,23 +228,23 @@ export type Me = {
   xpNeeded: number | null;
   grade: number;
   gradeName: string;
-  /** Niveau à valider en choisissant une recette, ou null. */
+  /** Level to validate by choosing a recipe, or null. */
   gradeUp: { name: string; elements: number; more: number; recipes: { id: string; name: string; category: string; categoryName: string; description: string }[]; schoolRecipe: string | null } | null;
-  /** null sans école */
+  /** null without a school */
   school: string | null;
   schoolClass: { id: number; name: string } | null;
   place: string;
-  /** Pourquoi on ne peut pas jouer ici, ou null. */
+  /** Why one cannot play here, or null. */
   playBlocked: string | null;
-  /** La prochaine partie compte pour la Coupe des écoles. */
+  /** The next play counts for the Schools' Cup. */
   isCup: boolean;
-  /** Étape de la quête suivie qui se joue ici, ou null. */
+  /** Step of the followed quest that is played here, or null. */
   questGoal: { title: string; goal: Goal } | null;
   quest: { name: string; ready: boolean; steps: string[] } | null;
   /** Messages non lus. */
   unread: number;
   moderator: boolean;
-  /** null si ce serveur n'a pas de mode admin. */
+  /** null if this server has no admin mode. */
   admin: boolean | null;
   energy: number;
   maxEnergy: number;
@@ -255,7 +255,7 @@ export type ItemUse = { text: string; items: Quantities };
 export type Bag = {
   items: Quantities;
   belt: (string | null)[];
-  /** Objets mis de côté pour la quête suivie, et ceux que sa recette peut consommer. */
+  /** Items set aside for the followed quest, and those its recipe can consume. */
   quest: Quantities;
   questIngredients: Quantities;
 };
@@ -263,17 +263,17 @@ export type Rank = { id: string; category: string; level: number; rank: string; 
 export type KnownRecipe = {
   id: string;
   name: string;
-  /** École dont vient la recette. */
+  /** School the recipe comes from. */
   school: string;
   category: string;
   description: string;
   flavor: string;
   needs: { item: string; quantity: number }[];
-  /** Objet créé, ou null pour un effet sur le joueur. */
+  /** Item created, or null for an effect on the player. */
   result: { item: string; quantity: number } | null;
   uses: number;
   forbidden: boolean;
-  /** Prêtée le temps d'une étape de quête. */
+  /** Lent for the duration of a quest step. */
   lent: boolean;
   rankChance: number;
 };
@@ -282,14 +282,14 @@ export type CauldronOutcome = Brew & { remark: KeeperRemark | null; view?: Dialo
 export type Reputation = { id: string; name: string; points: number; rank: number; rankName: string; next: number | null; percent: number };
 export type Way = {
   id: string; name: string;
-  /** Points de déplacement depuis le lieu actuel, étapes comprises. */
+  /** Movement points from the current place, steps included. */
   cost: number;
   blocked: string | null;
-  /** Dialogue de celui qui reçoit les visiteurs d'un lieu fermé. On y va sans fatigue, le temps de la conversation. */
+  /** Dialogue of the one who receives visitors at a closed place. Going there costs no fatigue, for the time of the conversation. */
   visit: string | null;
-  /** Étape précédente du trajet : le lieu actuel pour un voisin. */
+  /** Previous step of the route: the current place for a neighbor. */
   from: string;
-  /** Chemin dessiné depuis l'étape précédente. */
+  /** Path drawn from the previous step. */
   road: [number, number][] | null;
 };
 export type MapPlace = { id: string; name: string; school: School; position: [number, number]; belt: boolean; rareElements: (string | null)[] };
@@ -300,14 +300,14 @@ export type Kingdom = {
     id: string;
     name: string;
     description: string;
-    /** À qui appartient le lieu, par exemple « terrain d'Audepint ». */
+    /** Who the place belongs to, for example « terrain d'Audepint ». */
     ground: string;
     region: string;
-    /** null pour un élément que le joueur n'a pas encore découvert ici. */
+    /** null for an element the player has not yet discovered here. */
     rareElements: (string | null)[];
     belt: boolean;
     cauldron: boolean;
-    /** Forum qui se trouve ici, ou null. */
+    /** Forum located here, or null. */
     forum: string | null;
     canRest: boolean;
     playBlocked: string | null;
@@ -327,21 +327,21 @@ export type Kingdom = {
 };
 export type Product = {
   id: string;
-  /** Objet d'inventaire, ou null pour une recette, une collection ou une poche. */
+  /** Inventory item, or null for a recipe, a collection or a pocket. */
   item: string | null;
-  /** Dessin de l'article quand ce n'est pas un objet. */
+  /** Drawing of the article when it is not an item. */
   image: string | null;
   name: string;
   description: string;
   tokens: number;
   gold: number;
-  /** Ce qu'il faut donner en échange, chez le Troc Trotteur. */
+  /** What must be given in exchange, at the Troc Trotteur. */
   wants: { item: string; quantity: number; stock: number }[] | null;
   quantity: number;
   max: number;
   owned: boolean;
   locked: string | null;
-  /** Achats encore possibles aujourd'hui, ou null sans limite. */
+  /** Purchases still possible today, or null if unlimited. */
   left: number | null;
 };
 export type Shop = {
@@ -357,9 +357,9 @@ export type Shop = {
 };
 export type Purchase = { received: string; shop: Shop };
 export type News = {
-  /** Comme « 2026-12-22 ». */
+  /** Like « 2026-12-22 ». */
   day: string;
-  /** Faux pour un ancien numéro. */
+  /** False for a back issue. */
   today: boolean;
   archives: string[];
   news: { day: string; title: string; text: string }[];
@@ -367,11 +367,11 @@ export type News = {
   article: { id: number; rubric: string; title: string; body: string; author: string; publishedOn: string } | null;
   ads: { id: number; body: string; author: string; className: string | null }[];
   cup: {
-    /** Points de chaque école à la fin de chaque jour de la semaine, dans l'ordre des trophées. */
+    /** Points of each school at the end of each day of the week, in the order of the trophies. */
     days: { school: School; points: number[] }[][];
     place: { id: string; name: string; position: [number, number] };
     until: string;
-    /** Pourquoi on ne participe pas, ou null. */
+    /** Why one does not take part, or null. */
     blocked: string | null;
     mine: number | null;
     trophies: { id: string; name: string; rule: string; perk: string; holder: string | null; schools: { school: School; name: string; points: number }[] }[];
@@ -381,9 +381,9 @@ export type News = {
   boards: { name: string; place: string | null; scores: { username: string; school: School; score: number }[] }[];
   zoom: { title: string; item: string; text: string };
   recipe: { name: string; category: string; description: string; flavor: string };
-  /** Photo de Noël tirée au sort ce jour-là. */
+  /** Christmas photo drawn at random that day. */
   photo: { username: string; avatar: string; tokens: number; snowballs: number } | null;
-  /** Lieu où sont cachées les boules de Noël, pendant la fête. */
+  /** Place where the Christmas baubles are hidden, during the festival. */
   balls: string | null;
 };
 export type Rankings = {
@@ -418,7 +418,7 @@ export type TopicView = {
   moderator: boolean;
   writeBlocked: string | null;
   perks: Perks;
-  /** Un message effacé n'a plus de texte. L'auteur est null si son compte a été supprimé. */
+  /** A deleted message has no text left. The author is null if their account was deleted. */
   posts: {
     id: number; body: string | null; removedBy: "author" | "moderator" | null; color: string | null; at: string; mine: boolean;
     author: { username: string; avatar: string; title: string; school: School | null; moderator: boolean } | null;
@@ -448,12 +448,12 @@ export type Profile = {
   avatar: string;
   grade: number;
   gradeName: string;
-  /** Éléments gagnés à chaque partie. */
+  /** Elements gained on each play. */
   elementsWon: number;
-  /** Titre choisi par le joueur. */
+  /** Title chosen by the player. */
   title: { id: string; name: string } | null;
   goals: { name: string; value: number; won: { id: string; name: string }[]; next: number | null }[];
-  /** Petit mot du joueur, avec ses smileys. */
+  /** Short note from the player, with their smileys. */
   dedication: string | null;
   collection: { id: string; name: string; description: string; image: string }[];
   ranks: Rank[];

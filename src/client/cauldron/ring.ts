@@ -1,13 +1,13 @@
 import { quart } from "../game/curves.ts";
 
-/** Les ingrédients tournent autour du chaudron, comme dans Inventory.hx. Les angles partent du devant. */
+/** Ingredients circle around the cauldron, as in Inventory.hx. Angles start from the front. */
 export const TURN = 2 * Math.PI;
 export const RING_SIZE = 22;
 const CENTER = { x: 230, y: 220 };
 const RADIUS = { x: 170, y: 35 };
 const SPEED = 0.052;
 const BRAKING = 0.055;
-/** Obscurité, de 0 à 1, d'un ingrédient passé derrière le chaudron. */
+/** Darkness, from 0 to 1, of an ingredient gone behind the cauldron. */
 const SHADE = 0.8;
 
 type Slot = { id: string; angle: number };
@@ -19,7 +19,7 @@ export const placeAt = (angle: number) => ({ x: CENTER.x + Math.sin(angle) * RAD
 
 export class Ring {
   slots: Slot[] = [];
-  /** Ingrédients en trop : ils remplacent un autre quand il passe tout au fond. */
+  /** Surplus ingredients: they replace another one when it passes all the way at the back. */
   waiting: string[] = [];
   #direction = 0;
   #speed = 0;
@@ -75,7 +75,7 @@ export class Ring {
     }
   }
 
-  /** Amène un ingrédient devant s'il est caché, pour qui joue au clavier. */
+  /** Brings a hidden ingredient to the front, for keyboard players. */
   bring(id: string) {
     this.stop();
     if (this.waiting.includes(id)) {
@@ -87,7 +87,7 @@ export class Ring {
     if (isBehind(angle)) for (const slot of this.slots) slot.angle = wrap(slot.angle - angle);
   }
 
-  /** Place libre pour un nouvel objet : au bout de la rangée, ou au fond si le tour est complet. */
+  /** Free spot for a new item: at the end of the row, or at the back if the circle is full. */
   add(id: string): number {
     if (this.slots.length >= RING_SIZE) {
       this.waiting.push(id);
@@ -99,7 +99,7 @@ export class Ring {
     return angle;
   }
 
-  /** Angle d'un ingrédient, le fond pour ceux qui attendent, ou null s'il n'y est pas. */
+  /** Angle of an ingredient, the back for those waiting, or null if it is not there. */
   angleOf(id: string): number | null {
     return this.slots.find((s) => s.id === id)?.angle ?? (this.waiting.includes(id) ? TURN / 2 : null);
   }

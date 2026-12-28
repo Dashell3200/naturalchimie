@@ -6,14 +6,14 @@ import { blur, Clip } from "./swf.ts";
 
 export const CELL = 30;
 
-/** Une case dessinée comme dans game.swf : son origine est le coin haut gauche, et `body` grossit depuis le centre. */
+/** A cell drawn as in game.swf: its origin is the top left corner, and `body` grows from the centre. */
 export class Item extends Container {
   readonly cell: Cell;
   readonly body = new Container();
   readonly #clip: Clip;
   readonly #eye: Clip | null = null;
   readonly #name: string;
-  /** Dessin animé de certains objets une fois en jeu. */
+  /** Animated drawing of some items once in play. */
   #alive: Clip | null = null;
   #glow: Clip | null = null;
   #pulse = 0;
@@ -31,7 +31,7 @@ export class Item extends Container {
     this.body.addChild(this.#clip);
     this.addChild(this.body);
     if (buried) {
-      // Une trouvaille des fouilles reste grise jusqu'à ce qu'on la dégage.
+      // A dig find stays grey until it is uncovered.
       const grey = new ColorMatrixFilter();
       grey.desaturate();
       this.#clip.filters = grey;
@@ -51,12 +51,12 @@ export class Item extends Container {
     if (this.#alive) this.#alive.light = amount;
   }
 
-  /** Assombrit la case, de 0 à 1. */
+  /** Darkens the cell, from 0 to 1. */
   set shade(amount: number) {
     this.body.tint = Math.round(255 * (1 - Math.min(amount, 1))) * 0x010101;
   }
 
-  /** Halo de couleur autour de la case. */
+  /** Coloured halo around the cell. */
   set glow(color: number | null) {
     this.#glow?.destroy({ children: true });
     this.#glow = null;
@@ -68,14 +68,14 @@ export class Item extends Container {
     this.body.addChildAt(this.#glow, 0);
   }
 
-  /** Une fois en jeu, la main du mentor, la bombe polarisée et le charcleur à retardement s'animent. */
+  /** Once in play, the mentor's hand, the polarised bomb and the delayed-action charcleur come to life. */
   wake() {
     const alive = ALIVE[String(this.cell)];
     if (!alive || this.#alive) return;
     this.#show(alive.clip, alive.x, alive.y);
   }
 
-  /** Main du mentor : 2 ouverte, 3 fermée. */
+  /** Mentor's hand: 2 open, 3 closed. */
   pose(frame: 2 | 3) {
     this.#show("hand", 0, 0, frame);
   }
@@ -88,7 +88,7 @@ export class Item extends Container {
     this.#clip.visible = false;
   }
 
-  /** L'œil regarde autour de lui, puis attend un moment avant de recommencer. */
+  /** The eye looks around, then waits a moment before starting again. */
   update(t: number) {
     if (this.#alive && this.#alive.length > 3 && !this.#alive.play(t)) this.#alive.frame = 1;
     if (this.#name.startsWith("Destroyer")) this.#throb(t);
@@ -97,7 +97,7 @@ export class Item extends Container {
     if (!this.#eye.play(t)) this.#eye.frame = 1;
   }
 
-  /** Lueur rose qui bat autour des objets destructeurs. */
+  /** Pink glow pulsing around destructive items. */
   #throb(t: number) {
     if (this.#pulse === 0) this.glow = 0xe61abd;
     this.#pulse = Math.max(this.#pulse + 0.06 * t, 0.5);
@@ -115,7 +115,7 @@ const ALIVE: Record<string, { clip: string; x: number; y: number }> = {
 function clipName(id: string): string {
   const name = id.replace("CountBlock", "Block");
   if (name === "Neutral" || name === "NowelBall") {
-    // Vingt têtes de skat et quatre boules différentes, tirées au hasard.
+    // Twenty skat heads and four different balls, drawn at random.
     const n = 1 + pick(name === "Neutral" ? 20 : 4);
     return n === 1 ? name : `${name}-${n}`;
   }

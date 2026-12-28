@@ -1,6 +1,6 @@
 /** When each feast takes place, for the calendar and for the texts that announce it. */
 
-/** Dates choisies pour ce remake. L'archive donne seulement la fin de Noël, le 4 janvier. */
+/** Dates chosen for this remake. The archive only gives the end of Christmas, January 4. */
 export const SEASON_DATES = { halow: { from: "10-25", to: "11-07" }, xmas: { from: "12-01", to: "01-04" } };
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

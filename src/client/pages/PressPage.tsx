@@ -10,7 +10,7 @@ import { Link } from "../router.tsx";
 
 const STATUS: Record<PressItem["status"], string> = { draft: "Brouillon", submitted: "Lu par le comité", accepted: "Accepté, en attente de parution", refused: "Refusé", published: "Paru" };
 
-/** Textes du joueur pour le journal, ou annonces de sa classe. */
+/** The player's texts for the newspaper, or their class's announcements. */
 export function PressPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   return (
     <section className="page">
@@ -27,7 +27,7 @@ export function PressPage({ me, refresh }: { me: Me; refresh: () => Promise<void
 export function Press({ gold, forClass, refresh }: { gold: number; forClass: boolean; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<PressItem[]>("/api/press");
   const { act, busy, error } = useAct(() => Promise.all([reload(), refresh()]));
-  // Texte ouvert : un ancien, ou un nouveau.
+  // Open text: an old one, or a new one.
   const [edited, setEdited] = useState<PressItem | PressItem["kind"] | null>(null);
   if (!data) return <Loading error={loadError} />;
 

@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 import places from "../data/places.json" with { type: "json" };
 
-/** Lieux jamais ouverts dans le jeu d'origine : ils n'ont pas de décor, on les montre sur la carte. */
+/** Places never opened in the original game: they have no scenery, so they are shown on the map. */
 const UNDRAWN = new Set(["apcata", "apgouf", "jzamph", "jzbaba", "gmnama", "gmorac", "skbibl", "skkali", "skhomc", "skbabi", "sksanc"]);
 const VIEW = { width: 400, height: 246 };
 
 export const sceneImage = (place: string) => (UNDRAWN.has(place) ? null : `/scenes/${place}.webp`);
 
-/** Morceau du décor montré derrière la partie, cadré comme dans le jeu d'origine. */
+/** Piece of scenery shown behind the play, framed as in the original game. */
 export function sceneView(place: string) {
   const url = sceneImage(place);
   const [x, y] = places.find((p) => p.id === place)?.game.view ?? [0, 0];
   return url ? { url, offset: [-x, -y] as const } : null;
 }
 
-/** Musique qu'on entend en jouant dans ce lieu. */
+/** Music heard while playing in this place. */
 export const placeMusic = (place: string) => places.find((p) => p.id === place)?.game.music ?? "gu1";
 
-/** Décor d'un lieu, dans son cadre de bois. */
+/** Scenery of a place, in its wooden frame. */
 export function Scene({ place, children }: { place: string | null; children?: ReactNode }) {
   const image = place && sceneImage(place);
   const position = places.find((p) => p.id === place)?.position ?? [750, 450];
@@ -35,7 +35,7 @@ export function Scene({ place, children }: { place: string | null; children?: Re
   );
 }
 
-/** La scène d'un dialogue : le lieu, le personnage et sa bulle. */
+/** The scene of a dialogue: the place, the character and their speech bubble. */
 export function Stage({ place, face, narration = false, children }: { place: string | null; face: string | null; narration?: boolean; children: ReactNode }) {
   return (
     <div className="stage">

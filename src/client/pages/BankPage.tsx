@@ -2,7 +2,7 @@ import type { Me } from "../../contract.ts";
 import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
 
-/** La banque d'origine vendait des parties. Ce remake est gratuit : elle dit seulement comment en obtenir. */
+/** The original bank sold plays. This remake is free: it only says how to get them. */
 export function BankPage({ me }: { me: Me }) {
   const bonuses = [
     { image: "bank_ico1", text: <><strong>{plural(me.dailyTokens, "pyram")}</strong> chaque jour, si vous en avez moins.</> },

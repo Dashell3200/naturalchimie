@@ -1,4 +1,4 @@
-/** Erreur dont le message peut être montré au joueur. */
+/** Error whose message can be shown to the player. */
 export class HttpError extends Error {
   readonly statusCode: number;
   constructor(statusCode: number, message: string) {

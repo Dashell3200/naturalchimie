@@ -1,4 +1,4 @@
-/** Règles de la lutte des classes, sans base de données : objectifs, savoirs, échanges et paliers de récompenses. */
+/** Rules of the class race, without a database: objectives, knowledge, exchanges and reward tiers. */
 import type { School } from "../schoolNames.ts";
 import { STEPS_BY_SCHOOL_RANK } from "../classRules.ts";
 import { itemInfo, readData, elementOf } from "./items.ts";
@@ -33,7 +33,7 @@ export type WheelReward = {
       | { type: "secretrecipe"; kind: "obj" | "avatar" }
     );
 };
-/** Tire un entier entre 0 et n exclu. */
+/** Draws an integer between 0 and n, excluded. */
 type Random = (n: number) => number;
 
 const data = readData<{ needs: Record<string, Partial<Record<School, number>>>; knowledges: Knowledge[]; wheels: WheelReward[] }>("race");
@@ -41,10 +41,10 @@ export const knowledges = data.knowledges;
 export const wheelRewards = data.wheels;
 export const knowledgeById = new Map(knowledges.map((k) => [k.id, k]));
 
-// --- Ingrédients ---
+// --- Ingredients ---
 
 const POTIONS = 12;
-/** Rang d'un élément, de 0 (potion verte) à 11 (pépite d'or, magma…), ou null pour un objet. */
+/** Rank of an element, from 0 (green potion) to 11 (gold nugget, magma…), or null for an item. */
 export const rankOfElement = (item: string): number | null => {
   const id = elementOf(item);
   return id === null ? null : id < POTIONS ? id : 8 + ((id - POTIONS) % 4);
@@ -55,10 +55,10 @@ export const isComplete = (needs: Need[]) => needs.every((n) => remaining(n) ===
 
 // --- Savoirs ---
 
-/** Points placés dans chaque savoir, et savoir obtenu par espionnage. */
+/** Points placed in each knowledge, and knowledge obtained by spying. */
 export type Learned = { points: Record<string, number>; spied: string | null };
 const levelOf = ({ points, spied }: Learned, id: string) => points[id] ?? (spied === id ? 1 : 0);
-/** Valeur d'un savoir : 0 s'il n'est pas appris, 1 s'il l'est et n'a pas de valeur. */
+/** Value of a knowledge: 0 if it is not learned, 1 if it is and has no value. */
 export function powerOf(learned: Learned, id: string, members = 1): number {
   const level = levelOf(learned, id);
   const { values, perMember } = knowledgeById.get(id)!;
@@ -70,11 +70,11 @@ export function describeKnowledge(k: Knowledge, level: number, members: number):
   return k.description.replace("::X::", value.toLocaleString("fr-FR")).replace("::COMP::", k.words?.[i] ?? "");
 }
 
-/** Une ligne de plus de l'arbre tous les quatre points obtenus. */
+/** One more row of the tree for every four points obtained. */
 const POINTS_PER_LINE = 4;
 export const treeOf = (school: School) => knowledges.filter((k) => !k.school || k.school === school);
 
-/** Pourquoi ce savoir ne peut pas recevoir un point de plus, ou null. */
+/** Why this knowledge cannot receive one more point, or null. */
 export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number): string | null {
   if ((learned.points[k.id] ?? 0) >= k.max) return "Ce savoir est au maximum.";
   if (earned < k.place[1] * POINTS_PER_LINE) return `Cette ligne s'ouvre après ${k.place[1] * POINTS_PER_LINE} points de savoir obtenus.`;
@@ -85,7 +85,7 @@ export function knowledgeBlocker(k: Knowledge, learned: Learned, earned: number)
   return null;
 }
 
-/** Savoir exclusif d'une autre école, au hasard. */
+/** Exclusive knowledge of another school, at random. */
 export function spyOn(school: School, random: Random): string {
   const others = knowledges.filter((k) => k.school && k.school !== school);
   return others[random(others.length)].id;
@@ -93,14 +93,14 @@ export function spyOn(school: School, random: Random): string {
 
 // --- Objectifs ---
 
-// Le code d'origine manque. Ces nombres suivent l'historique d'une vraie classe de cinq membres :
-// dix ingrédients de 8 points à l'objectif 1, treize d'environ 14 points au 36.
+// The original code is missing. These numbers follow the history of a real class of five members:
+// ten ingredients of 8 points at objective 1, thirteen of about 14 points at 36.
 const FIRST_POINTS = 16;
 const POINTS_PER_LEVEL = 0.75;
 const FIRST_KINDS = 10;
 const LEVELS_PER_KIND = 12;
 const MAX_KINDS = 14;
-/** Un ingrédient rare n'apparaît que quand il tient largement dans la part d'une classe de cinq. */
+/** A rare ingredient only appears when it fits comfortably within the share of a class of five. */
 const RARE_SHARE = 0.6;
 const OBJECT_SHARE = 1;
 const OBJECT_CHANCE = 35;
@@ -131,7 +131,7 @@ export function drawObjective({ level, members, school, learned }: ObjectiveOpti
     else needs.push({ item, quantity: n, given: 0 });
   };
 
-  // « Trop facile ! » remplace les potions, « Déflation élémentaire » l'élément le plus rare.
+  // « Trop facile ! » replaces the potions, « Déflation élémentaire » the rarest element.
   const easy = powerOf(learned, "easy");
   for (const need of [...needs]) {
     const id = elementOf(need.item);
@@ -156,12 +156,12 @@ export function drawObjective({ level, members, school, learned }: ObjectiveOpti
   return { needs, procs };
 }
 
-// --- Dons au puits ---
+// --- Donations to the well ---
 
 const FIRE_TO_WATER = 4;
 const FIRST_FIRE = 16;
 
-/** Ce que chaque savoir accepte à la place d'un ingrédient demandé, dans l'ordre d'origine. */
+/** What each knowledge accepts in place of a requested ingredient, in the original order. */
 type Swap = { id: string; accepts: (item: string) => boolean; count: number; ranks?: (rank: number) => boolean; into?: (item: string) => string };
 function swaps(learned: Learned): Swap[] {
   const value = (id: string) => powerOf(learned, id);
@@ -180,7 +180,7 @@ function swaps(learned: Learned): Swap[] {
 }
 const RANDOM = "random";
 const PAYMENT = "bakch";
-/** Objets magiques sans prix connu, et part de leur valeur rendue en éléments, d'après Knowledge.hx. */
+/** Magic items with no known price, and the share of their value returned in elements, according to Knowledge.hx. */
 const UNKNOWN_OBJECT_POINTS = 8;
 const objectPoints = (item: string, school: School, random: Random) => {
   const points = pointsOf(item, school) ?? UNKNOWN_OBJECT_POINTS;
@@ -189,7 +189,7 @@ const objectPoints = (item: string, school: School, random: Random) => {
   return Math.max(1, Math.round(0.75 * Math.round(points * factor)));
 };
 
-/** Vrai si la classe sait échanger cet objet contre un ingrédient encore demandé. */
+/** True if the class can exchange this item for a still requested ingredient. */
 export function isAccepted(item: string, needs: Need[], learned: Learned): boolean {
   const open = needs.filter((n) => remaining(n) > 0);
   if (open.some((n) => n.item === item)) return true;
@@ -197,13 +197,13 @@ export function isAccepted(item: string, needs: Need[], learned: Learned): boole
   if (powerOf(learned, RANDOM) && itemInfo(item)?.playable) return elements.length > 0;
   return swaps(learned).some((s) => s.accepts(item) && elements.some((n) => (s.into ? n.item === s.into(item) : s.ranks!(rankOfElement(n.item)!))));
 }
-/** Vrai si des kubors peuvent encore remplacer un élément. */
+/** True if kubors can still replace an element. */
 export const acceptsPayment = (needs: Need[], learned: Learned) =>
   powerOf(learned, PAYMENT) > 0 && needs.some((n) => remaining(n) > 0 && rankOfElement(n.item) !== null);
 
 type Contribution = { needs: Need[]; used: Quantities; payments: number; given: Quantities; powers: string[] };
 
-/** Remplit l'objectif avec l'offre d'un joueur. Ce qui ne sert à rien n'est pas pris. */
+/** Fills the objective with a player's offer. What is of no use is not taken. */
 export function contribute(needs: Need[], offer: Quantities, payments: number, school: School, learned: Learned, random: Random): Contribution {
   const next = needs.map((n) => ({ ...n }));
   const left = { ...offer };
@@ -270,17 +270,17 @@ export function contribute(needs: Need[], offer: Quantities, payments: number, s
   return result;
 }
 
-// --- Fin de la lutte ---
+// --- End of the race ---
 
-/** Rouages offerts aux dix premières classes, et points de grade. */
+/** Cogwheels given to the first ten classes, and grade points. */
 export const EXTRA_WHEELS = [5, 5, 3, 2, 2, 1, 1, 1, 1, 1];
 export const gradeWon = (rank: number) => Math.max(0, 11 - rank);
-/** Chaque objectif rapporte à l'école cinq points par membre. */
+/** Each objective earns the school five points per member. */
 export const SCHOOL_POINTS_PER_MEMBER = 5;
 export const JOKER_COST_PER_MEMBER = 2500;
 
-/** Rouages qu'on peut placer sur une ligne, selon le rang de l'école : 2 pour la quatrième, 14 pour la première. */
+/** Cogwheels that can be placed on a row, depending on the school's rank: 2 for the fourth, 14 for the first. */
 export const maxSteps = (schoolRank: number) => STEPS_BY_SCHOOL_RANK[schoolRank - 1];
 export const LINES = 3;
-/** Récompenses atteintes avec ce nombre de rouages sur chaque ligne. */
+/** Rewards reached with this number of cogwheels on each row. */
 export const reachedRewards = (lines: number[]) => wheelRewards.filter((r) => r.step < lines[r.line]);

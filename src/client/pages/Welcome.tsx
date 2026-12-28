@@ -6,7 +6,7 @@ import { useAction, Failure } from "../requests.tsx";
 
 type Mode = "register" | "login";
 
-/** Page d'accueil d'origine : la présentation du jeu, et une partie qui se joue toute seule. */
+/** Original home page: the presentation of the game, and a play that plays by itself. */
 export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   const [mode, setMode] = useState<Mode | null>(null);
   return (
@@ -39,7 +39,7 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
 }
 
 const PLACES = ["gmprai", "guexpr", "jzcata", "sktupu"];
-/** Personnages et répliques de l'animation d'origine (BotText.hx). Celles de `ANYONE` vont à tous. */
+/** Characters and lines of the original animation (BotText.hx). Those of `ANYONE` go to everyone. */
 const ANYONE = [
   "L'alchimie c'est comme le saucisson, difficile de ne pas en reprendre une petite tranche.",
   "Aventure, réflexion, suspense, sales blagues... Tout ça dans un seul jeu !",
@@ -63,7 +63,7 @@ function Demo() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let stop: (() => void) | undefined;
     let active = true;
-    // Chargé à part : le moteur de rendu est lourd, et le texte doit s'afficher tout de suite.
+    // Loaded separately: the rendering engine is heavy, and the text must show right away.
     import("../game/demo.ts").then(({ playDemo }) => { if (active) stop = playDemo(host.current!, place); }, () => {});
     const timer = setInterval(() => setTurn((n) => n + 1), TURN);
     return () => {

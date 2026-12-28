@@ -7,9 +7,9 @@ import type { Player } from "./player.ts";
 import { change } from "./wallet.ts";
 import { inventoryItems, isQuestObject } from "./items.ts";
 
-/** Réserves du mode admin, refaites à chaque action. */
+/** Admin mode reserves, refilled on each action. */
 const ADMIN_STOCK = { gold: 50_000, tokens: 99, energy: 99, item: 99 };
-/** Un destructeur précis n'existe que par la quête ou la recette qui le donne : le garder rendrait l'inventaire illisible. */
+/** A specific destroyer only exists through the quest or recipe that gives it: keeping it would make the inventory unreadable. */
 const ADMIN_ITEMS = inventoryItems.filter((id) => !isQuestObject(id) && !/^Destroyer\(\d/.test(id));
 async function replenish(tx: Tx, userId: number): Promise<void> {
   await tx.query(
@@ -19,7 +19,7 @@ async function replenish(tx: Tx, userId: number): Promise<void> {
        SELECT $1, item, delta, 'admin' FROM old, filled, LATERAL (VALUES ('gold', filled.gold - old.gold), ('tokens', filled.tokens - old.tokens)) AS v(item, delta) WHERE delta > 0`,
     [userId, ADMIN_STOCK.gold, ADMIN_STOCK.tokens, ADMIN_STOCK.energy],
   );
-  // Sans passer par `change` : ces objets offerts ne doivent pas compter pour les titres.
+  // Without going through `change`: these free items must not count for titles.
   await tx.query(
     `WITH missing AS (
        SELECT id, $3 - coalesce(quantity, 0) AS delta FROM unnest($2::text[]) AS id LEFT JOIN inventory_items ON user_id = $1 AND item = id WHERE coalesce(quantity, 0) < $3
@@ -32,7 +32,7 @@ async function replenish(tx: Tx, userId: number): Promise<void> {
   );
 }
 
-/** Remet les pyrams et les points de déplacement du jour à niveau, sans jamais en retirer, et verrouille le joueur. */
+/** Tops up the day's pyrams and movement points, without ever removing any, and locks the player. */
 export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): Promise<Player> {
   const today = parisDay();
   const read = async () => (await tx.query<Player & { stale: boolean }>(
@@ -51,7 +51,7 @@ export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): P
 
 /** All that is needed from a request to know who sent it. */
 export type WithSession = Pick<FastifyRequest, "cookies">;
-/** Exécute une action dans une transaction, avec le joueur connecté et verrouillé. */
+/** Runs an action in a transaction, with the logged-in player locked. */
 export type AsPlayer = <T>(request: WithSession, run: (tx: Tx, player: Player) => Promise<T>) => Promise<T>;
 export const actingAsPlayer = (db: Db, dailyTokens: number, requireUser: (request: WithSession) => Promise<number>): AsPlayer =>
   async (request, run) => {

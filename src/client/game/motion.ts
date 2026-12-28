@@ -6,26 +6,26 @@ export * from "./curves.ts";
 
 export type Point = { x: number; y: number };
 
-/** Grain de lumière ou de poussière, porté de mt.bumdum.Phys. */
+/** Speck of light or dust, ported from mt.bumdum.Phys. */
 export class Particle implements Point {
   x = 0;
   y = 0;
   vx = 0;
   vy = 0;
-  /** Freinage, poids, rotation et agrandissement par trente-deuxième de seconde. */
+  /** Braking, weight, rotation and growth per thirty-second of a second. */
   friction = 1;
   weight = 0;
   spin = 0;
   growth = 1;
   scale = 1;
-  /** Temps qui reste ; sans limite tant qu'il est absent. */
+  /** Time left; no limit while absent. */
   timer: number | null = null;
   fadeLimit = 10;
-  /** À la fin, le grain devient transparent, rétrécit, ou s'aplatit. */
+  /** At the end, the speck turns transparent, shrinks, or flattens. */
   fade: "alpha" | "size" | "height" = "alpha";
   alpha = 1;
   sleep = 0;
-  /** Objet que le grain poursuit, comme PickPhys. */
+  /** Item the speck chases, like PickPhys. */
   chase: Chase | null = null;
 
   readonly view: Container;
@@ -34,7 +34,7 @@ export class Particle implements Point {
     this.view = view;
   }
 
-  /** Renvoie faux quand le grain a disparu. */
+  /** Returns false once the speck has disappeared. */
   update(t: number): boolean {
     const { view } = this;
     if (this.sleep > 0) {
@@ -65,7 +65,7 @@ export class Particle implements Point {
     return true;
   }
 
-  /** Accélère vers un point, d'au plus `limit` par axe. */
+  /** Accelerates towards a point, by at most `limit` per axis. */
   attract(to: Point, rate: number, limit: number) {
     this.vx += clamp((to.x - this.x) * rate, -limit, limit);
     this.vy += clamp((to.y - this.y) * rate, -limit, limit);
@@ -83,7 +83,7 @@ const wrap = (angle: number) => {
   return angle;
 };
 
-/** Vol ondulant d'un grain vers la pyramide, porté de PickUp.hx. */
+/** Undulating flight of a speck towards the pyramid, ported from PickUp.hx. */
 export class Chase {
   #angle = random(2 * Math.PI);
   #wave = random(2 * Math.PI);
@@ -120,7 +120,7 @@ export class Chase {
 
 export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** Grain qui part de `from` dans une direction au hasard. */
+/** Speck that leaves from `from` in a random direction. */
 export function spray(clip: Clip, from: Point, offset: number, speed: number): Particle {
   const angle = random(2 * Math.PI);
   const p = new Particle(clip);

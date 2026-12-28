@@ -43,7 +43,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
         username: rows[0].username,
         unread: await countUnread(tx, userId),
         moderator: await isModerator(tx, userId),
-        /** null si ce serveur n'a pas de mode admin. */
+        /** null if this server has no admin mode. */
         admin: config.adminMode ? player.admin : null,
         avatar: avatarOf({ ...player, face: rows[0].face }),
         faceChosen: player.face_chosen,
@@ -69,7 +69,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
         place: placeName(player.place_id),
         playBlocked: closedReason(findPlace(player.place_id), facts),
         isCup: isCupPlay(player, next.quest !== null),
-        /** Étape de la quête suivie qui se joue ici. */
+        /** Step of the followed quest that is played here. */
         questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
         quest: active && { name: active.story.name, ready: isDone(active), steps: nextSteps(active) },
         notices: [...gifts, ...notices],

@@ -1,4 +1,4 @@
-/** Forme des quêtes, et ordre dans lequel leurs étapes s'ouvrent. */
+/** Shape of quests, and order in which their steps open. */
 import type { School } from "../schoolNames.ts";
 import type { Tx } from "./db.ts";
 import { parseCondition } from "./conditions.ts";
@@ -8,9 +8,9 @@ import type { Quantities } from "../quantities.ts";
 
 type Common = {
   title?: string;
-  /** Cache les étapes suivantes tant que celle-ci n'est pas franchie. */
+  /** Hides the following steps until this one is cleared. */
   step?: boolean;
-  /** Le joueur doit trouver le lieu tout seul. */
+  /** The player must find the place on their own. */
   secret?: boolean;
   place?: string;
 };
@@ -35,7 +35,7 @@ type QuestReward =
   | { type: "randomRecipe"; minWeight: number; maxWeight: number }
   | { type: "pocket" };
 
-/** Ce qui change d'un jour à l'autre pour une quête tirée au sort. */
+/** What changes from one day to the next for a randomly drawn quest. */
 export type QuestStory = {
   name: string;
   begin: { text: string; give?: Quantities; noEffect?: string };
@@ -48,25 +48,25 @@ type RawQuest = QuestStory & {
   from: string;
   condition: string | null;
   visible: string | null;
-  /** Réservée aux élèves de cette école. */
+  /** Reserved for the students of this school. */
   school: School | null;
   daily: boolean;
-  /** Tirée au sort chaque jour. */
+  /** Drawn at random every day. */
   generated: boolean;
-  /** Ne peut pas être abandonnée. */
+  /** Cannot be abandoned. */
   locked: boolean;
 };
 
 export type Progress = {
-  /** Numéros des étapes franchies. */
+  /** Numbers of the cleared steps. */
   done: number[];
-  /** Objets mis de côté pour la quête, hors de l'inventaire. */
+  /** Items set aside for the quest, outside the inventory. */
   bag: Quantities;
-  /** Quantités déjà réunies, étape par étape. */
+  /** Quantities already gathered, step by step. */
   counts: Record<number, Quantities>;
-  /** Scores à battre, fixés en acceptant la quête. */
+  /** Scores to beat, set when accepting the quest. */
   scores: Record<number, number>;
-  /** Répliques déjà entendues, dont les effets ne reviennent pas. */
+  /** Lines already heard, whose effects do not happen again. */
   heard: Record<string, string[]>;
   story?: QuestStory;
 };
@@ -79,10 +79,10 @@ export const questById = new Map(quests.map((q) => [q.id, q]));
 const PLAY_GOALS = ["collect", "create", "chain", "score"];
 export const isPlayGoal = (g: QuestGoal) => PLAY_GOALS.includes(g.type);
 const family = (g: QuestGoal) => (isPlayGoal(g) ? "play" : g.type);
-/** Un dialogue sans titre fait avancer l'histoire : la suite l'attend. */
+/** An untitled dialogue moves the story forward: what follows waits for it. */
 const isBarrier = (g: QuestGoal) => g.step === true || (g.type === "talk" && !g.title);
 
-/** Étapes ouvertes : la première qui reste, et ses voisines de même nature, faisables dans n'importe quel ordre. */
+/** Open steps: the first remaining one, and its neighbours of the same kind, doable in any order. */
 export function openGoals(goals: QuestGoal[], done: number[]): number[] {
   const open: number[] = [];
   for (const [i, goal] of goals.entries()) {
@@ -94,7 +94,7 @@ export function openGoals(goals: QuestGoal[], done: number[]): number[] {
   return open;
 }
 
-/** Numéro d'étape vu par les conditions de l'archive, où attendre un effet ne compte pas. */
+/** Step number seen by the archive's conditions, where waiting for an effect does not count. */
 function stepNumber(goals: QuestGoal[], done: number[]): number {
   const [first = goals.length] = openGoals(goals, done);
   return goals.slice(0, first).filter((g) => g.type !== "effect").length;

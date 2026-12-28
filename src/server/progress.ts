@@ -12,11 +12,11 @@ import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { change } from "./wallet.ts";
 
-// Valeurs de Data.hx dans l'archive.
+// Values from Data.hx in the archive.
 const ELEMENTS_WON = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 28];
 /**
- * L'archive s'arrête au niveau 15. Pour les quatre suivants, qu'elle nomme sans les ouvrir,
- * chaque palier demande 1 750 points de plus que le précédent : l'écart entre les deux derniers connus.
+ * The archive stops at level 15. For the next four, which it names without opening them,
+ * each tier requires 1,750 points more than the previous one: the gap between the last two known.
  */
 const XP_FOR_GRADE = [0, 80, 80, 160, 250, 320, 400, 520, 670, 760, 890, 1060, 1250, 1875, 2900, 4650, 6400, 8150, 9900, 11650];
 const AVERAGE_XP = 4.2;
@@ -31,20 +31,20 @@ const GRADES = [
   "Professeur 2e cycle", "Professeur 3e cycle", "Professeur supérieur", "Alchimage",
 ];
 export const MAX_GRADE = GRADES.length - 1;
-/** Niveaux qui donnent en plus une recette de son école, d'après les notes de Data.hx. */
+/** Levels that also give a recipe from their school, according to the notes in Data.hx. */
 const SCHOOL_RECIPE_GRADES = [17, 19];
-/** Un esprit d'école donne un élément de plus par partie. */
+/** A school spirit gives one more element per play. */
 export const SPIRIT_EFFECTS = ["apav", "gmav", "jzav", "skav"];
 
-/** Nombre d'éléments gagnés à chaque partie. */
+/** Number of elements won in each play. */
 export const elementsWon = (grade: number) => ELEMENTS_WON[grade];
 export const gradeName = (grade: number) => GRADES[grade];
-/** Expérience à réunir pour passer au niveau suivant, ou null au dernier niveau. */
+/** Experience to gather to reach the next level, or null at the last level. */
 export const xpNeeded = (grade: number): number | null => XP_FOR_GRADE[grade + 1] ?? null;
 
 /**
- * Le calcul d'origine était dans le code perdu du serveur. Celui-ci en garde les repères connus :
- * 4,2 points et 85 kubors pour 40 000 points, plus avec un meilleur score, avec un plafond à 2,5 fois.
+ * The original calculation was in the lost server code. This one keeps its known reference points:
+ * 4.2 points and 85 kubors for 40,000 points, more with a better score, capped at 2.5 times.
  */
 const scoreFactor = (score: number) => Math.min(MAX_FACTOR, Math.sqrt(score / REFERENCE_SCORE));
 function scoreGains(score: number): { xp: number; gold: number } {
@@ -52,13 +52,13 @@ function scoreGains(score: number): { xp: number; gold: number } {
   return { xp: Math.max(1, Math.round(AVERAGE_XP * factor)), gold: Math.max(5, Math.round(AVERAGE_GOLD * factor)) };
 }
 
-/** `golden` : la part gagnée en battant le score de l'aurificateur. */
+/** `golden`: the share won by beating the aurifier's score. */
 export type Gains = { xp: number; gold: number; golden?: { gold: number; items: Quantities }; items: Quantities; reputation: Partial<Reputations>; standing?: ReputationGain[] };
 
-/** Objets de quête que le joueur a fabriqués lui-même avec une bouteille : il les garde. */
+/** Quest items that the player made themselves with a bottle: they keep them. */
 export const HOMEMADE = ["QuestObj(geminishregular)", "QuestObj(milk)", "QuestObj(menthol)"];
 
-/** Tire les gains d'une partie : des éléments débloqués pendant la partie, et les objets mis de côté, sauf ceux que la quête a pris. */
+/** Draws the rewards of a play: elements unlocked during the play, and items set aside, except those the quest took. */
 export function drawGains(state: GameState, forQuest: Quantities, player: Player, placeId: string, bonusElements: number, cup: { counts: boolean; bonus: number } = { counts: false, bonus: 1 }): Gains {
   const factors = rewardFactors(placeId);
   const unlocked = state.config.chain.slice(0, state.best);
@@ -73,7 +73,7 @@ export function drawGains(state: GameState, forQuest: Quantities, player: Player
   }
   const { xp, gold } = scoreGains(state.score);
   const { school } = player;
-  // Une partie de coupe se joue toujours pour son école.
+  // A cup play is always played for one's school.
   return { xp, gold, items, reputation: playReputation(school, cup.counts ? school : findPlace(placeId).school, scoreFactor(state.score) * cup.bonus) };
 }
 
@@ -85,18 +85,18 @@ export async function drawUnknownRecipes(tx: Tx, player: Player, count: number, 
   return drawRecipes(count, (id) => known.has(id), filter);
 }
 
-/** Prépare le choix de recettes dès que l'expérience suffit pour passer au niveau suivant. */
+/** Prepares the recipe choice as soon as the experience is enough to reach the next level. */
 export async function prepareGrade(tx: Tx, userId: number): Promise<void> {
   const player = await readPlayer(tx, userId);
   const needed = xpNeeded(player.grade);
   if (needed === null || player.xp < needed || player.grade_choice) return;
-  // Une recette par catégorie, comme sur la page d'origine.
+  // One recipe per category, as on the original page.
   const options: string[] = [];
   for (const category of RECIPE_CATEGORIES) options.push(...(await drawUnknownRecipes(tx, player, 1, { category })).map((r) => r.id));
   await tx.query("UPDATE players SET grade_choice = $2 WHERE user_id = $1", [userId, options]);
 }
 
-/** Recette que l'école offre à ce niveau : la première que le joueur n'a pas. */
+/** Recipe the school offers at this level: the first one the player does not have. */
 export async function schoolGift(tx: Tx, player: Player, grade: number) {
   if (!SCHOOL_RECIPE_GRADES.includes(grade) || player.school === "gu") return null;
   const known = await knownRecipes(tx, player.user_id);
@@ -112,7 +112,7 @@ export async function learnRecipe(tx: Tx, userId: number, recipe: string): Promi
   await reach(tx, userId, "rhave", (await knownRecipes(tx, userId)).size);
 }
 
-/** Dotation d'un nouveau joueur : de quoi réussir la première recette, que le gardien du donjon lui donnera. */
+/** Starting kit of a new player: enough to succeed at the first recipe, which the dungeon keeper will give them. */
 export async function welcome(tx: Tx, userId: number, dailyTokens: number): Promise<void> {
   await change(tx, userId, { "tokens": dailyTokens, "Elt(0)": 2, "Elt(1)": 2, "Elt(3)": 2 }, "welcome");
 }

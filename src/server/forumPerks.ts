@@ -8,7 +8,7 @@ import type { Player } from "./player.ts";
 import { change, readInventory } from "./wallet.ts";
 
 const PIN = "chxpin";
-/** Objet de l'inventaire que dépense le smiley du timbre. */
+/** Inventory item spent by the stamp smiley. */
 const STAMP_ITEM = "Stamp";
 
 export async function giveSmileys(tx: Tx, userId: number, name: string, quantity: number): Promise<void> {
@@ -32,7 +32,7 @@ export async function requireColor(tx: Tx, userId: number, color: string): Promi
   if (!rowCount) throw new HttpError(409, "Vous n'avez pas cette couleur d'écriture.");
 }
 
-/** Dépense les smileys spéciaux d'un texte, ou refuse ceux que le joueur n'a pas. */
+/** Spends the special smileys of a text, or refuses those the player does not have. */
 export async function spendSmileys(tx: Tx, player: Player, text: string): Promise<void> {
   const smileys = new Map<string, number>();
   const written = splitSmileys(text).filter((_, i) => i % 2);

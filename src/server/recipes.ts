@@ -33,7 +33,7 @@ export type Result =
   | { type: "keeper"; effect: string }
   | { type: "kaboom"; effect: string };
 
-/** Traduit le résultat noté dans l'archive, par exemple « add(Dynamit(1):2) ». */
+/** Translates the result noted in the archive, for example « add(Dynamit(1):2) ». */
 function parseResult(source: string): Result {
   const [, name, args] = /^(\w+)\((.*)\)$/.exec(source) ?? [];
   const numbers = (count: number) => {
@@ -89,7 +89,7 @@ function parseResult(source: string): Result {
   throw new Error(`résultat inconnu : ${source}`);
 }
 
-// Couleurs des tenues citées dans les descriptions. Celles des écoles arriveront avec elles (étape 3).
+// Colours of the outfits mentioned in the descriptions. Those of the schools will come with them (step 3).
 const GUILD_COLORS = ["blanc", "gris", "beige", "marron"];
 
 export const recipes: Recipe[] = readData<(Omit<Recipe, "result"> & { result: string })[]>("recipes").map((r) => ({
@@ -99,7 +99,7 @@ export const recipes: Recipe[] = readData<(Omit<Recipe, "result"> & { result: st
 }));
 export const recipeById = new Map(recipes.map((r) => [r.id, r]));
 
-/** Compare les ingrédients aux besoins, à l'unité près. `joker` est l'ingrédient libre de certaines recettes. */
+/** Compares the ingredients to the needs, to the exact unit. `joker` is the free ingredient of some recipes. */
 export function matchRecipe(recipe: Recipe, ingredients: Quantities): { joker: string | null } | null {
   const left = { ...ingredients };
   let hasJoker = false;
@@ -116,14 +116,14 @@ export function matchRecipe(recipe: Recipe, ingredients: Quantities): { joker: s
   return extra.length === 1 && extra[0][1] === 1 ? { joker: extra[0][0] } : null;
 }
 
-/** Une chance sur combien de réussir une recette absente du grimoire. Zéro : jamais. */
+/** One chance in how many to succeed at a recipe absent from the grimoire. Zero: never. */
 function luckOdds(recipe: Recipe): number {
   if (recipe.flash || recipe.questOnly || recipe.id === "beta") return 0;
   if (recipe.forbidden) return 2000;
   return recipe.sources.every((s) => s.way === "random") ? 2 : 5;
 }
 
-/** Trouve la recette réalisée, ou null si le chaudron explose. */
+/** Finds the recipe made, or null if the cauldron explodes. */
 export function findRecipe(ingredients: Quantities, isKnown: (id: string) => boolean, random: (n: number) => number = randomInt) {
   const matches = recipes.flatMap((recipe) => {
     const match = matchRecipe(recipe, ingredients);
@@ -135,15 +135,15 @@ export function findRecipe(ingredients: Quantities, isKnown: (id: string) => boo
   return candidate && random(luckOdds(candidate.recipe)) === 0 ? candidate : null;
 }
 
-/** Interdite au joueur : par la Guilde, ou parce qu'elle appartient à une autre école. */
+/** Forbidden to the player: by the Guild, or because it belongs to another school. */
 export const isForbidden = (recipe: Recipe, school: School) =>
   recipe.forbidden || (recipe.school !== "gu" && recipe.school !== school);
 
 export type RecipeFilter = { category?: string; minWeight?: number; maxWeight?: number };
 
 /**
- * Tire des recettes distribuées au hasard, sans doublon, parmi celles que le joueur n'a pas.
- * Comme Recipe.getRandomRecipe, le tirage peut donner une recette interdite.
+ * Draws randomly distributed recipes, without duplicates, among those the player does not have.
+ * Like Recipe.getRandomRecipe, the draw can give a forbidden recipe.
  */
 export function drawRecipes(count: number, isKnown: (id: string) => boolean, filter: RecipeFilter = {}): Recipe[] {
   const { category, minWeight = 1, maxWeight = Infinity } = filter;
@@ -159,7 +159,7 @@ export function drawRecipes(count: number, isKnown: (id: string) => boolean, fil
   return drawn;
 }
 
-/** Tirage pondéré côté serveur, imprévisible pour le joueur. */
+/** Server-side weighted draw, unpredictable for the player. */
 export function pickIndex(weights: number[]): number {
   let n = randomInt(weights.reduce((sum, w) => sum + w, 0));
   return weights.findIndex((w) => (n -= w) < 0);

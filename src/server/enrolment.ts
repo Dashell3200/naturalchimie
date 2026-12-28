@@ -1,4 +1,4 @@
-/** Entrer dans une école, et la quitter. */
+/** Joining a school, and leaving it. */
 import { WELL_PLACE } from "../landmarks.ts";
 import { ofSchool, SCHOOLS, type School } from "../schoolNames.ts";
 import { acquire, lose } from "./belongings.ts";
@@ -15,17 +15,17 @@ import { CHOOSING_SCHOOL } from "./quests.ts";
 import { change } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationRank, welcomeReputation } from "./schools.ts";
 
-/** Le gardien du donjon s'occupe des départs. */
+/** The dungeon keeper takes care of departures. */
 const LEAVING_PLACE = WELL_PLACE;
-/** Quêtes à finir avant les portes ouvertes. */
+/** Quests to finish before the open day. */
 const BEFORE_SCHOOL = ["grim", "siflex"];
 
 const isNewcomer = (player: Player) => player.school === "gu" && player.schools_left === 0;
-/** Vrai si le téléporteur des portes ouvertes accepte ce joueur. */
+/** True if the open day teleporter accepts this player. */
 export const canVisitSchools = (player: Player, facts: Facts) =>
   isNewcomer(player) && player.place_id === OPEN_DAYS_PLACE && BEFORE_SCHOOL.every((q) => facts.quests.has(q));
 
-/** Écoles proposées ici : celle du lieu, ou toutes aux portes ouvertes pour un premier choix. */
+/** Schools offered here: that of the place, or all of them at the open day for a first choice. */
 export function enrolments(player: Player, facts: Facts) {
   if (player.school !== "gu") return [];
   return (Object.entries(ENROLMENT_PLACES) as [School, string][])
@@ -47,7 +47,7 @@ export async function joinSchool(tx: Tx, player: Player, school: string): Promis
   await lose(tx, player.user_id, CHOOSING_SCHOOL);
 }
 
-/** Départ proposé ici, avec son prix, ou null. */
+/** Departure offered here, with its price, or null. */
 export const leavingOffer = (player: Player) =>
   player.place_id === LEAVING_PLACE && player.school !== "gu" ? { school: SCHOOLS[player.school], cost: leavingCost(player.schools_left) } : null;
 

@@ -1,4 +1,4 @@
-/** Forums : celui de la Grande place, un par école et un par classe. */
+/** Forums: the Grande place one, one per school and one per class. */
 import { SCHOOLS, type School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Created, ForumList, ForumTopics, TopicView } from "../contract.ts";
@@ -21,13 +21,13 @@ import type { Player } from "./player.ts";
 const TOPICS_PER_PAGE = 20;
 const POSTS_PER_PAGE = 15;
 const MAX_POSTS_PER_HOUR = 40;
-/** Une école ouvre son forum à ceux qu'elle apprécie à ce point : « A bras ouverts ». */
+/** A school opens its forum to those it likes this much: « A bras ouverts ». */
 const FRIEND_RANK = 3;
-/** La Boule à papote ouvre les forums de partout. */
+/** The Boule à papote opens the forums from anywhere. */
 const ANYWHERE = "papote";
 
 type Forum = { id: string; name: string; description: string; place: string | null; school?: School };
-// Lieux et descriptions de forumgroup.xml et de l'aide du jeu.
+// Places and descriptions from forumgroup.xml and the game's help.
 const FORUMS: Forum[] = [
   { id: "general", name: "Grande place", description: "Vous vous joignez à la foule pour engager la conversation.", place: "agoraa" },
   ...([["gm", "gmsch"], ["ap", "aphall"], ["sk", "sktupu"], ["jz", "jzboy"]] as [School, string][]).map(([school, place]) => ({
@@ -35,7 +35,7 @@ const FORUMS: Forum[] = [
   })),
   { id: "class", name: "Forum privé", description: "Forum réservé aux membres de votre classe.", place: null },
 ];
-/** Forum que l'on trouve dans un lieu, pour la page du royaume. */
+/** Forum found in a place, for the kingdom page. */
 export const forumAt = (place: string) => FORUMS.find((f) => f.place === place)?.id ?? null;
 
 type Visitor = { moderator: boolean; anywhere: boolean; schoolClass: { id: number; name: string } | null; reputations: Reputations };
@@ -48,7 +48,7 @@ async function visit(tx: Tx, player: Player): Promise<Visitor> {
   };
 }
 
-/** Pourquoi le joueur ne peut pas lire ce forum, et pourquoi il ne peut pas y écrire. null : il peut. */
+/** Why the player cannot read this forum, and why they cannot write in it. null: they can. */
 function accessTo(forum: Forum, player: Player, visitor: Visitor): { read: string | null; write: string | null } {
   if (forum.id === "class") {
     const blocked = visitor.schoolClass ? null : "Il faut appartenir à une classe.";
@@ -88,7 +88,7 @@ async function findPost(tx: Tx, player: Player, id: number) {
   return { post, ...(await findTopic(tx, player, post.topic_id)) };
 }
 
-/** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
+/** Posts a reply. Special smileys are spent, and the ink must still be valid. */
 async function write(tx: Tx, player: Player, topicId: number, body: string, color: string | null): Promise<void> {
   requireVoice(player);
   const { rows: [{ recent }] } = await tx.query<{ recent: string }>("SELECT count(*) AS recent FROM posts WHERE user_id = $1 AND created_at > now() - interval '1 hour'", [player.user_id]);
@@ -102,7 +102,7 @@ async function write(tx: Tx, player: Player, topicId: number, body: string, colo
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);
 }
 
-/** Une discussion est lue si elle l'a été depuis son dernier message, seule ou avec tout le forum. `user` : numéro du paramètre. */
+/** A thread is read if it has been read since its last message, on its own or with the whole forum. `user`: parameter number. */
 const READS = (user: number) => `LEFT JOIN topic_reads tr ON tr.topic_id = t.id AND tr.user_id = $${user} LEFT JOIN forum_reads fr ON fr.forum = t.forum AND fr.user_id = $${user}`;
 const UNREAD = "last_post_at > coalesce(greatest(tr.read_at, fr.read_at), '-infinity')";
 
@@ -170,7 +170,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
 
   app.get("/api/perks", (request) => asPlayer(request, readPerks));
 
-  /** Sans page demandée, on arrive aux messages les plus récents. */
+  /** Without a requested page, one lands on the most recent messages. */
   app.get("/api/topics/:id", { schema: { params: byId, querystring: page } }, (request) =>
     asPlayer<TopicView>(request, async (tx, player) => {
       const { topic, forum, access, visitor } = await findTopic(tx, player, request.params.id);
@@ -219,10 +219,10 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
     },
   );
 
-  /** Chacun efface ses messages, un modérateur efface aussi ceux des autres. */
+  /** Everyone deletes their own messages, a moderator also deletes other people's. */
   app.delete("/api/posts/:id", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
-      // Un modérateur peut agir sur un signalement venu du forum privé d'une classe.
+      // A moderator can act on a report coming from a class's private forum.
       if (await isModerator(tx, player.user_id)) {
         await tx.query("UPDATE posts SET removed_by = CASE WHEN user_id = $2 THEN 'author' ELSE 'moderator' END WHERE id = $1 AND removed_by IS NULL", [request.params.id, player.user_id]);
         return;

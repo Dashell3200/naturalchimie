@@ -1,4 +1,4 @@
-/** Générateur sfc32 : uniquement des entiers 32 bits, donc identique partout. */
+/** sfc32 generator: only 32-bit integers, so identical everywhere. */
 export type Rng = { next(bound: number): number };
 
 export function createRng(seedHex: string): Rng {
@@ -19,7 +19,7 @@ export function createRng(seedHex: string): Rng {
   return { next: (bound) => Math.floor((uint32() / 0x1_0000_0000) * bound) };
 }
 
-/** Tirage pondéré, équivalent de Const.randomProbs dans le jeu d'origine. */
+/** Weighted draw, equivalent to Const.randomProbs in the original game. */
 export function pickWeighted(rng: Rng, weights: readonly number[]): number {
   const total = weights.reduce((sum, w) => sum + w, 0);
   if (!(total > 0)) throw new Error("poids invalides");

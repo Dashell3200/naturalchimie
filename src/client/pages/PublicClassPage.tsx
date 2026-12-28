@@ -8,7 +8,7 @@ import { plural } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
-/** Page d'une classe, visible par tous les joueurs. */
+/** A class's page, visible to all players. */
 export function PublicClassPage({ id, me, refresh }: { id: string; me: Me; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<PublicClass>(`/api/classes/${id}`);
   const { run, busy, error } = useAction();

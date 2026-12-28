@@ -1,4 +1,4 @@
-/** Serveur et base de données neufs, partagés par les tests de l'API. */
+/** Fresh server and database, shared by the API tests. */
 import type { FastifyInstance } from "fastify";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, expect } from "vitest";
@@ -9,7 +9,7 @@ import { connect, migrate, transaction, type Db } from "../src/server/db.ts";
 import type { Quantities } from "../src/quantities.ts";
 import { change } from "../src/server/wallet.ts";
 
-// Sans cela, le résultat des tests dépendrait de la fête du moment.
+// Without this, the test results would depend on the festival of the moment.
 process.env.SEASON ??= "none";
 const adminUrl = process.env.TEST_DATABASE_URL;
 if (!adminUrl) throw new Error("TEST_DATABASE_URL est obligatoire pour les tests du serveur.");
@@ -31,7 +31,7 @@ beforeAll(async () => {
   await admin(`CREATE DATABASE ${dbName}`);
   db = connect(testUrl);
   await migrate(db);
-  await migrate(db); // une seconde migration ne doit rien faire
+  await migrate(db); // a second migration must do nothing
 });
 afterAll(async () => {
   await db.end();
@@ -40,7 +40,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.query("TRUNCATE users, classes, races, cups, topics, editions RESTART IDENTITY CASCADE");
   await app?.close();
-  // Une application neuve remet aussi à zéro les limites de tentatives.
+  // A new application also resets the attempt limits.
   await restart();
 });
 export const restart = async () => {
@@ -59,7 +59,7 @@ export function client() {
   };
 }
 export const password = "un mot de passe long";
-/** Inscrit un joueur, qui se retrouve au début du prologue. */
+/** Registers a player, who ends up at the start of the prologue. */
 export async function newPlayer(username = "Altus") {
   const call = client();
   const { status } = await call("POST", "/api/auth/register", { username, email: `${username}@example.org`, password });
@@ -67,7 +67,7 @@ export async function newPlayer(username = "Altus") {
   return call;
 }
 
-/** Inscrit un joueur et lui fait sauter le prologue. */
+/** Registers a player and has them skip the prologue. */
 export async function player(username = "Altus") {
   const call = await newPlayer(username);
   const { rows: [{ id }] } = await db.query("SELECT id FROM users WHERE username = $1", [username]);
@@ -80,7 +80,7 @@ export async function player(username = "Altus") {
 }
 export type Call = Awaited<ReturnType<typeof player>>;
 
-/** Joue une partie complète comme le ferait le navigateur. */
+/** Plays a complete play as the browser would. */
 export function finishedGame(play: any, use = false) {
   const game = new Game(play.config, play.seed);
   let actions = "";
@@ -103,7 +103,7 @@ export function finishedGame(play: any, use = false) {
   return { actions, score: game.state.score, level: game.state.level };
 }
 
-/** La somme du journal doit toujours redonner ce que possède le joueur. */
+/** The sum of the log must always give back what the player owns. */
 export async function expectBalancedLedger() {
   const { rows } = await db.query(`
     WITH owned AS (
@@ -118,6 +118,6 @@ export async function expectBalancedLedger() {
 }
 export const give = (items: Quantities) => transaction(db, (tx) => change(tx, 1, items, "test"));
 
-/** Place le joueur 1 où le test en a besoin. */
+/** Puts player 1 where the test needs them. */
 export const put = (values: { place_id?: string; school?: string; grade?: number; energy?: number }) =>
   Promise.all(Object.entries(values).map(([column, value]) => db.query(`UPDATE players SET ${column} = $1 WHERE user_id = 1`, [value])));

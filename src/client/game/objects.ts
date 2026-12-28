@@ -1,4 +1,4 @@
-/** Animation propre à chaque objet magique, portée de fla/game/src/artefact. Les règles restent dans le moteur. */
+/** Animation specific to each magic item, ported from fla/game/src/artefact. The rules stay in the engine. */
 import { Container, Graphics } from "pixi.js";
 import type { Step } from "../../engine/game.ts";
 import { LIMIT, parseObject, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
@@ -10,13 +10,13 @@ import { Clip } from "./swf.ts";
 export type Artefact = Extract<Step, { type: "artefact" }>;
 export type Placed = { item: Item; at: Pos };
 
-/** Ce que le tableau prête aux objets pour se montrer. */
+/** What the board lends to items so they can show themselves. */
 export type Theatre<T extends Placed = Placed> = {
-  /** Cases du tableau, puis effets par-dessus, puis repères du choix. */
+  /** Board cells, then effects on top, then choice markers. */
   layer: Container;
   effects: Container;
   selection: Container;
-  /** Cases répondues par le joueur aux questions de l'objet. */
+  /** Cells the player answered to the item's questions. */
   picks: number[];
   roulette: Roulette | null;
   tile(p: Pos): T | undefined;
@@ -25,13 +25,13 @@ export type Theatre<T extends Placed = Placed> = {
   until(run: (ticks: number) => boolean): Promise<void>;
   animate(duration: number, update: (k: number) => void, curve?: (t: number) => number): Promise<void>;
   add(p: Particle): Particle;
-  /** Éclats blancs autour d'un point. */
+  /** White shards around a point. */
   burst(center: Point): Particle[];
   flash(name: string, at: Point, scale?: number, blendMode?: Clip["blendMode"]): void;
   halo(center: Point, scale: number, growth: number, timer: number): void;
-  /** Détruit une case dans les flammes, avec ou sans braises. */
+  /** Destroys a cell in flames, with or without embers. */
   burn(tile: T, embers: boolean): void;
-  /** Envoie une case vers la pyramide, qui la met de côté. */
+  /** Sends a cell to the pyramid, which sets it aside. */
   collect(tile: T): Promise<void>;
   shake(amount: number, limit?: number): void;
   sound(id: Effect): void;
@@ -45,12 +45,12 @@ export const cellX = (x: number) => LEFT + x * CELL;
 export const cellY = (y: number) => BOTTOM - (y + 1) * CELL;
 export const centerOf = ({ item }: Placed): Point => ({ x: item.x + CELL / 2, y: item.y + CELL / 2 });
 const same = (a: Pos, b: Pos) => a.x === b.x && a.y === b.y;
-/** Au-dessus et en dessous de toutes les cases. */
+/** Above and below all cells. */
 const FRONT = 1000;
 const BACK = -1000;
 
 export const whiten = (t: Theatre, tiles: Placed[], speed: number) => t.animate(100 / speed, (k) => tiles.forEach(({ item }) => (item.light = k)));
-/** Clignote avant d'exploser. */
+/** Blinks before exploding. */
 export function blink(t: Theatre, tiles: Placed[], duration = 10) {
   let time = 0;
   return t.until((ticks) => {
@@ -61,7 +61,7 @@ export function blink(t: Theatre, tiles: Placed[], duration = 10) {
 }
 export const wait = (t: Theatre, ticks: number) => t.animate(ticks, () => {});
 
-/** L'objet lâché s'efface avant d'agir. */
+/** The dropped item fades out before acting. */
 async function fade(t: Theatre, at: Pos) {
   const tile = t.take(at);
   if (!tile) return;
@@ -69,7 +69,7 @@ async function fade(t: Theatre, at: Pos) {
   tile.item.destroy({ children: true });
 }
 
-/** Un dessin du SWF posé dans le tableau. */
+/** An SWF drawing placed on the board. */
 function put(parent: Container, name: string, { x, y }: Point, zIndex = 0, angle = 0) {
   const clip = new Clip(name);
   clip.position.set(x, y);
@@ -89,10 +89,10 @@ const dynamite: Actor = async (t, { destroyed }, at, arg) => {
   t.halo(center, 0.4, 2.3, 6);
   t.flash("explosion", center);
   t.shake(8);
-  t.sound("transmutation_destructrice"); // le bruit de la dynamite manque dans l'archive
+  t.sound("transmutation_destructrice"); // the dynamite sound is missing from the archive
   for (const [vertical, wanted] of [[false, arg !== "1"], [true, arg !== "0"]]) {
     if (!wanted) continue;
-    // Le mur de feu ne déborde pas du cadre.
+    // The wall of fire does not spill out of the frame.
     const window = new Graphics().rect(LEFT, 0, WIDTH * CELL, BOTTOM).fill(0xffffff);
     const box = new Container({ children: [window] });
     box.mask = window;
@@ -132,7 +132,7 @@ async function chosenGrenade(t: Theatre, destroyed: Pos[]) {
   t.shake(8);
 }
 
-/** Les cases visées éclatent et se jettent dans l'objet, qui explose à son tour. */
+/** The targeted cells burst and fling themselves into the item, which explodes in turn. */
 const absorb = (inner: boolean): Actor => async (t, { destroyed }, at) => {
   const self = t.take(at);
   if (!self) return;
@@ -181,7 +181,7 @@ function cool(t: Theatre, { item }: Placed) {
   });
 }
 
-/** Grain qui rejoint l'objet, ou qui s'en échappe. */
+/** Speck that joins the item, or escapes from it. */
 function resonance(center: Point, inner: boolean) {
   const p = spray(new Clip("transformPart"), center, inner ? 30 + pick(20) : 5, (2 + Math.random() * 3) * (inner ? -1.5 : 1));
   p.growth = inner ? 0.7 : 0.9;
@@ -192,7 +192,7 @@ function resonance(center: Point, inner: boolean) {
   return p;
 }
 
-/** Les deux colonnes du bord coulent sous le tableau. */
+/** The two edge columns sink below the board. */
 const descale: Actor = async (t, { destroyed }, at) => {
   await fade(t, at);
   const falling = destroyed.flatMap((p) => t.take(p) ?? []);
@@ -206,7 +206,7 @@ const descale: Actor = async (t, { destroyed }, at) => {
   t.shake(6);
 };
 
-/** Une ligne d'éléments apparaît au-dessus du tableau, un par un. */
+/** A row of elements appears above the board, one by one. */
 const plop: Actor = async (t, { added }, at) => {
   await fade(t, at);
   await plopIn(t, added);
@@ -221,7 +221,7 @@ export async function plopIn(t: Theatre, added: Artefact["added"]) {
   }));
 }
 
-/** Chaque colonne se retourne : le bas passe devant en grossissant, le haut derrière, dans l'ombre. */
+/** Each column flips over: the bottom passes in front while growing, the top behind, in shadow. */
 const pear: Actor = async (t, { moved }, at, arg) => {
   t.shake(Number(arg), 2);
   await fade(t, at);
@@ -247,7 +247,7 @@ const pear: Actor = async (t, { moved }, at, arg) => {
   });
 };
 
-/** La main attrape l'élément du dessous et l'emporte hors de l'écran. */
+/** The hand grabs the element below and carries it off screen. */
 const hand: Actor = async (t, { destroyed }, at) => {
   const self = t.take(at);
   if (!self) return;
@@ -271,7 +271,7 @@ const hand: Actor = async (t, { destroyed }, at) => {
   t.burn(prey, false);
 };
 
-/** Rétrécit et disparaît dans une étincelle. */
+/** Shrinks and vanishes in a spark. */
 async function warp(t: Theatre, tile: Placed) {
   await t.animate(100 / 5.7, (k) => tile.item.body.scale.set(1 - k), quart);
   const clip = new Clip("vanish");
@@ -282,10 +282,10 @@ async function warp(t: Theatre, tile: Placed) {
   tile.item.destroy({ children: true });
 }
 
-/** Efface le repère du choix en même temps que l'objet agit. */
+/** Clears the choice marker as the item acts. */
 const hideChoice = (t: Theatre, duration: number) => t.animate(duration, (k) => (t.selection.alpha = 1 - k));
 
-/** Des lianes poussent sur la ligne, fleurissent, puis tout s'envole en feuilles. */
+/** Vines grow on the row, bloom, then everything flies off as leaves. */
 const vines: Actor = async (t, { destroyed }) => {
   if (!destroyed.length) return;
   const { y } = destroyed[0];
@@ -306,7 +306,7 @@ const vines: Actor = async (t, { destroyed }) => {
 
 function leaf(x: number, y: number, i: number) {
   const clip = new Clip("partWhiteleaf", { frame: 1 + pick(4) });
-  // Du blanc au jaune d'or.
+  // From white to golden yellow.
   clip.tint = [0xffdb4d, 0xffd633, 0xffd11a, 0xffcc00][pick(4)];
   const angle = -Math.random() * Math.PI;
   const speed = i % 2 ? Math.random() * 2 * (pick(2) * 2 - 1) : 5 + Math.random() * 7;
@@ -323,7 +323,7 @@ function leaf(x: number, y: number, i: number) {
   return p;
 }
 
-/** Un piston traverse la ligne et la monte en haut du tableau. */
+/** A piston crosses the row and pushes it up to the top of the board. */
 const piston: Actor = async (t, { moved }) => {
   if (!moved.length) return;
   const { from, to } = moved[0];
@@ -348,10 +348,10 @@ const piston: Actor = async (t, { moved }) => {
   rod.destroy({ children: true });
 };
 
-/** Des lianes tirent les deux colonnes, qui se croisent : l'une devant, l'autre derrière. */
+/** Vines pull the two columns, which cross: one in front, the other behind. */
 const teleport: Actor = async (t, { moved }) => {
   const [a, b] = [Math.min(...t.picks), Math.max(...t.picks)];
-  // Les repères des colonnes s'étirent vers le haut en s'effaçant.
+  // The column markers stretch upwards as they fade.
   void t.animate(25, (k) => {
     t.selection.alpha = 1 - k;
     t.selection.scale.y = 1 + k;
@@ -393,7 +393,7 @@ const teleport: Actor = async (t, { moved }) => {
 
 const grey = (dark: number) => Math.round(255 * (1 - clamp(dark, 0, 1))) * 0x010101;
 
-/** Un éclair relie les bombes, puis tout saute entre elles. */
+/** A bolt of lightning links the bombs, then everything between them blows up. */
 const polar: Actor = async (t, { destroyed }, at) => {
   const tiles = destroyed.filter((p) => p.x === at.x || p.y === at.y).flatMap((p) => t.take(p) ?? []);
   const self = tiles.find((tile) => same(tile.at, at));
@@ -457,7 +457,7 @@ const polar: Actor = async (t, { destroyed }, at) => {
 const mix = (a: number, b: number, k: number) =>
   [16, 8, 0].reduce((color, shift) => color | (Math.round(((a >> shift) & 255) * (1 - k) + ((b >> shift) & 255) * k) << shift), 0);
 
-/** Le wombat court le long de la ligne, creuse dans tous les sens et croque ce qu'il trouve. */
+/** The wombat runs along the row, digs in every direction and chomps what it finds. */
 const wombat: Actor = async (t, { path, destroyed }) => {
   if (!path.length) return;
   void hideChoice(t, 12.5);
@@ -488,7 +488,7 @@ const wombat: Actor = async (t, { path, destroyed }) => {
   beast.destroy({ children: true });
 };
 
-/** La lumière du patchinkrop court d'un élément à l'autre, puis ralentit jusqu'à celui que le joueur a arrêté. */
+/** The patchinkrop light runs from one element to the next, then slows down to the one where the player stopped it. */
 export class Roulette {
   readonly #tiles: Placed[];
   readonly #trail = new Map<Item, number>();
@@ -514,7 +514,7 @@ export class Roulette {
     this.#chosen = this.#index;
   }
 
-  /** Renvoie faux une fois arrêtée. */
+  /** Returns false once stopped. */
   update(ticks: number): boolean {
     for (const [item, heat] of this.#trail) {
       const next = Math.min(heat * this.#grow ** ticks + 2 * ticks, 60);
@@ -576,7 +576,7 @@ const ACTORS: Record<string, Actor> = {
   Dollyxir: (t, _, at) => fade(t, at),
 };
 
-/** Joue l'animation de chaque objet de l'étape. Renvoie vrai si les cases déplacées sont déjà arrivées. */
+/** Plays the animation of each item in the step. Returns true if the moved cells have already arrived. */
 export async function playObjects(t: Theatre, step: Artefact): Promise<boolean> {
   let moved = false;
   await Promise.all(step.by.map(({ cell, ...at }) => {

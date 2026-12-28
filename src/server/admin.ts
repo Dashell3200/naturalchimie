@@ -1,4 +1,4 @@
-/** Mode admin, pour essayer le jeu chez soi. Ces routes n'existent que si le serveur est lancé avec ADMIN_MODE=1. */
+/** Admin mode, to try the game at home. These routes only exist if the server is started with ADMIN_MODE=1. */
 import { MIN_ADMIN_REPUTATION } from "../limits.ts";
 import type { AdminView } from "../contract.ts";
 import { HttpError } from "./errors.ts";
@@ -76,7 +76,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
       }),
   );
 
-  /** Remplit les étapes de la quête suivie. Il reste à la valider, comme d'habitude. */
+  /** Fills in the steps of the followed quest. It still has to be validated, as usual. */
   app.post("/api/admin/quest", (request) =>
     asAdmin(request, async (tx, player) => {
       if (!(await completeQuest(tx, player.user_id))) throw new HttpError(409, "Vous ne suivez aucune quête.");
