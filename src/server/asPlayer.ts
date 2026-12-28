@@ -1,6 +1,7 @@
 /** How requests reach a player: locked in a transaction, with the day's allowance up to date. */
 import type { FastifyRequest } from "fastify";
 import { parisDay } from "./calendar.ts";
+import type { ServerConfig } from "./config.ts";
 import { transaction, type Db, type Tx } from "./db.ts";
 import { recover } from "./energy.ts";
 import type { Player } from "./player.ts";
@@ -33,7 +34,7 @@ async function replenish(tx: Tx, userId: number): Promise<void> {
 }
 
 /** Tops up the day's pyrams and movement points, without ever removing any, and locks the player. */
-export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): Promise<Player> {
+export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number, adminMode = false): Promise<Player> {
   const today = parisDay();
   const read = async () => (await tx.query<Player & { stale: boolean }>(
     `SELECT *, tokens_refilled_on < $2 AS stale
@@ -41,8 +42,10 @@ export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): P
     [userId, today],
   )).rows[0];
   const player = await read();
-  if (player.admin) await replenish(tx, userId);
-  if (!player.stale) return player.admin ? read() : player;
+  // The choice stays in the database: it is worth nothing on a server started without this mode.
+  const refilled = adminMode && player.admin;
+  if (refilled) await replenish(tx, userId);
+  if (!player.stale) return refilled ? read() : player;
   await tx.query("UPDATE players SET tokens_refilled_on = $2 WHERE user_id = $1", [userId, today]);
   await change(tx, userId, { tokens: Math.max(0, dailyTokens - (await read()).tokens) }, "daily");
   await recover(tx, userId);
@@ -53,9 +56,20 @@ export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): P
 export type WithSession = Pick<FastifyRequest, "cookies">;
 /** Runs an action in a transaction, with the logged-in player locked. */
 export type AsPlayer = <T>(request: WithSession, run: (tx: Tx, player: Player) => Promise<T>) => Promise<T>;
-export const actingAsPlayer = (db: Db, dailyTokens: number, requireUser: (request: WithSession) => Promise<number>): AsPlayer =>
-  async (request, run) => {
+export function actingAsPlayer(db: Db, { dailyTokens, adminMode }: Pick<ServerConfig, "dailyTokens" | "adminMode">, requireUser: (request: WithSession) => Promise<number>): AsPlayer {
+  /** Last action of each player. The next one waits here: waiting in the database would hold a connection the others need. */
+  const last = new Map<number, Promise<unknown>>();
+  return async (request, run) => {
     const userId = await requireUser(request);
-    return transaction(db, async (tx) => run(tx, await lockPlayer(tx, userId, dailyTokens)));
+    const before = last.get(userId);
+    const act = () => transaction(db, async (tx) => run(tx, await lockPlayer(tx, userId, dailyTokens, adminMode)));
+    const action = before ? before.then(act, act) : act();
+    last.set(userId, action);
+    try {
+      return await action;
+    } finally {
+      if (last.get(userId) === action) last.delete(userId);
+    }
   };
+}
 

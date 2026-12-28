@@ -54,7 +54,8 @@ export async function buildApp(db: Db, config: ServerConfig, client = CLIENT) {
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
-    const status = error.statusCode ?? 500;
+    // PostgreSQL has no room for the character of code zero in a text.
+    const status = error.code === "22021" || error.code === "22P05" ? 400 : error.statusCode ?? 500;
     if (status === 429) return reply.code(429).send({ error: "Trop de tentatives. Réessayez dans quelques minutes." });
     if (status < 500) return reply.code(status).send({ error: "Requête invalide." });
     request.log.error(error);
@@ -97,7 +98,7 @@ export async function buildApp(db: Db, config: ServerConfig, client = CLIENT) {
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
 
   const { requireUser } = registerAuth(app, db, config);
-  const asPlayer = actingAsPlayer(db, config.dailyTokens, requireUser);
+  const asPlayer = actingAsPlayer(db, config, requireUser);
   registerProfiles(app, db, config, asPlayer);
   registerPlays(app, asPlayer);
   registerAlchemy(app, asPlayer);

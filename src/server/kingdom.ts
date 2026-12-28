@@ -128,11 +128,12 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
   app.post("/api/teleport", { schema: { body: object({ teleporter: ITEM }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       await requireNoPlay(tx, player);
-      const target = TELEPORT_TARGETS[request.body.teleporter];
-      if (!target) throw new HttpError(422, "Ce téléporteur n'existe pas.");
+      const { teleporter } = request.body;
+      if (!Object.hasOwn(TELEPORT_TARGETS, teleporter)) throw new HttpError(422, "Ce téléporteur n'existe pas.");
+      const target = TELEPORT_TARGETS[teleporter];
       const reason = closedReason(findPlace(target), await readFacts(tx, player));
       if (reason) throw new HttpError(409, reason);
-      if (!(await spend(tx, player.user_id, request.body.teleporter, TELEPORT_HOURS))) throw new HttpError(409, `Un téléporteur ne sert qu'une fois toutes les ${TELEPORT_HOURS} heures.`);
+      if (!(await spend(tx, player.user_id, teleporter, TELEPORT_HOURS))) throw new HttpError(409, `Un téléporteur ne sert qu'une fois toutes les ${TELEPORT_HOURS} heures.`);
       await goTo(tx, player, target);
       return after(tx, player);
     }),

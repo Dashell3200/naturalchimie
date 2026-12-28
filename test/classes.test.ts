@@ -60,6 +60,34 @@ describe("classes", () => {
     await expectBalancedLedger();
   });
 
+  it("n'offre pas la présentation d'une classe à un joueur sans la parole", async () => {
+    const { boss } = await founded();
+    const present = async () => (await boss("POST", "/api/class/presentation", { text: "Bonjour" })).status;
+    await db.query("UPDATE class_members SET rights = '{delegate,scribe}'");
+    expect(await present()).toBe(204);
+    await db.query("UPDATE players SET muted_until = '2030-01-01'");
+    expect(await present()).toBe(403);
+  });
+
+  it("refuse de quitter l'école à celui qu'une classe accepte au même moment", async () => {
+    const { boss, id } = await founded();
+    const other = await schooled("Bella");
+    await other("POST", `/api/classes/${id}/apply`);
+    await db.query("DELETE FROM player_quests");
+    await db.query("UPDATE players SET place_id = 'kirvie' WHERE user_id = 2");
+    // Holds the acceptance back until the departure waits for it.
+    const hold = await db.connect();
+    await hold.query("BEGIN");
+    await hold.query("DELETE FROM class_applications WHERE user_id = 2");
+    await hold.query("INSERT INTO class_members (user_id, class_id, joined_at) VALUES (2, $1, now())", [id]);
+    const leaving = other("POST", "/api/school/leave");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await hold.query("COMMIT");
+    hold.release();
+    expect((await leaving).body.error).toContain("Quittez d'abord votre classe");
+    expect(await own(boss)).toMatchObject({ members: [{ username: "Altus" }, { username: "Bella" }] });
+  });
+
   it("refuse les noms, les niveaux et les bourses insuffisants", async () => {
     const call = await schooled("Altus", { gold: 1499 });
     for (const name of ["Quat", "Beaucoup trop long", "<script>", "  a   b "]) expect((await call("POST", "/api/classes", { name })).status).toBe(400);

@@ -105,6 +105,8 @@ async function settleRaces(tx: Tx): Promise<void> {
   if ((await pending()).length === 0) return;
   await tx.query("SELECT pg_advisory_xact_lock(727275)");
   for (const { season } of await pending()) {
+    // A gift made at the last second is finished first, and counts.
+    await tx.query("SELECT 1 FROM classes WHERE id IN (SELECT class_id FROM class_races WHERE season = $1) ORDER BY id FOR UPDATE", [season]);
     const schools = await schoolScores(tx, season);
     const { rows } = await tx.query<RaceRow>(`SELECT * FROM class_races WHERE season = $1 ORDER BY ${RANKING}`, [season]);
     let rank = 0;
@@ -490,6 +492,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     (request) =>
       asPlayer<Donation>(request, async (tx, player) => {
         const { level, items, payments = 0 } = request.body;
+        if (!Object.keys(items).every((id) => itemInfo(id)?.inventory)) throw new HttpError(422, "Cet objet n'existe pas.");
         const state = await running(tx, player);
         const { schoolClass, row } = state;
         if (player.place_id !== WELL_PLACE) throw new HttpError(409, "Le puits hermétique est au Donjon K.");

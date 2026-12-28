@@ -44,6 +44,24 @@ async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
   return rows[0];
 }
 
+/** Erases the messages that nobody sees any more, unless a moderator still has to read them. */
+const eraseUnseen = (tx: Tx, ids: number[]) =>
+  tx.query(
+    `DELETE FROM messages m WHERE id = ANY($1) AND (sender_deleted OR sender_id IS NULL) AND (recipient_deleted OR recipient_id IS NULL)
+       AND NOT EXISTS (SELECT 1 FROM reports WHERE message_id = m.id AND closed_at IS NULL)`,
+    [ids],
+  );
+
+/** To call before an account goes: the other side keeps its copy. */
+export async function leaveMailbox(tx: Tx, userId: number): Promise<void> {
+  const { rows } = await tx.query<{ id: number }>(
+    `UPDATE messages SET sender_deleted = sender_deleted OR sender_id = $1, recipient_deleted = recipient_deleted OR recipient_id = $1
+     WHERE $1 IN (sender_id, recipient_id) RETURNING id`,
+    [userId],
+  );
+  await eraseUnseen(tx, rows.map((r) => r.id));
+}
+
 export function registerMessages(app: App, asPlayer: AsPlayer) {
   app.get(
     "/api/messages",
@@ -100,12 +118,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await tx.query(`UPDATE messages SET ${message.mine ? "sender_deleted" : "recipient_deleted"} = true WHERE id = $1`, [message.id]);
-      // A message that nobody sees any more is erased, unless a moderator still has to read it.
-      await tx.query(
-        `DELETE FROM messages m WHERE id = $1 AND (sender_deleted OR sender_id IS NULL) AND (recipient_deleted OR recipient_id IS NULL)
-           AND NOT EXISTS (SELECT 1 FROM reports WHERE message_id = m.id AND closed_at IS NULL)`,
-        [message.id],
-      );
+      await eraseUnseen(tx, [message.id]);
     });
   });
 

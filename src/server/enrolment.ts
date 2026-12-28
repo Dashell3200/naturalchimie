@@ -56,11 +56,12 @@ export async function leaveSchool(tx: Tx, player: Player): Promise<void> {
   const { school, user_id } = player;
   if (school === "gu") throw new HttpError(409, "Vous n'avez pas d'école.");
   if (player.place_id !== LEAVING_PLACE) throw new HttpError(409, "Pour quitter votre école, parlez au gardien du Donjon K.");
+  // First, since a class may be accepting it right now: the check then sees the result.
+  await closeApplication(tx, player);
   if (await classOf(tx, user_id)) throw new HttpError(409, "Quittez d'abord votre classe.");
   const { rowCount } = await tx.query("SELECT 1 FROM player_quests WHERE user_id = $1", [user_id]);
   if (rowCount) throw new HttpError(409, "Terminez ou abandonnez d'abord vos quêtes en cours.");
   const points = (await readReputations(tx, user_id))[school];
-  await closeApplication(tx, player);
   await change(tx, user_id, { gold: -leavingCost(player.schools_left) }, `leave:${school}`);
   await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);
   await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1, left_school_week = $2 WHERE user_id = $1", [user_id, cupWeek()]);

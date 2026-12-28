@@ -9,6 +9,7 @@ import type { ClassList, Created, LogDetails, LogKind, OwnClass, PublicClass } f
 import type { Db, Tx } from "./db.ts";
 import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
+import { requireVoice } from "./moderation.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { byId, flag, integer, list, object, oneOf, text, type App } from "./routes.ts";
@@ -164,6 +165,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
     const name = request.body.name.trim().normalize("NFC").replace(/ +/g, " ");
     if (!CLASS_NAME.test(name)) throw new HttpError(400, `Le nom compte de ${MIN_CLASS_NAME} à ${MAX_CLASS_NAME} caractères : lettres, chiffres, espaces, tirets et apostrophes.`);
     const id = await asPlayer(request, async (tx, player) => {
+      requireVoice(player);
       const blocked = await playerBlocker(tx, player, CREATION_GRADE);
       if (blocked) throw new HttpError(409, blocked);
       const { rows: [created] } = await tx.query<{ id: number }>(
@@ -258,6 +260,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
 
   app.post("/api/class/presentation", { schema: { body: object({ text: text(MAX_PRESENTATION) }) } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
+      requireVoice(player);
       const { id } = await ownClass(tx, player, "scribe");
       await tx.query("UPDATE classes SET presentation = $2 WHERE id = $1", [id, request.body.text.trim()]);
     });

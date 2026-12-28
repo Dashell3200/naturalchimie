@@ -8,6 +8,7 @@ import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
+import { leaveMailbox } from "./messages.ts";
 import { welcome } from "./progress.ts";
 import { lockPlayer, type WithSession } from "./asPlayer.ts";
 import { startPrologue } from "./quests.ts";
@@ -120,6 +121,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
       if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, "Mot de passe incorrect.");
       await transaction(db, async (tx) => {
         await forgetMember(tx, await lockPlayer(tx, userId, config.dailyTokens));
+        await leaveMailbox(tx, userId);
         await tx.query("DELETE FROM users WHERE id = $1", [userId]);
       });
       reply.clearCookie(cookieName, cookieOptions);

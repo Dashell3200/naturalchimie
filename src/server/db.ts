@@ -10,7 +10,18 @@ export type Tx = pg.PoolClient;
 
 export const connect = (connectionString: string): Db => new pg.Pool({ connectionString });
 
+const DEADLOCK = "40P01";
+/** Two transactions that wait for each other: PostgreSQL cancels one, which then starts again. `run` must change nothing outside the database. */
 export async function transaction<T>(db: Db, run: (tx: Tx) => Promise<T>): Promise<T> {
+  try {
+    return await attempt(db, run);
+  } catch (error) {
+    if ((error as { code?: string }).code !== DEADLOCK) throw error;
+    return attempt(db, run);
+  }
+}
+
+async function attempt<T>(db: Db, run: (tx: Tx) => Promise<T>): Promise<T> {
   const tx = await db.connect();
   try {
     await tx.query("BEGIN");

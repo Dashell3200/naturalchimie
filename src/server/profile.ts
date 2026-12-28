@@ -80,7 +80,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
     }),
   );
 
-  app.get("/api/me/export", async (request, reply) => {
+  app.get("/api/me/export", { config: { rateLimit: { max: 10, timeWindow: "10 minutes" } } }, async (request, reply) => {
     return asPlayer(request, async (tx, player) => {
       reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
       const one = async (sql: string) => (await tx.query(sql, [player.user_id])).rows;

@@ -144,6 +144,12 @@ describe("lutte des classes", () => {
     await expectBalancedLedger();
   });
 
+  it("refuse un ingrédient inconnu, même s'il ressemble à un vrai", async () => {
+    const { boss } = await team();
+    await race(boss);
+    expect((await boss("POST", "/api/class/race/give", { level: 0, items: { "Elt(0016)": 1 } })).status).toBe(422);
+  });
+
   it("ne compte qu'une fois deux dons simultanés", async () => {
     const { boss, calls } = await team();
     await race(boss);
