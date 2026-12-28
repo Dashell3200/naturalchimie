@@ -2,6 +2,7 @@ import { useState } from "react";
 import { START_CHOICES } from "../../avatarParts.ts";
 import { api } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
+import { t } from "../i18n.tsx";
 import { pick } from "../random.ts";
 import { useAction, Failure } from "../requests.tsx";
 
@@ -10,12 +11,12 @@ const CHARACTERS = 6;
 const UNIFORM = [19, 20, 21];
 /** Parts drawn at random together, as in the original editor. */
 const GROUPS = [
-  { name: "Visage", parts: [8, 9, 10, 11, 16, 18] },
-  { name: "Coiffure", parts: [7, 17] },
-  { name: "Haut", parts: [12, 22, 4, ...UNIFORM] },
-  { name: "Bas", parts: [13, 23, 24] },
-  { name: "Silhouette", parts: [1] },
-  { name: "Décor", parts: [26] },
+  { name: t("player.partFace"), parts: [8, 9, 10, 11, 16, 18] },
+  { name: t("player.partHair"), parts: [7, 17] },
+  { name: t("player.partTop"), parts: [12, 22, 4, ...UNIFORM] },
+  { name: t("player.partBottom"), parts: [13, 23, 24] },
+  { name: t("player.partBody"), parts: [1] },
+  { name: t("player.partScenery"), parts: [26] },
 ];
 
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -46,27 +47,27 @@ export function ChooseFacePage({ onChosen }: { onChosen: () => Promise<void> }) 
 
   return (
     <section className="page wide">
-      <h1>Choisissez votre personnage</h1>
-      <p>Prenez votre temps : ensuite, seules certaines recettes du chaudron changeront votre apparence. L'uniforme prendra les couleurs de votre école.</p>
+      <h1>{t("player.chooseCharacter")}</h1>
+      <p>{t("player.chooseCharacterIntro")}</p>
       <div className="choose-face">
-        <Avatar face={faces[chosen].join(".")} frame="full" alt="Votre personnage" />
+        <Avatar face={faces[chosen].join(".")} frame="full" alt={t("player.yourCharacter")} />
         <div>
-          <div className="faces" role="group" aria-label="Personnages">
+          <div className="faces" role="group" aria-label={t("player.characters")}>
             {faces.map((face, i) => (
               <button key={i} aria-pressed={i === chosen} onClick={() => setChosen(i)}>
-                <Avatar face={face.join(".")} frame="portrait" alt={`Personnage ${i + 1}`} />
+                <Avatar face={face.join(".")} frame="portrait" alt={t("player.characterNumber", { number: i + 1 })} />
               </button>
             ))}
           </div>
-          <h2>Changer au hasard</h2>
+          <h2>{t("player.shuffle")}</h2>
           <div className="tries">
             {GROUPS.map(({ name, parts }) => (
               <button key={name} onClick={() => setFaces(faces.with(chosen, reroll(faces[chosen], parts)))}>{name}</button>
             ))}
-            <button onClick={() => setFaces(newFaces())}>Tout</button>
+            <button onClick={() => setFaces(newFaces())}>{t("player.shuffleAll")}</button>
           </div>
           <Failure text={error} />
-          <button className="primary" disabled={busy} onClick={save}>Garder ce personnage</button>
+          <button className="primary" disabled={busy} onClick={save}>{t("player.keepCharacter")}</button>
         </div>
       </div>
     </section>

@@ -3,7 +3,8 @@ import { LEAVING_LOSS } from "../../schoolNames.ts";
 import { WELL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Kingdom, Me } from "../../contract.ts";
-import { formatNumber, RareElements } from "../items.tsx";
+import { t, T } from "../i18n.tsx";
+import { RareElements } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { Scene } from "../Stage.tsx";
@@ -13,7 +14,7 @@ import { KingdomMap } from "./KingdomMap.tsx";
 
 /** You write for the newspaper there, and find its back issues. */
 const NEWSPAPER_PLACE = "guexpr";
-const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
+const QUEST_TIP = t("world.questTip");
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
 
@@ -50,7 +51,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
   };
   const leave = () => {
     const { school, cost } = kingdom.leaving!;
-    if (confirm(`Quitter ${school} pour ${formatNumber(cost)} kubors ? Vous perdrez aussi ${Math.round(LEAVING_LOSS * 100)} % de votre réputation auprès de cette école.`)) void act("/api/school/leave");
+    if (confirm(t("world.leaveConfirm", { school, cost, percent: Math.round(LEAVING_LOSS * 100) }))) void act("/api/school/leave");
   };
 
   const reloadAll = async () => {
@@ -78,13 +79,13 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
 
         {kingdom.enrolments.length > 0 && (
           <>
-            <h2>{kingdom.enrolments.length > 1 ? "Portes ouvertes des écoles" : "Inscriptions"}</h2>
-            <p>Une école vous ouvre sa boutique, son dortoir et ses quêtes. Audepint et Gemini sont rivales, comme Jeezara et Shang-Kah.</p>
+            <h2>{t("world.enrolmentsTitle", { count: kingdom.enrolments.length })}</h2>
+            <p>{t("world.enrolmentsIntro")}</p>
             <ul className="choices">
               {kingdom.enrolments.map((e) => (
                 <li key={e.id}>
                   <button disabled={busy || e.blocked !== null} onClick={() => act("/api/school/join", { school: e.id })}>
-                    <span className={`school-mark school-${e.id}`} aria-hidden="true" /> Rejoindre {e.name}
+                    <span className={`school-mark school-${e.id}`} aria-hidden="true" /> {t("world.joinSchool", { school: e.name })}
                   </button>
                   {e.blocked && <small>{e.blocked}</small>}
                 </li>
@@ -93,38 +94,38 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           </>
         )}
         {kingdom.leaving && (
-          <p><button className="danger" disabled={busy} onClick={leave}>Quitter {kingdom.leaving.school} ({formatNumber(kingdom.leaving.cost)} kubors)</button></p>
+          <p><button className="danger" disabled={busy} onClick={leave}>{t("world.leaveSchool", { school: kingdom.leaving.school, cost: kingdom.leaving.cost })}</button></p>
         )}
       </div>
 
-      <nav className="place-menu" aria-label="Que faire ici ?">
+      <nav className="place-menu" aria-label={t("world.placeMenu")}>
         <div className={`plate school-${school}`}>
-          <p className={place.belt ? "magic allowed" : "magic"} title={place.belt ? "Les objets de votre ceinture sont autorisés ici." : "Les objets de votre ceinture sont interdits ici."}>
-            objets magiques <i aria-hidden="true" /><span className="sr-only">{place.belt ? "autorisés" : "interdits"}</span>
+          <p className={place.belt ? "magic allowed" : "magic"} title={t(place.belt ? "world.beltAllowed" : "world.beltForbidden")}>
+            {t("world.magicItems")} <i aria-hidden="true" /><span className="sr-only">{t(place.belt ? "world.allowed" : "world.forbidden")}</span>
           </p>
           <p className="plate-name"><img src={`/smileys/${school}.gif`} alt="" /> <span title={`${place.region}, ${place.ground}`}>{place.name}</span></p>
         </div>
-        {!place.playBlocked && <p className="tube" title="Éléments rares qu'on trouve ici"><RareElements ids={place.rareElements} /></p>}
+        {!place.playBlocked && <p className="tube" title={t("world.rareElementsHere")}><RareElements ids={place.rareElements} /></p>}
         <ul>
-          <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : "Une partie coûte un pyram."} disabled={place.playBlocked !== null && !me.activePlay}>{me.activePlay ? "Reprendre" : "Jouer"}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small>Une partie ici compte pour la <Link href="/journal">Coupe des écoles</Link>.</small>}</li>
-          <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{moving ? "Rester ici" : "Se déplacer"}</Action></li>
-          {!place.playBlocked && <li><Action icon="rank" href={`/journal/classement/${place.id}`} title="Voir le classement du lieu">Classement</Action></li>}
+          <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : t("world.playCost")} disabled={place.playBlocked !== null && !me.activePlay}>{t(me.activePlay ? "world.resume" : "world.play")}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small><T id="world.cupNote" values={{ link: (inside) => <Link href="/journal">{inside}</Link> }} /></small>}</li>
+          <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{t(moving ? "world.stayHere" : "world.move")}</Action></li>
+          {!place.playBlocked && <li><Action icon="rank" href={`/journal/classement/${place.id}`} title={t("world.placeRanking")}>{t("world.ranking")}</Action></li>}
           {talk.people.map((p) => (
-            <li key={p.id} className={p.forQuest ? "for-quest" : undefined}><Action icon="talk" disabled={talk.busy || talk.start !== null} onClick={() => talk.open(p.id)}>{p.name}{p.forQuest && " (quête)"}</Action></li>
+            <li key={p.id} className={p.forQuest ? "for-quest" : undefined}><Action icon="talk" disabled={talk.busy || talk.start !== null} onClick={() => talk.open(p.id)}>{p.forQuest ? t("world.personForQuest", { name: p.name }) : p.name}</Action></li>
           ))}
-          {quest?.end?.here && <li><Action icon="quest" kind="quest" title={QUEST_TIP} disabled={busy} onClick={() => actOnQuest("/api/quests/finish", { quest: quest.id })}>Valider la quête</Action></li>}
+          {quest?.end?.here && <li><Action icon="quest" kind="quest" title={QUEST_TIP} disabled={busy} onClick={() => actOnQuest("/api/quests/finish", { quest: quest.id })}>{t("world.validateQuest")}</Action></li>}
           {quest?.goals.map((g) => g.action && (
             <li key={g.index}>
               <Action icon="quest" kind="quest" title={QUEST_TIP} disabled={busy || !g.action.possible} onClick={() => actOnQuest("/api/quests/act", { quest: quest.id, goal: g.index })}>{g.action.label}</Action>
-              {!g.action.possible && <small>Il vous manque de quoi le faire : <Link href="/quete">voir la quête</Link>.</small>}
+              {!g.action.possible && <small><T id="world.questMissing" values={{ link: (inside) => <Link href="/quete">{inside}</Link> }} /></small>}
             </li>
           ))}
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
-          {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>Discuter sur le forum</Action></li>}
-          {place.id === NEWSPAPER_PLACE && <li><Action icon="talk" href="/redaction">Articles et petites annonces</Action></li>}
-          {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">Archives du journal</Action></li>}
-          {place.id === WELL_PLACE && <li><Action icon="down" href="/puits">Descendre au puits hermétique</Action></li>}
-          {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>Se reposer</Action></li>}
+          {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>{t("world.discussForum")}</Action></li>}
+          {place.id === NEWSPAPER_PLACE && <li><Action icon="talk" href="/redaction">{t("world.articlesAndAds")}</Action></li>}
+          {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">{t("world.newspaperArchives")}</Action></li>}
+          {place.id === WELL_PLACE && <li><Action icon="down" href="/puits">{t("world.goDownWell")}</Action></li>}
+          {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>{t("world.rest")}</Action></li>}
         </ul>
       </nav>
       {book && <div className="room-book">{book}</div>}

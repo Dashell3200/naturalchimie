@@ -39,8 +39,8 @@ export async function spendSmileys(tx: Tx, player: Player, text: string): Promis
   if (written.length > MAX_SMILEYS) throw new HttpError(422, "Votre message est apparenté à du flood et n'a donc pas été envoyé. Merci d'utiliser moins d'icônes.");
   for (const name of written) smileys.set(name, (smileys.get(name) ?? 0) + 1);
   for (const [name, quantity] of smileys) {
-    if (name in FREE_SMILEYS) continue;
-    if (name in PIN_SMILEYS) {
+    if (FREE_SMILEYS.some((free) => free === name)) continue;
+    if (PIN_SMILEYS.some((pin) => pin === name)) {
       if (!(await owns(tx, player.user_id, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
       continue;
     }

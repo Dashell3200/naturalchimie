@@ -3,6 +3,7 @@ import { MIN_ADMIN_REPUTATION } from "../../limits.ts";
 import { SCHOOLS, type School } from "../../schoolNames.ts";
 import { useApi } from "../api.ts";
 import type { AdminView } from "../../contract.ts";
+import { t } from "../i18n.tsx";
 import { useAct, Failure, LoadingPage } from "../requests.tsx";
 
 /** To try the game at home without waiting or counting. */
@@ -19,34 +20,34 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
   };
   return (
     <section className="page">
-      <h1>Mode admin</h1>
-      <p>Une fois activé, il vous donne des points de déplacement, des pyrams, des kubors, des ingrédients et des objets magiques sans limite. Ils se rechargent à chaque action.</p>
+      <h1>{t("staff.adminMode")}</h1>
+      <p>{t("staff.adminIntro")}</p>
       <Failure text={error} />
-      <p><button className="primary" disabled={busy} onClick={() => act("POST", "/api/admin", { on: !data.on })}>{data.on ? "Désactiver" : "Activer"} le mode admin</button></p>
+      <p><button className="primary" disabled={busy} onClick={() => act("POST", "/api/admin", { on: !data.on })}>{data.on ? t("staff.adminOff") : t("staff.adminOn")}</button></p>
       {data.on && (
         <>
           <form className="tools" onSubmit={send("/api/admin/grade", ["grade"])}>
-            <label>Niveau <input key={data.grade} name="grade" type="number" min={0} max={data.maxGrade} defaultValue={data.grade} required /></label>
-            <button disabled={busy}>Changer de niveau</button>
+            <label>{t("staff.level")}{" "}<input key={data.grade} name="grade" type="number" min={0} max={data.maxGrade} defaultValue={data.grade} required /></label>
+            <button disabled={busy}>{t("staff.changeLevel")}</button>
           </form>
           <form className="tools" onSubmit={send("/api/admin/place")}>
-            <label>Lieu{" "}
+            <label>{t("staff.place")}{" "}
               <select key={data.place} name="place" defaultValue={data.place}>{data.places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             </label>
-            <button disabled={busy}>S'y rendre</button>
+            <button disabled={busy}>{t("staff.goThere")}</button>
           </form>
           {(Object.entries(data.reputations) as [School, number][]).map(([id, points]) => (
             <form key={id} className="tools" onSubmit={send("/api/admin/reputation", ["points"])}>
               <input type="hidden" name="school" value={id} />
-              <label>Réputation, {SCHOOLS[id]} <input key={points} name="points" type="number" min={MIN_ADMIN_REPUTATION} max={data.maxReputation} defaultValue={points} required /></label>
-              <button disabled={busy}>Changer</button>
+              <label>{t("staff.reputation", { school: SCHOOLS[id] })}{" "}<input key={points} name="points" type="number" min={MIN_ADMIN_REPUTATION} max={data.maxReputation} defaultValue={points} required /></label>
+              <button disabled={busy}>{t("staff.change")}</button>
             </form>
           ))}
           <p className="tools">
-            <button disabled={busy} onClick={() => act("POST", "/api/admin/recipes")}>Apprendre toutes les recettes</button>
-            <button disabled={busy} onClick={() => act("POST", "/api/admin/quest")}>Remplir les étapes de la quête suivie</button>
+            <button disabled={busy} onClick={() => act("POST", "/api/admin/recipes")}>{t("staff.learnRecipes")}</button>
+            <button disabled={busy} onClick={() => act("POST", "/api/admin/quest")}>{t("staff.fillQuest")}</button>
           </p>
-          <p className="hint">Désactiver ce mode ne reprend pas ce que vous avez déjà reçu.</p>
+          <p className="hint">{t("staff.adminOffHint")}</p>
         </>
       )}
     </section>

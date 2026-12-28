@@ -5,7 +5,8 @@ import { gathered } from "../../engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
 import { api } from "../api.ts";
 import type { Play } from "../../contract.ts";
-import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
+import { formatNumber, t, type TextId } from "../i18n.tsx";
+import { cellItem, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useHeldNotices } from "../Notices.tsx";
 import { useAction, Failure } from "../requests.tsx";
 import { Link } from "../router.tsx";
@@ -18,14 +19,14 @@ import { ActionSync, type SyncState } from "./sync.ts";
 
 type Props = { play: Play; onFinished: (play: Play) => void; onAbandoned: () => void };
 
-const GOAL_TITLES = { score: "Marquez assez de points", chain: "Découvrez un nouvel élément", create: "Ayez ces éléments dans la grille", collect: "Ramassez ces objets" };
+const GOAL_TITLES = { score: "game.goalScore", chain: "game.goalChain", create: "game.goalCreate", collect: "game.goalCollect" } as const;
 const QUESTIONS = {
-  row: "Choisissez une ligne.",
-  column: "Choisissez une colonne.",
-  cell: "Choisissez une case.",
-  roll: "Arrêtez la lumière sur l'élément à garder.",
-  shift: "Faites glisser jusqu'à la bonne position.",
-};
+  row: "game.chooseRow",
+  column: "game.chooseColumn",
+  cell: "game.chooseCell",
+  roll: "game.stopLight",
+  shift: "game.slideToPosition",
+} as const;
 
 export function GameView({ play, onFinished, onAbandoned }: Props) {
   useHeldNotices();
@@ -51,7 +52,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   };
 
   /** What the start screen expects from the player, then the panels laid over the board. */
-  const [waiting, setWaiting] = useState(play.actions === "" ? "Chargement du jeu" : null);
+  const [waiting, setWaiting] = useState(play.actions === "" ? t("game.loadingGame") : null);
   const [paused, setPaused] = useState(false);
   const [asking, setAsking] = useState(false);
   const blocked = waiting !== null || paused || asking;
@@ -98,7 +99,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       { scene: sceneView(play.placeId), goldScore: play.goldScore, sound: played, intro: play.actions === "", onWaiting: (label) => active && setWaiting(label) },
     );
     board.current = current;
-    current.mount(host.current!).catch(() => active && setError("Le jeu n'a pas pu s'afficher. Rechargez la page."));
+    current.mount(host.current!).catch(() => active && setError(t("game.displayFailed")));
 
     const slide = (direction: -1 | 1) => {
       current.move(direction);
@@ -153,7 +154,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   }, [game]);
 
   const abandon = async () => {
-    if (!confirm("Abandonner cette partie ? Le pyram ne sera pas rendu, le score et les gains seront perdus.")) return;
+    if (!confirm(t("game.abandonConfirm"))) return;
     await run(async () => {
       await api("POST", `/api/plays/${play.id}/abandon`);
       onAbandoned();
@@ -162,13 +163,13 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
 
   const { chain, goal } = play.config;
   const artefact = !view.over && view.current.length === 1 && typeof view.current[0] === "string" ? itemInfo(view.current[0]) : null;
-  const confirmLabel = view.choice ? "Valider" : "Lâcher";
+  const confirmLabel = view.choice ? t("common.validate") : t("game.drop");
   return (
-    <section className="game" aria-label={`Partie à : ${play.place}`}>
-      <ol className="chain" aria-label="Chaîne alchimique">
+    <section className="game" aria-label={t("game.playAt", { place: play.place })}>
+      <ol className="chain" aria-label={t("game.chain")}>
         {chain.map((id, i) => (
           <li key={id}>
-            {i < Math.max(view.level, KNOWN_CHAIN) ? <ItemIcon id={`Elt(${id})`} /> : <span className="item-icon"><img src="/elements/unknown.png" alt={`Élément ${i + 1} sur ${CHAIN_LENGTH}, à découvrir`} /></span>}
+            {i < Math.max(view.level, KNOWN_CHAIN) ? <ItemIcon id={`Elt(${id})`} /> : <span className="item-icon"><img src="/elements/unknown.png" alt={t("game.unknownElement", { index: i + 1, total: CHAIN_LENGTH })} /></span>}
           </li>
         ))}
       </ol>
@@ -177,9 +178,9 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
         <div className="client-main">
           <div className="screen">
             <div ref={host} className="board" />
-            <h2 className="sr-only">Score</h2>
-            <output className="sr-only" aria-live="polite">{formatNumber(view.score)}{play.goldScore !== null && ` sur ${formatNumber(play.goldScore)} pour l'aurification`}</output>
-            <p className="sr-only">Pièce suivante : {view.next.map((cell) => itemInfo(cellItem(cell, chain)).name).join(", ")}</p>
+            <h2 className="sr-only">{t("game.score")}</h2>
+            <output className="sr-only" aria-live="polite">{play.goldScore === null ? formatNumber(view.score) : t("game.scoreTowardsGold", { score: view.score, goal: play.goldScore })}</output>
+            <p className="sr-only">{t("game.nextPiece", { names: view.next.map((cell) => itemInfo(cellItem(cell, chain)).name).join(", ") })}</p>
             {view.belt.map((id, i) => (
               <button
                 key={i}
@@ -191,8 +192,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
                 }}
                 onPointerEnter={() => board.current?.hover(i, true)}
                 onPointerLeave={() => board.current?.hover(i, false)}
-                title={id ? `${itemInfo(id).name} : ${itemInfo(id).description}` : "Poche vide"}
-                aria-label={id ? itemInfo(id).name : "Poche vide"}
+                title={id ? t("game.pocketItem", { name: itemInfo(id).name, description: itemInfo(id).description }) : t("game.emptyPocket")}
+                aria-label={id ? itemInfo(id).name : t("game.emptyPocket")}
               />
             ))}
             {!paused && <SoundButtons audio={audio} change={change} />}
@@ -210,41 +211,41 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           </div>
         </div>
         <div className="client-foot">
-          <p className="client-place">{play.place}{play.isCup && <strong>Coupe des écoles</strong>}</p>
+          <p className="client-place">{play.place}{play.isCup && <strong>{t("game.schoolCup")}</strong>}</p>
           <div role="status" className="game-status">
             {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
-            {view.choice && <p className="question">{QUESTIONS[view.choice.kind]} {view.choice.kind === "roll" ? "Espace, ou touchez la grille." : `Flèches puis Entrée${view.choice.kind === "shift" ? "" : ", ou touchez la grille"}.`}</p>}
-            {view.effect && <p>{itemInfo(view.effect.by).name} : encore {plural(view.effect.left + (view.effect.kind === "same" ? 0 : 1), "coup")}.</p>}
+            {view.choice && <p className="question">{t(QUESTIONS[view.choice.kind])} {t(view.choice.kind === "roll" ? "game.spaceOrTouch" : view.choice.kind === "shift" ? "game.arrowsEnter" : "game.arrowsEnterOrTouch")}</p>}
+            {view.effect && <p>{t("game.effectLeft", { name: itemInfo(view.effect.by).name, count: view.effect.left + (view.effect.kind === "same" ? 0 : 1) })}</p>}
           </div>
-          {sync.status === "retrying" && <p role="status">Connexion perdue. Vos coups sont gardés et seront renvoyés.</p>}
+          {sync.status === "retrying" && <p role="status">{t("game.connectionLost")}</p>}
           {sync.status === "failed" && <Failure text={sync.message} />}
           <Failure text={error} />
           <p className="hint">
-            Gauche et droite pour déplacer, haut pour tourner, bas pour lâcher, P pour la pause.
-            {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}
+            {t("game.keysHint")}
+            {view.belt.length > 0 && ` ${t("game.beltHint")}`}
           </p>
-          <p className="game-links">{pausable && <button className="link" onClick={togglePause}>{paused ? "Reprendre" : "Pause"}</button>}<Link href="/">Quitter et finir plus tard</Link>{!view.over && <button className="link" onClick={abandon}>Abandonner la partie</button>}</p>
+          <p className="game-links">{pausable && <button className="link" onClick={togglePause}>{t(paused ? "game.resume" : "game.pause")}</button>}<Link href="/">{t("game.quitForLater")}</Link>{!view.over && <button className="link" onClick={abandon}>{t("game.abandon")}</button>}</p>
         </div>
       </div>
 
-      <div className="controls" role="group" aria-label="Commandes">
-        <button disabled={blocked} onClick={() => board.current?.move(-1)} aria-label={view.choice ? "Choix précédent" : "Gauche"}>←</button>
-        <button onClick={() => board.current?.rotate()} disabled={!!view.choice || blocked} aria-label="Tourner">↻</button>
+      <div className="controls" role="group" aria-label={t("game.controls")}>
+        <button disabled={blocked} onClick={() => board.current?.move(-1)} aria-label={t(view.choice ? "game.previousChoice" : "game.left")}>←</button>
+        <button onClick={() => board.current?.rotate()} disabled={!!view.choice || blocked} aria-label={t("game.rotate")}>↻</button>
         <button disabled={blocked} onClick={() => void board.current?.drop()} aria-label={confirmLabel}>{view.choice ? "✓" : "↓"}</button>
-        <button disabled={blocked} onClick={() => board.current?.move(1)} aria-label={view.choice ? "Choix suivant" : "Droite"}>→</button>
+        <button disabled={blocked} onClick={() => board.current?.move(1)} aria-label={t(view.choice ? "game.nextChoice" : "game.right")}>→</button>
       </div>
 
       <aside className="game-side">
         {goal && (
           <div className="panel">
-            <GoalText title={GOAL_TITLES[goal.type]} goal={goal} chain={chain} have={view.gathered} />
-            {view.canStop && !asking && <button className="primary" onClick={() => board.current?.stop()}>S'arrêter là</button>}
+            <GoalText title={t(GOAL_TITLES[goal.type])} goal={goal} chain={chain} have={view.gathered} />
+            {view.canStop && !asking && <button className="primary" onClick={() => board.current?.stop()}>{t("game.stopHere")}</button>}
           </div>
         )}
         {view.mode && <div className="panel mode"><ModeGauge mode={view.mode} chain={chain} /></div>}
         {Object.keys(view.rewards).length > 0 && (
           <div className="panel rewards">
-            <h2>Mis de côté</h2>
+            <h2>{t("game.setAside")}</h2>
             <ItemList items={view.rewards} />
           </div>
         )}
@@ -260,24 +261,24 @@ function SoundButtons({ audio, change }: { audio: SoundSettings; change: (change
   const icon = silent ? 4 : audio.volume <= 16 ? 3 : audio.volume <= 32 ? 2 : 1;
   return (
     <div className="sound">
-      <button className="sound-pause" aria-pressed={audio.muted} title={audio.muted ? "Remettre le son" : "Couper le son"} onClick={(e) => { e.currentTarget.blur(); change({ muted: !audio.muted }); }}>
-        <img src={`/skin/sound_${audio.muted ? "play" : "pause"}.webp`} alt={audio.muted ? "Remettre le son" : "Couper le son"} />
+      <button className="sound-pause" aria-pressed={audio.muted} title={t(audio.muted ? "game.unmute" : "game.mute")} onClick={(e) => { e.currentTarget.blur(); change({ muted: !audio.muted }); }}>
+        <img src={`/skin/sound_${audio.muted ? "play" : "pause"}.webp`} alt={t(audio.muted ? "game.unmute" : "game.mute")} />
       </button>
-      <button className="sound-volume" aria-expanded={open} title="Volume" onClick={(e) => { e.currentTarget.blur(); setOpen(!open); }}>
-        <img src={`/skin/sound_vol${icon}.webp`} alt="Volume" />
+      <button className="sound-volume" aria-expanded={open} title={t("game.volume")} onClick={(e) => { e.currentTarget.blur(); setOpen(!open); }}>
+        <img src={`/skin/sound_vol${icon}.webp`} alt={t("game.volume")} />
       </button>
       {open && (
         <div className="sound-panel">
-          <input type="range" min={0} max={MAX_VOLUME} value={audio.volume} aria-label="Volume" onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => change({ volume: Number(e.target.value), muted: false })} />
-          <label><input type="checkbox" checked={audio.music} onChange={(e) => change({ music: e.target.checked })} /> Musique</label>
-          <label><input type="checkbox" checked={audio.effects} onChange={(e) => change({ effects: e.target.checked })} /> Bruitages</label>
+          <input type="range" min={0} max={MAX_VOLUME} value={audio.volume} aria-label={t("game.volume")} onPointerUp={(e) => e.currentTarget.blur()} onChange={(e) => change({ volume: Number(e.target.value), muted: false })} />
+          <label><input type="checkbox" checked={audio.music} onChange={(e) => change({ music: e.target.checked })} /> {t("game.music")}</label>
+          <label><input type="checkbox" checked={audio.effects} onChange={(e) => change({ effects: e.target.checked })} /> {t("game.effects")}</label>
         </div>
       )}
     </div>
   );
 }
 
-const WINDS = { bottomLeft: "en bas à gauche", bottomRight: "en bas à droite", topLeft: "en haut à gauche", topRight: "en haut à droite" };
+const WINDS: Record<Extract<ModeState, { mode: "wind" }>["corner"], TextId> = { bottomLeft: "game.windBottomLeft", bottomRight: "game.windBottomRight", topLeft: "game.windTopLeft", topRight: "game.windTopRight" };
 
 /** Rule specific to the place, with its counter. */
 function ModeGauge({ mode, chain }: { mode: ModeState; chain: number[] }) {
@@ -285,31 +286,31 @@ function ModeGauge({ mode, chain }: { mode: ModeState; chain: number[] }) {
     case "ice":
       return (
         <>
-          <h2>Froid</h2>
-          <meter min={0} max={ICE_LIMIT} high={ICE_LIMIT - 2} optimum={0} value={mode.ice} aria-label="Froid" />
-          <p>{mode.ice >= ICE_LIMIT ? "Transmutez à ce coup, sinon tout gèle !" : `Encore ${plural(ICE_LIMIT - mode.ice, "groupe")} avant le gel.`}</p>
+          <h2>{t("game.cold")}</h2>
+          <meter min={0} max={ICE_LIMIT} high={ICE_LIMIT - 2} optimum={0} value={mode.ice} aria-label={t("game.cold")} />
+          <p>{mode.ice >= ICE_LIMIT ? t("game.freezeNow") : t("game.beforeFreeze", { count: ICE_LIMIT - mode.ice })}</p>
         </>
       );
     case "wind":
       return (
         <>
-          <h2>Vent</h2>
-          <p className={`wind ${mode.corner}`}><i aria-hidden="true">↗</i> Le nouvel élément naît {WINDS[mode.corner]}.</p>
+          <h2>{t("game.wind")}</h2>
+          <p className={`wind ${mode.corner}`}><i aria-hidden="true">↗</i> {t(WINDS[mode.corner])}</p>
         </>
       );
     case "dig":
       return (
         <>
-          <h2>Fouilles</h2>
-          <p>Étage {mode.floor + 1}. Transmutez à côté des blocs pour les briser tous.</p>
+          <h2>{t("game.dig")}</h2>
+          <p>{t("game.digRule", { floor: mode.floor + 1 })}</p>
         </>
       );
     case "mission":
       return (
         <>
-          <h2>Mission</h2>
+          <h2>{t("game.mission")}</h2>
           <p className="wanted">{mode.wanted.map((e, i) => <ItemIcon key={i} id={cellItem(e, chain)} />)}</p>
-          <p>Collez ces trois éléments. {mode.turns > 0 ? `Encore ${plural(mode.turns, "groupe")}.` : "Dernier groupe !"}</p>
+          <p>{t("game.missionRule", { turns: mode.turns })}</p>
         </>
       );
   }

@@ -1,7 +1,8 @@
 import { useApi } from "../api.ts";
 import type { Bag, Grimoire } from "../../contract.ts";
 import { Book } from "../Book.tsx";
-import { ownedIngredients, plural } from "../items.tsx";
+import { t } from "../i18n.tsx";
+import { ownedIngredients } from "../items.tsx";
 import { LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 
@@ -13,10 +14,10 @@ export function GrimoirePage() {
 
   return (
     <section className="page wide">
-      <h1 className="sr-only">Grimoire</h1>
+      <h1 className="sr-only">{t("world.grimoire")}</h1>
       {bag && <Book grimoire={grimoire} owned={ownedIngredients(bag)} />}
       <BackToGame />
-      <p className="book-notes">{plural(grimoire.recipes.length, "recette")} sur {grimoire.total}. Une recette réussie peut faire monter votre rang dans sa catégorie.</p>
+      <p className="book-notes">{t("world.recipeCount", { count: grimoire.recipes.length, total: grimoire.total })}</p>
     </section>
   );
 }

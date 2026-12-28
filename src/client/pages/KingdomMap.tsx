@@ -3,6 +3,7 @@ import { avatarUrl } from "../../avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
 import type { Kingdom, MapPlace, Way } from "../../contract.ts";
 import { hourOf } from "../dates.ts";
+import { t } from "../i18n.tsx";
 import { ItemIcon, RareElements } from "../items.tsx";
 import { Link } from "../router.tsx";
 
@@ -111,8 +112,8 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
   const describe = (id: string) => {
     const way = ways.get(id);
     const place = byId.get(id)!;
-    if (!way) return `${place.name}, vous êtes ici`;
-    return `${place.name}, ${way.cost ? `${way.cost} point${way.cost > 1 ? "s" : ""} de déplacement` : "sans fatigue"}${targets.has(id) ? ", votre quête" : ""}${way.blocked ? `. ${way.blocked}` : ""}`;
+    if (!way) return t("world.placeHere", { place: place.name });
+    return t("world.placeDescription", { place: place.name, cost: way.cost, quest: targets.has(id) ? "yes" : "no", blocked: way.blocked ? "yes" : "no", reason: way.blocked || "" });
   };
   const follow = (e: React.PointerEvent<SVGPathElement>) => {
     const map = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
@@ -159,7 +160,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
   return (
     <div className="map" onPointerMove={steer} onPointerLeave={() => (push.current = [0, 0])}>
       <div className="lands" ref={world}>
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH * SCALE} height={HEIGHT * SCALE} role="group" aria-label={`Carte du royaume. Vous êtes ici : ${here.name}`}>
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH * SCALE} height={HEIGHT * SCALE} role="group" aria-label={t("world.mapLabel", { place: here.name })}>
           <image href="/skin/map.jpg" width={WIDTH} height={HEIGHT} />
           <g className="roads">
             {visible.map((w) => (w.road || questWay.has(w.id) || w.cost !== (ways.get(w.from)?.cost ?? 0)) && (
@@ -179,11 +180,11 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
           <div className="map-tip" style={{ left: tipCorner(shownPlace)[0], top: tipCorner(shownPlace)[1], width: TIP_WIDTH }}>
             <p>
               {shownWay && canReach(shownWay) && !shownWay.visit && <b>{shownWay.cost}</b>}
-              {shownPlace.belt && <small>objets magiques</small>}
+              {shownPlace.belt && <small>{t("world.magicItems")}</small>}
               {shownPlace.name}
               {shownWay?.blocked && <em>{shownWay.blocked}</em>}
             </p>
-            <div aria-label="Éléments rares de ce lieu">
+            <div aria-label={t("world.rareElementsOfPlace")}>
               <RareElements ids={shownPlace.rareElements} />
             </div>
           </div>
@@ -193,23 +194,23 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
       <p className="region"><img src={`/smileys/${here.school}.gif`} alt="" /> {kingdom.place.region}</p>
       {kingdom.teleporters.length > 0 && (
         <p className="teleporters">
-          {kingdom.teleporters.map((t) => (
-            <button key={t.id} className="link" title={t.readyAt ? `${t.name}, prêt à ${hourOf(t.readyAt)}` : t.name} disabled={busy || t.readyAt !== null} onClick={() => onTeleport(t.id)}><img src={`/map/${t.id}.webp`} alt={t.name} /></button>
+          {kingdom.teleporters.map((teleporter) => (
+            <button key={teleporter.id} className="link" title={teleporter.readyAt ? t("world.teleporterReadyAt", { name: teleporter.name, time: hourOf(teleporter.readyAt) }) : teleporter.name} disabled={busy || teleporter.readyAt !== null} onClick={() => onTeleport(teleporter.id)}><img src={`/map/${teleporter.id}.webp`} alt={teleporter.name} /></button>
           ))}
         </p>
       )}
 
       {tired && (
-        <div className="tired" role="dialog" aria-label="Vous êtes fatigué" onClick={() => setTired(null)}>
+        <div className="tired" role="dialog" aria-label={t("world.tiredDialog")} onClick={() => setTired(null)}>
           <div onClick={(e) => e.stopPropagation()}>
             <span className="left"><ItemIcon id="Pa" /> × {kingdom.potions}</span>
-            <h2>{kingdom.potions || !kingdom.canCallChouettex ? "Tu es fatigué !" : "Plus de potion de vigueur !"}</h2>
+            <h2>{t(kingdom.potions || !kingdom.canCallChouettex ? "world.tiredTitle" : "world.noMoreVigour")}</h2>
             <p>
-              {kingdom.potions > 0 ? <button className="link" autoFocus onClick={() => onMove(tired.id, true)}>Boire une potion de vigueur et aller à : {tired.name}</button>
-                : kingdom.canCallChouettex ? <Link href="/boutique/chx">Vite ! Appeler Chouette-Ex !</Link>
-                : "Impossible de bouger… Repose-toi au dortoir de ton école, ou reviens demain."}
+              {kingdom.potions > 0 ? <button className="link" autoFocus onClick={() => onMove(tired.id, true)}>{t("world.drinkAndGo", { place: tired.name })}</button>
+                : kingdom.canCallChouettex ? <Link href="/boutique/chx">{t("world.callOwlEx")}</Link>
+                : t("world.cannotMove")}
             </p>
-            <button className="link close" onClick={() => setTired(null)}>Fermer</button>
+            <button className="link close" onClick={() => setTired(null)}>{t("common.close")}</button>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type AnchorHTMLAttributes } from "react";
+import { t } from "./i18n.tsx";
 
 const listeners = new Set<() => void>();
 
@@ -45,4 +46,4 @@ export function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>
 }
 
 /** Arrow at the bottom of the page, which leads back to the place where the player is. */
-export const BackToGame = () => <Link href="/" className="back-to-game">Retour en jeu</Link>;
+export const BackToGame = () => <Link href="/" className="back-to-game">{t("common.backToGame")}</Link>;

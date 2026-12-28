@@ -3,13 +3,14 @@ import { Container, Graphics, Text } from "pixi.js";
 import { elastic, linear, out, Particle, quint } from "./motion.ts";
 import type { Theatre } from "./objects.ts";
 import { Clip, Digits } from "./swf.ts";
+import { t } from "../i18n.tsx";
 
 const PYRAMID = { x: 99, y: 130 };
 const at = <T extends Container>(view: T, x: number, y: number) => (view.position.set(x, y), view);
 
 export async function openCurtain(root: Container, theatre: Theatre, goldScore: number | null, press: (label: string) => Promise<void>) {
   const invite = new Text({
-    text: "Cliquez pour jouer",
+    text: t("game.clickToPlay"),
     style: { fontFamily: "Trebuchet MS, Verdana, sans-serif", fontWeight: "bold", fontSize: 14, fill: 0xffff00, dropShadow: { color: 0xff6600, blur: 4, distance: 0, alpha: 0.9 } },
     resolution: 4,
   });
@@ -22,7 +23,7 @@ export async function openCurtain(root: Container, theatre: Theatre, goldScore: 
   curtain.addChild(panel, pyramid);
   root.addChild(curtain);
 
-  await press("Cliquez pour jouer");
+  await press(t("game.clickToPlay"));
   theatre.sound("clic");
   void theatre.animate(20, (k) => (invite.alpha = 1 - k), out(quint));
   await theatre.animate(2.5, (k) => {
@@ -55,7 +56,7 @@ export async function openCurtain(root: Container, theatre: Theatre, goldScore: 
       band.x = -210 * (1 - k);
       contract.x = 209.7 * (1 - k);
     }, out(quint));
-    await press("Commencer la partie");
+    await press(t("game.start"));
   } else await theatre.animate(23, () => {});
 
   theatre.sound("activation");

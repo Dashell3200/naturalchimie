@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { School } from "../schoolNames.ts";
 import type { News } from "../contract.ts";
-import { formatNumber } from "./items.tsx";
+import { weekdayName } from "./dates.ts";
+import { t } from "./i18n.tsx";
 
 /** The schoolCup.swf graph: the four schools' points, day after day. Measurements and colours from SchoolCup.hx. */
 const START = { x: 50, y: 155 };
@@ -10,7 +11,6 @@ const DAY_WIDTH = 32;
 /** A day with points is drawn at least this high. */
 const FLOOR = 10;
 const COLORS: Partial<Record<School, string>> = { gm: "#84ab27", ap: "#c8e0ea", sk: "#cf381a", jz: "#801ac4" };
-const DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
 export function CupGraph({ cup }: { cup: News["cup"] }) {
   const [shown, setShown] = useState(0);
@@ -23,15 +23,15 @@ export function CupGraph({ cup }: { cup: News["cup"] }) {
   const heightOf = (points: number) => (points ? START.y - FLOOR - ((points - min) * HEIGHT) / spread : START.y);
   return (
     <figure className="cup-graph">
-      <div className="cup-tabs">{trophies.map((t, i) => <button key={t.id} aria-pressed={i === shown} onClick={() => setShown(i)}>{t.name}</button>)}</div>
+      <div className="cup-tabs">{trophies.map((trophy, i) => <button key={trophy.id} aria-pressed={i === shown} onClick={() => setShown(i)}>{trophy.name}</button>)}</div>
       <figcaption>{trophies[shown].rule}</figcaption>
-      <svg viewBox="0 0 301 170.5" role="img" aria-label={`${trophies[shown].name} : ${curves.map((c) => `${nameOf(c.school)}, ${formatNumber(c.points.at(-1)!)} points`).join(" ; ")}`}>
+      <svg viewBox="0 0 301 170.5" role="img" aria-label={t("classes.labelled", { name: trophies[shown].name, value: curves.map((c) => t("classes.cupScore", { school: nameOf(c.school), points: c.points.at(-1)! })).join(t("classes.listSeparator")) })}>
         <image href="/cup/graph.webp" width="301" height="170.5" />
         {curves.map(({ school, points }) => (
           <g key={school} stroke={COLORS[school]} fill={COLORS[school]}>
             <path fill="none" strokeWidth="2" d={`M${START.x} ${START.y}${points.map((n, i) => ` L${START.x + (i + 1) * DAY_WIDTH} ${heightOf(n)}`).join("")}`} />
             {points.map((n, i) => (
-              <circle key={i} cx={START.x + (i + 1) * DAY_WIDTH} cy={heightOf(n)} r="3" stroke="none"><title>{`${nameOf(school)}, ${DAYS[i]} : ${formatNumber(n)} points`}</title></circle>
+              <circle key={i} cx={START.x + (i + 1) * DAY_WIDTH} cy={heightOf(n)} r="3" stroke="none"><title>{t("classes.cupDayScore", { school: nameOf(school), day: weekdayName(i), points: n })}</title></circle>
             ))}
           </g>
         ))}

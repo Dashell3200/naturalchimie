@@ -133,7 +133,7 @@ describe("architecture", () => {
     const using = (pattern: RegExp, ...homes: string[]) => client.filter((file) => pattern.test(sources.get(file)!) && !homes.includes(file));
     expect(using(/className="error">\{/, "src/client/requests.tsx")).toEqual([]);
     expect(using(/\bsetBusy\(/, "src/client/requests.tsx")).toEqual([]);
-    expect(using(/toLocale(?:Date|Time)?String\((?!"fr-FR"\))|DateTimeFormat/, "src/client/dates.ts")).toEqual([]);
+    expect(using(/toLocale(?:Date|Time)?String\(|DateTimeFormat|NumberFormat/, "src/client/dates.ts", "src/client/i18n.tsx")).toEqual([]);
     expect(using(/`\/joueur\//, "src/client/community.tsx")).toEqual([]);
   });
 
@@ -162,7 +162,7 @@ describe("architecture", () => {
 
   it("exports only what another module uses", () => {
     /** Reached by a dynamic import, or through `export *`. */
-    const ELSEWHERE = ["src/server/main.ts", "src/client/game/demo.ts", "src/client/game/curves.ts"];
+    const ELSEWHERE = ["src/server/main.ts", "src/client/game/demo.ts", "src/client/game/curves.ts", "src/client/App.tsx"];
     const readers = [...sources, ...listFiles("test").map((file) => [file, readFileSync(file, "utf8")] as const)];
     const taken = readers.flatMap(([file, source]) =>
       [...source.matchAll(/import [^;"]*?\{([^}]*)\}[^;"]*?from "(\.[^"]*)"/g)].flatMap(([, names, path]) => names.split(",").map((name) => `${posix.join(dirname(file), path)} ${name.trim().replace(/^type /, "").split(" as ")[0]}`)),

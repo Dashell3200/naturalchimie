@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listenNotices } from "./api.ts";
+import { t } from "./i18n.tsx";
 import type { Notice } from "../contract.ts";
 import { ItemList } from "./items.tsx";
 import { Inline } from "./Markup.tsx";
@@ -55,12 +56,12 @@ function Popup({ notice, close }: { notice: Notice; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => dialog.current!.showModal(), []);
   return (
-    <dialog ref={dialog} className="popup" aria-label={notice.title ?? "Annonce"} onCancel={(event) => { event.preventDefault(); close(); }}>
+    <dialog ref={dialog} className="popup" aria-label={notice.title ?? t("common.announcement")} onCancel={(event) => { event.preventDefault(); close(); }}>
       {notice.title && <h2>{notice.title}</h2>}
       <p><Inline text={notice.text} /></p>
       {notice.rewards && notice.rewards.length > 0 && <ul>{notice.rewards.map((r) => <li key={r}>{r}</li>)}</ul>}
       {notice.items && Object.keys(notice.items).length > 0 && <ItemList items={notice.items} />}
-      <button onClick={close} autoFocus>Continuer</button>
+      <button onClick={close} autoFocus>{t("common.continue")}</button>
     </dialog>
   );
 }
@@ -71,19 +72,19 @@ function QuestDone({ notice, quest, close }: { notice: Notice; quest: NonNullabl
   return (
     <section className="quest-board quest-won" aria-label={notice.title}>
       <div className="quest-panel">
-        <h2><img src="/skin/quest_won.webp" alt="Quête terminée :" /> {quest.name}</h2>
+        <h2><img src="/skin/quest_won.webp" alt={t("common.questDone")} /> {quest.name}</h2>
         <p className="about"><Inline text={notice.text} /></p>
-        <h3><span>Récompenses</span></h3>
+        <h3><span>{t("common.rewards")}</span></h3>
         <dl>
-          {quest.xp > 0 && <><dt>Expérience :</dt><dd><Won kind="xp" value={quest.xp} /></dd></>}
-          {quest.gold > 0 && <><dt>Kubors :</dt><dd><Won kind="kubor" value={quest.gold} /></dd></>}
+          {quest.xp > 0 && <><dt>{t("common.experienceLabel")}</dt><dd><Won kind="xp" value={quest.xp} /></dd></>}
+          {quest.gold > 0 && <><dt>{t("common.kuborsLabel")}</dt><dd><Won kind="kubor" value={quest.gold} /></dd></>}
           <ReputationGains gains={quest.reputations} />
-          {items && <><dt>Objets :</dt><dd><WonItems items={notice.items!} /></dd></>}
-          {notice.rewards?.map((r) => <div key={r}><dt>À vous :</dt><dd>{r}</dd></div>)}
+          {items && <><dt>{t("common.itemsLabel")}</dt><dd><WonItems items={notice.items!} /></dd></>}
+          {notice.rewards?.map((r) => <div key={r}><dt>{t("common.yoursLabel")}</dt><dd>{r}</dd></div>)}
         </dl>
         <p className="board-links">
-          <button className="arrow-back" onClick={close}>Retour au jeu</button>
-          <button className="arrow-next" onClick={() => { close(); navigate("/quete"); }}>Voir les quêtes disponibles</button>
+          <button className="arrow-back" onClick={close}>{t("common.returnToGame")}</button>
+          <button className="arrow-next" onClick={() => { close(); navigate("/quete"); }}>{t("common.seeQuests")}</button>
         </p>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { pick } from "../random.ts";
 import { MAX_EMAIL, MAX_PASSWORD, MAX_USERNAME, MIN_PASSWORD, MIN_USERNAME, USERNAME_PATTERN } from "../../limits.ts";
 import { api } from "../api.ts";
+import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
 
 type Mode = "register" | "login";
@@ -18,20 +19,20 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
         <>
           <div className="intro-body">
             <div className="intro-text">
-              <p>Naturalchimie, le <strong>jeu de réflexion</strong> que vous ne lâcherez pas de sitôt !</p>
+              <p><T id="account.introHook" /></p>
               <ul>
-                <li><strong>5 modes de jeu</strong> inédits</li>
-                <li>plus de <strong>20 bonus</strong> déjantés</li>
-                <li><strong>170 quêtes</strong> à accomplir</li>
-                <li><strong>4 écoles</strong> d'alchimie</li>
-                <li><strong>40 lieux et 50 personnages</strong> à découvrir !</li>
+                <li><T id="account.introModes" /></li>
+                <li><T id="account.introBonuses" /></li>
+                <li><T id="account.introQuests" /></li>
+                <li><T id="account.introSchools" /></li>
+                <li><T id="account.introPlaces" /></li>
               </ul>
-              <p><strong>Partez à l'aventure</strong> et devenez le plus grand alchimiste du royaume !</p>
+              <p><T id="account.introCall" /></p>
             </div>
             <Demo />
           </div>
-          <button className="play-button" onClick={() => setMode("register")}>jouer</button>
-          <button className="login-link link" onClick={() => setMode("login")}>J'ai déjà un compte</button>
+          <button className="play-button" onClick={() => setMode("register")}>{t("account.playNow")}</button>
+          <button className="login-link link" onClick={() => setMode("login")}>{t("account.haveAccount")}</button>
         </>
       )}
     </div>
@@ -41,16 +42,16 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
 const PLACES = ["gmprai", "guexpr", "jzcata", "sktupu"];
 /** Characters and lines of the original animation (BotText.hx). Those of `ANYONE` go to everyone. */
 const ANYONE = [
-  "L'alchimie c'est comme le saucisson, difficile de ne pas en reprendre une petite tranche.",
-  "Aventure, réflexion, suspense, sales blagues... Tout ça dans un seul jeu !",
-  "Naturalchimie, le jeu de réflexion qui ne donne pas mal à la tête !",
-  "Faire du sport c'est bon pour la santé, Naturalchimie aussi !",
+  t("account.lineAnyone1"),
+  t("account.lineAnyone2"),
+  t("account.lineAnyone3"),
+  t("account.lineAnyone4"),
 ];
 const SPEAKERS = [
-  { id: "jz", lines: ["Depuis que j'ai essayé Naturalchimie, la vie est belle, le soleil brille et je suis à l'aise en société !", "Quitte à passer le temps sur internet, autant jouer à Naturalchimie.", "Naturalchimie, c'est aussi 250 recettes à collectionner pour combiner les éléments du jeu !"] },
-  { id: "ap", lines: ["Assembler les éléments 3 par 3 ? Mmmmh, ça a l'air facile...", "Élu meilleur jeu web de l'année par ses créateurs ! Oui messieurs dames !", "Ici, un bel exemple de partie en cours. Avec un magnifique décor dans le fond et des éléments à assembler de toute beauté..."] },
-  { id: "gm", lines: ["On est plus de 40 personnages dans ce jeu ! Mais franchement, c'est moi le plus beau...", "Répétez après moi : NA - TU - RAL - CHI - MIE !", "Chagrin d'amour ? Stress au travail ? Une petite partie de Naturalchimie et ça repart !"] },
-  { id: "sk", lines: ["Joueur occasionnel ou pro des classements, on a de quoi satisfaire tout le monde !", "En plus, l'inscription est gratuite et super rapide.", "Ras le bol de sauver des princesses et de tuer des monstres ? Essayez Naturalchimie !"] },
+  { id: "jz", lines: [t("account.lineJz1"), t("account.lineJz2"), t("account.lineJz3")] },
+  { id: "ap", lines: [t("account.lineAp1"), t("account.lineAp2"), t("account.lineAp3")] },
+  { id: "gm", lines: [t("account.lineGm1"), t("account.lineGm2"), t("account.lineGm3")] },
+  { id: "sk", lines: [t("account.lineSk1"), t("account.lineSk2"), t("account.lineSk3")] },
 ];
 const TURN = 9000;
 
@@ -102,43 +103,43 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
 
   return (
     <form className="panel form" onSubmit={submit}>
-      <h2>{isNew ? "Créer un compte" : "Se connecter"}</h2>
+      <h2>{isNew ? t("account.createAccount") : t("account.signIn")}</h2>
       {isNew ? (
         <>
           <label>
-            Pseudo
+            {t("account.username")}
             <input name="username" required autoFocus pattern={USERNAME_PATTERN.source} autoComplete="username" />
-            <small>{MIN_USERNAME} à {MAX_USERNAME} lettres, chiffres, tirets, sans accent. Visible par tous.</small>
+            <small>{t("account.usernameHint", { min: MIN_USERNAME, max: MAX_USERNAME })}</small>
           </label>
           <label>
-            Adresse e-mail
+            {t("account.email")}
             <input name="email" type="email" required maxLength={MAX_EMAIL} autoComplete="email" />
-            <small>Jamais affichée aux autres joueurs.</small>
+            <small>{t("account.emailHint")}</small>
           </label>
         </>
       ) : (
         <label>
-          Pseudo ou adresse e-mail
+          {t("account.login")}
           <input name="login" required autoFocus maxLength={MAX_EMAIL} autoComplete="username" />
         </label>
       )}
       <label>
-        Mot de passe
+        {t("account.password")}
         <input name="password" type="password" required minLength={isNew ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={isNew ? "new-password" : "current-password"} />
-        {isNew && <small>{MIN_PASSWORD} caractères au minimum.</small>}
+        {isNew && <small>{t("account.passwordHint", { min: MIN_PASSWORD })}</small>}
       </label>
       {isNew && (
         <label>
-          Votre parrain
+          {t("account.sponsor")}
           <input name="sponsor" maxLength={MAX_USERNAME} autoComplete="off" />
-          <small>Facultatif : le pseudo du joueur qui vous a fait découvrir le jeu.</small>
+          <small>{t("account.sponsorHint")}</small>
         </label>
       )}
       <Failure text={error} />
-      <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
+      <button className="primary" disabled={busy}>{isNew ? t("account.createMine") : t("account.signMeIn")}</button>
       <p className="form-links">
-        <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? "J'ai déjà un compte" : "Je n'ai pas encore de compte"}</button>{" "}
-        <button type="button" className="link" onClick={() => onMode(null)}>Retour</button>
+        <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? t("account.haveAccount") : t("account.noAccount")}</button>{" "}
+        <button type="button" className="link" onClick={() => onMode(null)}>{t("account.back")}</button>
       </p>
     </form>
   );

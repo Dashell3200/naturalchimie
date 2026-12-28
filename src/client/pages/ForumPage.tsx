@@ -5,24 +5,24 @@ import type { Created, ForumList, ForumTopics, TopicView } from "../../contract.
 import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
-import { plural } from "../items.tsx";
+import { t, T } from "../i18n.tsx";
 import { useAct, useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
-const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">Tous les forums</Link></p>}</LoadingPage>;
+const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">{t("community.allForums")}</Link></p>}</LoadingPage>;
 
 export function ForumsPage() {
   const { data, error } = useApi<ForumList>("/api/forums");
   if (!data) return <Waiting error={error} />;
   return (
     <section className="page">
-      <h1>Forums</h1>
+      <h1>{t("community.forums")}</h1>
       <ul className="forums">
         {data.map((f) => (
           <li key={f.id}>
-            <h2>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}{f.unread > 0 && !f.blocked && <small className="fresh">{plural(f.unread, "nouveauté")}</small>}</h2>
+            <h2>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}{f.unread > 0 && !f.blocked && <small className="fresh">{t("community.forumNews", { count: f.unread })}</small>}</h2>
             <p>{f.description}</p>
-            <p className="hint">{f.blocked ?? (f.lastAt ? `${plural(f.topics, "discussion")}, dernier message le ${longTime(f.lastAt)}` : "Aucune discussion pour l'instant.")}</p>
+            <p className="hint">{f.blocked ?? (f.lastAt ? t("community.forumSummary", { topics: f.topics, date: longTime(f.lastAt) }) : t("community.noTopic"))}</p>
           </li>
         ))}
       </ul>
@@ -49,27 +49,27 @@ export function ForumPage({ id }: { id: string }) {
   return (
     <section className="page">
       <h1>{data.name}</h1>
-      <p>{data.description} <Link href="/forum">Tous les forums</Link>{data.topics.some((t) => t.unread) && <> <button className="link" disabled={reading.busy} onClick={() => reading.act("POST", `/api/forums/${id}/read`)}>Marquer tous lus</button></>}</p>
-      {data.writeBlocked ? <p className="hint">{data.writeBlocked}</p> : !writing && <p><button className="primary" onClick={() => setWriting(true)}>Ouvrir une discussion</button></p>}
+      <p>{data.description} <Link href="/forum">{t("community.allForums")}</Link>{data.topics.some((topic) => topic.unread) && <> <button className="link" disabled={reading.busy} onClick={() => reading.act("POST", `/api/forums/${id}/read`)}>{t("community.markAllRead")}</button></>}</p>
+      {data.writeBlocked ? <p className="hint">{data.writeBlocked}</p> : !writing && <p><button className="primary" onClick={() => setWriting(true)}>{t("community.openTopic")}</button></p>}
       {writing && (
         <form className="page writer" onSubmit={open}>
-          <label>Titre<input name="title" required maxLength={MAX_TOPIC_TITLE} autoFocus /></label>
+          <label>{t("community.topicTitle")}<input name="title" required maxLength={MAX_TOPIC_TITLE} autoFocus /></label>
           <PostFields perks={data.perks} maxLength={MAX_POST} />
           <Failure text={error} />
-          <p><button className="primary" disabled={busy}>Publier</button> <button type="button" className="link" onClick={() => setWriting(false)}>Annuler</button></p>
+          <p><button className="primary" disabled={busy}>{t("community.publish")}</button> <button type="button" className="link" onClick={() => setWriting(false)}>{t("common.cancel")}</button></p>
         </form>
       )}
-      {data.topics.length === 0 && <p>Aucune discussion pour l'instant.</p>}
+      {data.topics.length === 0 && <p>{t("community.noTopic")}</p>}
       <ul className="topics">
-        {data.topics.map((t) => (
-          <li key={t.id} className={t.unread ? "unread" : undefined}>
+        {data.topics.map((topic) => (
+          <li key={topic.id} className={topic.unread ? "unread" : undefined}>
             <div>
-              <Link href={`/discussion/${t.id}`}>{t.title}</Link>
-              {t.unread && <small> nouveau</small>}
-              {t.pinned && <small> épinglée</small>}{t.locked && <small> fermée</small>}
-              <p className="hint">ouverte par <PlayerLink name={t.author} /></p>
+              <Link href={`/discussion/${topic.id}`}>{topic.title}</Link>
+              {topic.unread && <small> {t("community.newMark")}</small>}
+              {topic.pinned && <small> {t("community.pinnedMark")}</small>}{topic.locked && <small> {t("community.lockedMark")}</small>}
+              <p className="hint"><T id="community.openedBy" values={{ author: <PlayerLink name={topic.author} /> }} /></p>
             </div>
-            <p className="hint">{plural(t.answers, "réponse")}<br />{longTime(t.lastAt)}, <PlayerLink name={t.lastAuthor} /></p>
+            <p className="hint">{t("community.answers", { count: topic.answers })}<br /><T id="community.lastPost" values={{ date: longTime(topic.lastAt), author: <PlayerLink name={topic.lastAuthor} /> }} /></p>
           </li>
         ))}
       </ul>
@@ -101,11 +101,11 @@ export function TopicPage({ id }: { id: string }) {
   return (
     <section className="page">
       <h1>{data.title}</h1>
-      <p><Link href={`/forum/${data.forum.id}`}>Retour : {data.forum.name}</Link></p>
+      <p><Link href={`/forum/${data.forum.id}`}>{t("community.backToForum", { forum: data.forum.name })}</Link></p>
       {data.moderator && (
         <p className="actions">
-          <button disabled={busy} onClick={() => setState({ pinned: !data.pinned })}>{data.pinned ? "Ne plus épingler" : "Épingler"}</button>
-          <button disabled={busy} onClick={() => setState({ locked: !data.locked })}>{data.locked ? "Rouvrir" : "Fermer"} la discussion</button>
+          <button disabled={busy} onClick={() => setState({ pinned: !data.pinned })}>{data.pinned ? t("community.unpin") : t("community.pin")}</button>
+          <button disabled={busy} onClick={() => setState({ locked: !data.locked })}>{data.locked ? t("community.reopenTopic") : t("community.closeTopic")}</button>
         </p>
       )}
       <Pager page={data.page} pages={data.pages} onPage={setPage} />
@@ -116,18 +116,18 @@ export function TopicPage({ id }: { id: string }) {
               {p.author && <Avatar face={p.author.avatar} frame="portrait" alt="" />}
               <div>
                 <strong><PlayerLink name={p.author?.username ?? null} /></strong>
-                {p.author && <small>{p.author.school && <span className={`school-mark school-${p.author.school}`} aria-hidden="true" />}{p.author.title}{p.author.moderator && ", modération"}</small>}
+                {p.author && <small>{p.author.school && <span className={`school-mark school-${p.author.school}`} aria-hidden="true" />}{p.author.moderator ? t("community.moderatorTitle", { title: p.author.title }) : p.author.title}</small>}
               </div>
             </div>
             <div>
               <time className="hint" dateTime={p.at}>{longTime(p.at)}</time>
               {p.body === null
-                ? <p className="hint">{p.removedBy === "author" ? "Message effacé par son auteur." : "Message effacé par la modération."}</p>
+                ? <p className="hint">{p.removedBy === "author" ? t("community.erasedByAuthor") : t("community.erasedByModeration")}</p>
                 : <p className="body" style={{ color: inkOf(p.color) }}><RichText text={p.body} /></p>}
               {p.body !== null && (
                 <p className="tools">
-                  {(p.mine || data.moderator) && <button className="link" disabled={busy} onClick={() => confirm("Effacer ce message ?") && act("DELETE", `/api/posts/${p.id}`)}>Effacer</button>}
-                  {!p.mine && !data.moderator && (reported.includes(p.id) ? <small>Signalé</small> : <button className="link" disabled={busy} onClick={() => report(p.id)}>Signaler</button>)}
+                  {(p.mine || data.moderator) && <button className="link" disabled={busy} onClick={() => confirm(t("community.eraseConfirm")) && act("DELETE", `/api/posts/${p.id}`)}>{t("community.erase")}</button>}
+                  {!p.mine && !data.moderator && (reported.includes(p.id) ? <small>{t("community.reported")}</small> : <button className="link" disabled={busy} onClick={() => report(p.id)}>{t("community.report")}</button>)}
                 </p>
               )}
             </div>
@@ -138,9 +138,9 @@ export function TopicPage({ id }: { id: string }) {
       <Failure text={error} />
       {data.writeBlocked ? <p className="hint">{data.writeBlocked}</p> : (
         <form className="page writer" onSubmit={answer}>
-          <h2>Répondre</h2>
+          <h2>{t("community.reply")}</h2>
           <PostFields perks={data.perks} maxLength={MAX_POST} />
-          <p><button className="primary" disabled={busy}>Répondre</button></p>
+          <p><button className="primary" disabled={busy}>{t("community.reply")}</button></p>
         </form>
       )}
     </section>

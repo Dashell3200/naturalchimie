@@ -1,4 +1,5 @@
 import type { Reputation, ReputationGain } from "../contract.ts";
+import { t } from "./i18n.tsx";
 
 const BAR_WIDTH = 148;
 const BAR_LEFT = 30;
@@ -12,7 +13,7 @@ export function ReputationBar({ school, name, rank, rankName, percent, hint = tr
   return (
     <span className="reputation-bar" title={hint ? name : undefined}>
       <img src={`/smileys/${school}.gif`} alt={name} />
-      <span>{rankName}</span> <small>{percent}&nbsp;%</small>
+      <span>{rankName}</span> <small>{t("common.percent", { percent })}</small>
       <i className={tone} style={{ width }} />
       <i className="mark" style={{ left: BAR_LEFT + Math.min(width, BAR_WIDTH - 2) }} />
     </span>
@@ -22,7 +23,7 @@ export function ReputationBar({ school, name, rank, rankName, percent, hint = tr
 /** Reputation gained or lost, one line per school, in a list of rewards. */
 export const ReputationGains = ({ gains }: { gains: ReputationGain[] }) => gains.map((r) => (
   <div key={r.school}>
-    <dt>Réputation :</dt>
+    <dt>{t("common.reputationLabel")}</dt>
     <dd><ReputationBar {...r} /> <b>{r.gained > 0 && "+"}{r.gained}</b></dd>
   </div>
 ));

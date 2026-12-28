@@ -3,6 +3,7 @@ import { MAX_LOTS } from "../../limits.ts";
 import { api, useApi } from "../api.ts";
 import type { Product, Purchase, Shop } from "../../contract.ts";
 import { Price } from "../Digits.tsx";
+import { t, T } from "../i18n.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
@@ -28,7 +29,7 @@ type Offer = {
 };
 
 function productOffer(p: Product, shop: Shop): Offer {
-  const blocked = p.owned ? "Déjà à vous." : p.locked ?? (p.left === 0 ? "Épuisé pour aujourd'hui." : null);
+  const blocked = p.owned ? t("world.alreadyYours") : p.locked ?? (p.left === 0 ? t("world.soldOutToday") : null);
   const missing = p.wants ? p.wants.some((w) => w.quantity > w.stock) : p.tokens > shop.tokens || p.gold > shop.gold;
   return {
     id: p.id,
@@ -39,8 +40,8 @@ function productOffer(p: Product, shop: Shop): Offer {
     tokens: p.tokens,
     gold: p.gold,
     wants: p.wants,
-    stock: p.left ? `${p.left} en stock` : null,
-    blocked: blocked ?? (missing ? (p.wants ? "Vous n'avez pas ce qu'il demande." : "Vous n'avez pas de quoi payer.") : null),
+    stock: p.left ? t("world.inStock", { count: p.left }) : null,
+    blocked: blocked ?? (missing ? t(p.wants ? "world.missingWanted" : "world.cannotPay") : null),
     soldOut: blocked !== null,
     max: Math.max(1, Math.min(p.max, p.left ?? p.max)),
   };
@@ -55,7 +56,7 @@ const buyOffer = (b: Shop["buys"][number]): Offer => ({
   tokens: 0,
   gold: b.gold,
   wants: null,
-  stock: `Vous en avez ${b.stock}`,
+  stock: t("world.youHaveStock", { count: b.stock }),
   blocked: null,
   soldOut: false,
   max: Math.min(MAX_LOTS, Math.floor(b.stock / b.lot)),
@@ -70,7 +71,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   const [message, setMessage] = useState("");
   const { run, busy, error, setError } = useAction();
 
-  if (!shop) return <LoadingPage error={loadError}><p><Link href="/">Retour en jeu</Link></p></LoadingPage>;
+  if (!shop) return <LoadingPage error={loadError}><p><Link href="/">{t("common.backToGame")}</Link></p></LoadingPage>;
 
   const offers = tab === "buy" ? shop.products.map((p) => productOffer(p, shop)) : shop.buys.map(buyOffer);
   const offer = offers.find((o) => o.id === selected);
@@ -93,7 +94,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
         throw e;
       });
       setShop(answer.shop);
-      setMessage(`Vous recevez : ${answer.received}.`);
+      setMessage(t("world.shopReceived", { items: answer.received }));
       await refresh();
     });
   };
@@ -102,8 +103,8 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
     <section className={id === "chx" ? "shop owl-desk" : "shop"}>
       <h1 className="sr-only">{shop.name}</h1>
       <div className="shop-tabs">
-        <button aria-pressed={tab === "buy"} onClick={() => show("buy", null)}>Acheter</button>
-        {shop.buys.length > 0 || tab === "sell" ? <button aria-pressed={tab === "sell"} onClick={() => show("sell", null)}>Vendre</button> : null}
+        <button aria-pressed={tab === "buy"} onClick={() => show("buy", null)}>{t("world.buy")}</button>
+        {shop.buys.length > 0 || tab === "sell" ? <button aria-pressed={tab === "sell"} onClick={() => show("sell", null)}>{t("world.sell")}</button> : null}
       </div>
       <Shelf key={tab} offers={offers} selected={selected} onSelect={(choice) => show(tab, choice)} />
       <div className="deal">
@@ -117,16 +118,16 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
           </div>
           {offer && (
             <div className="bill">
-              {offer.max > 1 && <label>Quantité : <input type="number" min={1} max={offer.max} value={wanted} onChange={(e) => setWanted(e.target.value)} /></label>}
-              <span>Prix : {offer.wants
-                ? offer.wants.map((w) => <span key={w.item} className="wanted">{w.quantity} × <ItemIcon id={w.item} /> (vous en avez {w.stock}) </span>)
-                : <Price tokens={offer.tokens * quantity} gold={offer.gold * quantity} />}</span>
-              {offer.lot > 1 && <span>pour {offer.lot * quantity}</span>}
+              {offer.max > 1 && <label>{t("world.quantity")} <input type="number" min={1} max={offer.max} value={wanted} onChange={(e) => setWanted(e.target.value)} /></label>}
+              <span><T id="world.price" values={{ price: offer.wants
+                ? offer.wants.map((w) => <span key={w.item} className="wanted"><T id="world.wantedItem" values={{ quantity: w.quantity, item: <ItemIcon id={w.item} />, stock: w.stock }} /> </span>)
+                : <Price tokens={offer.tokens * quantity} gold={offer.gold * quantity} /> }} /></span>
+              {offer.lot > 1 && <span>{t("world.forQuantity", { count: offer.lot * quantity })}</span>}
             </div>
           )}
         </div>
         <button className="deal-button" disabled={!offer || busy || offer.blocked !== null || tooDear} onClick={() => offer && trade(offer)}>
-          {tab === "sell" ? "Vendre" : offer?.wants ? "Échanger" : "Acheter"}
+          {t(tab === "sell" ? "world.sell" : offer?.wants ? "world.exchange" : "world.buy")}
         </button>
         <div className="vendor">
           {shop.face && <img src={`/people/${shop.face}.webp`} alt="" />}
@@ -144,20 +145,20 @@ function Shelf({ offers, selected, onSelect }: { offers: Offer[]; selected: stri
   const scroll = (direction: number) => list.current!.scrollBy({ left: direction * list.current!.clientWidth, behavior: "smooth" });
   return (
     <div className="shelf">
-      <button className="shelf-move prev" aria-label="Articles précédents" onClick={() => scroll(-1)} />
+      <button className="shelf-move prev" aria-label={t("world.previousArticles")} onClick={() => scroll(-1)} />
       <ul ref={list}>
         {offers.map((o) => (
           <li key={o.id}>
             <button className={o.soldOut ? "product sold-out" : "product"} title={o.name} aria-label={o.name} aria-pressed={o.id === selected} onClick={() => onSelect(o.id)}>
               {o.picture}
               {o.lot > 1 && <b>{o.lot}</b>}
-              {o.wants ? <span className="price">{o.wants.length > 1 ? "Des courges" : `${o.wants[0].quantity} × ${itemInfo(o.wants[0].item).name}`}</span> : <Price tokens={o.tokens} gold={o.gold} />}
+              {o.wants ? <span className="price">{o.wants.length > 1 ? t("world.severalPumpkins") : `${o.wants[0].quantity} × ${itemInfo(o.wants[0].item).name}`}</span> : <Price tokens={o.tokens} gold={o.gold} />}
               {o.stock && <small>{o.stock}</small>}
             </button>
           </li>
         ))}
       </ul>
-      <button className="shelf-move next" aria-label="Articles suivants" onClick={() => scroll(1)} />
+      <button className="shelf-move next" aria-label={t("world.nextArticles")} onClick={() => scroll(1)} />
     </div>
   );
 }

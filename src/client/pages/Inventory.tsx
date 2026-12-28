@@ -3,12 +3,17 @@ import { ITEM_USES } from "../../itemUses.ts";
 import { MAX_USERNAME } from "../../limits.ts";
 import { api, useApi } from "../api.ts";
 import type { Bag, ItemUse } from "../../contract.ts";
+import { t, T, type TextId } from "../i18n.tsx";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
 /** Items that are used outside a play, according to their action in the archive. */
-const USES: Record<string, string> = { ...ITEM_USES, throw: "Lancer" };
+const LABELS: Record<(typeof ITEM_USES)[number] | "throw", TextId> = {
+  refill: "world.useDrink", ceat: "world.useEat", open: "world.useOpen", sopen: "world.useOpen", bopen: "world.useOpen", gopen: "world.useOpen",
+  kexplode: "world.useBreakIntoRare", throw: "world.useThrow",
+};
+const USES: Partial<Record<string, TextId>> = LABELS;
 
 export function InventoryPage() {
   const { data: bag, setData: setBag, error: loadError, reload } = useApi<Bag>("/api/inventory");
@@ -37,10 +42,10 @@ export function InventoryPage() {
   const item = selected && bag.items[selected] ? itemInfo(selected) : null;
   return (
     <section className="page wide">
-      <h1>Mon sac à dos</h1>
+      <h1>{t("world.backpack")}</h1>
       <Failure text={error || loadError} />
 
-      {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/jouer">Jouez une partie</Link> pour récolter des éléments.</p>}
+      {ids.length === 0 && <p><T id="world.emptyInventory" values={{ link: (inside) => <Link href="/jouer">{inside}</Link> }} /></p>}
       <div className="satchel">
         <div>
           {ids.map((id) => {
@@ -48,7 +53,7 @@ export function InventoryPage() {
             return (
               <button key={id} aria-pressed={id === selected} onClick={() => setSelected(id === selected ? null : id)}>
                 <ItemIcon id={id} /> <span className="quantity">{bag.items[id]}</span>
-                {usable && <span className="usable" title={usable}>!</span>}
+                {usable && <span className="usable" title={t(usable)}>!</span>}
               </button>
             );
           })}
@@ -56,7 +61,7 @@ export function InventoryPage() {
       </div>
       {Object.keys(bag.quest).length > 0 && (
         <>
-          <h2>Mis de côté pour votre quête</h2>
+          <h2>{t("world.setAsideForYourQuest")}</h2>
           <ItemList items={bag.quest} />
         </>
       )}
@@ -69,41 +74,41 @@ export function InventoryPage() {
             {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
             {item.action === "throw" ? (
               <form className="inline" onSubmit={(event) => { event.preventDefault(); void use(item.id, String(new FormData(event.currentTarget).get("to")).trim()); }}>
-                <label>Sur qui ? <input name="to" required maxLength={MAX_USERNAME} /></label> <button className="primary" disabled={busy}>Lancer</button>
+                <label>{t("world.throwAtWhom")} <input name="to" required maxLength={MAX_USERNAME} /></label> <button className="primary" disabled={busy}>{t("world.useThrow")}</button>
               </form>
-            ) : item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{USES[item.action]}</button>}
+            ) : item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{t(USES[item.action]!)}</button>}
             {item.playable && bag.belt.map((worn, i) => (
               <button key={i} className="primary" disabled={worn === item.id} onClick={() => fill(i, item.id)}>
-                {worn === item.id ? "Dans la ceinture" : bag.belt.length > 1 ? `Mettre dans la poche ${i + 1}` : "Mettre dans la ceinture"}
+                {worn === item.id ? t("world.inBelt") : bag.belt.length > 1 ? t("world.putInPocket", { pocket: i + 1 }) : t("world.putInBelt")}
               </button>
             ))}
           </>
         ) : (
-          ids.length > 0 && <p className="hint">Touchez un objet pour savoir à quoi il sert.</p>
+          ids.length > 0 && <p className="hint">{t("world.touchItem")}</p>
         )}
       </div>
 
-      <h1 className="belt-title">Ceinture d'alchimiste</h1>
+      <h1 className="belt-title">{t("world.alchemistBelt")}</h1>
       <div className="strap">
         {bag.belt.map((id, i) => (
-          <button key={i} aria-expanded={pocket === i} onClick={() => setPocket(pocket === i ? null : i)} title={id ? itemInfo(id).name : "Poche vide"} aria-label={`Poche ${i + 1} : ${id ? itemInfo(id).name : "vide"}`}>
+          <button key={i} aria-expanded={pocket === i} onClick={() => setPocket(pocket === i ? null : i)} title={id ? itemInfo(id).name : t("world.emptyPocket")} aria-label={t("world.pocketLabel", { pocket: i + 1, filled: id ? "yes" : "no", item: id ? itemInfo(id).name : "" })}>
             {id && <ItemIcon id={id} label={false} />}
           </button>
         ))}
       </div>
       {pocket !== null && (
         <div className="pocket-choice">
-          <h2>Que mettre dans la poche {pocket + 1} ?</h2>
+          <h2>{t("world.fillPocket", { pocket: pocket + 1 })}</h2>
           <div>
             {ids.filter((id) => itemInfo(id).playable && id !== bag.belt[pocket]).map((id) => (
               <button key={id} onClick={() => fill(pocket, id)}><ItemIcon id={id} label={false} /> {itemInfo(id).name}</button>
             ))}
-            {bag.belt[pocket] && <button onClick={() => fill(pocket, null)}>Vider la poche</button>}
+            {bag.belt[pocket] && <button onClick={() => fill(pocket, null)}>{t("world.emptyThePocket")}</button>}
           </div>
-          {!ids.some((id) => itemInfo(id).playable) && <p>Aucun objet de votre sac ne va dans la ceinture.</p>}
+          {!ids.some((id) => itemInfo(id).playable) && <p>{t("world.nothingForBelt")}</p>}
         </div>
       )}
-      <p className="panel small-print">Stockez des objets magiques dans votre ceinture pour les utiliser en jeu, dans les lieux autorisés. Un objet qui n'a pas servi revient dans votre sac.{bag.belt.some((id) => id && !bag.items[id]) && " Un objet de la ceinture est épuisé."}</p>
+      <p className="panel small-print">{t("world.beltHint", { ranOut: bag.belt.some((id) => id && !bag.items[id]) ? "yes" : "no" })}</p>
       <BackToGame />
     </section>
   );

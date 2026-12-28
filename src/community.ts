@@ -19,80 +19,32 @@ export const MAX_DEDICATION = 140;
 
 /** Writing colors given by recipes, in the archive's order. */
 export const INKS = [
-  { name: "bleu", color: "#7fc4ee" }, { name: "rouge", color: "#ff8370" }, { name: "orange", color: "#ffa94d" }, { name: "vert", color: "#a5d65a" },
-  { name: "violet", color: "#cda2f2" }, { name: "gris", color: "#b8b8bd" }, { name: "or blanc", color: "#fbf0b8" }, { name: "rose", color: "#ffa9cf" },
-];
+  { name: "blue", color: "#7fc4ee" }, { name: "red", color: "#ff8370" }, { name: "orange", color: "#ffa94d" }, { name: "green", color: "#a5d65a" },
+  { name: "purple", color: "#cda2f2" }, { name: "grey", color: "#b8b8bd" }, { name: "whiteGold", color: "#fbf0b8" }, { name: "pink", color: "#ffa9cf" },
+] as const;
 
 /** Smileys available to everyone, from goals.xml. */
-export const FREE_SMILEYS: Record<string, string> = {
-  pyram: "Pyram",
-  psmile: "Pyram souriant",
-  phey: "Pyram ravi",
-  peek: "Pyram surpris",
-  pcute: "Pyram qui rougit",
-  pmmm: "Pyram dubitatif",
-  pmad: "Pyram fâché",
-  pmouof: "Pyram aplati",
-  psleep: "Pyram endormi",
-  pycool: "Pyrite content",
-  pydoubt: "Pyrite qui doute",
-  py8d: "Pyrite à lunettes noires",
-  pylang: "Pyrite qui tire la langue",
-  pyshame: "Pyrite gêné",
-  pywink: "Pyrite clin d'œil",
-  pyrules: "Pyrite et le règlement",
-  pyque: "Pyrite point d'interrogation",
-  pyaf: "Pyrite point d'exclamation",
-  kubor: "Kubor",
-  pa: "Point de déplacement",
-  xp: "Expérience",
-  help: "Aide",
-};
+export const FREE_SMILEYS = [
+  "pyram", "psmile", "phey", "peek", "pcute", "pmmm", "pmad", "pmouof", "psleep",
+  "pycool", "pydoubt", "py8d", "pylang", "pyshame", "pywink", "pyrules", "pyque", "pyaf", "kubor", "pa", "xp", "help",
+] as const;
 /** The four smileys given by the Pin's Chouettex édition Collector. */
-export const PIN_SMILEYS: Record<string, string> = { cclass: "ChouettEx classe", cmmm: "ChouettEx dubitatif", cnaz: "ChouettEx assommé", cok: "ChouettEx d'accord" };
+export const PIN_SMILEYS = ["cclass", "cmmm", "cnaz", "cok"] as const;
 /** A Chouette timbre pasted into a message leaves the inventory. */
 export const STAMP = "cstamp";
 /** Beyond this, a message looks like flood. */
 export const MAX_SMILEYS = 15;
 
 /** All the smileys. Their original images are in public/smileys, under the same name. The others come from recipes. */
-export const SMILEYS: Record<string, string> = {
-  ...FREE_SMILEYS,
-  ...PIN_SMILEYS,
-  [STAMP]: "Chouette timbre",
-  happy: "Skat content",
-  snonono: "Skat pas d'accord",
-  ssad: "Skat triste",
-  ssmile: "Skat souriant",
-  sdoc: "Skat à lunettes",
-  plove: "Pyram amoureux",
-  pchamp: "Pyram champion",
-  pevil: "Pyram méchant",
-  pygold: "Pyrite en or",
-  poum: "POUM",
-  ccute: "Catz mignon",
-  csmile: "Catz souriant",
-  carg: "Catz pas content",
-  cwhat: "Catz surpris",
-  cninja: "Catz ninja",
-  guSmall: "Guilde",
-  apSmall: "Audepint",
-  jzSmall: "Jeezara",
-  gmSmall: "Gemini",
-  skSmall: "Shang-Kah",
-  gu: "Grande Guilde",
-  ap: "Grand Audepint",
-  jz: "Grand Jeezara",
-  gm: "Grand Gemini",
-  sk: "Grand Shang-Kah",
-  pkm: "Courge orange",
-  pko: "Courge verte",
-  pky: "Courge blanche",
-  xmcool: "Boule de neige cool",
-  xmhu: "Boule de neige étonnée",
-  xmyeah: "Boule de neige en fête",
-};
+export const SMILEYS = [
+  ...FREE_SMILEYS, ...PIN_SMILEYS, STAMP,
+  "happy", "snonono", "ssad", "ssmile", "sdoc", "plove", "pchamp", "pevil", "pygold", "poum",
+  "ccute", "csmile", "carg", "cwhat", "cninja", "guSmall", "apSmall", "jzSmall", "gmSmall", "skSmall",
+  "gu", "ap", "jz", "gm", "sk",
+  "pkm", "pko", "pky", "xmcool", "xmhu", "xmyeah",
+] as const;
+export type SmileyId = (typeof SMILEYS)[number];
 const SHORTCUTS: Record<string, string> = { ":)": "psmile", ":(": "pmad", ";)": "pywink" };
-const WRITTEN = new RegExp(`(:(?:${Object.keys(SMILEYS).join("|")}):|:\\)|:\\(|;\\))`);
+const WRITTEN = new RegExp(`(:(?:${SMILEYS.join("|")}):|:\\)|:\\(|;\\))`);
 /** Splits a text: the odd-ranked pieces are smiley names, written « :nom: », « :) », « :( » or « ;) ». */
 export const splitSmileys = (text: string) => text.split(WRITTEN).map((part, i) => (i % 2 ? SHORTCUTS[part] ?? part.slice(1, -1) : part));

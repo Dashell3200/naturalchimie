@@ -1,13 +1,13 @@
 /** Class rules that the pages remind players of. */
 
-/** Rights of class members, with the names and descriptions from the original site. */
+/** Rights of class members, with the names from the original site, for server messages. The pages take theirs from the translations. */
 export const RIGHTS = {
-  delegate: { name: "Délégué", description: "responsable de la classe, peut tout faire" },
-  scribe: { name: "Scribe", description: "peut modifier la présentation de la classe" },
-  hunter: { name: "Chasseur de têtes", description: "peut gérer le recrutement" },
-  tactician: { name: "Tacticien", description: "peut utiliser les actions spéciales et gérer les jokers" },
-  researcher: { name: "Chercheur", description: "peut dépenser les points de savoir" },
-  treasurer: { name: "Trésorier", description: "peut choisir et attribuer les récompenses" },
+  delegate: { name: "Délégué" },
+  scribe: { name: "Scribe" },
+  hunter: { name: "Chasseur de têtes" },
+  tactician: { name: "Tacticien" },
+  researcher: { name: "Chercheur" },
+  treasurer: { name: "Trésorier" },
 };
 export type Right = keyof typeof RIGHTS;
 export const ALL_RIGHTS = Object.keys(RIGHTS) as Right[];
@@ -29,7 +29,7 @@ export const CLASS_NAME = new RegExp(`^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-Ö
 /** A brand new class can recruit even during the class race. */
 export const NEW_CLASS_HOURS = 48;
 /** Delay before getting a class again, for anyone who leaves during the race. */
-export const LEAVING_DELAY = { days: 7, text: "sept jours" };
+export const LEAVING_DELAY_DAYS = 7;
 /** Length of the reward rows, from the first school to the last. */
 export const STEPS_BY_SCHOOL_RANK = [14, 9, 5, 2];
 export const MAX_PRESENTATION = 2000;

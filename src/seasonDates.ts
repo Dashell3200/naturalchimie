@@ -9,5 +9,4 @@ const inWords = (date: string) => {
   const [month, day] = date.split("-").map(Number);
   return `${day === 1 ? "1er" : day} ${MONTHS[month - 1]}`;
 };
-export const lastDayOf = (id: keyof typeof SEASON_DATES) => inWords(SEASON_DATES[id].to);
-export const periodOf = (id: keyof typeof SEASON_DATES) => `du ${inWords(SEASON_DATES[id].from)} au ${lastDayOf(id)}`;
+export const periodOf = (id: keyof typeof SEASON_DATES) => `du ${inWords(SEASON_DATES[id].from)} au ${inWords(SEASON_DATES[id].to)}`;

@@ -2,18 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WHEEL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Me, Spin, Wheel } from "../../contract.ts";
-import { ItemIcon, plural } from "../items.tsx";
+import { t, T, type TextId } from "../i18n.tsx";
+import { ItemIcon } from "../items.tsx";
 import { pick } from "../random.ts";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
 import { restAngle, startSpin, TICKS_PER_SECOND, type Motion } from "../wheelMotion.ts";
 
-const COMPLIMENTS = [
-  "Je vois que vous portez fièrement votre casquette promo. Vous êtes vraiment magnifique, comme ça.",
-  "Chouette casquette, en tout cas.",
-  "J'adore votre couvre-chef, soit dit en passant.",
-];
+const COMPLIMENTS: TextId[] = ["world.complimentCap", "world.complimentNiceCap", "world.complimentHeadgear"];
 
 /** Places a drawing in the original scene, 500 wide and 300 high. */
 const at = (x: number, y: number, width: number, height = width): CSSProperties => ({ left: `${x / 5}%`, top: `${y / 3}%`, width: `${width / 5}%`, height: `${height / 3}%` });
@@ -21,7 +18,7 @@ const turned = (angle: number) => ({ transform: `rotate(${angle}rad)` });
 /** Centre and size of the four gears. */
 const GEARS: [number, number, number][] = [[131.3, 93.2, 128], [369.55, 68.85, 108], [386.35, 185.7, 180], [61.95, 190.05, 84]];
 
-type Result = Spin & { remark: string };
+type Result = Spin & { remark: TextId };
 
 export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   const { data, error: closed } = useApi<Wheel>("/api/wheel");
@@ -68,12 +65,12 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
       const won = await api<Spin>("POST", "/api/wheel/spin");
       target.current = restAngle(won.prize);
       setOwls(won.owls);
-      setSpinning({ ...won, remark: won.hat ? "Et en bonus, je vous offre cette magnifique casquette promo. Évitez les coups de soleil pendant vos alchimies grâce à Chouettex !" : pick(COMPLIMENTS) });
+      setSpinning({ ...won, remark: won.hat ? "world.capBonus" : pick(COMPLIMENTS) });
     });
 
   return (
     <section className="page wheel-page">
-      <h1>La Chouette Roue de la Chance</h1>
+      <h1>{t("world.wheelTitle")}</h1>
       <Failure text={error} />
       <Failure text={talk.error} />
       {talk.start ? (
@@ -96,7 +93,7 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
             <img src="/wheel/wing.webp" alt="" className="wing" style={{ ...at(365.95, 112.75, 70, 50), ...turned(motion.wing) }} />
             <img src="/wheel/light.webp" alt="" className="overlay" />
             <img src="/wheel/front.webp" alt="" />
-            <button className="wheel-button" style={at(9.25, 218.2, 70)} aria-label="Lancer la roue pour une chouette d'or" disabled={busy || spinning !== null || result !== null || left === 0} onClick={spin} />
+            <button className="wheel-button" style={at(9.25, 218.2, 70)} aria-label={t("world.spinWheel")} disabled={busy || spinning !== null || result !== null || left === 0} onClick={spin} />
             <img src={`/people/${result ? "kat-happy" : "kat"}.webp`} alt="" />
             <span className="wheel-stock" style={at(6, 176, 36)}><ItemIcon id="GodFather" /> <b>{left}</b></span>
             <img src="/wheel/frame.webp" alt="" />
@@ -104,26 +101,24 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
           {result && (
             <div className="bubble" role="status">
               <h2>Katarina</h2>
-              <p>Félicitations ! Vous gagnez <strong>{result.text}</strong> !</p>
-              <p>{result.remark}</p>
+              <p><T id="world.wheelWon" values={{ prize: result.text }} /></p>
+              <p>{t(result.remark)}</p>
             </div>
           )}
         </div>
       )}
       <div className="wheel-actions">
-        {spinning && <button onClick={stop}>Voir le résultat tout de suite</button>}
-        {result && <button onClick={finish}>Terminer la discussion</button>}
+        {spinning && <button onClick={stop}>{t("world.seeResultNow")}</button>}
+        {result && <button onClick={finish}>{t("world.endDiscussion")}</button>}
         {!spinning && !result && !talk.start && (
           <>
-            <p>{left > 0 ? <>Vous avez {plural(left, "chouette")} d'or. Appuyez sur le gros bouton rouge !</> : "Il vous faut une chouette d'or pour lancer la roue."}</p>
-            <button disabled={talk.busy} onClick={() => talk.open("wheel")}>Parler à Katarina</button>
+            <p>{left > 0 ? t("world.goldOwls", { count: left }) : t("world.needGoldOwl")}</p>
+            <button disabled={talk.busy} onClick={() => talk.open("wheel")}>{t("world.talkToKatarina")}</button>
           </>
         )}
       </div>
       <p className="about school-gu">
-        Approchez approchez ! N'ayez pas peur ! La plantureuse Katarina et sa Chouette Roue de la Chance vous attendent !<br />
-        Elles prodigueront leurs bienfaits à tous les alchimistes en échange d'une chouette d'or chouettex ! Succès, félicité et parties gratuites aux possesseurs de chouettes d'or !<br />
-        <em>Katarina et sa Chouette Roue de la Chance vous sont proposées par les entreprises Chouettex.</em>
+        <T id="world.wheelStory" values={{ br: <br /> }} />
       </p>
       <BackToGame />
     </section>

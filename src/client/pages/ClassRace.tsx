@@ -3,7 +3,8 @@ import { hasRight, type Right, STEPS_BY_SCHOOL_RANK } from "../../classRules.ts"
 import { useApi } from "../api.ts";
 import type { OwnClass, RaceInfo, RaceScores } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
-import { formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
+import { t, T, type TextId } from "../i18n.tsx";
+import { ItemIcon, itemInfo } from "../items.tsx";
 import { Loading, type Act } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
@@ -25,7 +26,7 @@ function useRace({ act, busy }: Props) {
 export const NotYet = ({ info }: { info: RaceInfo }) => (
   <>
     <RaceBanner race={info.race} />
-    <p>{info.blocked ?? "Votre classe n'a pas participé à la dernière lutte."}</p>
+    <p>{info.blocked ?? t("classes.noLastRace")}</p>
   </>
 );
 
@@ -49,7 +50,7 @@ export function NeedList({ needs }: { needs: Need[] }) {
             <i style={{ width: `${Math.min(100, (100 * n.given) / n.quantity)}%` }} />
             <span>{itemInfo(n.item).name}</span><b>{n.given} / {n.quantity}</b>
           </span>
-          <span className="check">{n.given >= n.quantity && <img src="/skin/race/fait.png" alt="Complet" />}</span>
+          <span className="check">{n.given >= n.quantity && <img src="/skin/race/fait.png" alt={t("classes.complete")} />}</span>
         </li>
       ))}
     </ul>
@@ -60,10 +61,10 @@ function CurrentObjective({ info, state, objective: { needs, atWell }, busy, run
   return (
     <>
       <RaceBanner race={info.race} />
-      <h2>Objectif {state.level + 1}</h2>
-      <p>Réunissez tous ces ingrédients. Chaque objectif accompli rapporte un point de savoir ou un rouage à la classe, et des points à votre école.</p>
+      <h2>{t("classes.objectiveTitle", { level: state.level + 1 })}</h2>
+      <p>{t("classes.objectiveRule")}</p>
       <NeedList needs={needs} />
-      <p className="notice">Les dons se font au puits hermétique, au Donjon K. {atWell ? <Link href="/puits">Descendre au puits hermétique</Link> : <Link href="/royaume">Voir la carte</Link>}</p>
+      <p className="notice">{t("classes.wellNotice")} {atWell ? <Link href="/puits">{t("classes.goToWell")}</Link> : <Link href="/royaume">{t("classes.seeMap")}</Link>}</p>
       <Jokers {...{ info, state, busy, run, can }} />
       <Actions {...{ info, state, busy, run, can }} needs={needs} />
       <Doublers {...{ info, busy, run }} />
@@ -74,20 +75,20 @@ function CurrentObjective({ info, state, objective: { needs, atWell }, busy, run
 function Jokers({ state: { jokers }, busy, run, can }: RaceProps) {
   return (
     <section>
-      <h3>Jokers</h3>
+      <h3>{t("classes.jokers")}</h3>
       <div className="with-icon">
         <img src="/skin/race/joker.png" alt="" />
         <div>
-          <p>{jokers.owned > 0 ? `Votre classe a ${plural(jokers.owned, "joker")}.` : "Votre classe n'a pas de joker."} Un joker complète le dernier ingrédient d'un objectif.</p>
+          <p>{t("classes.jokersOwned", { count: jokers.owned })}</p>
           {can("tactician") ? (
             <>
               <p className="actions">
-                <button disabled={busy || jokers.useBlocked !== null} onClick={() => confirm("Utiliser un joker pour finir cet objectif ?") && run("race/joker/use")}>Utiliser un joker</button>
-                <button disabled={busy || jokers.buyBlocked !== null} onClick={() => confirm(`Acheter un joker pour ${formatNumber(jokers.price)} kubors du coffre ?`) && run("race/joker/buy")}>Acheter pour {formatNumber(jokers.price)} kubors</button>
+                <button disabled={busy || jokers.useBlocked !== null} onClick={() => confirm(t("classes.useJokerConfirm")) && run("race/joker/use")}>{t("classes.useJoker")}</button>
+                <button disabled={busy || jokers.buyBlocked !== null} onClick={() => confirm(t("classes.buyJokerConfirm", { price: jokers.price })) && run("race/joker/buy")}>{t("classes.buyJoker", { price: jokers.price })}</button>
               </p>
               {[jokers.owned > 0 && jokers.useBlocked, jokers.buyBlocked].map((reason) => reason && <p key={reason} className="hint">{reason}</p>)}
             </>
-          ) : <p className="hint">Les tacticiens achètent et utilisent les jokers.</p>}
+          ) : <p className="hint">{t("classes.tacticiansRule")}</p>}
         </div>
       </div>
     </section>
@@ -104,23 +105,23 @@ function Actions({ state, needs, busy, run }: RaceProps & { needs: Need[] }) {
     }
   }
   if (state.actions.length + targeted.size === 0) return null;
-  const act = (id: string, name: string, item?: string) => confirm(`Utiliser « ${name} » ?`) && run("race/action", { id, ...(item && { item }) });
+  const act = (id: string, name: string, item?: string) => confirm(t("classes.useActionConfirm", { name })) && run("race/action", { id, ...(item && { item }) });
   const choose = (id: string, name: string) => (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void act(id, name, String(new FormData(event.currentTarget).get("item")));
   };
   return (
     <section>
-      <h3>Actions spéciales</h3>
+      <h3>{t("classes.specialActions")}</h3>
       <ul className="race-actions">
         {state.actions.map(({ id, name, description, blocked }) => (
           <li key={id} className="with-icon">
             <img src={knowledgeImage(id)} alt="" />
-            <div><strong>{name}</strong><p>{description}</p>{blocked ? <p className="hint">{blocked}</p> : <button disabled={busy} onClick={() => act(id, name)}>Utiliser</button>}</div>
+            <div><strong>{name}</strong><p>{description}</p>{blocked ? <p className="hint">{blocked}</p> : <button disabled={busy} onClick={() => act(id, name)}>{t("classes.use")}</button>}</div>
           </li>
         ))}
         {[...targeted].map(([id, { name, description, targets }]) => {
-          const open = targets.filter((t) => !t.blocked);
+          const open = targets.filter((target) => !target.blocked);
           return (
             <li key={id} className="with-icon">
               <img src={knowledgeImage(id)} alt="" />
@@ -128,8 +129,8 @@ function Actions({ state, needs, busy, run }: RaceProps & { needs: Need[] }) {
                 <strong>{name}</strong><p>{description}</p>
                 {open.length > 0 ? (
                   <form className="actions" onSubmit={choose(id, name)}>
-                    <select name="item" aria-label={`Ingrédient pour ${name}`}>{open.map((t) => <option key={t.item} value={t.item}>{itemInfo(t.item).name}</option>)}</select>
-                    <button disabled={busy}>Utiliser</button>
+                    <select name="item" aria-label={t("classes.ingredientFor", { name })}>{open.map((target) => <option key={target.item} value={target.item}>{itemInfo(target.item).name}</option>)}</select>
+                    <button disabled={busy}>{t("classes.use")}</button>
                   </form>
                 ) : <p className="hint">{targets[0].blocked}</p>}
               </div>
@@ -142,18 +143,18 @@ function Actions({ state, needs, busy, run }: RaceProps & { needs: Need[] }) {
 }
 
 const DOUBLES = [
-  { what: "play", text: "Doublez les éléments gagnés pendant votre dernière partie." },
-  { what: "brew", text: "Doublez le résultat de votre dernière recette." },
+  { what: "play", text: "classes.doublePlay" },
+  { what: "brew", text: "classes.doubleBrew" },
 ] as const;
 function Doublers({ info, busy, run }: Omit<RaceProps, "state" | "can">) {
   const available = DOUBLES.filter(({ what }) => info.doublers[what] > 0);
   if (available.length === 0) return null;
   return (
     <section>
-      <h3>À partager</h3>
+      <h3>{t("classes.toShare")}</h3>
       <ul className="race-actions">
         {available.map(({ what, text }) => (
-          <li key={what} className="with-icon"><img src={knowledgeImage(what === "play" ? "actpl" : "actrec")} alt="" /><div><p>{text} Il en reste {info.doublers[what]}.</p><button disabled={busy} onClick={() => run("race/double", { what })}>Doubler</button></div></li>
+          <li key={what} className="with-icon"><img src={knowledgeImage(what === "play" ? "actpl" : "actrec")} alt="" /><div><p>{t(text, { count: info.doublers[what] })}</p><button disabled={busy} onClick={() => run("race/double", { what })}>{t("classes.double")}</button></div></li>
         ))}
       </ul>
     </section>
@@ -177,19 +178,19 @@ export function Knowledge(props: Props) {
   if (!info.state) return <NotYet info={info} />;
   const { tree, points, earned, spied } = info.state;
   const k = tree.find((o) => o.id === selected);
-  const blocked = k && (!info.race.running ? "Les savoirs s'apprennent pendant la lutte." : k.blocked ?? (!can("researcher") ? "Les chercheurs placent les points de savoir." : points === 0 ? "Votre classe n'a pas de point de savoir à dépenser." : null));
+  const blocked = k && (!info.race.running ? t("classes.knowledgeOnlyInRace") : k.blocked ?? (!can("researcher") ? t("classes.researchersRule") : points === 0 ? t("classes.noKnowledgePoint") : null));
   return (
     <>
-      <p>Choisissez un savoir pour lire ses effets. Tous ces savoirs disparaissent à la fin de la lutte.</p>
+      <p>{t("classes.knowledgeIntro")}</p>
       <div className="scroll-x">
         <div className="knowledge">
-          <h2>Savoirs</h2>
-          <p>{plural(points, "point")} à dépenser, {earned} au total</p>
+          <h2>{t("classes.knowledges")}</h2>
+          <p>{t("classes.pointsToSpend", { points, earned })}</p>
           <div className="knowledge-slots">
             {tree.map((o) => (
               <button
                 key={o.id} aria-pressed={o.id === selected} className={o.level > 0 ? "learned" : o.blocked ? "closed" : ""} style={{ gridColumn: o.place[0] + 1, gridRow: o.place[1] + 1 }}
-                aria-label={`${o.name}, ${o.level} sur ${o.max}`} title={o.name} onClick={() => setSelected(o.id)}
+                aria-label={t("classes.knowledgeLevel", { name: o.name, level: o.level, max: o.max })} title={o.name} onClick={() => setSelected(o.id)}
               >
                 <img src={knowledgeImage(o.id)} alt="" />
                 <span>{o.level}/{o.max}</span>
@@ -202,19 +203,19 @@ export function Knowledge(props: Props) {
       {k && (
         <section className="panel" aria-live="polite">
           <h3>{k.name} ({k.level} / {k.max})</h3>
-          {k.current && <p><strong>Maintenant :</strong> {k.current}</p>}
-          {k.next && <p><strong>{k.level ? "Point suivant" : "Effet"} :</strong> {k.next}</p>}
-          {blocked ? <p className="hint">{blocked}</p> : <button className="primary" disabled={busy} onClick={() => run("race/knowledge", { id: k.id })}>Placer un point</button>}
+          {k.current && <p><T id="classes.knowledgeNow" values={{ effect: k.current }} /></p>}
+          {k.next && <p><T id={k.level ? "classes.knowledgeNext" : "classes.knowledgeEffect"} values={{ effect: k.next }} /></p>}
+          {blocked ? <p className="hint">{blocked}</p> : <button className="primary" disabled={busy} onClick={() => run("race/knowledge", { id: k.id })}>{t("classes.placePoint")}</button>}
         </section>
       )}
-      {spied && <section className="panel"><h3>Savoir espionné : {spied.name}</h3><p>{spied.description}</p></section>}
+      {spied && <section className="panel"><h3>{t("classes.spiedKnowledge", { name: spied.name })}</h3><p>{spied.description}</p></section>}
     </>
   );
 }
 
 // --- Cogwheels and rewards ---
 
-const LINE_NAMES = ["Première ligne", "Deuxième ligne", "Troisième ligne"];
+const LINE_NAMES: TextId[] = ["classes.firstLine", "classes.secondLine", "classes.thirdLine"];
 const [FIRST, SECOND, THIRD, FOURTH] = STEPS_BY_SCHOOL_RANK;
 const STEPS = Array.from({ length: FIRST }, (_, i) => i);
 
@@ -228,27 +229,27 @@ export function Wheels(props: Props) {
   const reached = state?.rewards.filter((r) => r.step < lines[r.line]) ?? [];
   const move = (line: number, by: number) => setLines(lines.map((n, i) => (i === line ? n + by : n)));
   const validate = async () => {
-    if (!confirm(`Dépenser ${plural(spent, "rouage")} pour ces récompenses ? Ce choix est définitif.`)) return;
+    if (!confirm(t("classes.spendWheelsConfirm", { count: spent }))) return;
     await run("race/wheels", { lines });
     setLines([0, 0, 0]);
   };
   return (
     <>
       <RaceBanner race={info.race} />
-      {!state ? <p>Votre classe n'a pas participé à la dernière lutte.</p> : (
+      {!state ? <p>{t("classes.noLastRace")}</p> : (
         <>
           <p>
             {info.race.running
-              ? `Les rouages se dépensent pendant la semaine de trêve. Plus votre école est bien classée, plus les lignes s'allongent : ${FIRST} crans pour la première école, ${SECOND} pour la deuxième, ${THIRD} pour la troisième et ${FOURTH} pour la quatrième.`
-              : `Votre école a fini ${state.schoolRank === 1 ? "première" : `à la place ${state.schoolRank}`} : chaque ligne accepte ${state.maxSteps} rouages.`}
-            {state.rank && ` Votre classe a fini à la place ${state.rank}.`}
+              ? t("classes.wheelsRule", { first: FIRST, second: SECOND, third: THIRD, fourth: FOURTH })
+              : t("classes.schoolFinished", { rank: state.schoolRank!, steps: state.maxSteps })}
+            {state.rank && ` ${t("classes.classFinished", { rank: state.rank })}`}
           </p>
-          <p className="with-icon"><img src="/skin/race/rouage.png" alt="" /> <span>{plural(state.wheels - spent, "rouage")} à placer</span></p>
+          <p className="with-icon"><img src="/skin/race/rouage.png" alt="" /> <span>{t("classes.wheelsToPlace", { count: state.wheels - spent })}</span></p>
           <div className="scroll-x">
             <div className="wheels">
-              {LINE_NAMES.map((name, line) => (
-                <div key={name} role="group" aria-label={`${name} : ${plural(lines[line], "rouage")}`}>
-                  <button className="wheel-move" disabled={lines[line] === 0} onClick={() => move(line, -1)} aria-label={`${name} : retirer un rouage`}><img src="/skin/race/moins.png" alt="" /></button>
+              {LINE_NAMES.map((key, line) => (
+                <div key={key} role="group" aria-label={t("classes.lineWheels", { line: t(key), count: lines[line] })}>
+                  <button className="wheel-move" disabled={lines[line] === 0} onClick={() => move(line, -1)} aria-label={t("classes.removeWheel", { line: t(key) })}><img src="/skin/race/moins.png" alt="" /></button>
                   {STEPS.map((step) => {
                     const reward = state.rewards.find((r) => r.line === line && r.step === step);
                     const on = step < lines[line];
@@ -258,17 +259,17 @@ export function Wheels(props: Props) {
                       </span>
                     );
                   })}
-                  <button className="wheel-move" disabled={info.race.running || !can("treasurer") || lines[line] >= state.maxSteps || spent >= state.wheels} onClick={() => move(line, 1)} aria-label={`${name} : ajouter un rouage`}><img src="/skin/race/plus.png" alt="" /></button>
+                  <button className="wheel-move" disabled={info.race.running || !can("treasurer") || lines[line] >= state.maxSteps || spent >= state.wheels} onClick={() => move(line, 1)} aria-label={t("classes.addWheel", { line: t(key) })}><img src="/skin/race/plus.png" alt="" /></button>
                 </div>
               ))}
             </div>
           </div>
-          {!info.race.running && (can("treasurer") ? <p><button className="primary" disabled={busy || reached.length === 0} onClick={validate}>Valider ces récompenses</button></p> : <p className="hint">Les trésoriers choisissent les récompenses.</p>)}
-          <h2>Récompenses</h2>
+          {!info.race.running && (can("treasurer") ? <p><button className="primary" disabled={busy || reached.length === 0} onClick={validate}>{t("classes.validateRewards")}</button></p> : <p className="hint">{t("classes.treasurersRule")}</p>)}
+          <h2>{t("classes.rewards")}</h2>
           <div className="reward-lines">
             {LINE_NAMES.map((name, line) => (
               <section key={name}>
-                <h3>{name}</h3>
+                <h3>{t(name)}</h3>
                 <ol>{state.rewards.filter((r) => r.line === line).map((r) => <li key={r.id} value={r.step + 1} className={reached.includes(r) ? "reached" : ""}>{r.summary}</li>)}</ol>
               </section>
             ))}
@@ -288,8 +289,8 @@ function Prizes({ info, busy, run, can }: Omit<RaceProps, "state">) {
   if (info.prizes.length === 0) return null;
   return (
     <section>
-      <h2>À distribuer</h2>
-      <p>Seuls les membres présents depuis le début de la lutte peuvent recevoir ces récompenses.</p>
+      <h2>{t("classes.toDistribute")}</h2>
+      <p>{t("classes.receiversRule")}</p>
       <ul className="race-actions">
         {info.prizes.map(({ item, name, quantity, isRecipe }) => (
           <li key={item} className="with-icon">
@@ -298,8 +299,8 @@ function Prizes({ info, busy, run, can }: Omit<RaceProps, "state">) {
               <strong>{name} × {quantity}</strong>
               {can("treasurer") && info.receivers.length > 0 && (
                 <form className="actions" onSubmit={award(item)}>
-                  <select name="username" aria-label={`Donner : ${name}`}>{info.receivers.map((u) => <option key={u}>{u}</option>)}</select>
-                  <button disabled={busy}>Donner</button>
+                  <select name="username" aria-label={t("classes.giveNamed", { name })}>{info.receivers.map((u) => <option key={u}>{u}</option>)}</select>
+                  <button disabled={busy}>{t("classes.give")}</button>
                 </form>
               )}
             </div>
@@ -325,10 +326,10 @@ export function ReputationGift(props: Props) {
   };
   return (
     <form className="form" onSubmit={give}>
-      <p>Vos savoirs utilisent aussi la réputation. Le coffre contient {formatNumber(props.data.guildReputation)} points de la Guilde et {formatNumber(props.data.schoolReputation)} points de votre école.</p>
-      <label>Réputation à donner<select name="target">{allowed.guild && <option value="guild">Guilde</option>}{allowed.school && <option value="school">Votre école</option>}</select></label>
-      <label>Points<input name="points" type="number" required min={1} /></label>
-      <button disabled={race.busy}>Donner cette réputation</button>
+      <p>{t("classes.reputationStock", { guild: props.data.guildReputation, school: props.data.schoolReputation })}</p>
+      <label>{t("classes.reputationToGive")}<select name="target">{allowed.guild && <option value="guild">{t("classes.guild")}</option>}{allowed.school && <option value="school">{t("classes.yourSchool")}</option>}</select></label>
+      <label>{t("classes.pointsLabel")}<input name="points" type="number" required min={1} /></label>
+      <button disabled={race.busy}>{t("classes.giveReputation")}</button>
     </form>
   );
 }
@@ -341,12 +342,12 @@ export function Ranking() {
   return (
     <>
       <RaceBanner race={data.race} />
-      <h2>Les écoles</h2>
-      <ol className="school-scores">{data.schools.map((s) => <li key={s.school} value={s.rank}><strong>{s.name}</strong> <span>{plural(s.points, "point")}</span></li>)}</ol>
-      <h2>Les classes</h2>
-      {data.classes.length === 0 ? <p>Aucune classe n'a encore accompli d'objectif.</p> : (
+      <h2>{t("classes.schools")}</h2>
+      <ol className="school-scores">{data.schools.map((s) => <li key={s.school} value={s.rank}><strong>{s.name}</strong> <span>{t("classes.points", { count: s.points })}</span></li>)}</ol>
+      <h2>{t("classes.allClasses")}</h2>
+      {data.classes.length === 0 ? <p>{t("classes.noObjectiveYet")}</p> : (
         <table className="class-list">
-          <thead><tr><th>Rang</th><th>Classe</th><th>École</th><th>Objectifs</th></tr></thead>
+          <thead><tr><th>{t("classes.columnRank")}</th><th>{t("classes.columnClass")}</th><th>{t("classes.columnSchool")}</th><th>{t("classes.columnObjectives")}</th></tr></thead>
           <tbody>{data.classes.map((c) => <tr key={c.id}><td>{c.rank}</td><td><Link href={`/classes/${c.id}`}>{c.name}</Link></td><td>{data.schools.find((s) => s.school === c.school)!.name}</td><td>{c.level}</td></tr>)}</tbody>
         </table>
       )}

@@ -65,7 +65,7 @@ export class Clip extends Container {
   constructor(name: string, { frame = 1, white = false } = {}) {
     super();
     const found = frames.get(name);
-    if (!found) throw new Error(`dessin absent : ${name}`);
+    if (!found) throw new Error(`missing drawing: ${name}`);
     this.#frames = found;
     this.#white = white;
     this.addChild(this.#picture);

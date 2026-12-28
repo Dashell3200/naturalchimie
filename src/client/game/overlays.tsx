@@ -1,5 +1,6 @@
 /** Original panels laid over the board: pause and end of quest. */
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { t } from "../i18n.tsx";
 import { MAX_VOLUME, type SoundSettings } from "./sound.ts";
 
 type AudioProps = { audio: SoundSettings; change: (changes: Partial<SoundSettings>) => void };
@@ -13,12 +14,12 @@ export function PausePanel({ audio, change, resume }: AudioProps & { resume: () 
     </button>
   );
   return (
-    <div className="pause-panel" role="dialog" aria-modal="true" aria-label="Pause">
-      <input type="range" min={0} max={MAX_VOLUME} value={audio.volume} aria-label="Volume" onChange={(e) => change({ volume: Number(e.target.value), muted: false })} />
-      {toggle("sound", "Son", !audio.muted, { muted: !audio.muted })}
-      {toggle("music", "Musique", audio.music, { music: !audio.music })}
-      {toggle("effects", "Bruitages", audio.effects, { effects: !audio.effects })}
-      <button ref={button} className="pause-resume" onClick={resume} aria-label="Reprendre" />
+    <div className="pause-panel" role="dialog" aria-modal="true" aria-label={t("game.pause")}>
+      <input type="range" min={0} max={MAX_VOLUME} value={audio.volume} aria-label={t("game.volume")} onChange={(e) => change({ volume: Number(e.target.value), muted: false })} />
+      {toggle("sound", t("game.sound"), !audio.muted, { muted: !audio.muted })}
+      {toggle("music", t("game.music"), audio.music, { music: !audio.music })}
+      {toggle("effects", t("game.effects"), audio.effects, { effects: !audio.effects })}
+      <button ref={button} className="pause-resume" onClick={resume} aria-label={t("game.resume")} />
     </div>
   );
 }
@@ -36,13 +37,13 @@ export function QuestDone({ fragile, answer }: { fragile: boolean; answer: (stop
     event.preventDefault();
   };
   return (
-    <div className={fragile ? "quest-ask fragile" : "quest-ask"} role="dialog" aria-modal="true" aria-label="Mission accomplie !" onKeyDown={onKey} onKeyUp={onKey}>
+    <div className={fragile ? "quest-ask fragile" : "quest-ask"} role="dialog" aria-modal="true" aria-label={t("game.missionDone")} onKeyDown={onKey} onKeyUp={onKey}>
       <img className="quest-title" src="/skin/game_done.webp" alt="" />
       <div className="quest-window">
-        <p className="sr-only">Vous pouvez arrêter la partie pour continuer votre quête.{fragile && " Si vous continuez, attention à ne pas détruire les éléments de votre mission."} Voulez-vous arrêter maintenant ?</p>
+        <p className="sr-only">{t("game.stopQuestion", { fragile: fragile ? "yes" : "no" })}</p>
         <div ref={buttons}>
-          <button onClick={() => answer(true)}>Oui</button>
-          <button onClick={() => answer(false)}>Non</button>
+          <button onClick={() => answer(true)}>{t("game.yes")}</button>
+          <button onClick={() => answer(false)}>{t("game.no")}</button>
         </div>
       </div>
     </div>

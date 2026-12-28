@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { lastDayOf } from "../../seasonDates.ts";
+import { SEASON_DATES } from "../../seasonDates.ts";
 import { useApi } from "../api.ts";
 import type { Me, News } from "../../contract.ts";
 import { PlayerLink } from "../community.tsx";
-import { formatDay, formatFullDay } from "../dates.ts";
+import { formatDay, formatFullDay, formatYearly } from "../dates.ts";
 import { ScoreDigits } from "../Digits.tsx";
-import { formatNumber, ItemIcon } from "../items.tsx";
+import { t, T, type TextId } from "../i18n.tsx";
+import { ItemIcon } from "../items.tsx";
 import { Inline } from "../Markup.tsx";
 import { CupGraph } from "../CupGraph.tsx";
 import { MiniMap } from "../MiniMap.tsx";
@@ -16,12 +17,12 @@ import { RankingsPage } from "./RankingsPage.tsx";
 import { ChristmasPhoto } from "./PhotosPage.tsx";
 
 
-const TABS = [
-  { id: "une", name: "Une" },
-  { id: "nouveautes", name: "Nouveautés" },
-  { id: "classement", name: "Classement" },
-  { id: "coupe", name: "Coupe des écoles" },
-  { id: "lutte", name: "Lutte des classes" },
+const TABS: { id: string; name: TextId }[] = [
+  { id: "une", name: "community.tabFront" },
+  { id: "nouveautes", name: "community.tabNovelties" },
+  { id: "classement", name: "community.tabRanking" },
+  { id: "coupe", name: "community.tabCup" },
+  { id: "lutte", name: "community.tabRace" },
 ];
 
 /** The Guildian Express: one edition per day, the same for everyone. `detail`: day of a back issue, or place of a ranking. */
@@ -38,22 +39,22 @@ export function JournalPage({ me, tab, detail }: { me: Me; tab: string; detail: 
   };
   if (!news) return <LoadingPage error={error} />;
   const remove = (id: number) => me.moderator && (
-    <button className="link" disabled={busy} onClick={() => confirm("Retirer ce texte du journal ?") && act("DELETE", `/api/press/${id}`)}>Retirer</button>
+    <button className="link" disabled={busy} onClick={() => confirm(t("community.removeTextConfirm")) && act("DELETE", `/api/press/${id}`)}>{t("community.removeText")}</button>
   );
   return (
     <>
       <section className="express">
         <div className="express-head">
-          <h1 className="sr-only">Le Guildian Express</h1>
+          <h1 className="sr-only">{t("community.journalName")}</h1>
           <p className="edition">{formatFullDay(news.day)}</p>
-          <p className="express-cup"><b>Coupe des écoles</b><MiniMap place={news.cup.place.id} position={news.cup.place.position} /><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
-          <nav aria-label="Rubriques du journal">
-            {TABS.map(({ id, name }) => <span key={id}><Link href={id === "une" ? "/journal" : `/journal/${id}`} aria-current={id === tab ? "page" : undefined}>{name}</Link> - </span>)}
-            <Link href="/journal/archives" aria-current={tab === "archives" ? "page" : undefined}>Archives</Link> - <Link href="/redaction">Rédaction</Link>
+          <p className="express-cup"><b>{t("community.tabCup")}</b><MiniMap place={news.cup.place.id} position={news.cup.place.position} /><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
+          <nav aria-label={t("community.journalSections")}>
+            {TABS.map(({ id, name }) => <span key={id}><Link href={id === "une" ? "/journal" : `/journal/${id}`} aria-current={id === tab ? "page" : undefined}>{t(name)}</Link> - </span>)}
+            <Link href="/journal/archives" aria-current={tab === "archives" ? "page" : undefined}>{t("community.archives")}</Link> - <Link href="/redaction">{t("community.editorial")}</Link>
           </nav>
         </div>
         {actError && <p role="alert" className="express-error">{actError}</p>}
-        {!news.today && <p className="old-edition">Vous lisez un ancien numéro. <Link href="/journal">Lire celui d'aujourd'hui</Link></p>}
+        {!news.today && <p className="old-edition">{t("community.oldEdition")} <Link href="/journal">{t("community.readToday")}</Link></p>}
         {pages[tab]?.(news) ?? <FrontPage news={news} remove={remove} />}
         <p className="express-foot">Guildian Express Publication</p>
       </section>
@@ -80,49 +81,53 @@ function FrontPage({ news: { article, photo, zoom, recipe, boards, ads, balls, t
         {article && (
           <Article title={article.title} rubric={article.rubric} date={formatDay(article.publishedOn)}>
             <p className="presentation">{article.body}</p>
-            <p className="signed">Par <PlayerLink name={article.author} /> {remove(article.id)}</p>
+            <p className="signed"><T id="community.signedBy" values={{ author: <PlayerLink name={article.author} /> }} /> {remove(article.id)}</p>
           </Article>
         )}
         {photo && (
-          <Article title="La photo de Noël du jour !" rubric="Poum Noël">
-            <ChristmasPhoto avatar={photo.avatar} alt={`Photo de Noël de ${photo.username}`} />
-            <p>Aujourd'hui, <strong><PlayerLink name={photo.username} /></strong> voit sa photo sélectionnée et remporte <strong>{photo.tokens} pyrams et {photo.snowballs} boules de neige pour mitrailler ses amis !</strong></p>
-            <p>Rendez-vous à <strong>Vostok</strong>, la <em>cabane du Poum Noël</em> vous y attend ! Chaque alchimiste du royaume peut recevoir un cadeau surprise et une photo souvenir. Chaque jour jusqu'au {lastDayOf("xmas")}, le Guildian Express sélectionne une photo.</p>
+          <Article title={t("community.photoTitle")} rubric={t("community.photoRubric")}>
+            <ChristmasPhoto avatar={photo.avatar} alt={t("community.photoAlt", { name: photo.username })} />
+            <p><T id="community.photoWinner" values={{ player: <PlayerLink name={photo.username} />, tokens: photo.tokens, snowballs: photo.snowballs }} /></p>
+            <p><T id="community.photoInvitation" values={{ date: formatYearly(SEASON_DATES.xmas.to) }} /></p>
           </Article>
         )}
-        <Article title={zoom.title} rubric="Le saviez-vous ?" image={<ItemIcon id={zoom.item} label={false} />}>
+        <Article title={zoom.title} rubric={t("community.didYouKnow")} image={<ItemIcon id={zoom.item} label={false} />}>
           <p className="presentation">{zoom.text}</p>
         </Article>
-        <Article title={recipe.name} rubric="Un jour, une recette">
+        <Article title={recipe.name} rubric={t("community.recipeOfTheDay")}>
           <p><strong>{recipe.category}</strong></p>
           <p>{recipe.description}</p>
           {recipe.flavor && recipe.flavor !== recipe.description && <p><em>{recipe.flavor}</em></p>}
         </Article>
       </div>
       <div className="briefs">
-        <h3>Meilleurs scores</h3>
+        <h3>{t("community.bestScores")}</h3>
         <ul className="glory">
           {boards.map(({ name, place, scores: [best] }) => (
             <li key={name} title={place ?? undefined}>
               <b>{name}</b>
-              {best ? <Score {...best} /> : <span>Aucun score cette semaine</span>}
+              {best ? <Score {...best} /> : <span>{t("community.noScoreThisWeek")}</span>}
             </li>
           ))}
         </ul>
-        <h3>Petites annonces</h3>
+        <h3>{t("community.classifieds")}</h3>
         <section>
-          <h4>Par le Troc Trotteur</h4>
-          <p>Le Troc Trotteur vous attend pour échanger vos éléments !<br />Aujourd'hui, sa boutique est ici : <strong>{troc.name}.</strong></p>
+          <h4>{t("community.byTroc")}</h4>
+          <p>{t("community.trocWaiting")}<br /><T id="community.trocPlace" values={{ place: troc.name }} /></p>
         </section>
-        {balls && <section><h4>Par un marchand ambulant</h4><p>Aujourd'hui, les boules de Noël sont cachées là : <strong>{balls} !</strong></p></section>}
+        {balls && <section><h4>{t("community.byPeddler")}</h4><p><T id="community.ballsPlace" values={{ place: balls }} /></p></section>}
         {ads.map((ad) => (
           <section key={ad.id}>
-            <h4>Par <PlayerLink name={ad.author} />{ad.className && `, classe ${ad.className}`}</h4>
+            <h4>
+              {ad.className
+                ? <T id="community.adAuthorClass" values={{ author: <PlayerLink name={ad.author} />, className: ad.className }} />
+                : <T id="community.signedBy" values={{ author: <PlayerLink name={ad.author} /> }} />}
+            </h4>
             <p className="presentation">{ad.body}</p>
             {remove(ad.id)}
           </section>
         ))}
-        <p className="signed"><Link href="/redaction">Écrire dans le journal</Link></p>
+        <p className="signed"><Link href="/redaction">{t("community.writeInJournal")}</Link></p>
       </div>
     </div>
   );
@@ -131,29 +136,29 @@ function FrontPage({ news: { article, photo, zoom, recipe, boards, ads, balls, t
 function Cup({ news: { cup, pastCups } }: { news: News }) {
   return (
     <div className="express-wide">
-      <Article title="La coupe des écoles" rubric={cup.place.name}>
+      <Article title={t("community.cupArticle")} rubric={cup.place.name}>
         <p>
-          Cette semaine, la coupe se joue à <strong>{cup.place.name}</strong>. Seul votre meilleur score compte, jusqu'au {formatDay(cup.until)}, à minuit.{" "}
-          {cup.blocked ?? (cup.mine === null ? "Vous n'avez pas encore joué pour votre école." : `Votre meilleur score : ${formatNumber(cup.mine)} points.`)}
+          <T id="community.cupThisWeek" values={{ place: cup.place.name, date: formatDay(cup.until) }} />{" "}
+          {cup.blocked ?? (cup.mine === null ? t("community.cupNotPlayed") : t("community.cupMine", { score: cup.mine }))}
         </p>
       </Article>
       <CupGraph cup={cup} />
       <div className="trophies">
-        {cup.trophies.map((t) => (
-          <section key={t.id}>
-            <h3>{t.name}</h3>
-            <p>{t.rule}. L'école gagnante profite la semaine suivante de cet avantage : {t.perk}.</p>
-            <ol className="glory">{t.schools.map((s) => <li key={s.school}><span className="scorer"><img src={`/smileys/${s.school}Small.gif`} alt="" /> {s.name} <ScoreDigits value={s.points} /></span></li>)}</ol>
-            <p>{t.holder ? <>Détenue par <strong>{t.holder}</strong>.</> : "Personne ne la détient."}</p>
+        {cup.trophies.map((trophy) => (
+          <section key={trophy.id}>
+            <h3>{trophy.name}</h3>
+            <p>{t("community.trophyRule", { rule: trophy.rule, perk: trophy.perk })}</p>
+            <ol className="glory">{trophy.schools.map((s) => <li key={s.school}><span className="scorer"><img src={`/smileys/${s.school}Small.gif`} alt="" /> {s.name} <ScoreDigits value={s.points} /></span></li>)}</ol>
+            <p>{trophy.holder ? <T id="community.trophyHolder" values={{ holder: trophy.holder }} /> : t("community.trophyFree")}</p>
           </section>
         ))}
       </div>
-      {cup.top.length > 0 && <Ranking title="Les meilleurs de la coupe" scores={cup.top} />}
+      {cup.top.length > 0 && <Ranking title={t("community.cupTop")} scores={cup.top} />}
       {pastCups.length > 0 && (
-        <Article title="Les coupes précédentes" rubric="Archives">
+        <Article title={t("community.pastCups")} rubric={t("community.archives")}>
           <table className="past-cups">
-            <thead><tr><th>Semaine finie le</th><th>Lieu</th>{pastCups[0].winners.map((w) => <th key={w.trophy}>{w.trophy}</th>)}</tr></thead>
-            <tbody>{pastCups.map((c) => <tr key={c.day}><td>{formatDay(c.day)}</td><td>{c.place}</td>{c.winners.map((w) => <td key={w.trophy}>{w.school ?? "personne"}</td>)}</tr>)}</tbody>
+            <thead><tr><th>{t("community.weekEnded")}</th><th>{t("community.place")}</th>{pastCups[0].winners.map((w) => <th key={w.trophy}>{w.trophy}</th>)}</tr></thead>
+            <tbody>{pastCups.map((c) => <tr key={c.day}><td>{formatDay(c.day)}</td><td>{c.place}</td>{c.winners.map((w) => <td key={w.trophy}>{w.school ?? t("community.noWinner")}</td>)}</tr>)}</tbody>
           </table>
         </Article>
       )}
@@ -163,16 +168,16 @@ function Cup({ news: { cup, pastCups } }: { news: News }) {
 
 const Novelties = ({ news: { news, boards } }: { news: News }) => (
   <div className="express-wide">
-    {news.length === 0 && <Article title="Rien de neuf" rubric="Nouveautés"><p>Les résultats de la Coupe des écoles et de la lutte des classes paraîtront ici.</p></Article>}
-    {news.map((n) => <Article key={n.title + n.day} title={n.title} rubric="Nouveautés" date={formatDay(n.day)}><p><Inline text={n.text} /></p></Article>)}
-    <Article title="Meilleurs scores de la semaine" rubric="Nouveautés"><p>Les meilleurs de chaque façon de jouer. Tout repart de zéro chaque lundi matin à minuit.</p></Article>
-    <div className="rankings">{boards.map((b) => <Ranking key={b.name} title={b.place ? `${b.name}, ${b.place}` : b.name} scores={b.scores} />)}</div>
+    {news.length === 0 && <Article title={t("community.nothingNew")} rubric={t("community.tabNovelties")}><p>{t("community.nothingNewText")}</p></Article>}
+    {news.map((n) => <Article key={n.title + n.day} title={n.title} rubric={t("community.tabNovelties")} date={formatDay(n.day)}><p><Inline text={n.text} /></p></Article>)}
+    <Article title={t("community.weekBest")} rubric={t("community.tabNovelties")}><p>{t("community.weekBestText")}</p></Article>
+    <div className="rankings">{boards.map((b) => <Ranking key={b.name} title={b.place ? t("community.boardAtPlace", { name: b.name, place: b.place }) : b.name} scores={b.scores} />)}</div>
   </div>
 );
 
 const Archives = ({ days }: { days: string[] }) => (
   <div className="express-wide">
-    <Article title="Archives du journal" rubric="Guildian Express">
+    <Article title={t("community.journalArchives")} rubric="Guildian Express">
       <ul className="old-editions">{days.map((day) => <li key={day}><Link href={`/journal/une/${day}`}>{formatFullDay(day)}</Link></li>)}</ul>
     </Article>
   </div>
@@ -185,6 +190,6 @@ const Score = ({ username, score, school }: ScoreLine) => (
 const Ranking = ({ title, scores }: { title: string; scores: ScoreLine[] }) => (
   <section className="ranking">
     <h3>{title}</h3>
-    {scores.length ? <ol className="glory">{scores.map((s) => <li key={s.username}><Score {...s} /></li>)}</ol> : <p>Aucun score pour l'instant.</p>}
+    {scores.length ? <ol className="glory">{scores.map((s) => <li key={s.username}><Score {...s} /></li>)}</ol> : <p>{t("community.noScore")}</p>}
   </section>
 );

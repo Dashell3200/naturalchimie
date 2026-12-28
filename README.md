@@ -69,6 +69,7 @@ Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose s
 - `src/engine` : règles du puzzle, partagées par le navigateur et le serveur. Aucune dépendance à l'affichage, à l'horloge ou à `Math.random`.
 - `src/server` : API, comptes, sessions et parties.
 - `src/client` : interface React et affichage PixiJS.
+- `src/translation` : textes de l'interface, par langue puis par domaine. Le français sert de référence et `npm test` signale tout oubli.
 - `src/data` : éléments, objets, lieux, recettes et marchands convertis depuis l'archive par `npm run convert -- <Naturalchimie2/data>`.
 - `public/objects`, `public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
 - `src/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`src/server/avatarDrawing.ts`).

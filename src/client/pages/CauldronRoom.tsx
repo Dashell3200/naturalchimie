@@ -6,6 +6,7 @@ import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from
 import { Book, hasAll } from "../Book.tsx";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { loadImage } from "../cauldron/sheet.ts";
+import { t } from "../i18n.tsx";
 import { itemInfo, ownedIngredients } from "../items.tsx";
 import { Failure } from "../requests.tsx";
 import { Conversation } from "../Talk.tsx";
@@ -38,7 +39,7 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
       {talk ? (
         <Conversation place={CAULDRON_PLACE} start={talk} username={me.username} onChange={reload} onClose={() => setTalk(null)} />
       ) : cover || !owned || !grimoire ? (
-        cover || <div className="cauldron-room"><p className="hint">{error ? "" : "Chargement…"}</p></div>
+        cover || <div className="cauldron-room"><p className="hint">{error ? "" : t("common.loading")}</p></div>
       ) : (
         <CauldronView owned={owned} keeper={grimoire.keeper} recipe={recipe} onBusy={setBusy} onDone={reload} onTalk={setTalk} />
       )}
@@ -50,14 +51,14 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
   };
   const blocked = busy || cover !== null || talk !== null;
   const book = grimoire && owned && (grimoire.recipes.length === 0 ? (
-    <p>Votre grimoire est vide pour l'instant.</p>
+    <p>{t("world.emptyGrimoire")}</p>
   ) : (
     <Book
       grimoire={grimoire}
       owned={owned}
       action={(r) => (
         <button disabled={!hasAll(owned, r.needs) || blocked} onClick={() => prepare(r.needs)}>
-          {hasAll(owned, r.needs) ? "Préparer" : "Il manque des ingrédients"}
+          {t(hasAll(owned, r.needs) ? "world.prepare" : "world.missingIngredients")}
         </button>
       )}
     />
@@ -156,13 +157,13 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
 
 /** The drawing shows the result; the text says it to those who cannot see the screen, and specifies what the drawing does not show. */
 function OutcomeText({ outcome }: { outcome: CauldronOutcome }) {
-  if (!outcome.success) return <p className="sr-only">Le mélange explose. Ces ingrédients ne forment aucune recette.</p>;
+  if (!outcome.success) return <p className="sr-only">{t("world.mixtureExplodes")}</p>;
   const { recipe, confiscated, result, rankUp, forQuest } = outcome;
   return (
     <>
-      <p className="sr-only">{recipe}. {confiscated ? "Recette interdite : le gardien a confisqué le résultat." : result.text}</p>
-      {forQuest && <p>Cette transmutation compte pour votre quête.</p>}
-      {rankUp && <p>Vous montez en rang : {rankUp.rank} ({rankUp.category}).</p>}
+      <p className="sr-only">{confiscated ? t("world.confiscated", { recipe }) : `${recipe}. ${result.text}`}</p>
+      {forQuest && <p>{t("world.countsForQuest")}</p>}
+      {rankUp && <p>{t("world.rankUp", { rank: rankUp.rank, category: rankUp.category })}</p>}
     </>
   );
 }

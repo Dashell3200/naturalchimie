@@ -6,6 +6,6 @@ export type Sheet = { pages: number; sprites: Record<string, { k: number; f: (Cu
 
 export async function readSheet(url: string): Promise<Sheet> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`planche absente : ${url}`);
+  if (!response.ok) throw new Error(`missing sheet: ${url}`);
   return (await response.json()) as Sheet;
 }

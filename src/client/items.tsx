@@ -1,6 +1,7 @@
 import elements from "../data/elements.json" with { type: "json" };
 import objects from "../data/objects.json" with { type: "json" };
 import type { Cell } from "../engine/grid.ts";
+import { t } from "./i18n.tsx";
 
 type Item = { id: string; name: string; description: string; help: string | null; cauldron: boolean; playable: boolean; action?: string | null };
 const items = new Map<string, Item>([
@@ -53,9 +54,6 @@ export function ItemList({ items: list }: { items: Record<string, number> }) {
   );
 }
 
-export const formatNumber = (n: number) => n.toLocaleString("fr-FR");
-export const plural = (n: number, word: string) => `${formatNumber(n)} ${word}${n > 1 ? "s" : ""}`;
-
 /** Ingredients usable at the cauldron: the inventory, and what the followed quest lends to its recipe. */
 export function ownedIngredients(bag: { items: Record<string, number>; questIngredients: Record<string, number> }): Record<string, number> {
   const owned = { ...bag.items };
@@ -65,4 +63,4 @@ export function ownedIngredients(bag: { items: Record<string, number>; questIngr
 
 /** The rare elements of a place; those the player has not found yet stay hidden. */
 export const RareElements = ({ ids }: { ids: (string | null)[] }) =>
-  ids.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt="Élément rare à découvrir" /></span>));
+  ids.map((id, i) => (id ? <ItemIcon key={i} id={id} /> : <span key={i} className="item-icon"><img src="/elements/unknown.png" alt={t("common.unknownRare")} /></span>));

@@ -22,9 +22,9 @@
 body { margin: 0; background: url("/skin/bigFoot.png") repeat-x 50% calc(100% + 240px), var(--plum-light) url("/skin/bg.jpg") no-repeat 50% 0; }
 h1, h2, h3 { line-height: 1.15; margin: 0; color: var(--cream); text-wrap: balance; }
 h1 { font-size: 30px; letter-spacing: 1px; padding: 0 0 6px; background: url("/skin/h2_letrine.gif") no-repeat 14px 10px; }
-h1::first-letter { padding: 0 7px; font-size: 120%; letter-spacing: 0; color: var(--muted); background: var(--line); }
+:where(:not(:lang(ar), :lang(hi))) > h1::first-letter { padding: 0 7px; font-size: 120%; letter-spacing: 0; color: var(--muted); background: var(--line); }
 h2 { font-size: 1.15rem; color: var(--muted); }
-h2::first-letter { font-size: 120%; color: var(--cream); }
+:where(:not(:lang(ar), :lang(hi))) > h2::first-letter { font-size: 120%; color: var(--cream); }
 h3 { font-size: 1rem; }
 p { margin: 0; }
 strong { color: var(--cream); }
@@ -32,6 +32,11 @@ a, .link { color: #ff8a4f; }
 a:hover, .link:hover:enabled { color: #9fff22; }
 :focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Arabic and Hindi join their letters: titles have no larger first letter there. */
+/* Each text takes the direction of its own language, since players of all languages write side by side.
+   The page itself stays left to right: its drawings are placed to the pixel. */
+:is(p, h1, h2, h3, h4, li, dt, dd, th, td, label, legend, small, button, option, summary, figcaption, textarea, input) { unicode-bidi: plaintext; }
 
 .site { width: 1000px; margin: 0 auto; }
 header { position: relative; height: 105px; background: url("/skin/header_bg.gif") no-repeat; }

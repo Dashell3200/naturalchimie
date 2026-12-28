@@ -4,7 +4,7 @@ import {
   MIN_MEMBERS, RIGHTS, type Right,
 } from "../classRules.ts";
 import { SCHOOLS, type School } from "../schoolNames.ts";
-import { LEAVING_DELAY, MAX_CLASS_NAME, MIN_CLASS_NAME, NEW_CLASS_HOURS } from "../classRules.ts";
+import { LEAVING_DELAY_DAYS, MAX_CLASS_NAME, MIN_CLASS_NAME, NEW_CLASS_HOURS } from "../classRules.ts";
 import type { ClassList, Created, LogDetails, LogKind, OwnClass, PublicClass } from "../contract.ts";
 import type { Db, Tx } from "./db.ts";
 import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
@@ -124,7 +124,7 @@ async function leaveClass(tx: Tx, player: Player): Promise<void> {
   }
   if (!others.some((m) => m.rights.includes("delegate"))) throw new HttpError(409, "Une classe doit toujours avoir un délégué. Nommez-en un autre avant de partir.");
   await tx.query("DELETE FROM class_members WHERE user_id = $1", [player.user_id]);
-  if (raceAt().running) await tx.query("UPDATE players SET no_class_until = $2 WHERE user_id = $1", [player.user_id, new Date(Date.now() + LEAVING_DELAY.days * DAY_MS)]);
+  if (raceAt().running) await tx.query("UPDATE players SET no_class_until = $2 WHERE user_id = $1", [player.user_id, new Date(Date.now() + LEAVING_DELAY_DAYS * DAY_MS)]);
   await log(tx, schoolClass.id, player, "left");
 }
 

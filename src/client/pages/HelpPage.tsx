@@ -1,4 +1,5 @@
 import help from "../../data/help.json" with { type: "json" };
+import { t, T } from "../i18n.tsx";
 import { Markup } from "../Markup.tsx";
 import { Link } from "../router.tsx";
 
@@ -13,7 +14,7 @@ export function HelpPage({ id }: { id: string }) {
     <section className="help">
       {section ? (
         <article>
-          <h1><span className="sr-only">{section.title} : </span>Aide</h1>
+          <h1><T id="account.helpHeading" values={{ title: section.title, sr: (inside) => <span className="sr-only">{inside}</span> }} /></h1>
           {section.blocks.map((block) => (
             <section key={block.title}>
               <h2>{block.title}</h2>
@@ -28,9 +29,9 @@ export function HelpPage({ id }: { id: string }) {
           <img className="help-shelf" src="/help/shelf.jpg" alt="" />
         </article>
       ) : (
-        <article><h1>Aide</h1><p role="alert">Cette page d'aide n'existe pas.</p></article>
+        <article><h1>{t("common.help")}</h1><p role="alert">{t("account.helpMissing")}</p></article>
       )}
-      <nav aria-label="Pages de l'aide">
+      <nav aria-label={t("account.helpPages")}>
         {help.menu.map(({ title, pages }) => (
           <div key={title}>
             <h2>{title}</h2>

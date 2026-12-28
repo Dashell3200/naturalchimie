@@ -1,6 +1,7 @@
 /** What every page does with the server: wait for data, run an action, say what went wrong. */
 import { useState, type ReactNode } from "react";
 import { api, messageOf } from "./api.ts";
+import { t } from "./i18n.tsx";
 
 /** `run` resolves to true when the action worked. Otherwise `error` tells the player why. */
 export function useAction() {
@@ -37,5 +38,5 @@ export function useAct(after: () => Promise<unknown>) {
 export const Failure = ({ text }: { text: string }) => (text ? <p role="alert" className="error">{text}</p> : null);
 
 /** Shown until the data is there, or in its place when it cannot be read. */
-export const Loading = ({ error }: { error: string }) => <p role={error ? "alert" : undefined}>{error || "Chargement…"}</p>;
+export const Loading = ({ error }: { error: string }) => <p role={error ? "alert" : undefined}>{error || t("common.loading")}</p>;
 export const LoadingPage = ({ error, children }: { error: string; children?: ReactNode }) => <section className="page"><Loading error={error} />{children}</section>;

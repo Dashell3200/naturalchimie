@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Notice } from "../contract.ts";
+import { t } from "./i18n.tsx";
 
 export class ApiError extends Error {
   /** 0 when the server could not be reached. */
@@ -28,16 +29,16 @@ export async function api<T>(method: "GET" | "POST" | "DELETE", url: string, bod
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "Le serveur ne répond pas. Vérifiez votre connexion.");
+    throw new ApiError(0, t("common.errorOffline"));
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, data?.error ?? "Une erreur est survenue. Réessayez.");
+  if (!response.ok) throw new ApiError(response.status, data?.error ?? t("common.errorUnknown"));
   if (data?.notices?.length) noticeListeners.forEach((listener) => listener(data.notices));
   return data as T;
 }
 
 export const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : "Une erreur est survenue. Réessayez.";
+  error instanceof ApiError ? error.message : t("common.errorUnknown");
 
 /** Reads an API address and keeps the last response. */
 export function useApi<T>(url: string) {

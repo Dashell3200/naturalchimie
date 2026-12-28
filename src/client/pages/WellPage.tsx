@@ -4,7 +4,8 @@ import { api, messageOf, useApi } from "../api.ts";
 import type { Bag, Donation, RaceInfo } from "../../contract.ts";
 import type { Quantities } from "../../quantities.ts";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
-import { formatNumber, ItemIcon, itemInfo } from "../items.tsx";
+import { t, T } from "../i18n.tsx";
+import { ItemIcon, itemInfo } from "../items.tsx";
 import { useAction, Failure } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { NeedList, NotYet } from "./ClassRace.tsx";
@@ -24,30 +25,28 @@ export function WellPage({ refresh }: { refresh: () => Promise<void> }) {
   return (
     <section className="kingdom">
       <div className="here">
-        <h1 className="sr-only">Puits hermétique</h1>
+        <h1 className="sr-only">{t("world.hermeticWell")}</h1>
         {info && state && objective?.atWell && bag
           ? <Well level={state.level} objective={objective} owned={bag.items} onDone={reload} />
           : <div className="cauldron-room"><img src="/scenes/puits.webp" alt="" /></div>}
         <p className="about school-gu">
-          Creusé par la Guilde jusqu'au plus profond du royaume, le puits hermétique est le seul moyen de stopper la rotation de la planète.<br />
-          <strong>Protégez le royaume ! Participez à la lutte des classes !</strong><br />
-          Les éléments alchimiques jetés dans le puits assurent notre avenir à tous !
+          <T id="world.wellStory" values={{ br: <br /> }} />
         </p>
         {error && <p className="notice">{error}</p>}
         {info && !objective && <NotYet info={info} />}
         {state && objective && (
           <>
-            <h2>Objectif {state.level + 1}</h2>
+            <h2>{t("world.goalNumber", { number: state.level + 1 })}</h2>
             <NeedList needs={objective.needs} />
-            {!objective.atWell && <p className="notice">Vous n'êtes pas au Donjon K. <Link href="/royaume">Voir la carte</Link></p>}
+            {!objective.atWell && <p className="notice"><T id="world.notAtKeep" values={{ link: (inside) => <Link href="/royaume">{inside}</Link> }} /></p>}
           </>
         )}
       </div>
-      <nav className="place-menu" aria-label="Que faire ici ?">
-        <div className="plate school-gu"><p className="plate-name"><img src="/smileys/gu.gif" alt="" /> <span>Puits hermétique</span></p></div>
+      <nav className="place-menu" aria-label={t("world.placeMenu")}>
+        <div className="plate school-gu"><p className="plate-name"><img src="/smileys/gu.gif" alt="" /> <span>{t("world.hermeticWell")}</span></p></div>
         <ul>
-          <li><Action icon="up" href="/">Remonter à la surface</Action></li>
-          <li><Action icon="rank" href="/classe/objectif">Objectif de la classe</Action></li>
+          <li><Action icon="up" href="/">{t("world.backToSurface")}</Action></li>
+          <li><Action icon="rank" href="/classe/objectif">{t("world.classGoal")}</Action></li>
         </ul>
       </nav>
     </section>
@@ -64,8 +63,8 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   /** Says what the donation changed. The odd goal gives a knowledge point, the even one a cogwheel. */
   const thank = ({ given, completed }: Donation) => {
     const total = Object.values(given).reduce((sum, n) => sum + n, 0);
-    if (completed) return `Félicitations, vous avez rempli l'objectif d'ingrédients demandés ! Votre classe a gagné un ${level % 2 === 0 ? "point de savoir" : "rouage"}.`;
-    return total ? "Vos ingrédients ont bien été pris en compte." : "Aucun ingrédient jeté dans le puits ne correspond à votre objectif. Vous n'avez rien perdu.";
+    if (completed) return t("world.goalCompleted", { reward: level % 2 === 0 ? "knowledge" : "cogwheel" });
+    return t(total ? "world.ingredientsCounted" : "world.ingredientsUseless");
   };
   const donate = (body: { items: Quantities; payments?: number }) => api<Donation>("POST", "/api/class/race/give", { level, ...body });
 
@@ -110,13 +109,13 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
       <div role="status">{message && <p className="notice">{message}</p>}</div>
       <Failure text={error} />
       {asked.length > 0
-        ? <p className="well-gift"><button disabled={!idle} onClick={() => scene.current!.dropAll(asked)}>Jeter tous les ingrédients demandés</button></p>
-        : <p className="well-gift">Vous n'avez aucun des ingrédients demandés.</p>}
-      {swaps.length > 0 && <p className="well-gift">Grâce aux savoirs de la classe, ces objets remplacent aussi un ingrédient : {swaps.map((id) => <span key={id}><ItemIcon id={id} label={false} /> {itemInfo(id).name} </span>)}</p>}
+        ? <p className="well-gift"><button disabled={!idle} onClick={() => scene.current!.dropAll(asked)}>{t("world.throwAllAsked")}</button></p>
+        : <p className="well-gift">{t("world.noAskedIngredient")}</p>}
+      {swaps.length > 0 && <p className="well-gift"><T id="world.substitutes" values={{ items: swaps.map((id) => <span key={id}><ItemIcon id={id} label={false} /> {itemInfo(id).name} </span>) }} /></p>}
       {payment && (
         <p className="well-gift amount">
-          <label>Bakchich : éléments à payer {formatNumber(payment)} kubors chacun <input type="number" min={0} max={MAX_PAYMENTS} value={payments} onChange={(e) => setPayments(Math.max(0, Math.trunc(Number(e.target.value))))} /></label>
-          <button disabled={!idle || payments === 0} onClick={() => void pay()}>Payer</button>
+          <label>{t("world.bribe", { cost: payment })} <input type="number" min={0} max={MAX_PAYMENTS} value={payments} onChange={(e) => setPayments(Math.max(0, Math.trunc(Number(e.target.value))))} /></label>
+          <button disabled={!idle || payments === 0} onClick={() => void pay()}>{t("world.pay")}</button>
         </p>
       )}
     </>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.ts";
 import type { Me } from "../../contract.ts";
+import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
 
 /** Level-up page, rebuilt from an image of the original game: one recipe to choose per category. */
@@ -18,12 +19,12 @@ export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable
   return (
     <section className="level-up">
       <div>
-        <h1>Félicitations !</h1>
-        <p>Vous passez <b>niveau {grade}</b>, vous voilà <b>{up.name}</b>.</p>
-        <p>Vous gagnez maintenant <b>{up.elements} (+{up.more})</b> éléments à chaque partie.</p>
-        <h1>Récompense</h1>
-        <p>{up.recipes.length ? <>Choisissez <strong>une nouvelle recette</strong> dans la catégorie de votre choix, puis validez.</> : "Vous possédez déjà toutes les recettes de la Guilde."}</p>
-        {up.schoolRecipe && <p>Votre école vous offre aussi une de ses recettes : <strong>{up.schoolRecipe}</strong>.</p>}
+        <h1>{t("player.congratulations")}</h1>
+        <p><T id="player.levelReached" values={{ level: grade, name: up.name, b: (inside) => <b>{inside}</b> }} /></p>
+        <p><T id="player.moreElements" values={{ elements: up.elements, more: up.more, b: (inside) => <b>{inside}</b> }} /></p>
+        <h1>{t("player.reward")}</h1>
+        <p>{up.recipes.length ? <T id="player.chooseRecipe" /> : t("player.allRecipes")}</p>
+        {up.schoolRecipe && <p><T id="player.schoolRecipe" values={{ recipe: up.schoolRecipe }} /></p>}
         <p aria-live="polite">{recipe && <><strong>{recipe.name}</strong><br />{recipe.description}</>}</p>
       </div>
       <div className="pentagram">
@@ -40,7 +41,7 @@ export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable
         ))}
       </div>
       <Failure text={error} />
-      <button className="validate" disabled={busy || (up.recipes.length > 0 && !chosen)} onClick={confirm}>Valider</button>
+      <button className="validate" disabled={busy || (up.recipes.length > 0 && !chosen)} onClick={confirm}>{t("common.validate")}</button>
     </section>
   );
 }

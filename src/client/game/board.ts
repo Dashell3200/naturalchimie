@@ -1057,7 +1057,7 @@ export class Board {
     const describe = (cells: [string, string][]) => cells.map((c) => c.join("=")).sort().join(" ");
     const shown = describe([...this.#tiles].map(([position, { item }]) => [position, String(item.cell)]));
     const real = describe(occupied(this.#game.state.grid).map((c) => [key(c), String(c.cell)]));
-    if (shown !== real) console.error(`affichage différent du moteur\naffiché : ${shown}\nmoteur : ${real}`);
+    if (shown !== real) console.error(`the display differs from the engine\nshown: ${shown}\nengine: ${real}`);
   }
 }
 

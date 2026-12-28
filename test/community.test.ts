@@ -79,7 +79,7 @@ describe("Forums", () => {
   it("sait montrer tous les smileys et toutes les couleurs des recettes", () => {
     const of = (type: string) => recipes.flatMap(({ result }) => new RegExp(`^${type}\\((\\w+)`).exec(result)?.[1] ?? []);
     expect([of("smiley").length, of("color").length]).toEqual([28, 8]);
-    expect(of("smiley").filter((name) => !(name in SMILEYS))).toEqual([]);
+    expect(of("smiley").filter((name) => !SMILEYS.some((id) => id === name))).toEqual([]);
     expect(of("color").filter((name) => !INKS[Number(name)])).toEqual([]);
     expect(splitSmileys("a :gu: b :inconnu:")).toEqual(["a ", "gu", " b :inconnu:"]);
   });

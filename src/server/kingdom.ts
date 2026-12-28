@@ -168,7 +168,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);
       if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, "Vous êtes déjà en pleine forme.");
-      if (!action || !Object.hasOwn(ITEM_USES, action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
+      if (!action || !(ITEM_USES as readonly string[]).includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
       await change(tx, player.user_id, { [item]: -1 }, `use:${item}`);
       if (action === "refill") {
         await count(tx, player.user_id, { opa: 1 });

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { MAX_PASSWORD } from "../../limits.ts";
 import { api } from "../api.ts";
+import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
 
 export function Account({ onDeleted }: { onDeleted: () => void }) {
@@ -9,7 +10,7 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
   const remove = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get("password");
-    if (!confirm("Supprimer définitivement votre compte et toutes vos parties ?")) return;
+    if (!confirm(t("account.deleteConfirm"))) return;
     await run(async () => {
       await api("DELETE", "/api/me", { password });
       onDeleted();
@@ -18,18 +19,18 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <section className="page">
-      <h1>Mon compte</h1>
-      <h2>Mes données</h2>
-      <p><a href="/api/me/export" download>Télécharger mes données</a> (fichier JSON)</p>
-      <h2>Supprimer mon compte</h2>
-      <p>Votre compte, vos parties et vos scores seront effacés. Cette action est définitive.</p>
+      <h1>{t("account.title")}</h1>
+      <h2>{t("account.myData")}</h2>
+      <p><T id="account.download" values={{ link: (inside) => <a href="/api/me/export" download>{inside}</a> }} /></p>
+      <h2>{t("account.deleteAccount")}</h2>
+      <p>{t("account.deleteWarning")}</p>
       <form className="form" onSubmit={remove}>
         <label>
-          Mot de passe
+          {t("account.password")}
           <input name="password" type="password" required maxLength={MAX_PASSWORD} autoComplete="current-password" />
         </label>
         <Failure text={error} />
-        <button className="danger">Supprimer mon compte</button>
+        <button className="danger">{t("account.deleteAccount")}</button>
       </form>
     </section>
   );

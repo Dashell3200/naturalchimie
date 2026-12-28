@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, messageOf } from "../api.ts";
+import { t } from "../i18n.tsx";
 import type { Me, Play } from "../../contract.ts";
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
@@ -62,8 +63,8 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   }
 
   if (play === undefined) {
-    if (!error) return <p className="loading">Chargement…</p>;
-    return <p role="alert" className="error loading">{error} <button className="link" onClick={() => load(false)}>Réessayer</button></p>;
+    if (!error) return <p className="loading">{t("common.loading")}</p>;
+    return <p role="alert" className="error loading">{error} <button className="link" onClick={() => load(false)}>{t("common.retry")}</button></p>;
   }
 
   if (me.gradeUp && !result) return <LevelUp grade={me.grade + 1} up={me.gradeUp} refresh={refresh} />;
@@ -71,7 +72,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   if (!result) {
     return (
       <section className="lobby">
-        {error && <><Failure text={error} /><Link href="/" className="primary">Retour</Link></>}
+        {error && <><Failure text={error} /><Link href="/" className="primary">{t("game.back")}</Link></>}
       </section>
     );
   }

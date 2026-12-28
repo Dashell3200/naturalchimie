@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, messageOf } from "./api.ts";
+import { t } from "./i18n.tsx";
 import type { Me } from "../contract.ts";
 import { Notices } from "./Notices.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
@@ -33,7 +34,7 @@ import { Shell } from "./Shell.tsx";
 
 export function App() {
   const path = usePath();
-  // undefined : chargement ; null : visiteur
+  // undefined: loading; null: visitor
   const [me, setMe] = useState<Me | null | undefined>();
   const { run, error, setError } = useAction();
 
@@ -67,7 +68,7 @@ export function App() {
   const page = () => {
     if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} me={me ?? null} refresh={refresh} />;
     if (help) return <HelpPage id={help[1] ?? "game"} />;
-    if (me === undefined) return error ? null : <p className="loading">Chargement…</p>;
+    if (me === undefined) return error ? null : <p className="loading">{t("common.loading")}</p>;
     if (me === null) return <Welcome onSignedIn={refresh} />;
     if (path === "/compte") return <Account onDeleted={() => { setMe(null); navigate("/"); }} />;
     if (!me.faceChosen) return <ChooseFacePage onChosen={refresh} />;
@@ -97,7 +98,7 @@ export function App() {
 
   return (
     <Shell me={me ?? null} onLogout={logout}>
-      {error && <p role="alert" className="error banner">{error} <button className="link" onClick={refresh}>Réessayer</button></p>}
+      {error && <p role="alert" className="error banner">{error} <button className="link" onClick={refresh}>{t("common.retry")}</button></p>}
       <Notices>{page()}</Notices>
     </Shell>
   );

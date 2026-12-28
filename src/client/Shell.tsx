@@ -3,16 +3,17 @@ import type { Me } from "../contract.ts";
 import { Avatar } from "./Avatar.tsx";
 import { profileOf } from "./community.tsx";
 import { Digits } from "./Digits.tsx";
-import { formatNumber, plural } from "./items.tsx";
+import { t, T } from "./i18n.tsx";
+import { changeLanguage, language, LANGUAGES, type LanguageCode } from "./language.ts";
 import { Link } from "./router.tsx";
 
 /** Pages of the original menu. */
 const WORLD = [
-  { name: "Journal", image: "guildian", href: "/journal" },
-  { name: "Monde", image: "map", href: "/royaume" },
+  { name: t("common.journal"), image: "guildian", href: "/journal" },
+  { name: t("common.world"), image: "map", href: "/royaume" },
   { name: "ChouettEX", image: "cex", href: "/boutique/chx" },
-  { name: "Banque", image: "bank", href: "/banque" },
-  { name: "Aide", image: "help", href: "/aide" },
+  { name: t("common.bank"), image: "bank", href: "/banque" },
+  { name: t("common.help"), image: "help", href: "/aide" },
 ];
 
 /** Frame shared by all pages, taken from the original site. */
@@ -22,7 +23,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
       <header>
         <Link href="/" className="logo"><span>Naturalchimie</span></Link>
         {me && (
-          <nav className="world" aria-label="Le monde">
+          <nav className="world" aria-label={t("common.worldMenu")}>
             {WORLD.map(({ name, image, href }) => <Link key={name} href={href}><img src={`/skin/mainMenu_${image}.png`} alt={name} /></Link>)}
           </nav>
         )}
@@ -33,9 +34,17 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
       </div>
       <footer>
         <p>
-          Remake non commercial, adapté de{" "}
-          <a href="https://github.com/motion-twin/WebGamesArchives">Naturalchimie 2 de Motion Twin</a>, sous licence{" "}
-          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>.
+          <T id="common.credits" values={{
+            source: (inside) => <a href="https://github.com/motion-twin/WebGamesArchives">{inside}</a>,
+            license: (inside) => <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">{inside}</a>,
+          }} />
+          <br />
+          <label>
+            {t("common.language")}{" "}
+            <select value={language.code} onChange={(event) => changeLanguage(event.target.value as LanguageCode)}>
+              {LANGUAGES.map(({ code, name }) => <option key={code} value={code} lang={code}>{name}</option>)}
+            </select>
+          </label>
         </p>
       </footer>
     </div>
@@ -49,31 +58,31 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
       <UserBox me={me} href={profile} />
       <div className="vitals">
         <h2><Link href={profile}>{me.username}</Link></h2>
-        <p>{me.gradeName}, niveau {me.grade}{me.school && <><br />École {me.school}</>}</p>
-        {me.xpNeeded !== null && <progress value={me.xp} max={me.xpNeeded} aria-label="Expérience" title={`${me.xp} / ${me.xpNeeded} points d'expérience`} />}
+        <p>{t("common.gradeAndLevel", { grade: me.gradeName, level: me.grade })}{me.school && <><br />{t("common.schoolName", { school: me.school })}</>}</p>
+        {me.xpNeeded !== null && <progress value={me.xp} max={me.xpNeeded} aria-label={t("common.experience")} title={t("common.experienceProgress", { xp: me.xp, needed: me.xpNeeded })} />}
         <p className="purse">
-          <span title="Chaque partie coûte un pyram"><img src="/skin/pyram.gif" alt="" /> {plural(me.tokens, "pyram")}</span>
-          <span><img src="/skin/kubor.gif" alt="" /> {formatNumber(me.gold)} kubors</span>
+          <span title={t("common.pyramCost")}><img src="/skin/pyram.gif" alt="" /> {t("common.pyrams", { count: me.tokens })}</span>
+          <span><img src="/skin/kubor.gif" alt="" /> {t("common.purseKubors", { count: me.gold })}</span>
         </p>
-        <p title={`${plural(me.energy, "point")} de déplacement sur ${me.maxEnergy}`}><Energy me={me} /></p>
-        <Link href="/jouer" className="button">Jouer</Link>
+        <p title={t("common.moves", { count: me.energy, max: me.maxEnergy })}><Energy me={me} /></p>
+        <Link href="/jouer" className="button">{t("common.play")}</Link>
       </div>
       <div className="followed">
-        <Link href="/quete" className="scroll"><span>{me.quest ? me.quest.name : "[aucune quête]"}</span></Link>
+        <Link href="/quete" className="scroll"><span>{me.quest ? me.quest.name : t("common.noQuest")}</span></Link>
         {me.quest && <div className="quest-tip">{me.quest.steps.map((step) => <p key={step}>{step}</p>)}</div>}
       </div>
-      <nav className="shield" aria-label="Vos pages">
-        <Link href="/inventaire" className="inventory" title="Inventaire"><span>Inventaire</span></Link>
-        <Link href={profile} className="base" title="Mes infos"><span>Mes infos</span></Link>
-        <Link href="/grimoire" className="grim" title="Grimoire"><span>Grimoire</span></Link>
-        <Link href="/forum" className="forum-link" title="Forum"><span>Forum</span></Link>
-        <Link href="/classe" className="class-link" title="Classe"><span>Classe</span></Link>
+      <nav className="shield" aria-label={t("common.yourPages")}>
+        <Link href="/inventaire" className="inventory" title={t("common.inventory")}><span>{t("common.inventory")}</span></Link>
+        <Link href={profile} className="base" title={t("common.myProfile")}><span>{t("common.myProfile")}</span></Link>
+        <Link href="/grimoire" className="grim" title={t("common.grimoire")}><span>{t("common.grimoire")}</span></Link>
+        <Link href="/forum" className="forum-link" title={t("common.forum")}><span>{t("common.forum")}</span></Link>
+        <Link href="/classe" className="class-link" title={t("common.class")}><span>{t("common.class")}</span></Link>
       </nav>
       <p className="account">
-        <Link href="/messages" className={me.unread ? "unread" : undefined}>Messages{me.unread > 0 && ` (${me.unread})`}</Link>{" "}
-        {me.moderator && <Link href="/moderation">Modération</Link>}{" "}
-        {me.admin !== null && <Link href="/admin">Mode admin{me.admin && " (activé)"}</Link>}{" "}
-        <Link href="/compte">Compte</Link> <button className="link" onClick={onLogout}>Déconnexion</button>
+        <Link href="/messages" className={me.unread ? "unread" : undefined}>{me.unread > 0 ? t("common.unreadMessages", { count: me.unread }) : t("common.messages")}</Link>{" "}
+        {me.moderator && <Link href="/moderation">{t("common.moderation")}</Link>}{" "}
+        {me.admin !== null && <Link href="/admin">{me.admin ? t("common.adminModeOn") : t("common.adminMode")}</Link>}{" "}
+        <Link href="/compte">{t("common.account")}</Link> <button className="link" onClick={onLogout}>{t("common.logout")}</button>
       </p>
     </aside>
   );
@@ -89,11 +98,11 @@ const Gauge = ({ kind, ratio }: { kind: "xp" | "moves"; ratio: number }) => {
 function UserBox({ me, href }: { me: Me; href: string }) {
   const progress = me.xpNeeded === null ? 1 : me.xp / me.xpNeeded;
   const facts = {
-    gold: `${formatNumber(me.gold)} kubors, la monnaie du royaume`,
-    token: `${plural(me.tokens, "pyram")}, un par partie`,
-    xp: me.xpNeeded === null ? "Expérience : niveau maximum" : `Expérience : ${formatNumber(me.xp)} / ${formatNumber(me.xpNeeded)}`,
-    grade: `${me.gradeName}, niveau ${me.grade}`,
-    moves: `${plural(me.energy, "point")} de déplacement sur ${me.maxEnergy}, pour parcourir le monde`,
+    gold: t("common.kuborsFact", { count: me.gold }),
+    token: t("common.pyramsFact", { count: me.tokens }),
+    xp: me.xpNeeded === null ? t("common.experienceMax") : t("common.experienceFact", { xp: me.xp, needed: me.xpNeeded }),
+    grade: t("common.gradeAndLevel", { grade: me.gradeName, level: me.grade }),
+    moves: t("common.movesFact", { count: me.energy, max: me.maxEnergy }),
   };
   return (
     <Link href={href} className="user-box">

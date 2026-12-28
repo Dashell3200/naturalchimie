@@ -2,15 +2,16 @@ import { useRef, useState, type ReactNode } from "react";
 import type { Grimoire, KnownRecipe } from "../contract.ts";
 import { pageCount } from "../paging.ts";
 import type { Quantities } from "../quantities.ts";
-import { formatNumber, ItemIcon, plural } from "./items.tsx";
+import { t, type TextId } from "./i18n.tsx";
+import { ItemIcon } from "./items.tsx";
 
 /** Grimoire chapters, in the order of the title images, with their bookmark name and introduction text. */
-const CHAPTERS: { id: string; tab: string; intro: string }[] = [
-  { id: "elem", tab: "elem", intro: "La flemme d'aller au bout du monde chercher l'élément qui vous manque ? Créez-le vous-même !" },
-  { id: "morph", tab: "cos", intro: "Altération du corps et souvent un peu de l'esprit, mais sans faire exprès." },
-  { id: "stupid", tab: "ip", intro: "Ça ne sert à rien mais qu'est-ce qu'on s'amuse !" },
-  { id: "cloth", tab: "vet", intro: "Personne n'a jamais réussi à ne pas se piquer avec une aiguille, alors on met les mains dans le chaudron. C'est beaucoup moins dangereux." },
-  { id: "object", tab: "ca", intro: "Créer des objets magiques utiles ou pas utiles, puissants ou pas puissants." },
+const CHAPTERS: { id: string; tab: string; intro: TextId }[] = [
+  { id: "elem", tab: "elem", intro: "world.chapterElements" },
+  { id: "morph", tab: "cos", intro: "world.chapterBody" },
+  { id: "stupid", tab: "ip", intro: "world.chapterSilly" },
+  { id: "cloth", tab: "vet", intro: "world.chapterClothes" },
+  { id: "object", tab: "ca", intro: "world.chapterObjects" },
 ];
 const PER_PAGE = 6;
 const LAST_RANK_IMAGE = 3;
@@ -47,8 +48,8 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
       </span>
       <strong>{r.name}</strong>
       <small>
-        <img src={`/skin/puce_${hasAll(owned, r.needs) ? "tick" : "fail"}small.gif`} alt={hasAll(owned, r.needs) ? "Ingrédients réunis." : "Il manque des ingrédients."} />{" "}
-        {r.description}{r.forbidden && " Interdite."}{r.lent && " Prêtée pour votre quête."}
+        <img src={`/skin/puce_${hasAll(owned, r.needs) ? "tick" : "fail"}small.gif`} alt={t(hasAll(owned, r.needs) ? "world.ingredientsReady" : "world.ingredientsMissingNote")} />{" "}
+        {r.description}{r.forbidden && ` ${t("world.forbiddenRecipe")}`}{r.lent && ` ${t("world.lentRecipe")}`}
       </small>
     </>
   );
@@ -56,16 +57,16 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
 
   return (
     <div className="book">
-      <div className="chapters" role="group" aria-label="Chapitres">
+      <div className="chapters" role="group" aria-label={t("world.chapters")}>
         {grimoire.ranks.map((r, i) => (
           <button key={r.id} aria-pressed={i === chapter} onClick={() => open(i)}><img src={`/skin/grim_menu_${CHAPTERS[i].tab}.gif`} alt={r.category} /></button>
         ))}
       </div>
       <div className="leaf">
         <p className="leaf-pages">
-          <button className="link" aria-label="Page précédente" disabled={shown === 0} onClick={() => setPage(shown - 1)}>&lt;</button>
+          <button className="link" aria-label={t("world.previousPage")} disabled={shown === 0} onClick={() => setPage(shown - 1)}>&lt;</button>
           {" "}{shown + 1}/{pages}{" "}
-          <button className="link" aria-label="Page suivante" disabled={shown === pages - 1} onClick={() => setPage(shown + 1)}>&gt;</button>
+          <button className="link" aria-label={t("world.nextPage")} disabled={shown === pages - 1} onClick={() => setPage(shown + 1)}>&gt;</button>
         </p>
         <ul>
           {recipes.slice(shown * PER_PAGE, (shown + 1) * PER_PAGE).map((r) => (
@@ -78,7 +79,7 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
             </li>
           ))}
         </ul>
-        {recipes.length === 0 && <p>Aucune recette dans ce chapitre.</p>}
+        {recipes.length === 0 && <p>{t("world.emptyChapter")}</p>}
       </div>
       <div ref={right} className="leaf" aria-live="polite">
         <h2><img src={`/skin/grim_title_${chapter}.jpg`} alt={rank.category} /></h2>
@@ -86,21 +87,21 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
           <>
             <div className="recipe">{heading(recipe)}</div>
             <div className="formula">
-              <h3>Ingrédients</h3>
+              <h3>{t("world.ingredients")}</h3>
               <p className="formula-needs">{recipe.needs.map((n) => <Counted key={n.item} id={n.item} quantity={n.quantity} />)}</p>
-              <h3>Résultat</h3>
+              <h3>{t("world.result")}</h3>
               <p className="formula-result">{result(recipe)}</p>
             </div>
             <div className="leaf-foot">
               {action?.(recipe)}
-              {recipe.flavor && <details><summary>En savoir plus</summary><p>{recipe.flavor}</p></details>}
-              <small>{recipe.uses === 0 ? "Jamais réussie." : `Réussie ${formatNumber(recipe.uses)} fois.`}</small>
+              {recipe.flavor && <details><summary>{t("world.learnMore")}</summary><p>{recipe.flavor}</p></details>}
+              <small>{recipe.uses === 0 ? t("world.neverMade") : t("world.timesMade", { count: recipe.uses })}</small>
             </div>
           </>
         ) : (
           <>
-            <p className="illumination">{intro}</p>
-            <p>{rank.rank}<small>{plural(rank.points, "point")}{rank.next !== null && ` sur ${rank.next}`}</small></p>
+            <p className="illumination">{t(intro)}</p>
+            <p>{rank.rank}<small>{t("world.rankPoints", { count: rank.points, capped: rank.next !== null ? "yes" : "no", next: rank.next ?? 0 })}</small></p>
           </>
         )}
       </div>

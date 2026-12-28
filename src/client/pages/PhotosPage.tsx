@@ -1,7 +1,9 @@
-import { periodOf } from "../../seasonDates.ts";
+import { SEASON_DATES } from "../../seasonDates.ts";
 import { useApi } from "../api.ts";
 import type { Photo } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
+import { formatYearly } from "../dates.ts";
+import { t } from "../i18n.tsx";
 import { LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 
@@ -11,13 +13,13 @@ export function PhotosPage() {
   if (!photos) return <LoadingPage error={error} />;
   return (
     <section className="page wide">
-      <h1>Vos photos avec le Poum Noël</h1>
-      {photos.length === 0 && <p>Votre album est vide. Le Poum Noël vous attend à Vostok, {periodOf("xmas")}.</p>}
+      <h1>{t("player.photos")}</h1>
+      {photos.length === 0 && <p>{t("player.emptyAlbum", { from: formatYearly(SEASON_DATES.xmas.from), to: formatYearly(SEASON_DATES.xmas.to) })}</p>}
       <div className="album">
         {photos.map((p) => (
           <figure key={p.id}>
-            <ChristmasPhoto avatar={p.avatar} alt={`Votre photo de Noël ${p.year}`} />
-            <figcaption>Noël {p.year}{p.won && <strong> À la une du journal !</strong>}</figcaption>
+            <ChristmasPhoto avatar={p.avatar} alt={t("player.photoAlt", { year: p.year })} />
+            <figcaption>{t("player.christmas", { year: p.year })}{p.won && <strong> {t("player.frontPage")}</strong>}</figcaption>
           </figure>
         ))}
       </div>

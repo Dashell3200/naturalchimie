@@ -58,7 +58,7 @@ describe("images", () => {
 
   it("a le décor de chaque lieu ouvert et l'image de chaque smiley", () => {
     expect(missing(openPlaces.map((p) => sceneImage(p.id) ?? `/scenes/${p.id}.webp`))).toEqual([]);
-    expect(missing(Object.keys(SMILEYS).map((id) => `/smileys/${id}.gif`))).toEqual([]);
+    expect(missing(SMILEYS.map((id) => `/smileys/${id}.gif`))).toEqual([]);
   });
 
   it("dessine chaque article de boutique", () => {

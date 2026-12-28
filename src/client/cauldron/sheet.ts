@@ -6,7 +6,7 @@ export const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`image absente : ${url}`));
+    image.onerror = () => reject(new Error(`missing image: ${url}`));
     image.src = url;
   });
 

@@ -3,21 +3,30 @@ import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_T
 import { useApi } from "../api.ts";
 import type { Me, PressItem } from "../../contract.ts";
 import { formatDate } from "../dates.ts";
-import { formatNumber, plural } from "../items.tsx";
+import { t, type TextId } from "../i18n.tsx";
 import { pressTitle } from "../community.tsx";
 import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
-const STATUS: Record<PressItem["status"], string> = { draft: "Brouillon", submitted: "Lu par le comité", accepted: "Accepté, en attente de parution", refused: "Refusé", published: "Paru" };
+const STATUS: Record<PressItem["status"], TextId> = {
+  draft: "community.statusDraft", submitted: "community.statusSubmitted", accepted: "community.statusAccepted", refused: "community.statusRefused", published: "community.statusPublished",
+};
+/** The status, with the day of publication or the reason for the refusal. */
+function statusLine(item: PressItem) {
+  let line = t(STATUS[item.status]);
+  if (item.publishedOn) line = t("community.statusOn", { status: line, date: formatDate(item.publishedOn) });
+  if (item.status === "refused" && item.refusal) line = t("community.statusReason", { status: line, reason: item.refusal });
+  return line;
+}
 
 /** The player's texts for the newspaper, or their class's announcements. */
 export function PressPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   return (
     <section className="page">
-      <h1>Écrire pour le journal</h1>
+      <h1>{t("community.pressHeading")}</h1>
       <p>
-        Le Guildian Express publie vos articles et vos petites annonces, après lecture par le comité de publication. Un article paraît à la une chaque jour.{" "}
-        <Link href="/journal">Lire le journal</Link>
+        {t("community.pressIntro")}{" "}
+        <Link href="/journal">{t("community.readJournal")}</Link>
       </p>
       <Press gold={me.gold} forClass={false} refresh={refresh} />
     </section>
@@ -41,7 +50,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
   };
   const submit = (item: PressItem) => {
     const price = item.kind === "ad" ? adPrice(item.days!)! : 0;
-    if (!price || confirm(`Cette annonce coûte ${formatNumber(price)} kubors, rendus si elle est refusée. L'envoyer ?`)) void act("POST", `/api/press/${item.id}/submit`);
+    if (!price || confirm(t("community.adPriceConfirm", { price }))) void act("POST", `/api/press/${item.id}/submit`);
   };
   const items = data.filter((item) => item.forClass === forClass);
   return (
@@ -50,25 +59,25 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
         <Editor key={typeof edited === "string" ? edited : edited.id} item={edited} busy={busy} onSubmit={save} onCancel={() => setEdited(null)} />
       ) : (
         <p className="actions">
-          {!forClass && <button className="primary" onClick={() => setEdited("article")}>Écrire un article</button>}
-          <button className="primary" onClick={() => setEdited("ad")}>Écrire une petite annonce</button>
+          {!forClass && <button className="primary" onClick={() => setEdited("article")}>{t("community.writeArticle")}</button>}
+          <button className="primary" onClick={() => setEdited("ad")}>{t("community.writeAd")}</button>
         </p>
       )}
       <Failure text={error} />
-      <p className="hint">Le comité lit au plus {MAX_SUBMITTED} articles et {MAX_SUBMITTED} annonces de vous à la fois. {forClass ? "Le coffre de la classe paie ses annonces" : "Vous payez vos annonces"} : {formatNumber(gold)} kubors disponibles.</p>
-      {items.length === 0 ? <p>{forClass ? "Aucune annonce pour l'instant." : "Vous n'avez encore rien écrit."}</p> : (
+      <p className="hint">{t("community.pressLimits", { max: MAX_SUBMITTED, payer: forClass ? "class" : "player", gold })}</p>
+      {items.length === 0 ? <p>{forClass ? t("community.noClassAd") : t("community.nothingWritten")}</p> : (
         <ul className="topics press">
           {items.map((item) => (
             <li key={item.id}>
               <div>
                 <strong>{pressTitle(item)}</strong>
                 <p className="presentation">{item.kind === "ad" ? item.body : ARTICLE_RUBRICS[item.rubric!]}</p>
-                <p className="hint">{STATUS[item.status]}{item.publishedOn && ` le ${formatDate(item.publishedOn)}`}{item.status === "refused" && item.refusal && ` : ${item.refusal}`}</p>
+                <p className="hint">{statusLine(item)}</p>
               </div>
               <p className="tools">
-                {item.status === "draft" && <button disabled={busy} onClick={() => submit(item)}>Proposer</button>}
-                {(item.status === "draft" || item.status === "refused") && <button className="link" onClick={() => setEdited(item)}>{item.status === "refused" ? "Corriger" : "Modifier"}</button>}
-                <button className="link" disabled={busy} onClick={() => confirm("Supprimer ce texte ?") && act("DELETE", `/api/press/${item.id}`)}>Supprimer</button>
+                {item.status === "draft" && <button disabled={busy} onClick={() => submit(item)}>{t("community.propose")}</button>}
+                {(item.status === "draft" || item.status === "refused") && <button className="link" onClick={() => setEdited(item)}>{item.status === "refused" ? t("community.correct") : t("community.edit")}</button>}
+                <button className="link" disabled={busy} onClick={() => confirm(t("community.deleteTextConfirm")) && act("DELETE", `/api/press/${item.id}`)}>{t("common.delete")}</button>
               </p>
             </li>
           ))}
@@ -83,17 +92,17 @@ function Editor({ item, busy, onSubmit, onCancel }: { item: PressItem | PressIte
   const isArticle = (old?.kind ?? item) === "article";
   return (
     <form className="page writer" onSubmit={onSubmit}>
-      <h2>{isArticle ? "Article" : "Petite annonce"}</h2>
+      <h2>{isArticle ? t("community.article") : t("community.ad")}</h2>
       {isArticle ? (
         <>
-          <label>Rubrique<select name="rubric" defaultValue={old?.rubric ?? 0}>{ARTICLE_RUBRICS.map((name, i) => <option key={name} value={i}>{name}</option>)}</select></label>
-          <label>Titre<input name="title" required maxLength={MAX_ARTICLE_TITLE} defaultValue={old?.title} /></label>
+          <label>{t("community.rubric")}<select name="rubric" defaultValue={old?.rubric ?? 0}>{ARTICLE_RUBRICS.map((name, i) => <option key={name} value={i}>{name}</option>)}</select></label>
+          <label>{t("community.topicTitle")}<input name="title" required maxLength={MAX_ARTICLE_TITLE} defaultValue={old?.title} /></label>
         </>
       ) : (
-        <label>Durée<select name="days" defaultValue={old?.days ?? 1}>{AD_PRICES.map((p) => <option key={p.days} value={p.days}>{plural(p.days, "jour")} : {formatNumber(p.gold)} kubors</option>)}</select></label>
+        <label>{t("community.duration")}<select name="days" defaultValue={old?.days ?? 1}>{AD_PRICES.map((p) => <option key={p.days} value={p.days}>{t("community.adOption", { days: p.days, price: p.gold })}</option>)}</select></label>
       )}
-      <label>Texte, {isArticle ? MAX_ARTICLE : MAX_AD} caractères au plus<textarea name="body" required rows={isArticle ? 12 : 3} maxLength={isArticle ? MAX_ARTICLE : MAX_AD} defaultValue={old?.body} /></label>
-      <p><button className="primary" disabled={busy}>Enregistrer le brouillon</button> <button type="button" className="link" onClick={onCancel}>Annuler</button></p>
+      <label>{t("community.textLimit", { max: isArticle ? MAX_ARTICLE : MAX_AD })}<textarea name="body" required rows={isArticle ? 12 : 3} maxLength={isArticle ? MAX_ARTICLE : MAX_AD} defaultValue={old?.body} /></label>
+      <p><button className="primary" disabled={busy}>{t("community.saveDraft")}</button> <button type="button" className="link" onClick={onCancel}>{t("common.cancel")}</button></p>
     </form>
   );
 }

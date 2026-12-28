@@ -1,26 +1,28 @@
 import { useRef, useState, type ReactNode } from "react";
-import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, SMILEYS, splitSmileys, STAMP } from "../community.ts";
+import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, splitSmileys, STAMP, type SmileyId } from "../community.ts";
 import type { Perks, PressItem } from "../contract.ts";
-import { plural } from "./items.tsx";
+import { t } from "./i18n.tsx";
 import { Link } from "./router.tsx";
 
 /** Address of a player's profile. */
 export const profileOf = (name: string) => `/joueur/${encodeURIComponent(name)}`;
 export const PlayerLink = ({ name }: { name: string | null }) =>
-  name === null ? <>un ancien joueur</> : <Link href={profileOf(name)}>{name}</Link>;
+  name === null ? <>{t("community.formerPlayer")}</> : <Link href={profileOf(name)}>{name}</Link>;
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
   if (pages < 2) return null;
   return (
-    <nav className="pager" aria-label="Pages">
-      <button disabled={page <= 1} onClick={() => onPage(page - 1)}>Page précédente</button>
-      <span>Page {page} sur {pages}</span>
-      <button disabled={page >= pages} onClick={() => onPage(page + 1)}>Page suivante</button>
+    <nav className="pager" aria-label={t("community.pages")}>
+      <button disabled={page <= 1} onClick={() => onPage(page - 1)}>{t("community.previousPage")}</button>
+      <span>{t("community.pageOf", { page, pages })}</span>
+      <button disabled={page >= pages} onClick={() => onPage(page + 1)}>{t("community.nextPage")}</button>
     </nav>
   );
 }
 
-const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={SMILEYS[id]} title={SMILEYS[id]} />;
+const smileyName = (id: string) => t(`community.smiley.${id as SmileyId}`);
+
+const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={smileyName(id)} title={smileyName(id)} />;
 
 /** Text of a message, with its smileys. */
 export const RichText = ({ text }: { text: string }) => <>{splitSmileys(text).map((part, i): ReactNode => (i % 2 ? <Smiley key={i} id={part} /> : part))}</>;
@@ -37,20 +39,20 @@ export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: numb
   };
   return (
     <>
-      <textarea ref={area} name="body" aria-label="Votre message" rows={7} required maxLength={maxLength} style={{ color: inkOf(color || null) }} />
+      <textarea ref={area} name="body" aria-label={t("community.yourMessage")} rows={7} required maxLength={maxLength} style={{ color: inkOf(color || null) }} />
       {perks.colors.length > 0 && (
-        <label className="ink">Couleur{" "}
+        <label className="ink">{t("community.inkColor")}{" "}
           <select name="color" value={color} onChange={(e) => setColor(e.target.value)}>
-            <option value="">normale</option>
-            {perks.colors.map((c) => <option key={c} value={c}>{INKS[Number(c)].name}</option>)}
+            <option value="">{t("community.inkNormal")}</option>
+            {perks.colors.map((c) => <option key={c} value={c}>{t(`community.ink.${INKS[Number(c)].name}`)}</option>)}
           </select>
         </label>
       )}
       <div className="smileys">
-        {Object.keys({ ...FREE_SMILEYS, ...(perks.pin && PIN_SMILEYS) }).map((id) => <button key={id} type="button" onClick={() => insert(id)} title={SMILEYS[id]}><Smiley id={id} /></button>)}
-        {perks.stamps > 0 && <button type="button" onClick={() => insert(STAMP)} title={`${SMILEYS[STAMP]} : il vous en reste ${perks.stamps}`}><Smiley id={STAMP} /> ×{perks.stamps}</button>}
+        {[...FREE_SMILEYS, ...(perks.pin ? PIN_SMILEYS : [])].map((id) => <button key={id} type="button" onClick={() => insert(id)} title={smileyName(id)}><Smiley id={id} /></button>)}
+        {perks.stamps > 0 && <button type="button" onClick={() => insert(STAMP)} title={t("community.smileyLeft", { name: smileyName(STAMP), count: perks.stamps })}><Smiley id={STAMP} /> ×{perks.stamps}</button>}
         {perks.smileys.map((s) => (
-          <button key={s.name} type="button" onClick={() => insert(s.name)} title={`${SMILEYS[s.name]} : il vous en reste ${s.quantity}`}><Smiley id={s.name} /> ×{s.quantity}</button>
+          <button key={s.name} type="button" onClick={() => insert(s.name)} title={t("community.smileyLeft", { name: smileyName(s.name), count: s.quantity })}><Smiley id={s.name} /> ×{s.quantity}</button>
         ))}
       </div>
     </>
@@ -59,9 +61,9 @@ export function PostFields({ perks, maxLength }: { perks: Perks; maxLength: numb
 
 /** Asks for the reason for a report. Returns null if the player gives up. */
 export function askReason(): string | null {
-  const reason = prompt("Que faut-il signaler aux modérateurs ?")?.trim();
+  const reason = prompt(t("community.reportPrompt"))?.trim();
   return reason ? reason.slice(0, MAX_REASON) : null;
 }
 
 /** An article has a title; an ad is known by how long it runs. */
-export const pressTitle = (item: Pick<PressItem, "kind" | "title" | "days">) => (item.kind === "article" ? item.title : `Petite annonce, ${plural(item.days!, "jour")}`);
+export const pressTitle = (item: Pick<PressItem, "kind" | "title" | "days">) => (item.kind === "article" ? item.title : t("community.adTitle", { days: item.days! }));
