@@ -85,6 +85,10 @@ describe("architecture", () => {
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /Europe\/Paris|AT TIME ZONE|3_600_000|60 \* 60 \* 1000/.test(sources.get(file)!))).toEqual([]);
   });
 
+  it("reads the environment in config.ts only", () => {
+    expect(files.filter((file) => layerOf(file) !== "tools" && /process\.env/.test(sources.get(file)!))).toEqual(["src/server/config.ts"]);
+  });
+
   it("gives each shared table a single writer", () => {
     const WRITERS: Record<string, string[]> = {
       belongings: ["belongings"],

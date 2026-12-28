@@ -1,5 +1,6 @@
 import { readData } from "./items.ts";
 import { openPlaces, type Place, type PlayChanges } from "./places.ts";
+import { forcedSeason } from "./config.ts";
 import { parisDay } from "./calendar.ts";
 import { seeded } from "./seeded.ts";
 
@@ -13,7 +14,8 @@ const DATES: Record<string, { from: string; to: string }> = { halow: { from: "10
 const isIn = ({ from, to }: { from: string; to: string }, day: string) => (from <= to ? day >= from && day <= to : day >= from || day <= to);
 /** Fête en cours à Paris, ou null. La variable SEASON permet d'en forcer une. */
 export function currentSeason(now = new Date()): string | null {
-  if (process.env.SEASON) return process.env.SEASON;
+  const forced = forcedSeason();
+  if (forced) return forced;
   const day = parisDay(now).slice(5);
   return Object.keys(DATES).find((id) => isIn(DATES[id], day)) ?? null;
 }

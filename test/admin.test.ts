@@ -47,7 +47,7 @@ describe("mode admin", () => {
   });
 
   it("n'existe pas sur un serveur public", async () => {
-    const app = await buildApp(db, { databaseUrl: "", host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: false });
+    const app = await buildApp(db, { databaseUrl: "", host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: false, log: false });
     expect((await app.inject({ method: "POST", url: "/api/admin", headers: { origin }, payload: { on: true } })).statusCode).toBe(404);
     await app.close();
   });

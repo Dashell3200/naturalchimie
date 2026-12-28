@@ -2,10 +2,10 @@ import { buildApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
 import { connect, migrate } from "./db.ts";
 
-const config = loadConfig(process.env);
+const config = loadConfig();
 const db = connect(config.databaseUrl);
 await migrate(db);
-const app = await buildApp(db, config, { logger: process.env.LOG !== "0" });
+const app = await buildApp(db, config);
 await app.listen({ host: config.host, port: config.port });
 
 let stopped: Promise<void> | undefined;

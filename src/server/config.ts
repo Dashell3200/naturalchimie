@@ -8,9 +8,11 @@ export type ServerConfig = {
   trustProxy: boolean;
   /** Ouvre le mode admin à tous les joueurs. Pour les essais seulement. */
   adminMode: boolean;
+  /** Journal du serveur. */
+  log: boolean;
 };
 
-export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL est obligatoire.");
   const port = Number(env.PORT ?? 3000);
   const dailyTokens = Number(env.DAILY_TOKENS ?? 5);
@@ -24,5 +26,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
     dailyTokens,
     trustProxy: env.TRUST_PROXY === "1",
     adminMode: env.ADMIN_MODE === "1",
+    log: env.LOG !== "0",
   };
 }
+
+/** Fête imposée par SEASON, ou null pour suivre le calendrier. Relue à chaque fois : les règles du monde n'ont pas la configuration sous la main. */
+export const forcedSeason = (): string | null => process.env.SEASON || null;

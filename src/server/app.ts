@@ -3,7 +3,7 @@ import { join } from "node:path";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
+import Fastify, { type FastifyError } from "fastify";
 import { registerAdmin } from "./admin.ts";
 import { registerAlchemy } from "./alchemy.ts";
 import { registerAuth } from "./auth.ts";
@@ -32,8 +32,8 @@ import type { App } from "./routes.ts";
 import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
-export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
-  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, ...options }) as App;
+export async function buildApp(db: Db, config: ServerConfig) {
+  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, logger: config.log }) as App;
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
