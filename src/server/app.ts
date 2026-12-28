@@ -23,6 +23,7 @@ import { registerModeration } from "./moderation.ts";
 import { registerNews } from "./news.ts";
 import { registerRankings } from "./rankings.ts";
 import { registerPlays } from "./plays.ts";
+import { registerProfiles } from "./profile.ts";
 import { registerPress } from "./press.ts";
 import { actingAsPlayer } from "./asPlayer.ts";
 import { registerQuests } from "./quests.ts";
@@ -66,8 +67,9 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
 
   const { requireUser } = registerAuth(app, db, config);
-  registerPlays(app, db, config, requireUser);
   const asPlayer = actingAsPlayer(db, config.dailyTokens, requireUser);
+  registerProfiles(app, db, config, asPlayer);
+  registerPlays(app, asPlayer);
   registerAlchemy(app, asPlayer);
   registerKingdom(app, asPlayer);
   registerMerchants(app, asPlayer);
