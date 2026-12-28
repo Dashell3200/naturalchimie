@@ -45,6 +45,8 @@ export async function migrate(db: Db): Promise<void> {
     await tx.query("CREATE TABLE IF NOT EXISTS migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
     const { rows } = await tx.query<{ name: string }>("SELECT name FROM migrations");
     const applied = new Set(rows.map((r) => r.name));
+    const unknown = rows.find(({ name }) => !files.includes(name));
+    if (unknown) throw new Error(`This database was made by another version of the game (${unknown.name}): empty it, or run that version`);
     for (const name of files.filter((f) => !applied.has(f))) {
       await tx.query(await readFile(join(dir, name), "utf8"));
       await tx.query("INSERT INTO migrations (name) VALUES ($1)", [name]);
