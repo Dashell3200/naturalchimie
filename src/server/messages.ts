@@ -10,7 +10,7 @@ import { REASON, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
 import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
-import { byId, flag, object, oneOf, pageNumber, USERNAME, withDefault, writing, type App } from "./routes.ts";
+import { byId, flag, integer, object, oneOf, USERNAME, withDefault, writing, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
@@ -47,7 +47,7 @@ async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
 export function registerMessages(app: App, asPlayer: AsPlayer) {
   app.get(
     "/api/messages",
-    { schema: { querystring: object({ box: withDefault(oneOf(["inbox", "archive", "sent"]), "inbox"), page: withDefault(pageNumber, 1) }) } },
+    { schema: { querystring: object({ box: withDefault(oneOf(["inbox", "archive", "sent"]), "inbox"), page: withDefault(integer(1, 10_000), 1) }) } },
     (request) =>
       asPlayer<Mailbox>(request, async (tx, player) => {
         const { box, page } = request.query;

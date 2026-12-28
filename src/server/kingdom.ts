@@ -1,4 +1,4 @@
-import type { Kingdom, Way, WithNotices } from "../contract.ts";
+import type { Kingdom, Way, WithNotices, ItemUse } from "../contract.ts";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
 import { readyTimes, spend } from "./belongings.ts";
@@ -161,7 +161,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
 
   /** Utilise un objet de l'inventaire hors d'une partie. */
   app.post("/api/items/use", { schema: { body: object({ item: ITEM }) } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<ItemUse>(request, async (tx, player) => {
       const { item } = request.body;
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);

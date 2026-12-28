@@ -108,15 +108,19 @@ describe("architecture", () => {
 
   it("writes request schemas with routes.ts, which gives them their type", () => {
     const home = "src/server/routes.ts";
-    expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
+    expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|type: "object"|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
   });
 
   it("answers with the types of contract.ts, never with shapes of the browser's own", () => {
     const answers = files.filter((file) => layerOf(file) === "client").flatMap((file) => [...sources.get(file)!.matchAll(/\b(?:api|useApi)<(\w+|\{)/g)].map(([, type]) => type));
     const described = sources.get("src/contract.ts")!;
     expect(answers.filter((type) => type !== "T" && !described.includes(`export type ${type} =`))).toEqual([]);
-    const server = files.filter((file) => layerOf(file) === "server").map((file) => sources.get(file)!).join("\n");
+    const server = files.filter((file) => layerOf(file) === "server").map((file) => sources.get(file)!.replace(/^import .*$|\/\*[\s\S]*?\*\/|\/\/ .*$/gm, "")).join("\n");
     expect(answers.filter((type) => type !== "T" && !new RegExp(`\\b${type}\\b`).test(server))).toEqual([]);
+  });
+
+  it("names the type of every answer the browser reads", () => {
+    expect(files.filter((file) => layerOf(file) === "client" && /[=?:(]\s*await api\(/.test(sources.get(file)!))).toEqual([]);
   });
 
   it("runs actions, shows errors and writes dates through the client's shared helpers", () => {
@@ -147,7 +151,7 @@ describe("architecture", () => {
     const taken = readers.flatMap(([file, source]) =>
       [...source.matchAll(/import [^;"]*?\{([^}]*)\}[^;"]*?from "(\.[^"]*)"/g)].flatMap(([, names, path]) => names.split(",").map((name) => `${posix.join(dirname(file), path)} ${name.trim().replace(/^type /, "").split(" as ")[0]}`)),
     );
-    const exported = files.filter((file) => !ELSEWHERE.includes(file)).flatMap((file) => [...sources.get(file)!.matchAll(/^export (?:async )?(?:const|function|type|class) (\w+)/gm)].map(([, name]) => `${file} ${name}`));
+    const exported = files.filter((file) => !ELSEWHERE.includes(file)).flatMap((file) => [...sources.get(file)!.matchAll(/^export (?:\/\*.*?\*\/\s*)?(?:async )?(?:const|let|function|type|interface|class) (\w+)/gm)].map(([, name]) => `${file} ${name}`));
     // The contract also names the parts of its own answers.
     expect(exported.filter((name) => !taken.includes(name) && !name.startsWith("src/contract.ts "))).toEqual([]);
   });

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { api, useApi } from "../api.ts";
-import type { Bag } from "../../contract.ts";
-import type { Quantities } from "../../quantities.ts";
+import type { Bag, ItemUse } from "../../contract.ts";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
@@ -12,7 +11,7 @@ const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "O
 export function InventoryPage() {
   const { data: bag, setData: setBag, error: loadError, reload } = useApi<Bag>("/api/inventory");
   const [selected, setSelected] = useState<string | null>(null);
-  const [used, setUsed] = useState<{ text: string; items: Quantities } | null>(null);
+  const [used, setUsed] = useState<ItemUse | null>(null);
   const { run, busy, error } = useAction();
   /** Poche de la ceinture en train d'être remplie. */
   const [pocket, setPocket] = useState<number | null>(null);
@@ -27,7 +26,7 @@ export function InventoryPage() {
   const use = async (item: string, to?: string) => {
     setUsed(null);
     await run(async () => {
-      setUsed(to === undefined ? await api("POST", "/api/items/use", { item }) : await api("POST", "/api/items/throw", { to }));
+      setUsed(to === undefined ? await api<ItemUse>("POST", "/api/items/use", { item }) : await api<ItemUse>("POST", "/api/items/throw", { to }));
       await reload();
     });
   };

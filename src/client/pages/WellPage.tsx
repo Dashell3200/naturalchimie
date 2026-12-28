@@ -97,9 +97,13 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   };
   const pay = () =>
     run(async () => {
-      setMessage(thank(await donate({ items: {}, payments })));
-      setPayments(0);
-    }).finally(onDone);
+      try {
+        setMessage(thank(await donate({ items: {}, payments })));
+        setPayments(0);
+      } finally {
+        await onDone();
+      }
+    });
   const onPull = useRef(pull);
   onPull.current = pull;
 

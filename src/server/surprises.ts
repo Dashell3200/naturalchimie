@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import type { ItemUse } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import { itemName, plural } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
@@ -49,7 +50,7 @@ function drawElements(size: number, luck: number): Quantities {
 }
 
 /** Ouvre une caisse, donne son contenu et le raconte. La caisse elle-même a déjà été retirée de l'inventaire. */
-export async function openSurprise(tx: Tx, player: Player, size: number): Promise<{ text: string; items: Quantities }> {
+export async function openSurprise(tx: Tx, player: Player, size: number): Promise<ItemUse> {
   const luck = drawLuck(size);
   const factor = size === 1 && luck === 0 && randomInt(100) < 20 ? 2 : 1;
   const weights = { ...KINDS[size], ...(size === 0 && luck < 2 && { pyram: 0 }) };

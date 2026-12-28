@@ -249,6 +249,8 @@ export type Me = {
   maxEnergy: number;
   activePlay: Play | null;
 };
+/** What using or throwing an item gave. */
+export type ItemUse = { text: string; items: Quantities };
 export type Bag = {
   items: Quantities;
   belt: (string | null)[];

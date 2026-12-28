@@ -80,8 +80,8 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
   );
 
   app.get("/api/me/export", async (request, reply) => {
-    reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
     return asPlayer(request, async (tx, player) => {
+      reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
       const one = async (sql: string) => (await tx.query(sql, [player.user_id])).rows;
       return {
         account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],

@@ -41,22 +41,26 @@ export const messageOf = (error: unknown) =>
 
 /** Lit une adresse de l'API et garde la dernière réponse. */
 export function useApi<T>(url: string) {
-  const [data, setData] = useState<T | null>(null);
+  const [data, setAnswer] = useState<T | null>(null);
   const [error, setError] = useState("");
   const latest = useRef(0);
+  /** Fresh data also ends the error of an earlier reading. */
+  const setData = useCallback((answer: T | null) => {
+    setAnswer(answer);
+    setError("");
+  }, []);
   const reload = useCallback(async () => {
     const request = ++latest.current; // une réponse en retard ne remplace pas la plus récente
     try {
       const answer = await api<T>("GET", url);
       if (request !== latest.current) return;
       setData(answer);
-      setError("");
     } catch (e) {
       if (request === latest.current) setError(messageOf(e));
     }
-  }, [url]);
+  }, [url, setData]);
   useEffect(() => {
-    setData(null);
+    setAnswer(null);
     void reload();
   }, [reload]);
   return { data, setData, error, reload };

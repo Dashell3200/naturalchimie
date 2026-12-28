@@ -87,8 +87,7 @@ async function findPost(tx: Tx, player: Player, id: number) {
   return { post, ...(await findTopic(tx, player, post.topic_id)) };
 }
 
-/** Vérifie les smileys d'un texte et dépense ceux qui sont comptés. */
-export /** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
+/** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
 async function write(tx: Tx, player: Player, topicId: number, body: string, color: string | null): Promise<void> {
   requireVoice(player);
   const { rows: [{ recent }] } = await tx.query<{ recent: string }>("SELECT count(*) AS recent FROM posts WHERE user_id = $1 AND created_at > now() - interval '1 hour'", [player.user_id]);

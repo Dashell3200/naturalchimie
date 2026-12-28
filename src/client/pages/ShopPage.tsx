@@ -87,13 +87,15 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
   const trade = async (chosen: Offer) => {
     setMessage("");
     const body = { [tab === "buy" ? "product" : "item"]: chosen.id, quantity };
-    const done = await run(async () => {
-      const answer = await api<Purchase>("POST", `${url}/${tab}`, body);
+    await run(async () => {
+      const answer = await api<Purchase>("POST", `${url}/${tab}`, body).catch(async (e) => {
+        await reload(); // le stock du jour a pu changer dans un autre onglet
+        throw e;
+      });
       setShop(answer.shop);
       setMessage(`Vous recevez : ${answer.received}.`);
       await refresh();
     });
-    if (!done) await reload(); // le stock du jour a pu changer dans un autre onglet
   };
 
   return (

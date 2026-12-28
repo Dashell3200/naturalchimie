@@ -1,6 +1,6 @@
 /** La fête de Noël : photos avec le Poum Noël, cadeaux, boules de Noël et boules de neige. Chances et quantités de Data.hx. */
 import { randomInt } from "node:crypto";
-import type { Photo } from "../contract.ts";
+import type { Photo, ItemUse } from "../contract.ts";
 import { acquire } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HOUR_MS, parisDay } from "./calendar.ts";
@@ -24,7 +24,6 @@ import { currentSeason } from "./seasons.ts";
 const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
 const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
 
-type Opened = { text: string; items: Quantities };
 /** Tire une clé selon son poids. */
 const draw = <K extends string>(weights: Record<K, number>) => (Object.keys(weights) as K[])[pickIndex(Object.values(weights))];
 
@@ -67,18 +66,18 @@ export async function readPhoto(tx: Tx, day: string) {
   return rows[0] ? { ...rows[0], tokens: PHOTO_PRIZE.tokens, snowballs: PHOTO_PRIZE.SnowBall } : null;
 }
 
-const receiveItems = async (tx: Tx, player: Player, item: string, quantity: number, cause: string): Promise<Opened> => {
+const receiveItems = async (tx: Tx, player: Player, item: string, quantity: number, cause: string): Promise<ItemUse> => {
   await change(tx, player.user_id, { [item]: quantity }, cause);
   return { text: `${quantity} × ${itemName(item)}`, items: { [item]: quantity } };
 };
 /** Donne la recette, ou null si le joueur l'a déjà. */
-async function giveRecipe(tx: Tx, player: Player, id: string): Promise<Opened | null> {
+async function giveRecipe(tx: Tx, player: Player, id: string): Promise<ItemUse | null> {
   if ((await knownRecipes(tx, player.user_id)).has(id)) return null;
   await learnRecipe(tx, player.user_id, id);
   return { text: `La recette « ${recipeById.get(id)!.name} »`, items: {} };
 }
 
-export async function openChristmasBall(tx: Tx, player: Player): Promise<Opened> {
+export async function openChristmasBall(tx: Tx, player: Player): Promise<ItemUse> {
   const kind = draw({ xmcool: 50, xmhu: 50, xmyeah: 50, SnowBall: 80, Choco: 80, xmhat: 1, xmbg: 1 });
   if (kind === "SnowBall" || kind === "Choco") return receiveItems(tx, player, kind, pick([2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5]), "ball");
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? receiveItems(tx, player, "SnowBall", 4, "ball");
@@ -87,7 +86,7 @@ export async function openChristmasBall(tx: Tx, player: Player): Promise<Opened>
   return { text: `${quantity} smileys « :${kind}: » pour le forum`, items: {} };
 }
 
-export async function openGift(tx: Tx, player: Player): Promise<Opened> {
+export async function openGift(tx: Tx, player: Player): Promise<ItemUse> {
   const kind = draw({ 1: 75, 2: 23, 3: 8, 5: 3, xmhat: 18, xmbg: 18, element: 100 });
   const tokens = async (n: number) => {
     await change(tx, player.user_id, { tokens: n }, "gift");
@@ -108,7 +107,7 @@ export function registerChristmas(app: App, asPlayer: AsPlayer) {
     "/api/items/throw",
     { schema: { body: object({ to: USERNAME }) } },
     (request) =>
-      asPlayer(request, async (tx, player) => {
+      asPlayer<ItemUse>(request, async (tx, player) => {
         const target = await findUser(tx, request.body.to);
         if (target.id === player.user_id) throw new HttpError(409, "Visez plutôt quelqu'un d'autre.");
         const { rowCount: isBlocked } = await tx.query("SELECT 1 FROM player_blocks WHERE user_id = $1 AND blocked_id = $2", [target.id, player.user_id]);
