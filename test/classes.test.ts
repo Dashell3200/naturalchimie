@@ -67,6 +67,9 @@ describe("classes", () => {
     expect(await present()).toBe(204);
     await db.query("UPDATE players SET muted_until = '2030-01-01'");
     expect(await present()).toBe(403);
+    const other = await schooled("Bella");
+    await db.query("UPDATE players SET muted_until = '2030-01-01'");
+    expect((await other("POST", "/api/classes", { name: "Une autre" })).body.error).toContain("retiré la parole");
   });
 
   it("refuse de quitter l'école à celui qu'une classe accepte au même moment", async () => {

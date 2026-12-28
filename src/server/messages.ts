@@ -9,6 +9,7 @@ import { avatarOf, wornFace } from "./face.ts";
 import { spendSmileys } from "./forumPerks.ts";
 import { REASON, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
+import { eraseUnseen } from "./mailbox.ts";
 import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import { byId, flag, integer, object, oneOf, USERNAME, withDefault, writing, type App } from "./routes.ts";
@@ -42,24 +43,6 @@ async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
   );
   if (!rows[0]) throw new HttpError(404, "Ce message n'existe plus.");
   return rows[0];
-}
-
-/** Erases the messages that nobody sees any more, unless a moderator still has to read them. */
-const eraseUnseen = (tx: Tx, ids: number[]) =>
-  tx.query(
-    `DELETE FROM messages m WHERE id = ANY($1) AND (sender_deleted OR sender_id IS NULL) AND (recipient_deleted OR recipient_id IS NULL)
-       AND NOT EXISTS (SELECT 1 FROM reports WHERE message_id = m.id AND closed_at IS NULL)`,
-    [ids],
-  );
-
-/** To call before an account goes: the other side keeps its copy. */
-export async function leaveMailbox(tx: Tx, userId: number): Promise<void> {
-  const { rows } = await tx.query<{ id: number }>(
-    `UPDATE messages SET sender_deleted = sender_deleted OR sender_id = $1, recipient_deleted = recipient_deleted OR recipient_id = $1
-     WHERE $1 IN (sender_id, recipient_id) RETURNING id`,
-    [userId],
-  );
-  await eraseUnseen(tx, rows.map((r) => r.id));
 }
 
 export function registerMessages(app: App, asPlayer: AsPlayer) {

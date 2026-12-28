@@ -36,7 +36,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
         <p>
           <T id="common.credits" values={{
             source: (inside) => <a href="https://github.com/motion-twin/WebGamesArchives">{inside}</a>,
-            license: (inside) => <a href={`https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${language.code}`}>{inside}</a>,
+            license: (inside) => <a href={`https://creativecommons.org/licenses/by-nc-sa/4.0/deed.${language.code === "zh" ? "zh-hans" : language.code}`}>{inside}</a>,
           }} />
           <br />
           <label>

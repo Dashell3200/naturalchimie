@@ -49,7 +49,7 @@ export const restart = async () => {
 export const config = { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: true, log: false };
 const build = () => buildApp(db, config);
 
-export type Method = "GET" | "POST" | "DELETE";
+type Method = "GET" | "POST" | "DELETE";
 export function client() {
   let cookie = "";
   return async (method: Method, url: string, payload?: object, headers = {}) => {

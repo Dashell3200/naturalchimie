@@ -89,6 +89,20 @@ describe("abus des joueurs", () => {
     expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
   });
 
+  it("efface aussi un message signalé, une fois le signalement fermé ou son auteur parti", async () => {
+    const [altus, brena, modo] = [await player("Altus"), await player("Brena"), await player("Modo")];
+    await db.query("UPDATE users SET moderator = true WHERE username = 'Modo'");
+    for (const subject of ["Un", "Deux"]) await altus("POST", "/api/messages", { to: "Brena", subject, body: subject });
+    for (const id of [1, 2]) await brena("POST", `/api/messages/${id}/report`, { reason: "Insulte" });
+    for (const call of [altus, brena]) await call("DELETE", "/api/messages/1");
+    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(2);
+    await modo("POST", "/api/moderation/reports/1/close");
+    expect((await db.query("SELECT subject FROM messages")).rows).toEqual([{ subject: "Deux" }]);
+    await altus("DELETE", "/api/messages/2");
+    await brena("DELETE", "/api/me", { password });
+    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
+  });
+
   it("limite les signalements en attente d'un même joueur", async () => {
     const [, brena] = [await player("Altus"), await player("Brena")];
     await db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) SELECT 1, 2, 'x', 'x' FROM generate_series(1, 21)");

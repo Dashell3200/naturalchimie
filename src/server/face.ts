@@ -64,14 +64,14 @@ export function registerFaces(app: App, asPlayer: AsPlayer) {
   app.get(
     "/api/avatars/:frame/:face",
     {
-      // A drawing never changes: the browser keeps it, so a page can show several.
+      // Some layers blend through a style of their own. A drawing never changes: the browser keeps it, so a page can show several.
       config: { rateLimit: { max: 600, timeWindow: "1 minute" } },
       schema: { params: object({ frame: oneOf(["portrait", "full", "figure"]), face: pattern(/^\d{1,4}(\.\d{1,4}){26}$/) }) },
     },
     async (request, reply) => {
       const face = request.params.face.split(".").map(Number);
       const svg = drawAvatar(face[0] < METAMORPHOSES ? people : metamorphoses, face, request.params.frame);
-      reply.type("image/svg+xml").headers({ "cache-control": "public, max-age=31536000, immutable", vary: "accept-encoding" });
+      reply.type("image/svg+xml").headers({ "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'", "cache-control": "public, max-age=31536000, immutable", vary: "accept-encoding" });
       if (!/\bgzip\b/.test(String(request.headers["accept-encoding"]))) return svg;
       return reply.header("content-encoding", "gzip").send(await compress(svg));
     },

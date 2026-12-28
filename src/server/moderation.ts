@@ -6,6 +6,7 @@ import type { Tx } from "./db.ts";
 import { DAY_MS, formatMoment } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
+import { eraseUnseen } from "./mailbox.ts";
 import type { Player } from "./player.ts";
 import { findUser } from "./player.ts";
 import { byId, integer, object, USERNAME, writing, type App } from "./routes.ts";
@@ -68,11 +69,13 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       await requireModerator(tx, player);
       // Closing a report also closes the others on the same text.
-      await tx.query(
+      const { rows } = await tx.query<{ message_id: number | null }>(
         `UPDATE reports SET closed_at = now() FROM reports chosen
-         WHERE chosen.id = $1 AND (reports.post_id = chosen.post_id OR reports.message_id = chosen.message_id) AND reports.closed_at IS NULL`,
+         WHERE chosen.id = $1 AND (reports.post_id = chosen.post_id OR reports.message_id = chosen.message_id) AND reports.closed_at IS NULL
+         RETURNING reports.message_id`,
         [request.params.id],
       );
+      await eraseUnseen(tx, rows.flatMap((r) => r.message_id ?? []));
     });
   });
 

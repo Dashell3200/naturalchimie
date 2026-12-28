@@ -8,7 +8,7 @@ import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
-import { leaveMailbox } from "./messages.ts";
+import { leaveMailbox } from "./mailbox.ts";
 import { welcome } from "./progress.ts";
 import { lockPlayer, type WithSession } from "./asPlayer.ts";
 import { startPrologue } from "./quests.ts";
