@@ -1,6 +1,7 @@
 /** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { acquire, lose, readBelongings } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
@@ -32,11 +33,11 @@ const CHOUETTEX_HAT = 1;
 type Won = { text: string; items: Quantities };
 
 async function giveQuarter(tx: Tx, player: Player): Promise<Won | null> {
-  const { rows: [owned] } = await tx.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1 AND item = ANY($2)", [player.user_id, POCKET]);
-  const next = POCKET[owned ? POCKET.indexOf(owned.item) + 1 : 0];
+  const owned = await readBelongings(tx, player.user_id);
+  const next = POCKET[POCKET.findIndex((part) => owned.has(part)) + 1];
   if (!next) return null;
-  await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = ANY($2)", [player.user_id, POCKET]);
-  await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2)", [player.user_id, next]);
+  await lose(tx, player.user_id, ...POCKET);
+  await acquire(tx, player.user_id, next);
   if (next !== POCKET.at(-1)) return { text: "un quart de poche", items: {} };
   await addPocket(tx, player.user_id);
   return { text: "un quart de poche, qui complète votre poche de ceinture", items: {} };

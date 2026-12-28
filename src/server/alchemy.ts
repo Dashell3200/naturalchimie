@@ -1,3 +1,4 @@
+import { acquire, lose } from "./belongings.ts";
 import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
@@ -97,7 +98,7 @@ export async function brew(tx: Tx, player: Player, ingredients: Quantities, rand
       const { category, rank } = rankList([{ category: recipe.category, points }]).find((r) => r.id === recipe.category)!;
       rankUp = { category, rank };
       // Chouettex viendra l'annoncer au nom de la Guilde.
-      await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'nrank') ON CONFLICT DO NOTHING", [userId]);
+      await acquire(tx, userId, "nrank");
     }
   }
   return { success: true, recipe: recipe.name, recipeId: recipe.id, category: recipe.category, wasKnown: lent.includes(recipe.id) || (mine.get(recipe.id)?.known ?? false), confiscated, result: { type: recipe.result.type, ...result, detail: detailOf(recipe.result) }, rankPoint, rankUp, forQuest: step !== null, saved };
@@ -170,7 +171,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       await tx.query("UPDATE players SET keeper_away_until = $2 WHERE user_id = $1", [userId, nextShift()]);
       return onlyText("Le gardien des chaudrons s'est absenté. Personne ne surveille vos recettes.");
     case "kaboom":
-      await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [userId, CTHULHU]);
+      await lose(tx, userId, CTHULHU);
       return onlyText("L'entité démoniaque est bannie.");
   }
 }

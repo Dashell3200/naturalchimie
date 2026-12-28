@@ -1,6 +1,7 @@
 /** La fête de Noël : photos avec le Poum Noël, cadeaux, boules de Noël et boules de neige. Chances et quantités de Data.hx. */
 import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import { acquire } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HOUR_MS, parisDay } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
@@ -46,7 +47,7 @@ export async function takePhoto(tx: Tx, player: Player): Promise<Quantities> {
   ]);
   if (!rowCount) return {};
   await change(tx, player.user_id, { Gift: 1 }, "photo");
-  await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'xface') ON CONFLICT DO NOTHING", [player.user_id]);
+  await acquire(tx, player.user_id, "xface");
   await count(tx, player.user_id, { xmph: 1 });
   return { Gift: 1 };
 }

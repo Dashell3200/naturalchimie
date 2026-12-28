@@ -1,3 +1,4 @@
+import { readBelongings } from "./belongings.ts";
 import { deservesPhoto } from "./christmas.ts";
 import type { Facts } from "./conditions.ts";
 import { missedCup } from "./cup.ts";
@@ -20,7 +21,7 @@ export const CTHULHU = "cthulo";
 
 export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
   const id = [player.user_id];
-  const belongings = await tx.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", id);
+  const owned = await readBelongings(tx, player.user_id);
   const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", id);
   const quests = await tx.query<{ quest: string }>("SELECT quest FROM quests_done WHERE user_id = $1", id);
   const { rows: [user] } = await tx.query<{ username: string; family: number }>(
@@ -29,7 +30,7 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
   );
   const weekday = new Date(parisDay()).getUTCDay();
   // « cupdon » : ce joueur n'a pas à être relancé pour la coupe. Vérifié seulement le jour du rappel.
-  const owned = [...belongings.rows.map((r) => r.item), ...(weekday === CUP_REMINDER_DAY && !(await missedCup(tx, player)) ? ["cupdon"] : [])];
+  if (weekday === CUP_REMINDER_DAY && !(await missedCup(tx, player))) owned.add("cupdon");
   return {
     username: user.username,
     family: user.family,
@@ -38,7 +39,7 @@ export async function readFacts(tx: Tx, player: Player): Promise<Facts> {
     gold: player.gold,
     tokens: player.tokens,
     reputations: await readReputations(tx, player.user_id),
-    belongings: new Set(owned),
+    belongings: owned,
     ranks: new Map(ranks.rows.map((r) => [r.category, rankOf(r.points).level])),
     items: await readInventory(tx, player.user_id),
     quests: new Set(quests.rows.map((r) => r.quest)),

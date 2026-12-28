@@ -1,4 +1,5 @@
 /** La Coupe des écoles : un lieu par semaine, le meilleur score de chacun, et trois trophées. */
+import { loseEverywhere } from "./belongings.ts";
 import { addDays, dayFromNumber, dayNumber, parisDay, parisInstant } from "./calendar.ts";
 import { pickWeighted } from "../engine/rng.ts";
 import type { Mode } from "../engine/modes.ts";
@@ -116,7 +117,7 @@ export async function settleCup(tx: Tx): Promise<void> {
     [last],
   );
   // Chouettex pourra de nouveau relancer les absents.
-  await tx.query("DELETE FROM belongings WHERE item = 'cupmp'");
+  await loseEverywhere(tx, "cupmp");
   for (const { week } of rows) {
     const scores = await readScores(tx, week);
     const points = standings(scores);

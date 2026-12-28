@@ -1,6 +1,7 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
 import type { FastifyInstance } from "fastify";
 import { FREE_SMILEYS, MAX_POST, MAX_SMILEYS, MAX_TOPIC_TITLE, PIN_SMILEYS, splitSmileys, STAMP } from "../community.ts";
+import { owns } from "./belongings.ts";
 import { classOf } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -22,7 +23,6 @@ const FRIEND_RANK = 3;
 /** La Boule à papote ouvre les forums de partout. */
 const ANYWHERE = "papote";
 const PIN = "chxpin";
-const owns = async (tx: Tx, player: Player, item: string) => Boolean((await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, item])).rowCount);
 
 type Forum = { id: string; name: string; description: string; place: string | null; school?: School };
 // Lieux et descriptions de forumgroup.xml et de l'aide du jeu.
@@ -40,7 +40,7 @@ type Visitor = { moderator: boolean; anywhere: boolean; schoolClass: { id: numbe
 async function visit(tx: Tx, player: Player): Promise<Visitor> {
   return {
     moderator: await isModerator(tx, player.user_id),
-    anywhere: await owns(tx, player, ANYWHERE),
+    anywhere: await owns(tx, player.user_id, ANYWHERE),
     schoolClass: await classOf(tx, player.user_id),
     reputations: await readReputations(tx, player.user_id),
   };
@@ -95,7 +95,7 @@ export async function spendSmileys(tx: Tx, player: Player, text: string): Promis
   for (const [name, quantity] of smileys) {
     if (name in FREE_SMILEYS) continue;
     if (name in PIN_SMILEYS) {
-      if (!(await owns(tx, player, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
+      if (!(await owns(tx, player.user_id, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
       continue;
     }
     if (name === STAMP) {
@@ -131,7 +131,7 @@ export const readPerks = async (tx: Tx, player: Player) => {
   );
   const { rows: [stamps] } = await tx.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = $1 AND item = 'Stamp'", [player.user_id]);
   return {
-    pin: await owns(tx, player, PIN),
+    pin: await owns(tx, player.user_id, PIN),
     stamps: stamps?.quantity ?? 0,
     colors: rows.filter((r) => r.kind === "color").map((r) => r.name),
     smileys: rows.filter((r) => r.kind === "smiley").map(({ name, quantity }) => ({ name, quantity })),

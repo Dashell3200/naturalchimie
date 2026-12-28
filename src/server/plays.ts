@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { ACTIONS, replay } from "../engine/replay.ts";
-import { belongingImage, belongings } from "./belongings.ts";
+import { belongingImage, belongings, owns, readBelongings } from "./belongings.ts";
 import { extraElement, goldenElements } from "./classRace.ts";
 import { classOf } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
@@ -249,7 +249,7 @@ export function registerPlays(
       const isCup = isCupPlay(player, quest !== null);
       const belt = await takeBelt(tx, player, changes, isCup, `belt:${id}`);
       const playConfig = gameConfig(player.place_id, belt, changes, quest?.goal);
-      const hasGoldMaker = !playConfig.mode && (await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [userId, GOLD_MAKER.belonging])).rowCount;
+      const hasGoldMaker = !playConfig.mode && (await owns(tx, userId, GOLD_MAKER.belonging));
       const { rows } = await tx.query<PlayRow>(
         `INSERT INTO plays (id, user_id, place_id, rules_version, config, seed, quest, quest_goal, cup_week, cup_school, gold_score)
          OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
@@ -362,9 +362,8 @@ export function registerPlays(
       db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
       classOf(db, user.id),
       readTitles(db, user.id),
-      db.query<{ item: string }>("SELECT item FROM belongings WHERE user_id = $1", [user.id]),
+      readBelongings(db, user.id),
     ]);
-    const has = new Set(owned.rows.map((r) => r.item));
     return {
       username: user.username,
       avatar: avatarOf(user),
@@ -374,7 +373,7 @@ export function registerPlays(
       title: user.title && { id: user.title, name: titleName(user.title)! },
       goals,
       dedication: user.dedication,
-      collection: belongings.filter((b) => has.has(b.id)).map((b) => ({ ...b, image: belongingImage(b.id) })),
+      collection: belongings.filter((b) => owned.has(b.id)).map((b) => ({ ...b, image: belongingImage(b.id) })),
       schoolId: user.school,
       school: user.school === "gu" ? null : SCHOOLS[user.school],
       schoolClass,

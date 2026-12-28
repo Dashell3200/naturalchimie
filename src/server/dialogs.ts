@@ -1,5 +1,6 @@
 /** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
 import type { FastifyInstance } from "fastify";
+import { acquire, lose } from "./belongings.ts";
 import { takePhoto } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
 import { cupPlace } from "./cup.ts";
@@ -96,11 +97,8 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   const cause = `dialog:${dialog.id}`;
   await change(tx, user_id, { ...phase.give, gold: phase.gold ?? 0 }, cause);
   await change(tx, user_id, Object.fromEntries(Object.entries(phase.take ?? {}).map(([item, n]) => [item, -n])), cause);
-  for (const item of [...(phase.effects ?? []), ...(phase.collection ? [phase.collection] : [])]) {
-    await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2) ON CONFLICT DO NOTHING", [user_id, item]);
-  }
-  const lost = [...(phase.noEffects ?? []), ...(phase.noCollection ? [phase.noCollection] : [])];
-  if (lost.length) await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = ANY($2)", [user_id, lost]);
+  await acquire(tx, user_id, ...(phase.effects ?? []), ...(phase.collection ? [phase.collection] : []));
+  await lose(tx, user_id, ...(phase.noEffects ?? []), ...(phase.noCollection ? [phase.noCollection] : []));
   if (phase.recipe) await learnRecipe(tx, user_id, phase.recipe);
   if (phase.reputation) await changeReputation(tx, user_id, { [phase.reputation.school]: phase.reputation.amount }, cause);
   if (phase.go?.startsWith("join:")) await joinSchool(tx, player, phase.go.slice(5));

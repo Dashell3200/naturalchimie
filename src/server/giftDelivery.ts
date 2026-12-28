@@ -1,4 +1,5 @@
 /** Remise des cadeaux gagnés sans être là (fin de la coupe, récompenses de la classe) et annonce des montées en réputation. */
+import { acquire } from "./belongings.ts";
 import { count, describeTitle } from "./counters.ts";
 import type { Gift } from "./gifts.ts";
 import type { Notice } from "../contract.ts";
@@ -35,7 +36,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
   if (owls.length > 0) {
     await receive(tx, player, owls);
     // La chouette facteur les annonce elle-même, là où se trouve le joueur.
-    await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'gfcall') ON CONFLICT DO NOTHING", [player.user_id]);
+    await acquire(tx, player.user_id, "gfcall");
   }
   for (const { gift: { thrower } } of rows) {
     if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour 24 heures.` });

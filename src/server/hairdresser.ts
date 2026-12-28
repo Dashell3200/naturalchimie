@@ -1,4 +1,5 @@
 /** Chez Surtouffe : trois coupes standard et quatre à la mode. */
+import { acquire, owns } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
@@ -13,9 +14,9 @@ const FIRST_SPECIAL = 3;
 const CLIENT = "hairpr";
 
 export async function cutHair(tx: Tx, player: Player, style: number): Promise<void> {
-  const { rowCount: isClient } = await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, CLIENT]);
+  const isClient = await owns(tx, player.user_id, CLIENT);
   await change(tx, player.user_id, { gold: -(style >= FIRST_SPECIAL && isClient ? SPECIAL_PRICE : PRICE) }, `hair:${style}`);
   await tx.query("UPDATE players SET face[$2] = $3 WHERE user_id = $1", [player.user_id, HAIR + 1, style]);
-  await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2) ON CONFLICT DO NOTHING", [player.user_id, CLIENT]);
+  await acquire(tx, player.user_id, CLIENT);
   await count(tx, player.user_id, { hair: 1 });
 }

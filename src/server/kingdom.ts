@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
+import { readyTimes, spend } from "./belongings.ts";
 import { openChristmasBall, openGift } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
 import { cupPlace } from "./cup.ts";
@@ -73,10 +74,7 @@ async function describe(tx: Tx, before: Player) {
   const player = await reread(tx, before); // une quête terminée a pu donner des kubors
   const facts = await readFacts(tx, player);
   const place = findPlace(player.place_id);
-  const { rows } = await tx.query<{ item: string; ready_at: Date | null }>(
-    "SELECT item, used_at + make_interval(hours => $2) AS ready_at FROM belongings WHERE user_id = $1 AND item LIKE 'tp%'",
-    [player.user_id, TELEPORT_HOURS],
-  );
+  const resting = await readyTimes(tx, player.user_id, TELEPORT_HOURS);
   const { rows: best } = await tx.query<{ place_id: string; level: number }>("SELECT place_id, max(level) AS level FROM plays WHERE user_id = $1 AND status = 'finished' GROUP BY place_id", [player.user_id]);
   /** null tant que le joueur n'a pas découvert l'élément en jouant là. */
   const rareElements = ({ id, game }: Place) => game.chain.map((element, i) => ((best.find((b) => b.place_id === id)?.level ?? 0) > KNOWN_CHAIN + i ? `Elt(${element})` : null));
@@ -111,7 +109,7 @@ async function describe(tx: Tx, before: Player) {
     reputations: reputationList(facts.reputations),
     teleporters: teleporters
       .filter((t) => facts.belongings.has(t.id))
-      .map((t) => ({ ...t, readyAt: rows.find((r) => r.item === t.id && r.ready_at && r.ready_at > new Date())?.ready_at ?? null })),
+      .map((t) => ({ ...t, readyAt: resting.get(t.id) ?? null })),
   };
 }
 
@@ -146,12 +144,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
       if (!target) throw new HttpError(422, "Ce téléporteur n'existe pas.");
       const reason = closedReason(findPlace(target), await readFacts(tx, player));
       if (reason) throw new HttpError(409, reason);
-      const { rowCount } = await tx.query(
-        `UPDATE belongings SET used_at = now()
-         WHERE user_id = $1 AND item = $2 AND (used_at IS NULL OR used_at + make_interval(hours => $3) <= now())`,
-        [player.user_id, request.body.teleporter, TELEPORT_HOURS],
-      );
-      if (!rowCount) throw new HttpError(409, `Un téléporteur ne sert qu'une fois toutes les ${TELEPORT_HOURS} heures.`);
+      if (!(await spend(tx, player.user_id, request.body.teleporter, TELEPORT_HOURS))) throw new HttpError(409, `Un téléporteur ne sert qu'une fois toutes les ${TELEPORT_HOURS} heures.`);
       await goTo(tx, player, target);
       return after(tx, player);
     }),

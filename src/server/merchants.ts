@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { belongingImage, belongingInfo } from "./belongings.ts";
+import { acquire, belongingImage, belongingInfo } from "./belongings.ts";
 import { parisDay } from "./calendar.ts";
 import { cupPerks, PRICE_FACTOR } from "./cup.ts";
 import { explain, isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
@@ -192,7 +192,7 @@ async function showShop(tx: Tx, player: Player, id: string) {
 /** Donne l'article et renvoie une phrase qui dit ce que le joueur a reçu. */
 async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cause: string): Promise<string> {
   if (p.belonging) {
-    await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, $2)", [player.user_id, p.belonging]);
+    await acquire(tx, player.user_id, p.belonging);
     if (SPECIALS[p.id]?.pocket && !(await addPocket(tx, player.user_id))) throw new HttpError(409, "Votre ceinture a déjà toutes ses poches.");
     return p.name;
   }

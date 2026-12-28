@@ -1,5 +1,6 @@
 /** Entrer dans une école, et la quitter. */
 import { ofSchool } from "../schoolNames.ts";
+import { acquire, lose } from "./belongings.ts";
 import { classOf, closeApplication } from "./classes.ts";
 import type { Facts } from "./conditions.ts";
 import { cupWeek } from "./cup.ts";
@@ -44,7 +45,7 @@ export async function joinSchool(tx: Tx, player: Player, school: string): Promis
   if (offer.blocked) throw new HttpError(409, offer.blocked);
   await tx.query("UPDATE players SET school = $2, place_id = $3 WHERE user_id = $1", [player.user_id, school, ENROLMENT_PLACES[school]]);
   if (isNewcomer(player)) await changeReputation(tx, player.user_id, welcomeReputation(school), `join:${school}`);
-  await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, CHOOSING_SCHOOL]);
+  await lose(tx, player.user_id, CHOOSING_SCHOOL);
 }
 
 /** Départ proposé ici, avec son prix, ou null. */
@@ -64,7 +65,7 @@ export async function leaveSchool(tx: Tx, player: Player): Promise<void> {
   await change(tx, user_id, { gold: -leavingCost(player.schools_left) }, `leave:${school}`);
   await changeReputation(tx, user_id, { [school]: leavingLoss(points) }, `leave:${school}`);
   await tx.query("UPDATE players SET school = 'gu', schools_left = schools_left + 1, left_school_week = $2 WHERE user_id = $1", [user_id, cupWeek()]);
-  await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'qitsch') ON CONFLICT DO NOTHING", [user_id]);
+  await acquire(tx, user_id, "qitsch");
   await count(tx, user_id, { schang: 1 });
 }
 

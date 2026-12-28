@@ -84,4 +84,20 @@ describe("architecture", () => {
     const home = "src/server/calendar.ts";
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /Europe\/Paris|AT TIME ZONE|3_600_000|60 \* 60 \* 1000/.test(sources.get(file)!))).toEqual([]);
   });
+
+  it("gives each shared table a single writer", () => {
+    const WRITERS: Record<string, string[]> = {
+      belongings: ["belongings"],
+      counters: ["counters"],
+      gifts: ["gifts", "giftDelivery"],
+      // The admin stock is written in bulk, and reputations have their own ledger lines.
+      ledger: ["wallet", "schools", "asPlayer"],
+      inventory_items: ["wallet", "asPlayer"],
+      reputations: ["schools"],
+    };
+    const wrong = Object.entries(WRITERS).flatMap(([table, writers]) =>
+      files.filter((file) => new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file === `src/server/${name}.ts`)).map((file) => `${file} writes ${table}`),
+    );
+    expect(wrong).toEqual([]);
+  });
 });

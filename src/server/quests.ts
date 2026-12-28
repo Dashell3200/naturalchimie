@@ -2,6 +2,7 @@
 import type { FastifyInstance } from "fastify";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
+import { acquire, lose, owns } from "./belongings.ts";
 import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
 import type { Notice } from "../contract.ts";
 import { parisDay } from "./calendar.ts";
@@ -105,8 +106,7 @@ export async function settleQuest(tx: Tx, player: Player): Promise<{ active: Act
     moved = false;
     for (const { index, goal } of openIn(active)) {
       if (goal.type === "effect") {
-        const { rowCount } = await tx.query("SELECT 1 FROM belongings WHERE user_id = $1 AND item = $2", [player.user_id, goal.effect]);
-        if ((rowCount === 1) !== goal.present) continue;
+        if ((await owns(tx, player.user_id, goal.effect)) !== goal.present) continue;
       } else if (goal.type === "message" && goal.auto) {
         notices.push({ title: goal.action, text: goal.text });
       } else continue;
@@ -158,7 +158,7 @@ async function finishQuest(tx: Tx, player: Player, { quest, story }: ActiveQuest
       }
       case "pocket": {
         const isAdded = await addPocket(tx, userId);
-        await tx.query("INSERT INTO belongings (user_id, item) VALUES ($1, 'slotq') ON CONFLICT DO NOTHING", [userId]);
+        await acquire(tx, userId, "slotq");
         if (isAdded) rewards.push("Une poche de ceinture de plus");
       }
     }
@@ -230,7 +230,7 @@ async function startQuest(tx: Tx, player: Player, quest: Quest, story: QuestStor
   const progress: Progress = { done: [], bag: {}, counts: {}, scores: {}, heard: {}, ...(quest.generated && { story }) };
   add(progress.bag, story.begin.give);
   for (const [i, goal] of story.goals.entries()) if (goal.type === "score") progress.scores[i] = await scoreTarget(tx, user_id, goal.ratio);
-  if (story.begin.noEffect) await tx.query("DELETE FROM belongings WHERE user_id = $1 AND item = $2", [user_id, story.begin.noEffect]);
+  if (story.begin.noEffect) await lose(tx, user_id, story.begin.noEffect);
   await questMoved(tx, user_id);
   await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND current", [user_id]);
   await tx.query("INSERT INTO player_quests (user_id, quest, current, progress) VALUES ($1, $2, true, $3)", [user_id, quest.id, progress]);
