@@ -10,7 +10,7 @@ const BRAKING = 0.055;
 /** Obscurité, de 0 à 1, d'un ingrédient passé derrière le chaudron. */
 const SHADE = 0.8;
 
-export type Slot = { id: string; angle: number };
+type Slot = { id: string; angle: number };
 const wrap = (angle: number) => ((angle % TURN) + TURN) % TURN;
 
 export const isBehind = (angle: number) => angle >= TURN / 4 && angle <= (3 * TURN) / 4;

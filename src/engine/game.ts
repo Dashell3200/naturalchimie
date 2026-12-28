@@ -382,7 +382,7 @@ export class Game {
 }
 
 /** Place de chaque case d'une pièce : colonne relative, puis ligne au-dessus de la plus basse. */
-export function pieceOffsets(piece: Piece, rotation: number): { dx: number; dy: number; cell: Cell }[] {
+function pieceOffsets(piece: Piece, rotation: number): { dx: number; dy: number; cell: Cell }[] {
   const big = piece.length > 2;
   return piece.map((cell, i) => {
     const even = i % 2 === 0;
@@ -395,7 +395,7 @@ export function pieceOffsets(piece: Piece, rotation: number): { dx: number; dy: 
   });
 }
 
-export const pieceWidth = (piece: Piece, rotation: number) =>
+const pieceWidth = (piece: Piece, rotation: number) =>
   piece.length === 1 || (piece.length === 2 && rotation % 2 === 1) ? 1 : 2;
 export const maxCol = (piece: Piece, rotation: number) => WIDTH - pieceWidth(piece, rotation);
 

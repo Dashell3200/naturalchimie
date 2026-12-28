@@ -4,7 +4,7 @@ import type { School } from "./schools.ts";
 import type { Quantities } from "../quantities.ts";
 
 export type Need = { item: string; quantity: number; given: number };
-export type Knowledge = {
+type Knowledge = {
   id: string;
   name: string;
   description: string;
@@ -33,7 +33,7 @@ export type WheelReward = {
     );
 };
 /** Tire un entier entre 0 et n exclu. */
-export type Random = (n: number) => number;
+type Random = (n: number) => number;
 
 const data = readData<{ needs: Record<string, Partial<Record<School, number>>>; knowledges: Knowledge[]; wheels: WheelReward[] }>("race");
 export const knowledges = data.knowledges;
@@ -56,7 +56,7 @@ export const isComplete = (needs: Need[]) => needs.every((n) => remaining(n) ===
 
 /** Points placés dans chaque savoir, et savoir obtenu par espionnage. */
 export type Learned = { points: Record<string, number>; spied: string | null };
-export const levelOf = ({ points, spied }: Learned, id: string) => points[id] ?? (spied === id ? 1 : 0);
+const levelOf = ({ points, spied }: Learned, id: string) => points[id] ?? (spied === id ? 1 : 0);
 /** Valeur d'un savoir : 0 s'il n'est pas appris, 1 s'il l'est et n'a pas de valeur. */
 export function powerOf(learned: Learned, id: string, members = 1): number {
   const level = levelOf(learned, id);
@@ -70,7 +70,7 @@ export function describeKnowledge(k: Knowledge, level: number, members: number):
 }
 
 /** Une ligne de plus de l'arbre tous les quatre points obtenus. */
-export const POINTS_PER_LINE = 4;
+const POINTS_PER_LINE = 4;
 export const treeOf = (school: School) => knowledges.filter((k) => !k.school || k.school === school);
 
 /** Pourquoi ce savoir ne peut pas recevoir un point de plus, ou null. */
@@ -200,7 +200,7 @@ export function isAccepted(item: string, needs: Need[], learned: Learned): boole
 export const acceptsPayment = (needs: Need[], learned: Learned) =>
   powerOf(learned, PAYMENT) > 0 && needs.some((n) => remaining(n) > 0 && rankOfElement(n.item) !== null);
 
-export type Contribution = { needs: Need[]; used: Quantities; payments: number; given: Quantities; powers: string[] };
+type Contribution = { needs: Need[]; used: Quantities; payments: number; given: Quantities; powers: string[] };
 
 /** Remplit l'objectif avec l'offre d'un joueur. Ce qui ne sert à rien n'est pas pris. */
 export function contribute(needs: Need[], offer: Quantities, payments: number, school: School, learned: Learned, random: Random): Contribution {

@@ -98,7 +98,7 @@ async function schoolScores(tx: Tx, season: number): Promise<SchoolScore[]> {
 const RANKING = "level DESC, last_completed_at, class_id";
 
 /** Compte les luttes finies, une seule fois chacune. À appeler avant de verrouiller une classe. */
-export async function settleRaces(tx: Tx): Promise<void> {
+async function settleRaces(tx: Tx): Promise<void> {
   const pending = async () =>
     (await tx.query<{ season: number }>("SELECT DISTINCT season FROM class_races WHERE season <= $1 AND season NOT IN (SELECT season FROM races) ORDER BY season", [lastEnded()])).rows;
   if ((await pending()).length === 0) return;

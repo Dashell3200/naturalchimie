@@ -5,7 +5,7 @@ import {
 } from "./grid.ts";
 import type { Rng } from "./rng.ts";
 
-export type EffectKind = "same" | "triple" | "quad" | "reverse" | "double";
+type EffectKind = "same" | "triple" | "quad" | "reverse" | "double";
 export type Effect = { kind: EffectKind; left: number; by: string };
 export type Choice = { by: string; kind: "row" | "column" | "cell" | "roll" | "shift"; options: number[]; row?: number; column?: number };
 

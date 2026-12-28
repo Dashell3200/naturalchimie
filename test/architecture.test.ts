@@ -139,4 +139,16 @@ describe("architecture", () => {
     ];
     expect(homes.flatMap(([pattern, home]) => files.filter((file) => file !== home && !file.startsWith("tools/") && pattern.test(sources.get(file)!)))).toEqual([]);
   });
+
+  it("exports only what another module uses", () => {
+    /** Reached by a dynamic import, or through `export *`. */
+    const ELSEWHERE = ["src/server/main.ts", "src/client/game/demo.ts", "src/client/game/curves.ts"];
+    const readers = [...sources, ...listFiles("test").map((file) => [file, readFileSync(file, "utf8")] as const)];
+    const taken = readers.flatMap(([file, source]) =>
+      [...source.matchAll(/import [^;"]*?\{([^}]*)\}[^;"]*?from "(\.[^"]*)"/g)].flatMap(([, names, path]) => names.split(",").map((name) => `${posix.join(dirname(file), path)} ${name.trim().replace(/^type /, "").split(" as ")[0]}`)),
+    );
+    const exported = files.filter((file) => !ELSEWHERE.includes(file)).flatMap((file) => [...sources.get(file)!.matchAll(/^export (?:async )?(?:const|function|type|class) (\w+)/gm)].map(([, name]) => `${file} ${name}`));
+    // The contract also names the parts of its own answers.
+    expect(exported.filter((name) => !taken.includes(name) && !name.startsWith("src/contract.ts "))).toEqual([]);
+  });
 });

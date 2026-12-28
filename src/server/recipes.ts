@@ -34,7 +34,7 @@ export type Result =
   | { type: "kaboom"; effect: string };
 
 /** Traduit le résultat noté dans l'archive, par exemple « add(Dynamit(1):2) ». */
-export function parseResult(source: string): Result {
+function parseResult(source: string): Result {
   const [, name, args] = /^(\w+)\((.*)\)$/.exec(source) ?? [];
   const numbers = (count: number) => {
     const values = args.split(",").map(Number);
@@ -117,7 +117,7 @@ export function matchRecipe(recipe: Recipe, ingredients: Quantities): { joker: s
 }
 
 /** Une chance sur combien de réussir une recette absente du grimoire. Zéro : jamais. */
-export function luckOdds(recipe: Recipe): number {
+function luckOdds(recipe: Recipe): number {
   if (recipe.flash || recipe.questOnly || recipe.id === "beta") return 0;
   if (recipe.forbidden) return 2000;
   return recipe.sources.every((s) => s.way === "random") ? 2 : 5;

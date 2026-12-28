@@ -13,7 +13,7 @@ const items = new Map<string, Item>([
 const order = [...items.keys()];
 
 export const itemInfo = (id: string): Item => items.get(id) ?? { id, name: id, description: "", help: null, cauldron: false, playable: false };
-export const isElementItem = (id: string) => id.startsWith("Elt(");
+const isElementItem = (id: string) => id.startsWith("Elt(");
 export const byOrder = (a: string, b: string) => order.indexOf(a) - order.indexOf(b);
 export const cellItem = (cell: Cell, chain: number[]) => (typeof cell === "number" ? `Elt(${chain[cell]})` : cell);
 
@@ -29,7 +29,7 @@ export function itemImage(id: string): string {
   return `/objects/${id.replace("CountBlock", "Block").replace(/[()]/g, "").toLowerCase()}.png`;
 }
 /** Une trouvaille est montrée avec la terre qui la recouvre. */
-export const itemBadge = (id: string): string | null => (found(id) ? "/objects/block1.png" : null);
+const itemBadge = (id: string): string | null => (found(id) ? "/objects/block1.png" : null);
 
 export function ItemIcon({ id, label = true }: { id: string; label?: boolean }) {
   const badge = itemBadge(id);

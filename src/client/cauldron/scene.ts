@@ -7,8 +7,8 @@ import { isBehind, placeAt, Ring, shadeAt } from "./ring.ts";
 import { Drawings, loadImage } from "./sheet.ts";
 
 /** Le chaudron et le puits de cauldron.swf, portés de Cauldron.hx, Inventory.hx et result/*.hx. Durées en trente-deuxièmes de seconde. */
-export const WIDTH = 500;
-export const HEIGHT = 300;
+const WIDTH = 500;
+const HEIGHT = 300;
 const SCALE = 2;
 const TICKS_PER_SECOND = 32;
 /** Le SWF joue ses propres animations à 30 images par seconde. */

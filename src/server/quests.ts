@@ -244,7 +244,7 @@ export async function startPrologue(tx: Tx, userId: number): Promise<void> {
 
 // --- Parties ---
 
-export type QuestPlay = { quest: string; index: number; title: string; changes: PlayChanges; goal: Goal };
+type QuestPlay = { quest: string; index: number; title: string; changes: PlayChanges; goal: Goal };
 
 /** Étape de la quête suivie qui se joue dans ce lieu, avec ce qu'elle change à la partie. */
 export function questPlay(active: ActiveQuest | null, place: string): QuestPlay | null {

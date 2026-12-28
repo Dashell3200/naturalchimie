@@ -27,7 +27,7 @@ export type QuestGoal = Common &
     | { type: "message"; action: string; text: string; auto?: boolean }
     | { type: "effect"; effect: string; present: boolean }
   );
-export type QuestReward =
+type QuestReward =
   | { type: "xp" | "gold"; amount: number }
   | { type: "reputation"; school: School; amount: number }
   | { type: "items"; items: Quantities }

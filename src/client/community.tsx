@@ -19,7 +19,7 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
   );
 }
 
-export const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={SMILEYS[id]} title={SMILEYS[id]} />;
+const Smiley = ({ id }: { id: string }) => <img className="smiley" src={`/smileys/${id}.gif`} alt={SMILEYS[id]} title={SMILEYS[id]} />;
 
 /** Texte d'un message, avec ses smileys. */
 export const RichText = ({ text }: { text: string }) => <>{splitSmileys(text).map((part, i): ReactNode => (i % 2 ? <Smiley key={i} id={part} /> : part))}</>;

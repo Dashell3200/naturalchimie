@@ -96,7 +96,7 @@ function fillBottle(grid: Grid, chain: number[], bottle: Pos, isTaken: (p: Pos) 
   return null;
 }
 
-export type Collateral = Pos & { cell: string; to: Cell | null; reward: boolean };
+type Collateral = Pos & { cell: string; to: Cell | null; reward: boolean };
 
 /** Objets touchés par une transmutation voisine : blocs abîmés, trouvailles ramassées. */
 export function findCollaterals(grid: Grid, chain: number[], merges: Merge[]): Collateral[] {

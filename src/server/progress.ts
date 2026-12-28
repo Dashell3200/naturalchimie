@@ -45,8 +45,8 @@ export const xpNeeded = (grade: number): number | null => XP_FOR_GRADE[grade + 1
  * Le calcul d'origine était dans le code perdu du serveur. Celui-ci en garde les repères connus :
  * 4,2 points et 85 kubors pour 40 000 points, plus avec un meilleur score, avec un plafond à 2,5 fois.
  */
-export const scoreFactor = (score: number) => Math.min(MAX_FACTOR, Math.sqrt(score / REFERENCE_SCORE));
-export function scoreGains(score: number): { xp: number; gold: number } {
+const scoreFactor = (score: number) => Math.min(MAX_FACTOR, Math.sqrt(score / REFERENCE_SCORE));
+function scoreGains(score: number): { xp: number; gold: number } {
   const factor = scoreFactor(score);
   return { xp: Math.max(1, Math.round(AVERAGE_XP * factor)), gold: Math.max(5, Math.round(AVERAGE_GOLD * factor)) };
 }

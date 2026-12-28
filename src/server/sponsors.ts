@@ -10,7 +10,7 @@ import type { App } from "./routes.ts";
 import type { School } from "./schools.ts";
 
 /** Parties terminées par le filleul. L'archive donne 0, 20 et 100 : la première demande ici une vraie partie. */
-export const SPONSOR_STEPS = [1, 20, 100];
+const SPONSOR_STEPS = [1, 20, 100];
 
 export async function findSponsor(tx: Tx, username: string): Promise<number> {
   return (await findUser(tx, username, "Aucun joueur ne porte le pseudo de ce parrain.")).id;

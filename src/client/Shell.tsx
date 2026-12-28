@@ -113,6 +113,6 @@ function UserBox({ me, href }: { me: Me; href: string }) {
   );
 }
 
-export const Energy = ({ me: { energy, maxEnergy } }: { me: { energy: number; maxEnergy: number } }) => (
+const Energy = ({ me: { energy, maxEnergy } }: { me: { energy: number; maxEnergy: number } }) => (
   <span className="energy" aria-hidden="true">{Array.from({ length: maxEnergy }, (_, i) => <i key={i} className={i < energy ? "full" : ""} />)}</span>
 );

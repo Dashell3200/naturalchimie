@@ -14,7 +14,7 @@ import { Spirit } from "./spirit.ts";
 import { backdrop, Clip, Digits, loadSheet, TICKS_PER_SECOND } from "./swf.ts";
 
 /** Écran du jeu Flash, en pixels d'origine. Sans ses commandes, il ne reste que le tableau. */
-export const SCREEN = { width: 300, height: 356, bare: 200 };
+const SCREEN = { width: 300, height: 356, bare: 200 };
 const LIMIT_Y = BOTTOM - LIMIT * CELL;
 /** Hauteur où la pièce attend, et place de la suivante. */
 const WAIT_Y = 60;
@@ -42,7 +42,7 @@ type Tile = {
 type Group = { view: Container; piece: Piece; items: Item[]; col: number; rotation: number; angle: number };
 
 type Tick = (ticks: number) => boolean;
-export type BoardOptions = {
+type BoardOptions = {
   /** Image du lieu et son cadrage. */
   scene?: { url: string; offset: readonly [number, number] } | null;
   goldScore?: number | null;

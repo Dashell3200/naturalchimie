@@ -11,7 +11,7 @@ import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
 import { seeded } from "./random.ts";
 
 // Valeurs de Data.hx et de l'aide du jeu.
-export const CUP_GRADE = 4;
+const CUP_GRADE = 4;
 const PLACE_WEIGHTS: Record<number, number> = { 1: 12, 2: 5 };
 const EXCLUDED_PLACE = "gucaul";
 const BEST_COUNT = 5;
@@ -26,12 +26,12 @@ const SCHOOL_TOP = 10;
 /** Compteurs des premiers de la semaine, pour chaque mode de jeu. */
 const WEEK_COUNTERS: Record<Mode | "normal", string> = { normal: "wdflt", ice: "wice", dig: "wdig", wind: "wwind", mission: "wmiss" };
 
-export const TROPHIES = {
+const TROPHIES = {
   average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: "1 point de déplacement de plus" },
   best: { name: "Coupe des supers balèzes", rule: "Somme des 5 meilleurs scores", perk: "30 % de réputation en plus à chaque partie" },
   total: { name: "Coupe des gros tas de points", rule: "Somme de tous les scores", perk: "15 % de réduction dans les boutiques" },
 };
-export type Trophy = keyof typeof TROPHIES;
+type Trophy = keyof typeof TROPHIES;
 const TROPHY_IDS = Object.keys(TROPHIES) as Trophy[];
 type Winners = Partial<Record<Trophy, School>>;
 
@@ -45,7 +45,7 @@ const candidates = openPlaces.filter((p) => PLACE_WEIGHTS[p.event] && p.id !== E
 export const cupPlace = (week = cupWeek()) => candidates[pickWeighted(seeded(`cup:${week}`), candidates.map((p) => PLACE_WEIGHTS[p.event]))].id;
 
 /** Pourquoi ce joueur ne participe pas à la coupe cette semaine, ou null. */
-export function cupBlocker(player: Player): string | null {
+function cupBlocker(player: Player): string | null {
   if (player.school === "gu") return "Rejoignez une école pour participer à la coupe.";
   if (player.grade < CUP_GRADE) return `La coupe est ouverte à partir du niveau ${CUP_GRADE}.`;
   return player.left_school_week === cupWeek() ? "Vous avez quitté votre école cette semaine : vous jouerez pour la nouvelle dès lundi." : null;
@@ -105,7 +105,7 @@ const bestOfWeek = async (tx: Tx, week: number) =>
   )).rows;
 
 /** Attribue les trophées des semaines finies, une seule fois. */
-export async function settleCup(tx: Tx): Promise<void> {
+async function settleCup(tx: Tx): Promise<void> {
   const last = cupWeek() - 1;
   const isSettled = async () => (await tx.query("SELECT 1 FROM cups WHERE week = $1", [last])).rowCount;
   if (await isSettled()) return;

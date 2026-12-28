@@ -45,7 +45,7 @@ type RawDialog = {
   links: Record<string, Link<string>>;
 };
 
-export const people = readData<{ id: string; name: string; look: string; place: string }[]>("people");
+const people = readData<{ id: string; name: string; look: string; place: string }[]>("people");
 /** L'archive ne nomme que ceux qui donnent des quêtes. Les autres portaient en titre le nom de travail du dialogue. */
 const OTHERS: [look: string, name: string][] = [
   ["apsellfbg", "La pépite dorée"], ["apsnow", "Bonhomme de neige"], ["cadkeeper2", "Gardien des chaudrons"], ["cadkeeper3", "Gardien des chaudrons"], ["gmjard", "Le jardinier fantôme"],

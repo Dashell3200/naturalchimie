@@ -58,7 +58,7 @@ export async function readBelt(tx: Tx, player: Player): Promise<(string | null)[
   return Array.from({ length: player.belt_size }, (_, i) => rows.find((r) => r.position === i)?.item ?? null);
 }
 
-export const MAX_POCKETS = 4;
+const MAX_POCKETS = 4;
 /** Coud une poche de plus à la ceinture. Faux si elle les a déjà toutes. */
 export const addPocket = async (tx: Tx, userId: number): Promise<boolean> =>
   Boolean((await tx.query("UPDATE players SET belt_size = belt_size + 1 WHERE user_id = $1 AND belt_size < $2", [userId, MAX_POCKETS])).rowCount);

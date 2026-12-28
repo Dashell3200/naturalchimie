@@ -55,7 +55,7 @@ const PRESETS: Record<string, string> = {
 };
 
 /** « default;Dynamit(0):30 » donne la liste des pièces et leur fréquence. */
-export function parsePieces(source: string): PieceKind[] {
+function parsePieces(source: string): PieceKind[] {
   return source.split(";").flatMap((entry): PieceKind[] => {
     if (PRESETS[entry]) return parsePieces(PRESETS[entry]);
     const [, id, frequency] = /^(.+):(\d+)$/.exec(entry) ?? [];

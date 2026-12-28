@@ -120,7 +120,7 @@ export function isTrue(condition: Condition | null, facts: Facts): boolean {
 
 const collectionNames = new Map(readData<{ id: string; name: string }[]>("collections").map((c) => [c.id, c.name]));
 const questNames = new Map(readData<{ id: string; name: string }[]>("quests").map((q) => [q.id, q.name]));
-export const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
+const questName = (id: string) => questNames.get(id) || "Une quête de l'école";
 
 /** Dit en français ce qui manque au joueur, ou null si la condition n'a rien d'utile à lui apprendre. */
 export function explain(condition: Condition | null, facts: Facts): string | null {
