@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
@@ -32,7 +32,9 @@ import type { App } from "./routes.ts";
 import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
-export async function buildApp(db: Db, config: ServerConfig) {
+const CLIENT = join(import.meta.dirname, "../../dist");
+
+export async function buildApp(db: Db, config: ServerConfig, client = CLIENT) {
   const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, logger: config.log }) as App;
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
@@ -64,6 +66,17 @@ export async function buildApp(db: Db, config: ServerConfig) {
   });
 
   await app.register(cookie);
+  // Registered before the rate limit, which only covers what follows: a page loads dozens of images.
+  const hasClient = existsSync(client);
+  if (hasClient) {
+    await app.register(fastifyStatic, {
+      root: client,
+      setHeaders: (reply, path) => {
+        // Vite names these files after their content.
+        if (dirname(path) === join(client, "assets")) reply.header("cache-control", "public, max-age=31536000, immutable");
+      },
+    });
+  }
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
 
   const { requireUser } = registerAuth(app, db, config);
@@ -90,9 +103,6 @@ export async function buildApp(db: Db, config: ServerConfig) {
   registerSponsors(app, asPlayer);
   if (config.adminMode) registerAdmin(app, asPlayer);
 
-  const dist = join(import.meta.dirname, "../../dist");
-  const hasClient = existsSync(dist);
-  if (hasClient) await app.register(fastifyStatic, { root: dist });
   app.setNotFoundHandler((request, reply) => {
     const isPage = request.method === "GET" && !request.url.startsWith("/api/") && !/\.\w+$/.test(request.url);
     if (hasClient && isPage) return reply.sendFile("index.html");

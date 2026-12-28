@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/server/app.ts";
-import { db, expectBalancedLedger, newPlayer, origin, player } from "./server.ts";
+import { config, db, expectBalancedLedger, newPlayer, origin, player } from "./server.ts";
 
 describe("mode admin", () => {
   it("recharge tout à chaque action une fois activé", async () => {
@@ -47,7 +47,7 @@ describe("mode admin", () => {
   });
 
   it("n'existe pas sur un serveur public", async () => {
-    const app = await buildApp(db, { databaseUrl: "", host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: false, log: false });
+    const app = await buildApp(db, { ...config, adminMode: false });
     expect((await app.inject({ method: "POST", url: "/api/admin", headers: { origin }, payload: { on: true } })).statusCode).toBe(404);
     await app.close();
   });
