@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { Me, Spin, Wheel } from "../../contract.ts";
 import { ItemIcon, plural } from "../items.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
 import { restAngle, startSpin, TICKS_PER_SECOND, type Motion } from "../wheelMotion.ts";
@@ -28,8 +29,7 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
   const [motion, setMotion] = useState<Motion>(() => ({ angle: restAngle("pyram3"), gears: [0, 0, 0, 0], blur: 0, wing: 0 }));
   const [spinning, setSpinning] = useState<Result | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { run, busy, error } = useAction();
   const talk = useTalk(null);
   const target = useRef(0);
 
@@ -55,7 +55,7 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
     return () => cancelAnimationFrame(frame);
   }, [spinning]);
 
-  if (!data) return <section className="page"><p role={closed ? "alert" : undefined}>{closed || "Chargement…"}</p><BackToGame /></section>;
+  if (!data) return <LoadingPage error={closed}><BackToGame /></LoadingPage>;
   const left = owls ?? data.owls;
 
   // Le titre gagné et la casquette n'apparaissent qu'après la discussion.
@@ -63,24 +63,19 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
     setResult(null);
     void refresh();
   };
-  const spin = async () => {
-    setBusy(true);
-    try {
+  const spin = () =>
+    run(async () => {
       const won = await api<Spin>("POST", "/api/wheel/spin");
       target.current = restAngle(won.prize);
       setOwls(won.owls);
-      setError("");
       setSpinning({ ...won, remark: won.hat ? "Et en bonus, je vous offre cette magnifique casquette promo. Évitez les coups de soleil pendant vos alchimies grâce à Chouettex !" : pick(COMPLIMENTS) });
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
+    });
 
   return (
     <section className="page wheel-page">
       <h1>La Chouette Roue de la Chance</h1>
-      {[error, talk.error].filter(Boolean).map((e) => <p key={e} role="alert" className="error">{e}</p>)}
+      <Failure text={error} />
+      <Failure text={talk.error} />
       {talk.start ? (
         <Conversation start={talk.start} place={PLACE} username={me.username} onChange={refresh} onClose={talk.close} />
       ) : (

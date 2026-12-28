@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { START_CHOICES } from "../../avatarParts.ts";
-import { api, messageOf } from "../api.ts";
+import { api } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
+import { useAction, Failure } from "../requests.tsx";
 
 // Dans l'ordre des dessins du jeu d'origine : deux genres pour chacune des trois familles.
 const CHARACTERS = 6;
@@ -35,20 +36,13 @@ const newFaces = () =>
 export function ChooseFacePage({ onChosen }: { onChosen: () => Promise<void> }) {
   const [faces, setFaces] = useState(newFaces);
   const [chosen, setChosen] = useState(() => pick(upTo(CHARACTERS)));
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
 
-  const save = async () => {
-    setBusy(true);
-    setError("");
-    try {
+  const save = () =>
+    run(async () => {
       await api("POST", "/api/me/face", { face: faces[chosen] });
       await onChosen();
-    } catch (e) {
-      setError(messageOf(e));
-      setBusy(false);
-    }
-  };
+    });
 
   return (
     <section className="page wide">
@@ -71,7 +65,7 @@ export function ChooseFacePage({ onChosen }: { onChosen: () => Promise<void> }) 
             ))}
             <button onClick={() => setFaces(newFaces())}>Tout</button>
           </div>
-          {error && <p role="alert" className="error">{error}</p>}
+          <Failure text={error} />
           <button className="primary" disabled={busy} onClick={save}>Garder ce personnage</button>
         </div>
       </div>

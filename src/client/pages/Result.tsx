@@ -1,6 +1,7 @@
 import type { Me, Play } from "../../contract.ts";
 import { ScoreDigits, Won, WonItems } from "../Digits.tsx";
 import { formatNumber, plural } from "../items.tsx";
+import { Failure } from "../requests.tsx";
 import { navigate } from "../router.tsx";
 import { ReputationGains } from "../schools.tsx";
 
@@ -37,7 +38,7 @@ export function Result({ play, me, busy, error, replay, levelUp }: { play: Play;
         )}
         {play.isCup && <p className="about">Ce score compte pour la Coupe des écoles.</p>}
         {me.playBlocked && <p className="about">{me.playBlocked}</p>}
-        {error && <p role="alert" className="error">{error}</p>}
+        <Failure text={error} />
         <p className="board-links">
           <button className="arrow-back" onClick={() => navigate("/")}>Retour</button>
           {me.gradeUp ? <button className="arrow-next" onClick={levelUp}>Passer au niveau {me.grade + 1}</button>

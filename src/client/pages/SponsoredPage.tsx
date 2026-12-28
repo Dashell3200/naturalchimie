@@ -1,12 +1,14 @@
 import { useApi } from "../api.ts";
 import type { Me, Sponsored } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
+import { PlayerLink } from "../community.tsx";
 import { itemImage, plural } from "../items.tsx";
-import { BackToGame, Link } from "../router.tsx";
+import { LoadingPage } from "../requests.tsx";
+import { BackToGame } from "../router.tsx";
 
 export function SponsoredPage({ me }: { me: Me }) {
   const { data, error } = useApi<Sponsored>("/api/sponsored");
-  if (!data) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!data) return <LoadingPage error={error} />;
   const [, ...others] = data.steps;
   return (
     <section className="page wide">
@@ -18,7 +20,7 @@ export function SponsoredPage({ me }: { me: Me }) {
             <li key={f.username}>
               <Avatar face={f.avatar} frame="portrait" alt="" />
               <div>
-                <Link href={`/joueur/${encodeURIComponent(f.username)}`}>{f.username}</Link>
+                <PlayerLink name={f.username} />
                 <small>{f.gradeName}, {plural(f.games, "partie")}</small>
               </div>
               <span className="owls" title={`${plural(data.steps.filter((n) => f.games >= n).length, "chouette")} d'or sur ${data.steps.length}`}>

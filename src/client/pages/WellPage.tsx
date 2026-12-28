@@ -5,6 +5,7 @@ import type { Quantities } from "../../quantities.ts";
 import { WELL } from "../cauldron/pot.ts";
 import { CauldronScene, type SceneState } from "../cauldron/scene.ts";
 import { formatNumber, ItemIcon, itemInfo } from "../items.tsx";
+import { useAction, Failure } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { NeedList, NotYet } from "./ClassRace.tsx";
 import { Action } from "./KingdomPage.tsx";
@@ -60,9 +61,8 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   const [state, setState] = useState<SceneState>({ phase: "idle", waiting: false, ready: false, left: {} });
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const { run, busy: paying, error, setError } = useAction();
   const [payments, setPayments] = useState(0);
-  const [paying, setPaying] = useState(false);
   /** Vrai si la corde a été tirée au clavier : la suite se fait alors au clavier aussi. */
   const fromKeys = useRef(false);
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && (id in offers || itemInfo(id).cauldron)));
@@ -95,18 +95,11 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
     }
     await onDone();
   };
-  const pay = async () => {
-    setPaying(true);
-    setError("");
-    try {
+  const pay = () =>
+    run(async () => {
       setMessage(thank(await donate({ items: {}, payments })));
       setPayments(0);
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    await onDone();
-    setPaying(false);
-  };
+    }).finally(onDone);
   const onPull = useRef(pull);
   onPull.current = pull;
 
@@ -145,7 +138,7 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
         </div>
       </div>
       <div role="status">{message && <p className="notice">{message}</p>}</div>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {asked.length > 0
         ? <p className="well-gift"><button disabled={!idle} onClick={() => scene.current!.dropAll(asked)}>Jeter tous les ingrédients demandés</button></p>
         : <p className="well-gift">Vous n'avez aucun des ingrédients demandés.</p>}

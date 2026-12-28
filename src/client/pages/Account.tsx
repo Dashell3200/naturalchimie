@@ -1,19 +1,18 @@
-import { useState, type FormEvent } from "react";
-import { api, messageOf } from "../api.ts";
+import type { FormEvent } from "react";
+import { api } from "../api.ts";
+import { useAction, Failure } from "../requests.tsx";
 
 export function Account({ onDeleted }: { onDeleted: () => void }) {
-  const [error, setError] = useState("");
+  const { run, error } = useAction();
 
   const remove = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const password = new FormData(event.currentTarget).get("password");
     if (!confirm("Supprimer définitivement votre compte et toutes vos parties ?")) return;
-    try {
+    await run(async () => {
       await api("DELETE", "/api/me", { password });
       onDeleted();
-    } catch (e) {
-      setError(messageOf(e));
-    }
+    });
   };
 
   return (
@@ -28,7 +27,7 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
           Mot de passe
           <input name="password" type="password" required maxLength={200} autoComplete="current-password" />
         </label>
-        {error && <p role="alert" className="error">{error}</p>}
+        <Failure text={error} />
         <button className="danger">Supprimer mon compte</button>
       </form>
     </section>

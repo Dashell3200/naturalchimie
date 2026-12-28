@@ -113,4 +113,13 @@ describe("architecture", () => {
     const server = files.filter((file) => layerOf(file) === "server").map((file) => sources.get(file)!).join("\n");
     expect(answers.filter((type) => type !== "T" && !new RegExp(`\\b${type}\\b`).test(server))).toEqual([]);
   });
+
+  it("runs actions, shows errors and writes dates through the client's shared helpers", () => {
+    const client = files.filter((file) => layerOf(file) === "client");
+    const using = (pattern: RegExp, ...homes: string[]) => client.filter((file) => pattern.test(sources.get(file)!) && !homes.includes(file));
+    expect(using(/className="error">\{/, "src/client/requests.tsx")).toEqual([]);
+    expect(using(/\bsetBusy\(/, "src/client/requests.tsx")).toEqual([]);
+    expect(using(/toLocale(?:Date|Time)?String\((?!"fr-FR"\))|DateTimeFormat/, "src/client/dates.ts")).toEqual([]);
+    expect(using(/`\/joueur\//, "src/client/community.tsx")).toEqual([]);
+  });
 });

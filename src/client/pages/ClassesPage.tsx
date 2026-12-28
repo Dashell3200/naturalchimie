@@ -1,40 +1,34 @@
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS } from "../../classRights.ts";
 import { SCHOOLS } from "../../schoolNames.ts";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { ClassList, Me } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
 import { formatNumber } from "../items.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
 /** Liste des classes, avec la candidature en cours et la création d'une classe. */
 export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<ClassList>("/api/classes");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!data) return <section className="page"><p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p></section>;
+  const { run, busy, error } = useAction();
+  if (!data) return <LoadingPage error={loadError} />;
   const { application, classes, creationBlocked, race } = data;
 
-  const act = async (action: () => Promise<unknown>, done: () => Promise<unknown>) => {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-      await done();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
   const create = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = new FormData(event.currentTarget).get("name");
-    void act(() => api("POST", "/api/classes", { name }), async () => {
+    void run(async () => {
+      await api("POST", "/api/classes", { name });
       await refresh();
       navigate("/classe");
     });
   };
-  const close = () => act(() => api("DELETE", "/api/classes/application"), () => Promise.all([reload(), refresh()]));
+  const close = () =>
+    run(async () => {
+      await api("DELETE", "/api/classes/application");
+      await Promise.all([reload(), refresh()]);
+    });
 
   return (
     <section className="page">
@@ -51,7 +45,7 @@ export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<vo
           <button disabled={busy} onClick={close}>{application.refused ? "Fermer" : "Annuler ma candidature"} et reprendre mes {APPLICATION_COST} kubors</button>
         </div>
       )}
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {classes.length === 0 ? <p>Aucune classe pour l'instant.</p> : (
         <table className="class-list">
           <thead><tr><th>Classe</th><th>École</th><th>Grade</th><th>Membres</th><th>Recrutement</th></tr></thead>

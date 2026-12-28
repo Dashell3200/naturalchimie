@@ -3,6 +3,7 @@ import { api, messageOf } from "../api.ts";
 import type { Me, Play } from "../../contract.ts";
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
+import { Failure, useAction } from "../requests.tsx";
 import { justOpened, Link, navigate } from "../router.tsx";
 import { LevelUp } from "./LevelUp.tsx";
 import { Result } from "./Result.tsx";
@@ -11,22 +12,15 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   // undefined : on ne sait pas encore si une partie est en cours
   const [play, setPlay] = useState<Play | null | undefined>();
   const [result, setResult] = useState<Play | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error, setError } = useAction();
 
   const start = async () => {
-    setBusy(true);
-    setError("");
-    try {
+    const started = await run(async () => {
       setPlay(await api<Play>("POST", "/api/plays"));
       setResult(null);
       await refresh();
-    } catch (e) {
-      setError(messageOf(e));
-      setPlay(null);
-    } finally {
-      setBusy(false);
-    }
+    });
+    if (!started) setPlay(null);
   };
 
   /** Reprend la partie en cours. Sinon, `opening` en commence une aussitôt : recharger la page ne doit pas coûter un pyram. */
@@ -77,7 +71,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   if (!result) {
     return (
       <section className="lobby">
-        {error && <><p role="alert" className="error">{error}</p><Link href="/" className="primary">Retour</Link></>}
+        {error && <><Failure text={error} /><Link href="/" className="primary">Retour</Link></>}
       </section>
     );
   }

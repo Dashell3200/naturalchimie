@@ -27,6 +27,7 @@ import { SponsoredPage } from "./pages/SponsoredPage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
 import { WellPage } from "./pages/WellPage.tsx";
 import { WheelPage } from "./pages/WheelPage.tsx";
+import { useAction } from "./requests.tsx";
 import { navigate, usePath } from "./router.tsx";
 import { Shell } from "./Shell.tsx";
 
@@ -34,7 +35,7 @@ export function App() {
   const path = usePath();
   // undefined : chargement ; null : visiteur
   const [me, setMe] = useState<Me | null | undefined>();
-  const [error, setError] = useState("");
+  const { run, error, setError } = useAction();
 
   const refresh = useCallback(async () => {
     try {
@@ -44,18 +45,15 @@ export function App() {
       if (e instanceof ApiError && e.status === 401) setMe(null);
       else setError(messageOf(e));
     }
-  }, []);
+  }, [setError]);
   useEffect(() => void refresh(), [refresh, path]);
 
-  const logout = async () => {
-    try {
+  const logout = () =>
+    run(async () => {
       await api("POST", "/api/auth/logout");
       setMe(null);
       navigate("/");
-    } catch (e) {
-      setError(messageOf(e));
-    }
-  };
+    });
 
   const profile = /^\/joueur\/([^/]+)$/.exec(path);
   const help = /^\/aide(?:\/(\w+))?$/.exec(path);

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, messageOf } from "../api.ts";
+import { api } from "../api.ts";
+import { useAction, Failure } from "../requests.tsx";
 
 type Mode = "register" | "login";
 
 /** Page d'accueil d'origine : la présentation du jeu, et une partie qui se joue toute seule. */
-export function Welcome({ onSignedIn }: { onSignedIn: () => void }) {
+export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   const [mode, setMode] = useState<Mode | null>(null);
   return (
     <div className="intro">
@@ -84,22 +85,17 @@ function Demo() {
   );
 }
 
-function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode | null) => void; onSignedIn: () => void }) {
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode | null) => void; onSignedIn: () => Promise<void> }) {
+  const { run, busy, error } = useAction();
   const isNew = mode === "register";
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api("POST", `/api/auth/${mode}`, Object.fromEntries(new FormData(event.currentTarget)));
-      onSignedIn();
-    } catch (e) {
-      setError(messageOf(e));
-      setBusy(false);
-    }
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    await run(async () => {
+      await api("POST", `/api/auth/${mode}`, values);
+      await onSignedIn();
+    });
   };
 
   return (
@@ -136,7 +132,7 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
           <small>Facultatif : le pseudo du joueur qui vous a fait découvrir le jeu.</small>
         </label>
       )}
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
       <p className="form-links">
         <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? "J'ai déjà un compte" : "Je n'ai pas encore de compte"}</button>{" "}

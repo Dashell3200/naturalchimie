@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { avatarUrl } from "../../avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
 import type { Kingdom, MapPlace, Way } from "../../contract.ts";
+import { hourOf } from "../dates.ts";
 import { ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
 
@@ -49,7 +50,6 @@ function stonesOn(road: Point[]) {
   });
 }
 
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 type Props = {
   kingdom: Kingdom; avatar: string; busy: boolean;
@@ -194,7 +194,7 @@ export function KingdomMap({ kingdom, avatar, busy, onMove, onVisit, onTeleport,
       {kingdom.teleporters.length > 0 && (
         <p className="teleporters">
           {kingdom.teleporters.map((t) => (
-            <button key={t.id} className="link" title={t.readyAt ? `${t.name}, prêt à ${formatTime(t.readyAt)}` : t.name} disabled={busy || t.readyAt !== null} onClick={() => onTeleport(t.id)}><img src={`/map/${t.id}.webp`} alt={t.name} /></button>
+            <button key={t.id} className="link" title={t.readyAt ? `${t.name}, prêt à ${hourOf(t.readyAt)}` : t.name} disabled={busy || t.readyAt !== null} onClick={() => onTeleport(t.id)}><img src={`/map/${t.id}.webp`} alt={t.name} /></button>
           ))}
         </p>
       )}

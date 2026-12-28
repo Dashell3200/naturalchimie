@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { Kingdom, Me } from "../../contract.ts";
 import { formatNumber, ItemIcon } from "../items.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { Scene } from "../Stage.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
@@ -26,56 +27,42 @@ export function Action({ icon, children, kind, title, disabled = false, ...targe
 }
 
 export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => Promise<void>; showMap: boolean }) {
-  const { data: kingdom, setData: setKingdom, error, setError, reload } = useApi<Kingdom>("/api/kingdom");
-  const [busy, setBusy] = useState(false);
+  const { data: kingdom, setData: setKingdom, error: loadError, reload } = useApi<Kingdom>("/api/kingdom");
+  const { run, busy, error } = useAction();
   const [moving, setMoving] = useState(showMap);
   const talk = useTalk(kingdom);
 
-  if (!kingdom) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!kingdom) return <LoadingPage error={loadError} />;
 
-  const act = async (url: string, body?: object) => {
-    setBusy(true);
-    try {
+  const act = (url: string, body?: object) =>
+    run(async () => {
       setKingdom(await api<Kingdom>("POST", url, body));
-      setError("");
       await refresh();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
+    });
   /** `drink` : boit d'abord une potion de vigueur. */
-  const move = async (to: string, drink: boolean) => {
+  const move = (to: string, drink: boolean) => {
     setMoving(false);
-    try {
+    void run(async () => {
       if (drink) await api("POST", "/api/items/use", { item: "Pa" });
-    } catch (e) {
-      return setError(messageOf(e));
-    }
-    await act("/api/move", { to });
+      setKingdom(await api<Kingdom>("POST", "/api/move", { to }));
+      await refresh();
+    });
   };
   const leave = () => {
     const { school, cost } = kingdom.leaving!;
     if (confirm(`Quitter ${school} pour ${formatNumber(cost)} kubors ? Vous perdrez aussi 15 % de votre réputation auprès de cette école.`)) void act("/api/school/leave");
   };
 
-  /** Agit sur la quête, puis relit le royaume : la suite se passe souvent sur place. */
-  const actOnQuest = async (url: string, body: object) => {
-    setBusy(true);
-    try {
-      await api("POST", url, body);
-      setError("");
-    } catch (e) {
-      setError(messageOf(e));
-    }
+  const reloadAll = async () => {
     await Promise.all([reload(), refresh()]);
-    setBusy(false);
   };
+  /** Agit sur la quête, puis relit le royaume : la suite se passe souvent sur place. */
+  const actOnQuest = (url: string, body: object) => run(() => api("POST", url, body).finally(reloadAll));
 
   const { place, energy, maxEnergy, quest } = kingdom;
   const school = kingdom.map.find((p) => p.id === place.id)?.school ?? "gu";
   const cover = talk.start ? (
-    <Conversation start={talk.start} place={place.id} username={me.username} onChange={async () => { await Promise.all([reload(), refresh()]); }} onClose={talk.close} />
+    <Conversation start={talk.start} place={place.id} username={me.username} onChange={reloadAll} onClose={talk.close} />
   ) : moving ? (
     <KingdomMap kingdom={kingdom} avatar={me.avatar} busy={busy} onMove={move} onVisit={(dialog) => { setMoving(false); void talk.open(dialog); }} onTeleport={(teleporter) => { setMoving(false); void act("/api/teleport", { teleporter }); }} onClose={() => setMoving(false)} />
   ) : null;
@@ -84,7 +71,8 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
     <section className="kingdom">
       <div className="here">
         <h1 className="sr-only">{place.name}</h1>
-        {[error, talk.error].filter(Boolean).map((e) => <p key={e} role="alert" className="error">{e}</p>)}
+        <Failure text={error || loadError} />
+        <Failure text={talk.error} />
         {stage}
         <p className={`about school-${school}`}>{place.description}</p>
 
@@ -143,6 +131,6 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
     </section>
   );
   return place.cauldron
-    ? <CauldronRoom me={me} refresh={async () => { await Promise.all([reload(), refresh()]); }} cover={cover}>{layout}</CauldronRoom>
+    ? <CauldronRoom me={me} refresh={reloadAll} cover={cover}>{layout}</CauldronRoom>
     : layout(cover ?? <Scene place={place.id} />, null);
 }

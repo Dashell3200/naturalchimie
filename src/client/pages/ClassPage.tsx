@@ -2,11 +2,14 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, RIGHTS, type Right } from "../../classRights.ts";
 import raceData from "../../data/race.json" with { type: "json" };
 import { SCHOOLS } from "../../schoolNames.ts";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { ClassLogLine, Me, OwnClass } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
 import { RaceBanner } from "../classes.tsx";
+import { PlayerLink } from "../community.tsx";
+import { shortTime } from "../dates.ts";
 import { byOrder, formatNumber, itemInfo, plural } from "../items.tsx";
+import { useAction, Failure, LoadingPage, type Act } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { Press } from "./PressPage.tsx";
 import { Knowledge, Objective, Ranking, ReputationGift, Wheels } from "./ClassRace.tsx";
@@ -22,30 +25,22 @@ const TABS = [
   { id: "recrutement", name: "Recrutement" },
   { id: "membres", name: "Membres et droits" },
 ];
-/** Lance une action, puis relit la classe. */
-type Act = (method: "POST" | "DELETE", url: string, body?: object) => Promise<void>;
+/** `act` lance une action, puis relit la classe. */
 type TabProps = { data: OwnClass; me: Me; act: Act; busy: boolean; refresh: () => Promise<void> };
 
 /** Pages réservées aux membres. */
 export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<OwnClass>("/api/class");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!data) return <section className="page"><p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p></section>;
+  const { run, busy, error } = useAction();
+  if (!data) return <LoadingPage error={loadError} />;
 
-  const act: Act = async (method, url, body) => {
-    setBusy(true);
-    setError("");
-    try {
+  const act: Act = (method, url, body) =>
+    run(async () => {
       await api(method, url, body);
       // Après un départ, `refresh` ramène à la liste des classes.
       await refresh();
       if (url !== "/api/class/leave") await reload();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
+    });
   const Tab = { objectif: Objective, savoirs: Knowledge, rouages: Wheels, classement: Ranking, coffre: Chest, annonces: Ads, recrutement: Recruiting, membres: Members }[tab] ?? Home;
   return (
     <section className="page">
@@ -54,7 +49,7 @@ export function ClassPage({ tab, me, refresh }: { tab: string; me: Me; refresh: 
         {TABS.map(({ id, name }) => <Link key={id} href={id ? `/classe/${id}` : "/classe"} aria-current={tab === id ? "page" : undefined}>{name}</Link>)}
         <Link href="/classes">Liste des classes</Link>
       </nav>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <Tab data={data} me={me} act={act} busy={busy} refresh={async () => { await reload(); }} />
     </section>
   );
@@ -139,7 +134,7 @@ function Recruiting({ data, act, busy }: TabProps) {
           return (
             <li key={a.username}>
               <Avatar face={a.avatar} frame="portrait" alt="" />
-              <span><Link href={`/joueur/${encodeURIComponent(a.username)}`}>{a.username}</Link>, niveau {a.grade}</span>
+              <span><PlayerLink name={a.username} />, niveau {a.grade}</span>
               <button disabled={busy || data.recruitingBlocked !== null} onClick={() => answer(true)}>Accepter</button>
               <button disabled={busy} onClick={() => answer(false)}>Refuser</button>
             </li>
@@ -169,7 +164,7 @@ function Members({ data, me, act, busy }: TabProps) {
           <tbody>
             {data.members.map((m) => (
               <tr key={m.username}>
-                <td><Link href={`/joueur/${encodeURIComponent(m.username)}`}>{m.username}</Link></td>
+                <td><PlayerLink name={m.username} /></td>
                 {ALL_RIGHTS.map((r) => (
                   <td key={r}>
                     <input
@@ -227,7 +222,7 @@ const Log = ({ lines }: { lines: ClassLogLine[] }) => (
     {lines.map((l) => (
       <li key={l.id}>
         <span>{LINES[l.kind](l, <Name name={l.author} />, <Name name={l.target} />)}</span>
-        <time dateTime={l.at}>{new Date(l.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</time>
+        <time dateTime={l.at}>{shortTime(l.at)}</time>
       </li>
     ))}
   </ul>

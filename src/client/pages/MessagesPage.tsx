@@ -3,7 +3,9 @@ import { MAX_MESSAGE, MAX_SUBJECT } from "../../community.ts";
 import { avatarUrl } from "../../avatarParts.ts";
 import { useApi } from "../api.ts";
 import type { Contact, Mail, Mailbox, Perks } from "../../contract.ts";
-import { askReason, longTime, Pager, PlayerLink, PostFields, RichText, useAct } from "../community.tsx";
+import { askReason, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
+import { longTime } from "../dates.ts";
+import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
 /** Adresses : /messages, /messages/envoyes, /messages/archives, /messages/contacts, /messages/ecrire[/pseudo] et /messages/<numéro>. */
@@ -30,7 +32,7 @@ function Box({ box, refresh }: { box: "inbox" | "archive" | "sent"; refresh: () 
   const [page, setPage] = useState(1);
   const { data, error: loadError, reload } = useApi<Mailbox>(`/api/messages?box=${box}&page=${page}`);
   const { act, busy, error } = useAct(() => Promise.all([reload(), refresh()]));
-  if (!data) return <p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p>;
+  if (!data) return <Loading error={loadError} />;
   return (
     <>
       {data.messages.length === 0 && <p>Aucun message.</p>}
@@ -52,7 +54,7 @@ function Box({ box, refresh }: { box: "inbox" | "archive" | "sent"; refresh: () 
         ))}
       </ul>
       <Pager page={data.page} pages={data.pages} onPage={setPage} />
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
     </>
   );
 }
@@ -62,7 +64,7 @@ function Contacts() {
   const contacts = useApi<Contact[]>("/api/contacts");
   const box = useApi<Mailbox>("/api/messages?box=sent");
   const { act, busy, error } = useAct(() => Promise.all([contacts.reload(), box.reload()]));
-  if (!contacts.data || !box.data) return <p role={contacts.error ? "alert" : undefined}>{contacts.error || "Chargement…"}</p>;
+  if (!contacts.data || !box.data) return <Loading error={contacts.error} />;
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -71,7 +73,7 @@ function Contacts() {
   return (
     <>
       <form className="inline" onSubmit={add}><label>Ajouter un contact : <input name="name" required maxLength={20} autoComplete="off" /></label> <button className="primary" disabled={busy}>Ajouter</button></form>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {contacts.data.length === 0 && <p>Vous n'avez pas encore de contact.</p>}
       <ul className="topics contacts">
         {contacts.data.map((c) => (
@@ -105,7 +107,7 @@ function Reader({ id, refresh }: { id: string; refresh: () => Promise<void> }) {
   const [done, setDone] = useState("");
   // La lecture change le nombre de messages non lus du menu.
   useEffect(() => { if (mail) void refresh(); }, [mail, refresh]);
-  if (!mail) return <p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p>;
+  if (!mail) return <Loading error={loadError} />;
   const isFromPlayer = !mail.sent && !mail.fromGame && mail.other !== null;
   const report = async () => {
     const reason = askReason();
@@ -119,7 +121,7 @@ function Reader({ id, refresh }: { id: string; refresh: () => Promise<void> }) {
       <h2>{mail.subject}</h2>
       <p className="hint">Message <From mail={mail} />, le {longTime(mail.at)}</p>
       <p className="presentation"><RichText text={mail.body} /></p>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {done && <p role="status">{done}</p>}
       <p className="actions">
         {isFromPlayer && <Link href={`/messages/ecrire/${encodeURIComponent(mail.other!)}`} className="primary">Répondre</Link>}
@@ -146,7 +148,7 @@ function Writer({ to }: { to: string }) {
       <datalist id="contacts">{contacts?.map((c) => <option key={c.username} value={c.username} />)}</datalist>
       <label>Sujet<input name="subject" required maxLength={MAX_SUBJECT} /></label>
       <PostFields perks={{ pin: false, stamps: 0, smileys: [], ...perks, colors: [] }} maxLength={MAX_MESSAGE} />
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <p><button className="primary" disabled={busy}>Envoyer</button></p>
     </form>
   );

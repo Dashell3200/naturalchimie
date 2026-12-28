@@ -59,5 +59,5 @@ export function useApi<T>(url: string) {
     setData(null);
     void reload();
   }, [reload]);
-  return { data, setData, error, setError, reload };
+  return { data, setData, error, reload };
 }

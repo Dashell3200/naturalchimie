@@ -2,13 +2,14 @@ import { useApi } from "../api.ts";
 import type { Bag, Grimoire } from "../../contract.ts";
 import { Book } from "../Book.tsx";
 import { ownedIngredients, plural } from "../items.tsx";
+import { LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 
 export function GrimoirePage() {
   const { data: grimoire, error } = useApi<Grimoire>("/api/grimoire");
   const { data: bag } = useApi<Bag>("/api/inventory");
 
-  if (!grimoire) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!grimoire) return <LoadingPage error={error} />;
 
   return (
     <section className="page wide">

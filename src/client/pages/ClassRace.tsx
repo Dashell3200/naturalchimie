@@ -4,9 +4,9 @@ import { useApi } from "../api.ts";
 import type { OwnClass, RaceInfo, RaceScores } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
 import { formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
+import { Loading, type Act } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
-type Act = (method: "POST" | "DELETE", url: string, body?: object) => Promise<void>;
 type Props = { data: OwnClass; act: Act; busy: boolean };
 type State = NonNullable<RaceInfo["state"]>;
 type Need = NonNullable<State["objective"]>["needs"][number];
@@ -20,7 +20,7 @@ function useRace({ act, busy }: Props) {
     await reload();
   };
   const props = info && { info, busy, run, can: (right: Right) => hasRight(info.rights, right) };
-  return { props, loading: <p role={error ? "alert" : undefined}>{error || "Chargement…"}</p> };
+  return { props, loading: <Loading error={error} /> };
 }
 export const NotYet = ({ info }: { info: RaceInfo }) => (
   <>
@@ -337,7 +337,7 @@ export function ReputationGift(props: Props) {
 
 export function Ranking() {
   const { data, error } = useApi<RaceScores>("/api/race");
-  if (!data) return <p role={error ? "alert" : undefined}>{error || "Chargement…"}</p>;
+  if (!data) return <Loading error={error} />;
   return (
     <>
       <RaceBanner race={data.race} />

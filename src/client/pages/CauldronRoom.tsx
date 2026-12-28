@@ -7,6 +7,7 @@ import { CAULDRON } from "../cauldron/pot.ts";
 import { CauldronScene, type SceneState } from "../cauldron/scene.ts";
 import { loadImage } from "../cauldron/sheet.ts";
 import { itemInfo, ownedIngredients } from "../items.tsx";
+import { Failure } from "../requests.tsx";
 import { Conversation } from "../Talk.tsx";
 
 type Props = {
@@ -33,7 +34,7 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
   const owned = bag && ownedIngredients(bag);
   const stage = (
     <div ref={top}>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {talk ? (
         <Conversation place="gucaul" start={talk} username={me.username} onChange={reload} onClose={() => setTalk(null)} />
       ) : cover || !owned || !grimoire ? (
@@ -187,7 +188,7 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
         </div>
       </div>
       <div role="status">{outcome && <OutcomeText outcome={outcome} />}</div>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
     </>
   );
 }

@@ -1,34 +1,12 @@
 import { useRef, useState, type ReactNode } from "react";
 import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, SMILEYS, splitSmileys, STAMP } from "../community.ts";
-import { api, messageOf } from "./api.ts";
 import type { Perks } from "../contract.ts";
 import { Link } from "./router.tsx";
 
-export const longTime = (at: string) => new Date(at).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
-
+/** Adresse du profil d'un joueur. */
+export const profileOf = (name: string) => `/joueur/${encodeURIComponent(name)}`;
 export const PlayerLink = ({ name }: { name: string | null }) =>
-  name === null ? <>un ancien joueur</> : <Link href={`/joueur/${encodeURIComponent(name)}`}>{name}</Link>;
-
-/** Lance une action, puis `after`. Rend vrai si elle a réussi. */
-export function useAct(after: () => Promise<unknown>) {
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const act = async (method: "POST" | "DELETE", url: string, body?: object) => {
-    setBusy(true);
-    setError("");
-    try {
-      await api(method, url, body);
-      await after();
-      return true;
-    } catch (e) {
-      setError(messageOf(e));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  return { act, busy, error, setError };
-}
+  name === null ? <>un ancien joueur</> : <Link href={profileOf(name)}>{name}</Link>;
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
   if (pages < 2) return null;

@@ -3,10 +3,11 @@ import { CHAIN_LENGTH, KNOWN_CHAIN } from "../../engine/grid.ts";
 import { replay } from "../../engine/replay.ts";
 import { gathered } from "../../engine/goals.ts";
 import { ICE_LIMIT, type ModeState } from "../../engine/modes.ts";
-import { api, messageOf } from "../api.ts";
+import { api } from "../api.ts";
 import type { Play } from "../../contract.ts";
 import { cellItem, formatNumber, ItemIcon, itemInfo, ItemList, plural } from "../items.tsx";
 import { useHeldNotices } from "../Notices.tsx";
+import { useAction, Failure } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { placeMusic, sceneView } from "../Stage.tsx";
 import { Board } from "./board.ts";
@@ -40,7 +41,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
   };
   const [view, setView] = useState(snapshot);
   const [sync, setSync] = useState<SyncState>({ status: "ok" });
-  const [error, setError] = useState("");
+  const { run, error, setError } = useAction();
   const sound = useRef<Sound>(null);
   const [audio, setAudio] = useState(readSettings);
   const change = (changes: Partial<SoundSettings>) => {
@@ -153,12 +154,10 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
 
   const abandon = async () => {
     if (!confirm("Abandonner cette partie ? Le pyram ne sera pas rendu, le score et les gains seront perdus.")) return;
-    try {
+    await run(async () => {
       await api("POST", `/api/plays/${play.id}/abandon`);
       onAbandoned();
-    } catch (e) {
-      setError(messageOf(e));
-    }
+    });
   };
 
   const { chain, goal } = play.config;
@@ -218,8 +217,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
             {view.effect && <p>{itemInfo(view.effect.by).name} : encore {plural(view.effect.left + (view.effect.kind === "same" ? 0 : 1), "coup")}.</p>}
           </div>
           {sync.status === "retrying" && <p role="status">Connexion perdue. Vos coups sont gardés et seront renvoyés.</p>}
-          {sync.status === "failed" && <p role="alert" className="error">{sync.message}</p>}
-          {error && <p role="alert" className="error">{error}</p>}
+          {sync.status === "failed" && <Failure text={sync.message} />}
+          <Failure text={error} />
           <p className="hint">
             Gauche et droite pour déplacer, haut pour tourner, bas pour lâcher, P pour la pause.
             {view.belt.length > 0 && " Touche 1 pour que l'objet de la ceinture tombe juste après."}

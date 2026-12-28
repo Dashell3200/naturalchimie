@@ -1,25 +1,19 @@
 import { useState } from "react";
-import { api, messageOf } from "../api.ts";
+import { api } from "../api.ts";
 import type { Me } from "../../contract.ts";
+import { useAction, Failure } from "../requests.tsx";
 
 /** Page de passage de niveau, refaite d'après une image du jeu d'origine : une recette à choisir par catégorie. */
 export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable<Me["gradeUp"]>; refresh: () => Promise<void> }) {
   const [chosen, setChosen] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
   const recipe = up.recipes.find((r) => r.id === chosen);
 
-  const confirm = async () => {
-    setBusy(true);
-    try {
+  const confirm = () =>
+    run(async () => {
       await api("POST", "/api/grade", { recipe: chosen });
-      setError("");
       await refresh();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
+    });
 
   return (
     <section className="level-up">
@@ -45,7 +39,7 @@ export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <button className="validate" disabled={busy || (up.recipes.length > 0 && !chosen)} onClick={confirm}>Valider</button>
     </section>
   );

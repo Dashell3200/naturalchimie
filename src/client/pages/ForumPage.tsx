@@ -1,18 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "../../community.ts";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { Created, ForumList, ForumTopics, TopicView } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
-import { askReason, inkOf, longTime, Pager, PlayerLink, PostFields, RichText, useAct } from "../community.tsx";
+import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
+import { longTime } from "../dates.ts";
 import { plural } from "../items.tsx";
+import { useAct, useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 
-const Waiting = ({ error }: { error: string }) => (
-  <section className="page">
-    <p role={error ? "alert" : undefined}>{error || "Chargement…"}</p>
-    {error && <p><Link href="/forum">Tous les forums</Link></p>}
-  </section>
-);
+const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">Tous les forums</Link></p>}</LoadingPage>;
 
 export function ForumsPage() {
   const { data, error } = useApi<ForumList>("/api/forums");
@@ -38,21 +35,16 @@ export function ForumPage({ id }: { id: string }) {
   const { data, error: loadError, reload } = useApi<ForumTopics>(`/api/forums/${id}?page=${page}`);
   const reading = useAct(reload);
   const [writing, setWriting] = useState(false);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
   if (!data) return <Waiting error={loadError} />;
 
   const open = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setBusy(true);
-    try {
+    await run(async () => {
       const topic = await api<Created>("POST", `/api/forums/${id}`, { title: form.get("title"), body: form.get("body"), color: form.get("color") || null });
       navigate(`/discussion/${topic.id}`);
-    } catch (e) {
-      setError(messageOf(e));
-      setBusy(false);
-    }
+    });
   };
   return (
     <section className="page">
@@ -63,7 +55,7 @@ export function ForumPage({ id }: { id: string }) {
         <form className="page writer" onSubmit={open}>
           <label>Titre<input name="title" required maxLength={MAX_TOPIC_TITLE} autoFocus /></label>
           <PostFields perks={data.perks} maxLength={MAX_POST} />
-          {error && <p role="alert" className="error">{error}</p>}
+          <Failure text={error} />
           <p><button className="primary" disabled={busy}>Publier</button> <button type="button" className="link" onClick={() => setWriting(false)}>Annuler</button></p>
         </form>
       )}
@@ -143,7 +135,7 @@ export function TopicPage({ id }: { id: string }) {
         ))}
       </ol>
       <Pager page={data.page} pages={data.pages} onPage={setPage} />
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       {data.writeBlocked ? <p className="hint">{data.writeBlocked}</p> : (
         <form className="page writer" onSubmit={answer}>
           <h2>Répondre</h2>

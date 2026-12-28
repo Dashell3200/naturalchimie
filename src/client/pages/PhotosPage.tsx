@@ -1,12 +1,13 @@
 import { useApi } from "../api.ts";
 import type { Photo } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
+import { LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 
 /** L'album de Noël : une photo par apparence et par année. */
 export function PhotosPage() {
   const { data: photos, error } = useApi<Photo[]>("/api/photos");
-  if (!photos) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!photos) return <LoadingPage error={error} />;
   return (
     <section className="page wide">
       <h1>Vos photos avec le Poum Noël</h1>

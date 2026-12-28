@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { Product, Purchase, Shop } from "../../contract.ts";
 import { Price } from "../Digits.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
 const MAX_LOTS = 1000;
@@ -62,14 +63,14 @@ const buyOffer = (b: Shop["buys"][number]): Offer => ({
 
 export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<void> }) {
   const url = `/api/shops/${encodeURIComponent(id)}`;
-  const { data: shop, setData: setShop, error, setError, reload } = useApi<Shop>(url);
+  const { data: shop, setData: setShop, error: loadError, reload } = useApi<Shop>(url);
   const [tab, setTab] = useState<Tab>("buy");
   const [selected, setSelected] = useState<string | null>(null);
   const [wanted, setWanted] = useState("1");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error, setError } = useAction();
 
-  if (!shop) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p><p><Link href="/">Retour en jeu</Link></p></section>;
+  if (!shop) return <LoadingPage error={loadError}><p><Link href="/">Retour en jeu</Link></p></LoadingPage>;
 
   const offers = tab === "buy" ? shop.products.map((p) => productOffer(p, shop)) : shop.buys.map(buyOffer);
   const offer = offers.find((o) => o.id === selected);
@@ -84,20 +85,15 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
     setError("");
   };
   const trade = async (chosen: Offer) => {
-    setBusy(true);
     setMessage("");
-    try {
-      const body = { [tab === "buy" ? "product" : "item"]: chosen.id, quantity };
+    const body = { [tab === "buy" ? "product" : "item"]: chosen.id, quantity };
+    const done = await run(async () => {
       const answer = await api<Purchase>("POST", `${url}/${tab}`, body);
       setShop(answer.shop);
       setMessage(`Vous recevez : ${answer.received}.`);
-      setError("");
       await refresh();
-    } catch (e) {
-      await reload(); // le stock du jour a pu changer dans un autre onglet
-      setError(messageOf(e));
-    }
-    setBusy(false);
+    });
+    if (!done) await reload(); // le stock du jour a pu changer dans un autre onglet
   };
 
   return (
@@ -115,7 +111,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
             <p>{offer ? offer.description : shop.intro}</p>
             {offer?.blocked && <p><strong>{offer.blocked}</strong></p>}
             {message && <p><strong>{message}</strong></p>}
-            {error && <p role="alert" className="error">{error}</p>}
+            <Failure text={error} />
           </div>
           {offer && (
             <div className="bill">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Me } from "../contract.ts";
 import { Avatar } from "./Avatar.tsx";
+import { profileOf } from "./community.tsx";
 import { Digits } from "./Digits.tsx";
 import { formatNumber, plural } from "./items.tsx";
 import { Link } from "./router.tsx";
@@ -42,7 +43,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
 }
 
 function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
-  const profile = `/joueur/${encodeURIComponent(me.username)}`;
+  const profile = profileOf(me.username);
   return (
     <aside>
       <UserBox me={me} href={profile} />

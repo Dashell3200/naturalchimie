@@ -3,6 +3,7 @@ import { SCHOOLS } from "../../schoolNames.ts";
 import { useApi } from "../api.ts";
 import type { Rankings } from "../../contract.ts";
 import { PlayerLink } from "../community.tsx";
+import { dateOf } from "../dates.ts";
 import { ScoreDigits } from "../Digits.tsx";
 import { navigate } from "../router.tsx";
 
@@ -11,7 +12,6 @@ const PERIODS = [
   { id: "ever", name: "Permanent", title: "Les meilleures alchimies du royaume !" },
 ];
 const GROUPS = [{ id: "contacts", name: "Mes contacts" }, { id: "school", name: "Mon école" }, { id: "all", name: "Tout le monde" }];
-const day = new Intl.DateTimeFormat("fr-FR");
 
 /** Tous les classements du royaume, un lieu à la fois. */
 export function RankingsPage({ place }: { place: string }) {
@@ -53,7 +53,7 @@ export function RankingsPage({ place }: { place: string }) {
                   <tr key={s.position} className={s.highlight ? "mine" : undefined}>
                     <td>{s.position}</td>
                     <td><span className="scorer"><img src={`/smileys/${s.school}Small.gif`} alt="" title={`École ${SCHOOLS[s.school]}`} /> <PlayerLink name={s.username} /></span></td>
-                    <td title={`Réalisé le ${day.format(new Date(s.at))}`}><ScoreDigits value={s.score} /></td>
+                    <td title={`Réalisé le ${dateOf(s.at)}`}><ScoreDigits value={s.score} /></td>
                     <td>{s.place}</td>
                   </tr>
                 ))}

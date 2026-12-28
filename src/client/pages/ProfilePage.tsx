@@ -2,8 +2,9 @@ import { useState } from "react";
 import { MAX_DEDICATION } from "../../community.ts";
 import { useApi } from "../api.ts";
 import type { Contact, Me, Profile, Rank, Reputation } from "../../contract.ts";
-import { RichText, useAct } from "../community.tsx";
+import { RichText } from "../community.tsx";
 import { formatNumber, plural } from "../items.tsx";
+import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 import { LOWEST_RANK, RANK_NAMES } from "../../schoolNames.ts";
 import { ReputationBar } from "../schools.tsx";
@@ -62,8 +63,7 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
   const [editing, setEditing] = useState(false);
   const { act, busy, error: actError } = useAct(async () => { await Promise.all([reload(), refresh()]); });
 
-  if (error) return <section className="page"><p role="alert">{error}</p></section>;
-  if (!profile) return <section className="page"><p>Chargement…</p></section>;
+  if (error || !profile) return <LoadingPage error={error} />;
   const isMe = me?.username === profile.username;
   const titles = profile.goals.flatMap((g) => g.won);
   return (
@@ -108,7 +108,7 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
           <button className="primary" disabled={busy}>Enregistrer</button>
         </form>
       )}
-      {actError && <p role="alert" className="error">{actError}</p>}
+      <Failure text={actError} />
 
       <ul className="collection" aria-label="Collection">
         {profile.collection.map((c) => <li key={c.id} title={`${c.name}. ${c.description}`}><img src={c.image} alt={c.name} /></li>)}

@@ -1,26 +1,21 @@
 import { useState } from "react";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { QuestList, QuestView } from "../../contract.ts";
 import { ItemList } from "../items.tsx";
 import { QuestGoals } from "../quests.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 
 export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
-  const { data, setData, error, setError } = useApi<QuestList>("/api/quests");
-  const [busy, setBusy] = useState(false);
+  const { data, setData, error: loadError } = useApi<QuestList>("/api/quests");
+  const { run, busy, error } = useAction();
   const [open, setOpen] = useState<string | null>(null);
-  if (!data) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!data) return <LoadingPage error={loadError} />;
 
-  const act = async (url: string, body: object) => {
-    setBusy(true);
-    try {
+  const act = (url: string, body: object) =>
+    run(async () => {
       setData(await api<QuestList>("POST", url, body));
-      setError("");
       await refresh();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
+    });
   const abandon = (quest: QuestView) => {
     if (confirm(`Abandonner « ${quest.name} » ? Vos progrès dans cette quête seront perdus.`)) void act("/api/quests/abandon", { quest: quest.id });
   };
@@ -29,7 +24,7 @@ export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
     <section className="quest-board">
       <h1 className="sr-only">Quêtes</h1>
       <div className="quest-panel">
-        {error && <p role="alert" className="error">{error}</p>}
+        <Failure text={error} />
         {data.quests.map((q) => {
           const shown = q.current || open === q.id;
           return (

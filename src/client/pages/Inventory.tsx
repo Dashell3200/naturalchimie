@@ -1,44 +1,35 @@
 import { useState } from "react";
-import { api, messageOf, useApi } from "../api.ts";
+import { api, useApi } from "../api.ts";
 import type { Bag } from "../../contract.ts";
 import type { Quantities } from "../../quantities.ts";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
+import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
 const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer", kexplode: "Briser en 2 éléments rares" };
 
 export function InventoryPage() {
-  const { data: bag, setData: setBag, error, setError, reload } = useApi<Bag>("/api/inventory");
+  const { data: bag, setData: setBag, error: loadError, reload } = useApi<Bag>("/api/inventory");
   const [selected, setSelected] = useState<string | null>(null);
   const [used, setUsed] = useState<{ text: string; items: Quantities } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
   /** Poche de la ceinture en train d'être remplie. */
   const [pocket, setPocket] = useState<number | null>(null);
 
-  if (!bag) return <section className="page"><p role={error ? "alert" : undefined}>{error || "Chargement…"}</p></section>;
+  if (!bag) return <LoadingPage error={loadError} />;
 
   const fill = async (position: number, item: string | null) => {
-    try {
-      setBag(await api<Bag>("POST", "/api/belt", { position, item }));
-      setError("");
-    } catch (e) {
-      setError(messageOf(e));
-    }
+    await run(async () => setBag(await api<Bag>("POST", "/api/belt", { position, item })));
     setPocket(null);
   };
 
   const use = async (item: string, to?: string) => {
-    setBusy(true);
     setUsed(null);
-    try {
+    await run(async () => {
       setUsed(to === undefined ? await api("POST", "/api/items/use", { item }) : await api("POST", "/api/items/throw", { to }));
-      setError("");
       await reload();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
+    });
   };
 
   const ids = Object.keys(bag.items).sort(byOrder);
@@ -46,7 +37,7 @@ export function InventoryPage() {
   return (
     <section className="page wide">
       <h1>Mon sac à dos</h1>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error || loadError} />
 
       {ids.length === 0 && <p>Votre inventaire est vide. <Link href="/jouer">Jouez une partie</Link> pour récolter des éléments.</p>}
       <div className="satchel">

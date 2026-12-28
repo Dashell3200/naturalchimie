@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { api, messageOf } from "./api.ts";
+import { api } from "./api.ts";
 import type { DialogView, Kingdom, Reply } from "../contract.ts";
+import { profileOf } from "./community.tsx";
 import { ItemList } from "./items.tsx";
+import { useAction, Failure } from "./requests.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
@@ -11,19 +13,13 @@ const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quê
 /** Habitants à qui parler dans le lieu, et conversation en cours. */
 export function useTalk(kingdom: Kingdom | null) {
   const [start, setStart] = useState<DialogView | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
   const opened = useRef({ place: "", dialogs: new Set<string>() });
 
   const open = async (dialog: string) => {
-    setBusy(true);
-    setError("");
-    try {
+    await run(async () => {
       setStart((await api<Reply>("POST", "/api/talk", { dialog })).view);
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
+    });
   };
 
   // Certains personnages parlent dès qu'on arrive, une seule fois par visite.
@@ -50,8 +46,7 @@ type Props = { start: DialogView; place: string; username: string; onChange: () 
 /** Une conversation, de sa première réplique à la dernière. */
 export function Conversation({ start, place, username, onChange, onClose }: Props) {
   const [view, setView] = useState(start);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useAction();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => void box.current?.scrollIntoView({ block: "nearest" }), [view]);
   // Une réplique sans réponse possible termine la conversation : la suite a pu changer ailleurs.
@@ -60,33 +55,20 @@ export function Conversation({ start, place, username, onChange, onClose }: Prop
     if (ended) void onChange();
   }, [ended]);
 
-  const answer = async (choice: string) => {
-    setBusy(true);
-    try {
+  const answer = (choice: string) =>
+    run(async () => {
       const { view: next } = await api<Reply>("POST", "/api/talk/answer", { choice });
-      setError("");
-      if (next) setView(next);
-      else {
-        await onChange();
-        return onClose();
-      }
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
-  const accept = async (quest: string) => {
-    setBusy(true);
-    try {
+      if (next) return setView(next);
+      await onChange();
+      onClose();
+    });
+  const accept = (quest: string) =>
+    run(async () => {
       await api("POST", "/api/quests/accept", { quest });
       await onChange();
-      return onClose();
-    } catch (e) {
-      setError(messageOf(e));
-    }
-    setBusy(false);
-  };
-  const go = (page: string) => navigate(PAGES[page] ?? `/joueur/${encodeURIComponent(username)}`);
+      onClose();
+    });
+  const go = (page: string) => navigate(PAGES[page] ?? profileOf(username));
 
   return (
     <div ref={box} className={view.haunted ? "conversation haunted" : "conversation"} role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">
@@ -97,7 +79,7 @@ export function Conversation({ start, place, username, onChange, onClose }: Prop
       <div className="talk">
       {Object.keys(view.items).length > 0 && <div className="received"><strong>Vous recevez :</strong> <ItemList items={view.items} /></div>}
       {view.offers && <Offers view={view} busy={busy} onAccept={accept} />}
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <ul className="answers">
         {view.choices.map((c) => <li key={c.id}><button disabled={busy} onClick={() => answer(c.id)}>{c.text}</button></li>)}
         {ended && view.go && <li><button onClick={() => go(view.go!)}>{PAGE_NAMES[view.go]}</button></li>}

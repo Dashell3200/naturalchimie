@@ -2,15 +2,17 @@ import type { FormEvent } from "react";
 import { ARTICLE_RUBRICS, MAX_REASON, REFUSALS } from "../../community.ts";
 import { useApi } from "../api.ts";
 import type { ModerationQueue } from "../../contract.ts";
-import { longTime, PlayerLink, useAct } from "../community.tsx";
+import { PlayerLink } from "../community.tsx";
+import { longTime } from "../dates.ts";
 import { plural } from "../items.tsx";
+import { useAct, Failure, LoadingPage } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
 /** Réservée aux modérateurs, nommés par « npm run moderator ». */
 export function ModerationPage() {
   const { data, error: loadError, reload } = useApi<ModerationQueue>("/api/moderation");
   const { act, busy, error } = useAct(reload);
-  if (!data) return <section className="page"><p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p></section>;
+  if (!data) return <LoadingPage error={loadError} />;
 
   const refuse = (event: FormEvent<HTMLFormElement>, id: number) => {
     event.preventDefault();
@@ -26,7 +28,7 @@ export function ModerationPage() {
   return (
     <section className="page">
       <h1>Modération</h1>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
 
       <h2>Textes pour le journal</h2>
       {data.press.length === 0 && <p>Rien à lire.</p>}

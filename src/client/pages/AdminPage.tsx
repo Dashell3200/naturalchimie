@@ -2,13 +2,13 @@ import type { FormEvent } from "react";
 import { SCHOOLS, type School } from "../../schoolNames.ts";
 import { useApi } from "../api.ts";
 import type { AdminView } from "../../contract.ts";
-import { useAct } from "../community.tsx";
+import { useAct, Failure, LoadingPage } from "../requests.tsx";
 
 /** Pour essayer le jeu chez soi sans attendre ni compter. */
 export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data, error: loadError, reload } = useApi<AdminView>("/api/admin");
   const { act, busy, error } = useAct(async () => { await Promise.all([reload(), refresh()]); });
-  if (!data) return <section className="page"><p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p></section>;
+  if (!data) return <LoadingPage error={loadError} />;
 
   /** Envoie les champs du formulaire ; les nombres restent des nombres. */
   const send = (url: string, numbers: string[] = []) => (event: FormEvent<HTMLFormElement>) => {
@@ -20,7 +20,7 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
     <section className="page">
       <h1>Mode admin</h1>
       <p>Une fois activé, il vous donne des points de déplacement, des pyrams, des kubors, des ingrédients et des objets magiques sans limite. Ils se rechargent à chaque action.</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <p><button className="primary" disabled={busy} onClick={() => act("POST", "/api/admin", { on: !data.on })}>{data.on ? "Désactiver" : "Activer"} le mode admin</button></p>
       {data.on && (
         <>

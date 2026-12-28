@@ -2,12 +2,12 @@ import { useState, type FormEvent } from "react";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_SUBMITTED } from "../../community.ts";
 import { useApi } from "../api.ts";
 import type { Me, PressItem } from "../../contract.ts";
-import { useAct } from "../community.tsx";
+import { formatDate } from "../dates.ts";
 import { formatNumber, plural } from "../items.tsx";
+import { useAct, Failure, Loading } from "../requests.tsx";
 import { Link } from "../router.tsx";
 
 const STATUS: Record<PressItem["status"], string> = { draft: "Brouillon", submitted: "Lu par le comité", accepted: "Accepté, en attente de parution", refused: "Refusé", published: "Paru" };
-const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { dateStyle: "long" });
 
 /** Textes du joueur pour le journal, ou annonces de sa classe. */
 export function PressPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
@@ -28,7 +28,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
   const { act, busy, error } = useAct(() => Promise.all([reload(), refresh()]));
   // Texte ouvert : un ancien, ou un nouveau.
   const [edited, setEdited] = useState<PressItem | PressItem["kind"] | null>(null);
-  if (!data) return <p role={loadError ? "alert" : undefined}>{loadError || "Chargement…"}</p>;
+  if (!data) return <Loading error={loadError} />;
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,7 +53,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
           <button className="primary" onClick={() => setEdited("ad")}>Écrire une petite annonce</button>
         </p>
       )}
-      {error && <p role="alert" className="error">{error}</p>}
+      <Failure text={error} />
       <p className="hint">Le comité lit au plus {MAX_SUBMITTED} articles et {MAX_SUBMITTED} annonces de vous à la fois. {forClass ? "Le coffre de la classe paie ses annonces" : "Vous payez vos annonces"} : {formatNumber(gold)} kubors disponibles.</p>
       {items.length === 0 ? <p>{forClass ? "Aucune annonce pour l'instant." : "Vous n'avez encore rien écrit."}</p> : (
         <ul className="topics press">
@@ -62,7 +62,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
               <div>
                 <strong>{item.kind === "article" ? item.title : `Petite annonce, ${plural(item.days!, "jour")}`}</strong>
                 <p className="presentation">{item.kind === "ad" ? item.body : ARTICLE_RUBRICS[item.rubric!]}</p>
-                <p className="hint">{STATUS[item.status]}{item.publishedOn && ` le ${shortDay(item.publishedOn)}`}{item.status === "refused" && item.refusal && ` : ${item.refusal}`}</p>
+                <p className="hint">{STATUS[item.status]}{item.publishedOn && ` le ${formatDate(item.publishedOn)}`}{item.status === "refused" && item.refusal && ` : ${item.refusal}`}</p>
               </div>
               <p className="tools">
                 {item.status === "draft" && <button disabled={busy} onClick={() => submit(item)}>Proposer</button>}
