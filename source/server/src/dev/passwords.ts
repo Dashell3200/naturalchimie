@@ -2,11 +2,11 @@
 import { hash, verify } from "@node-rs/argon2";
 import { MAX_PASSWORD, MIN_PASSWORD, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
 import { randomBytes } from "node:crypto";
-import { createAccount } from "../accounts.ts";
-import { strictLimit, type OpenSession } from "../auth.ts";
-import { transaction, type Db } from "../db.ts";
-import { object, optional, pattern, secret, text, USERNAME, type App } from "../routes.ts";
-import { findSponsor } from "../sponsors.ts";
+import { createAccount } from "../models/player/accounts.ts";
+import { strictLimit, type OpenSession } from "../controllers/auth.ts";
+import { transaction, type Db } from "../core/db.ts";
+import { object, optional, pattern, secret, text, USERNAME, type App } from "../core/routes.ts";
+import { findSponsor } from "../models/player/sponsors.ts";
 
 // @node-rs/argon2 uses Argon2id by default.
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 };

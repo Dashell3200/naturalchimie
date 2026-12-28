@@ -1,17 +1,17 @@
 import { french } from "./french.ts";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { keepers, remarkOn } from "../source/server/src/keeper.ts";
-import { brew } from "../source/server/src/alchemy.ts";
-import { transaction } from "../source/server/src/db.ts";
-import { openPlaces, places } from "../source/server/src/places.ts";
-import { matchRecipe, recipes, type Recipe } from "../source/server/src/recipes.ts";
-import { prepareGrade } from "../source/server/src/progress.ts";
-import { changeReputation } from "../source/server/src/schools.ts";
-import { openSurprise } from "../source/server/src/surprises.ts";
-import { lockPlayer } from "../source/server/src/asPlayer.ts";
+import { keepers, remarkOn } from "../source/server/src/models/world/keeper.ts";
+import { brew } from "../source/server/src/models/world/alchemy.ts";
+import { transaction } from "../source/server/src/core/db.ts";
+import { openPlaces, places } from "../source/server/src/models/world/places.ts";
+import { matchRecipe, recipes, type Recipe } from "../source/server/src/models/world/recipes.ts";
+import { prepareGrade } from "../source/server/src/models/player/progress.ts";
+import { changeReputation } from "../source/server/src/models/world/schools.ts";
+import { openSurprise } from "../source/server/src/models/world/surprises.ts";
+import { lockPlayer } from "../source/server/src/controllers/asPlayer.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
-import { change } from "../source/server/src/wallet.ts";
+import { change } from "../source/server/src/models/player/wallet.ts";
 import { client, db, expectBalancedLedger, finishedGame, give, password, player as newPlayer, player, put, restart } from "./server.ts";
 
 describe("comptes", () => {
@@ -78,7 +78,7 @@ describe("comptes", () => {
       "gifts", // pending, visible as soon as delivered
       "class_log", // class history, shared by its members
     ];
-    const [, exported] = readFileSync("source/server/src/profile.ts", "utf8").match(/"\/api\/me\/export"([\s\S]*?)\n  \}\);/)!;
+    const [, exported] = readFileSync("source/server/src/controllers/profile.ts", "utf8").match(/"\/api\/me\/export"([\s\S]*?)\n  \}\);/)!;
     const { rows: tables } = await db.query<{ table_name: string }>(
       "SELECT DISTINCT conrelid::regclass::text AS table_name FROM pg_constraint WHERE contype = 'f' AND confrelid IN ('users'::regclass, 'players'::regclass)",
     );

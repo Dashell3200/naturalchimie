@@ -1,6 +1,6 @@
-import type { Me } from "../answers.ts";
-import { t, T } from "../i18n.tsx";
-import { Link } from "../router.tsx";
+import type { Me } from "../core/answers.ts";
+import { t, T } from "../core/i18n.tsx";
+import { Link } from "../core/router.tsx";
 
 /** The original bank sold plays. This remake is free: it only says how to get them. */
 export function BankPage({ me }: { me: Me }) {

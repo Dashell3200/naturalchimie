@@ -1,16 +1,16 @@
 import { knowledgeName, schoolName } from "@naturalchimie/common/names.ts";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, type Right, LEAVING_DELAY_DAYS, NEW_CLASS_HOURS } from "@naturalchimie/common/classRules.ts";
-import { api, useApi } from "../api.ts";
-import type { ClassLogLine, Me, OwnClass } from "../answers.ts";
-import { Avatar } from "../Avatar.tsx";
-import { RaceBanner } from "../classes.tsx";
-import { PlayerLink } from "../community.tsx";
-import { shortTime } from "../dates.ts";
-import { formatNumber, t, T, type TextId, told } from "../i18n.tsx";
-import { byOrder, itemInfo } from "../items.tsx";
-import { useAction, Failure, LoadingPage, type Act } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { ClassLogLine, Me, OwnClass } from "../core/answers.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { RaceBanner } from "../components/classes.tsx";
+import { PlayerLink } from "../components/community.tsx";
+import { shortTime } from "../core/dates.ts";
+import { formatNumber, t, T, type TextId, told } from "../core/i18n.tsx";
+import { byOrder, itemInfo } from "../components/items.tsx";
+import { useAction, Failure, LoadingPage, type Act } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 import { Press } from "./PressPage.tsx";
 import { Knowledge, Objective, Ranking, ReputationGift, Wheels } from "./ClassRace.tsx";
 

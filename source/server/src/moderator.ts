@@ -1,6 +1,6 @@
 /** Appoints a moderator, or removes that role: npm run moderator -- <username> [remove] */
-import { loadConfig } from "./config.ts";
-import { connect } from "./db.ts";
+import { loadConfig } from "./core/config.ts";
+import { connect } from "./core/db.ts";
 
 const [username, answer] = process.argv.slice(2);
 if (!username) throw new Error("usage: npm run moderator -- <username> [remove]");

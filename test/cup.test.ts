@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { School } from "@naturalchimie/common/schools.ts";
-import { parisDay } from "../source/server/src/calendar.ts";
-import { cupPlace, cupWeek, weekStart } from "../source/server/src/cup.ts";
-import { transaction } from "../source/server/src/db.ts";
-import { elements } from "../source/server/src/items.ts";
-import { openPlaces } from "../source/server/src/places.ts";
-import { changeReputation } from "../source/server/src/schools.ts";
-import { barterDeals, barterPlace } from "../source/server/src/barter.ts";
-import { change } from "../source/server/src/wallet.ts";
+import { parisDay } from "../source/server/src/core/calendar.ts";
+import { cupPlace, cupWeek, weekStart } from "../source/server/src/models/world/cup.ts";
+import { transaction } from "../source/server/src/core/db.ts";
+import { elements } from "../source/server/src/models/world/items.ts";
+import { openPlaces } from "../source/server/src/models/world/places.ts";
+import { changeReputation } from "../source/server/src/models/world/schools.ts";
+import { barterDeals, barterPlace } from "../source/server/src/models/world/barter.ts";
+import { change } from "../source/server/src/models/player/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";
 
 const NOW = new Date("2027-01-13T12:00:00Z"); // a Wednesday

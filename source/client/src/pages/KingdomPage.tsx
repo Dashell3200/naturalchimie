@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { LEAVING_LOSS } from "@naturalchimie/common/schools.ts";
 import { WELL_PLACE } from "@naturalchimie/common/landmarks.ts";
-import { api, useApi } from "../api.ts";
-import type { Kingdom, Me } from "../answers.ts";
-import { t, T } from "../i18n.tsx";
-import { RareElements } from "../items.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { Link } from "../router.tsx";
-import { Scene } from "../Stage.tsx";
-import { Conversation, useTalk } from "../Talk.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { Kingdom, Me } from "../core/answers.ts";
+import { t, T } from "../core/i18n.tsx";
+import { RareElements } from "../components/items.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
+import { Scene } from "../components/Stage.tsx";
+import { Conversation, useTalk } from "../components/Talk.tsx";
 import { CauldronRoom } from "./CauldronRoom.tsx";
 import { KingdomMap } from "./KingdomMap.tsx";
 

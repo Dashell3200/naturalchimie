@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import type { AvatarData } from "../source/server/src/avatarDrawing.ts";
+import type { AvatarData } from "../source/server/src/views/avatarDrawing.ts";
 
 const [swfFile, svgFolder] = process.argv.slice(2);
 if (!svgFolder) throw new Error("usage: node tools/convert-avatars.ts <persos_lib.swf> <shapes/SVG>");

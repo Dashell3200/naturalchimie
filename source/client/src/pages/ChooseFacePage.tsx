@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { START_CHOICES } from "@naturalchimie/common/avatarParts.ts";
-import { api } from "../api.ts";
-import { Avatar } from "../Avatar.tsx";
-import { t } from "../i18n.tsx";
-import { pick } from "../random.ts";
-import { useAction, Failure } from "../requests.tsx";
+import { api } from "../core/api.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { t } from "../core/i18n.tsx";
+import { pick } from "../utils/random.ts";
+import { useAction, Failure } from "../core/requests.tsx";
 
 // In the order of the original game's drawings: two genders for each of the three families.
 const CHARACTERS = 6;

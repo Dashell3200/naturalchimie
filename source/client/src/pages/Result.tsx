@@ -1,9 +1,9 @@
-import type { Me, Play } from "../answers.ts";
-import { ScoreDigits, Won, WonItems } from "../Digits.tsx";
-import { t, T } from "../i18n.tsx";
-import { Failure } from "../requests.tsx";
-import { navigate } from "../router.tsx";
-import { ReputationGains } from "../schools.tsx";
+import type { Me, Play } from "../core/answers.ts";
+import { ScoreDigits, Won, WonItems } from "../components/Digits.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { Failure } from "../core/requests.tsx";
+import { navigate } from "../core/router.tsx";
+import { ReputationGains } from "../components/schools.tsx";
 
 /** Rewards of a play, on the original wooden panel. */
 export function Result({ play, me, busy, error, replay, levelUp }: { play: Play; me: Me; busy: boolean; error: string; replay: () => void; levelUp: () => void }) {

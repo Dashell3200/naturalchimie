@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from "react";
 import { MAX_LOTS } from "@naturalchimie/common/limits.ts";
-import { api, useApi } from "../api.ts";
-import type { Product, Purchase, Shop } from "../answers.ts";
-import { Price } from "../Digits.tsx";
-import { t, T } from "../i18n.tsx";
-import { ItemIcon, itemInfo } from "../items.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { BackToGame, Link } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { Product, Purchase, Shop } from "../core/answers.ts";
+import { Price } from "../components/Digits.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { ItemIcon, itemInfo } from "../components/items.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { BackToGame, Link } from "../core/router.tsx";
 
 type Tab = "buy" | "sell";
 

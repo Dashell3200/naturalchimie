@@ -1,6 +1,6 @@
 import { ColorMatrixFilter, Container } from "pixi.js";
 import { parseObject, type Cell } from "@naturalchimie/common/engine/grid.ts";
-import { cellItem } from "../items.tsx";
+import { cellItem } from "../components/items.tsx";
 import { pick } from "./motion.ts";
 import { blur, Clip } from "./swf.ts";
 

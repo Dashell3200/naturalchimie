@@ -1,13 +1,13 @@
 /** What Eternaltwin tells the player about. */
 import { useState } from "react";
-import { useApi } from "../api.ts";
-import type { NotificationList } from "../answers.ts";
-import { AllowAgain } from "../AllowAgain.tsx";
-import { Pager } from "../community.tsx";
-import { longTime } from "../dates.ts";
-import { t } from "../i18n.tsx";
-import { Failure, LoadingPage, useAct } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { NotificationList } from "../core/answers.ts";
+import { AllowAgain } from "../components/AllowAgain.tsx";
+import { Pager } from "../components/community.tsx";
+import { longTime } from "../core/dates.ts";
+import { t } from "../core/i18n.tsx";
+import { Failure, LoadingPage, useAct } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 
 export function NotificationsPage({ recount }: { recount: () => Promise<void> }) {
   const [page, setPage] = useState(1);

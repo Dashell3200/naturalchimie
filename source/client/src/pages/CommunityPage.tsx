@@ -1,16 +1,16 @@
 /** The game's sub-forums in the forum of Eternaltwin. */
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
-import { api, useApi } from "../api.ts";
-import type { Community, CommunityForum, CommunityTopic, CreatedElsewhere } from "../answers.ts";
-import { AllowAgain } from "../AllowAgain.tsx";
-import { Pager } from "../community.tsx";
-import { CommunityText } from "../CommunityText.tsx";
-import { longTime } from "../dates.ts";
-import { t, T } from "../i18n.tsx";
-import { language } from "../language.ts";
-import { Failure, useAct, useAction } from "../requests.tsx";
-import { Link, navigate } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { Community, CommunityForum, CommunityTopic, CreatedElsewhere } from "../core/answers.ts";
+import { AllowAgain } from "../components/AllowAgain.tsx";
+import { Pager } from "../components/community.tsx";
+import { CommunityText } from "../components/CommunityText.tsx";
+import { longTime } from "../core/dates.ts";
+import { t, T } from "../core/i18n.tsx";
+import { language } from "../core/language.ts";
+import { Failure, useAct, useAction } from "../core/requests.tsx";
+import { Link, navigate } from "../core/router.tsx";
 import { Waiting } from "./Waiting.tsx";
 
 const Body = () => <textarea name="body" aria-label={t("community.yourMessage")} rows={7} required maxLength={MAX_POST} />;

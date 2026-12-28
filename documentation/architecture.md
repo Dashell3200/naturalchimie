@@ -30,6 +30,30 @@ They live in `source`. Each has its own dependencies: the server installs no dis
 
 Inside a module, dependencies form layers and never loop. The puzzle engine is the innermost layer: it knows neither the screen, nor the clock, nor real randomness, so the same moves always give the same result.
 
+## Inside the server
+
+The server follows a light model-view-controller pattern. The pages belong to the client, so its views are only the few things the server draws itself.
+
+| Folder | Role |
+| --- | --- |
+| `controllers` | Receive a request, find out who is asking, call the models and answer. Short queries that serve a single request stay there |
+| `models` | The rules of the game and its data, by subject: player, world, quests, classes, community |
+| `views` | The drawing of the players' characters |
+| `core` | What the rest stands on: settings, database, calendar, randomness, link with Eternaltwin |
+| `dev` | Accounts with a password, left out of production |
+
+## Inside the client
+
+| Folder | Role |
+| --- | --- |
+| `pages` | One screen each |
+| `components` | What several pages show: menu, items, conversations, notices |
+| `game`, `cauldron` | The two animated scenes |
+| `core` | Navigation, languages, dates, requests to the server |
+| `utils` | Small helpers without display |
+
+On both sides, a folder only uses those below it: a page uses components, never the reverse.
+
 ## The server decides
 
 The browser plays the puzzle by itself, for smooth animations, and sends the player's moves. The server replays them with the same engine and works out the score and the rewards. A score sent by a browser is never believed.

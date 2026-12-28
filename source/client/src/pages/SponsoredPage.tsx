@@ -1,11 +1,11 @@
-import { useApi } from "../api.ts";
-import type { Me, Sponsored } from "../answers.ts";
-import { Avatar } from "../Avatar.tsx";
-import { PlayerLink } from "../community.tsx";
-import { t, T } from "../i18n.tsx";
-import { itemImage } from "../items.tsx";
-import { LoadingPage } from "../requests.tsx";
-import { BackToGame } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Me, Sponsored } from "../core/answers.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { PlayerLink } from "../components/community.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { itemImage } from "../components/items.tsx";
+import { LoadingPage } from "../core/requests.tsx";
+import { BackToGame } from "../core/router.tsx";
 
 export function SponsoredPage({ me }: { me: Me }) {
   const { data, error } = useApi<Sponsored>("/api/sponsored");

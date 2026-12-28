@@ -1,12 +1,12 @@
 import { schoolName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS, MAX_CLASS_NAME, MIN_CLASS_NAME } from "@naturalchimie/common/classRules.ts";
-import { api, useApi } from "../api.ts";
-import type { ClassList, Me } from "../answers.ts";
-import { RaceBanner } from "../classes.tsx";
-import { t, T, told } from "../i18n.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { Link, navigate } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { ClassList, Me } from "../core/answers.ts";
+import { RaceBanner } from "../components/classes.tsx";
+import { t, T, told } from "../core/i18n.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { Link, navigate } from "../core/router.tsx";
 
 /** List of classes, with the pending application and the creation of a class. */
 export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {

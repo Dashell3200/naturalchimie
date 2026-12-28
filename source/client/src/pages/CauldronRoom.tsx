@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CAULDRON_PLACE } from "@naturalchimie/common/landmarks.ts";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
-import { api, messageOf, useApi } from "../api.ts";
-import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../answers.ts";
-import { Book, hasAll } from "../Book.tsx";
+import { api, messageOf, useApi } from "../core/api.ts";
+import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../core/answers.ts";
+import { Book, hasAll } from "../components/Book.tsx";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { loadImage } from "../cauldron/sheet.ts";
-import { t } from "../i18n.tsx";
-import { itemInfo, ownedIngredients } from "../items.tsx";
-import { Failure } from "../requests.tsx";
-import { Conversation } from "../Talk.tsx";
+import { t } from "../core/i18n.tsx";
+import { itemInfo, ownedIngredients } from "../components/items.tsx";
+import { Failure } from "../core/requests.tsx";
+import { Conversation } from "../components/Talk.tsx";
 
 type Props = {
   me: Me;

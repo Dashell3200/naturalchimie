@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api } from "../api.ts";
-import type { Me } from "../answers.ts";
-import { t, T } from "../i18n.tsx";
-import { useAction, Failure } from "../requests.tsx";
+import { api } from "../core/api.ts";
+import type { Me } from "../core/answers.ts";
+import { t, T } from "../core/i18n.tsx";
+import { useAction, Failure } from "../core/requests.tsx";
 
 /** Level-up page, rebuilt from an image of the original game: one recipe to choose per category. */
 export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable<Me["gradeUp"]>; refresh: () => Promise<void> }) {

@@ -4,7 +4,7 @@ import { EMPTY, LIMIT, occupied, targetCell, type Cell } from "@naturalchimie/co
 import { digFloor, findMission, hasBlocks, melt } from "@naturalchimie/common/engine/modes.ts";
 import { encodeChoice, encodeDrop, replay, STOP } from "@naturalchimie/common/engine/replay.ts";
 import { createRng } from "@naturalchimie/common/engine/rng.ts";
-import { gameConfig, places } from "../source/server/src/places.ts";
+import { gameConfig, places } from "../source/server/src/models/world/places.ts";
 
 const base: GameConfig = {
   chain: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],

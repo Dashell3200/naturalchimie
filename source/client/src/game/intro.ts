@@ -3,7 +3,7 @@ import { Container, Graphics, Text } from "pixi.js";
 import { elastic, linear, out, Particle, quint } from "./motion.ts";
 import type { Theatre } from "./objects.ts";
 import { Clip, Digits } from "./swf.ts";
-import { t } from "../i18n.tsx";
+import { t } from "../core/i18n.tsx";
 
 const PYRAMID = { x: 99, y: 130 };
 const at = <T extends Container>(view: T, x: number, y: number) => (view.position.set(x, y), view);

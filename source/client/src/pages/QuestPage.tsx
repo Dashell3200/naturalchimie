@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { api, useApi } from "../api.ts";
-import type { QuestList, QuestView } from "../answers.ts";
-import { t, T } from "../i18n.tsx";
-import { ItemList } from "../items.tsx";
-import { QuestGoals } from "../quests.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { QuestList, QuestView } from "../core/answers.ts";
+import { t, T } from "../core/i18n.tsx";
+import { ItemList } from "../components/items.tsx";
+import { QuestGoals } from "../components/quests.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
 
 export function QuestPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data, setData, error: loadError } = useApi<QuestList>("/api/quests");

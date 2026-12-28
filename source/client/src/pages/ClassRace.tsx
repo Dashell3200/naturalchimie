@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { hasRight, type Right, STEPS_BY_SCHOOL_RANK } from "@naturalchimie/common/classRules.ts";
-import { useApi } from "../api.ts";
-import type { OwnClass, RaceInfo, RaceScores } from "../answers.ts";
-import { RaceBanner } from "../classes.tsx";
-import { t, T, type TextId } from "../i18n.tsx";
-import { ItemIcon, itemInfo } from "../items.tsx";
-import { Loading, type Act } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { OwnClass, RaceInfo, RaceScores } from "../core/answers.ts";
+import { RaceBanner } from "../components/classes.tsx";
+import { t, T, type TextId } from "../core/i18n.tsx";
+import { ItemIcon, itemInfo } from "../components/items.tsx";
+import { Loading, type Act } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 
 type Props = { data: OwnClass; act: Act; busy: boolean };
 type State = NonNullable<RaceInfo["state"]>;

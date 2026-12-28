@@ -1,6 +1,6 @@
 /** Cauldron and item drawings, taken from cauldron.swf and the sheet used in plays. */
-import { itemImage } from "../items.tsx";
-import { readSheet, type Cut, type Sheet } from "../sheets.ts";
+import { itemImage } from "../components/items.tsx";
+import { readSheet, type Cut, type Sheet } from "../utils/sheets.ts";
 
 export const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {

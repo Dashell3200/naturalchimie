@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { APPLICATION_COST } from "@naturalchimie/common/classRules.ts";
-import { api, useApi } from "../api.ts";
-import type { Me, PublicClass } from "../answers.ts";
-import { Avatar } from "../Avatar.tsx";
-import { profileOf } from "../community.tsx";
-import { t, T } from "../i18n.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { Me, PublicClass } from "../core/answers.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { profileOf } from "../components/community.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 
 /** A class's page, visible to all players. */
 export function PublicClassPage({ id, me, refresh }: { id: string; me: Me; refresh: () => Promise<void> }) {

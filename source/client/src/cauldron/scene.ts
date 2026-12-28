@@ -1,7 +1,7 @@
-import type { CauldronOutcome } from "../answers.ts";
+import type { CauldronOutcome } from "../core/answers.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { clamp, elastic, out, pick, quart, quint, random } from "../game/curves.ts";
-import { byOrder } from "../items.tsx";
+import { byOrder } from "../components/items.tsx";
 import type { Vessel } from "./pot.ts";
 import { isBehind, placeAt, Ring, shadeAt } from "./ring.ts";
 import { Drawings, loadImage } from "./sheet.ts";

@@ -1,7 +1,7 @@
 import help from "../../data/help.json" with { type: "json" };
-import { t, T, textOf } from "../i18n.tsx";
-import { Markup } from "../Markup.tsx";
-import { Link } from "../router.tsx";
+import { t, T, textOf } from "../core/i18n.tsx";
+import { Markup } from "../components/Markup.tsx";
+import { Link } from "../core/router.tsx";
 
 const say = (key: string) => textOf(`help.${key}`)!;
 const sections = new Map(help.sections.map((s) => [s.id, s]));

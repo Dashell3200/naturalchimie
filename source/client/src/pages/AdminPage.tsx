@@ -2,10 +2,10 @@ import { schoolName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { MIN_ADMIN_REPUTATION } from "@naturalchimie/common/limits.ts";
 import type { School } from "@naturalchimie/common/schools.ts";
-import { useApi } from "../api.ts";
-import type { AdminView } from "../answers.ts";
-import { byName, t, told } from "../i18n.tsx";
-import { useAct, Failure, LoadingPage } from "../requests.tsx";
+import { useApi } from "../core/api.ts";
+import type { AdminView } from "../core/answers.ts";
+import { byName, t, told } from "../core/i18n.tsx";
+import { useAct, Failure, LoadingPage } from "../core/requests.tsx";
 
 /** To try the game at home without waiting or counting. */
 export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {

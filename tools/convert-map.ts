@@ -6,7 +6,7 @@
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
-import { openPlaces } from "../source/server/src/places.ts";
+import { openPlaces } from "../source/server/src/models/world/places.ts";
 
 const [swfFile, svgFolder] = process.argv.slice(2);
 if (!svgFolder) throw new Error("usage: node tools/convert-map.ts <mapData.swf> <shapes/SVG>");

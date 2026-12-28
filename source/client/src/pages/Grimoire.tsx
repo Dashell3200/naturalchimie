@@ -1,10 +1,10 @@
-import { useApi } from "../api.ts";
-import type { Bag, Grimoire } from "../answers.ts";
-import { Book } from "../Book.tsx";
-import { t } from "../i18n.tsx";
-import { ownedIngredients } from "../items.tsx";
-import { Loading, LoadingPage } from "../requests.tsx";
-import { BackToGame } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Bag, Grimoire } from "../core/answers.ts";
+import { Book } from "../components/Book.tsx";
+import { t } from "../core/i18n.tsx";
+import { ownedIngredients } from "../components/items.tsx";
+import { Loading, LoadingPage } from "../core/requests.tsx";
+import { BackToGame } from "../core/router.tsx";
 
 export function GrimoirePage() {
   const { data: grimoire, error } = useApi<Grimoire>("/api/grimoire");

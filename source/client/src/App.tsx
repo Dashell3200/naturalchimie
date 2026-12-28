@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, messageOf } from "./api.ts";
-import { t } from "./i18n.tsx";
-import type { Me } from "./answers.ts";
-import { Notices } from "./Notices.tsx";
-import { PageBoundary } from "./PageBoundary.tsx";
+import { api, ApiError, messageOf } from "./core/api.ts";
+import { t } from "./core/i18n.tsx";
+import type { Me } from "./core/answers.ts";
+import { Notices } from "./components/Notices.tsx";
+import { PageBoundary } from "./components/PageBoundary.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { Account } from "./pages/Account.tsx";
 import { ClassesPage } from "./pages/ClassesPage.tsx";
@@ -31,10 +31,10 @@ import { SponsoredPage } from "./pages/SponsoredPage.tsx";
 import { Welcome } from "./pages/Welcome.tsx";
 import { WellPage } from "./pages/WellPage.tsx";
 import { WheelPage } from "./pages/WheelPage.tsx";
-import { useAction } from "./requests.tsx";
-import { navigate, usePath } from "./router.tsx";
-import { Shell } from "./Shell.tsx";
-import { useUnread } from "./unread.ts";
+import { useAction } from "./core/requests.tsx";
+import { navigate, usePath } from "./core/router.tsx";
+import { Shell } from "./components/Shell.tsx";
+import { useUnread } from "./core/unread.ts";
 
 export function App() {
   const path = usePath();

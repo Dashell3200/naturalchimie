@@ -1,13 +1,13 @@
 import { rubricName } from "@naturalchimie/common/names.ts";
 import { useState, type FormEvent } from "react";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_SUBMITTED } from "@naturalchimie/common/community.ts";
-import { useApi } from "../api.ts";
-import type { Me, PressItem } from "../answers.ts";
-import { formatDate } from "../dates.ts";
-import { t, type TextId, told } from "../i18n.tsx";
-import { pressTitle } from "../community.tsx";
-import { useAct, Failure, Loading } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Me, PressItem } from "../core/answers.ts";
+import { formatDate } from "../core/dates.ts";
+import { t, type TextId, told } from "../core/i18n.tsx";
+import { pressTitle } from "../components/community.tsx";
+import { useAct, Failure, Loading } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 
 const STATUS: Record<PressItem["status"], TextId> = {
   draft: "community.statusDraft", submitted: "community.statusSubmitted", accepted: "community.statusAccepted", refused: "community.statusRefused", published: "community.statusPublished",

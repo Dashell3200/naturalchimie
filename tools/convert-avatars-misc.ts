@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AvatarData } from "../source/server/src/avatarDrawing.ts";
+import type { AvatarData } from "../source/server/src/views/avatarDrawing.ts";
 
 type Child = AvatarData["clips"][string][number][number];
 type Matrix = NonNullable<Child["at"]>;

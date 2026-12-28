@@ -2,13 +2,13 @@ import { schoolName } from "@naturalchimie/common/names.ts";
 import { useState } from "react";
 import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 import { SCHOOLS } from "@naturalchimie/common/schools.ts";
-import { useApi } from "../api.ts";
-import type { Rankings } from "../answers.ts";
-import { PlayerLink } from "../community.tsx";
-import { dateOf } from "../dates.ts";
-import { ScoreDigits } from "../Digits.tsx";
-import { t, told } from "../i18n.tsx";
-import { navigate } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Rankings } from "../core/answers.ts";
+import { PlayerLink } from "../components/community.tsx";
+import { dateOf } from "../core/dates.ts";
+import { ScoreDigits } from "../components/Digits.tsx";
+import { t, told } from "../core/i18n.tsx";
+import { navigate } from "../core/router.tsx";
 
 const PERIODS = [
   { id: "week", name: t("player.thisWeek"), title: t("player.thisWeekHint") },

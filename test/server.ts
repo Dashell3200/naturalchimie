@@ -5,10 +5,10 @@ import { afterAll, beforeAll, beforeEach, expect } from "vitest";
 import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
 import { encodeChoice, encodeDrop, encodeUse } from "@naturalchimie/common/engine/replay.ts";
 import { buildApp } from "../source/server/src/app.ts";
-import type { EternaltwinConfig } from "../source/server/src/config.ts";
-import { connect, migrate, transaction, type Db } from "../source/server/src/db.ts";
+import type { EternaltwinConfig } from "../source/server/src/core/config.ts";
+import { connect, migrate, transaction, type Db } from "../source/server/src/core/db.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
-import { change } from "../source/server/src/wallet.ts";
+import { change } from "../source/server/src/models/player/wallet.ts";
 import { french } from "./french.ts";
 
 // Without this, the test results would depend on the festival of the moment.

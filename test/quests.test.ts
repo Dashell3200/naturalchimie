@@ -2,18 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SCHOOLS } from "@naturalchimie/common/schools.ts";
 import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
 import type { Goal } from "@naturalchimie/common/engine/goals.ts";
-import { transaction } from "../source/server/src/db.ts";
-import { dialogById, giverPlace, goalPlace } from "../source/server/src/dialogData.ts";
-import { isQuestObject } from "../source/server/src/items.ts";
-import { openPlaces } from "../source/server/src/places.ts";
-import { HOMEMADE } from "../source/server/src/progress.ts";
+import { transaction } from "../source/server/src/core/db.ts";
+import { dialogById, giverPlace, goalPlace } from "../source/server/src/models/quests/dialogData.ts";
+import { isQuestObject } from "../source/server/src/models/world/items.ts";
+import { openPlaces } from "../source/server/src/models/world/places.ts";
+import { HOMEMADE } from "../source/server/src/models/player/progress.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
-import { recordPlay } from "../source/server/src/quests.ts";
-import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../source/server/src/questSteps.ts";
+import { recordPlay } from "../source/server/src/models/quests/quests.ts";
+import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal } from "../source/server/src/models/quests/questSteps.ts";
 import { occupied } from "@naturalchimie/common/engine/grid.ts";
 import { encodeDrop, replay } from "@naturalchimie/common/engine/replay.ts";
-import { recipeById, recipes } from "../source/server/src/recipes.ts";
-import { changeReputation } from "../source/server/src/schools.ts";
+import { recipeById, recipes } from "../source/server/src/models/world/recipes.ts";
+import { changeReputation } from "../source/server/src/models/world/schools.ts";
 import { db, expectBalancedLedger, give, newPlayer, player, put, restart, type Call } from "./server.ts";
 
 const ok = async (call: Call, url: string, payload?: object) => {

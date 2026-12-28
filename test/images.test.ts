@@ -2,16 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import help from "../source/client/data/help.json" with { type: "json" };
 import mapShapes from "../source/client/data/mapShapes.json" with { type: "json" };
-import { itemImage } from "../source/client/src/items.tsx";
-import { belongingImage, belongings } from "../source/server/src/belongings.ts";
-import { dialogs, faceOf } from "../source/server/src/dialogData.ts";
+import { itemImage } from "../source/client/src/components/items.tsx";
+import { belongingImage, belongings } from "../source/server/src/models/player/belongings.ts";
+import { dialogs, faceOf } from "../source/server/src/models/quests/dialogData.ts";
 import { SMILEYS } from "@naturalchimie/common/community.ts";
-import { sceneImage } from "../source/client/src/Stage.tsx";
-import { elements, readData, readSharedData } from "../source/server/src/items.ts";
-import { openPlaces } from "../source/server/src/places.ts";
-import { keepers } from "../source/server/src/keeper.ts";
-import { recipes } from "../source/server/src/recipes.ts";
-import { merchants } from "../source/server/src/merchants.ts";
+import { sceneImage } from "../source/client/src/components/Stage.tsx";
+import { elements, readData, readSharedData } from "../source/server/src/models/world/items.ts";
+import { openPlaces } from "../source/server/src/models/world/places.ts";
+import { keepers } from "../source/server/src/models/world/keeper.ts";
+import { recipes } from "../source/server/src/models/world/recipes.ts";
+import { merchants } from "../source/server/src/models/world/merchants.ts";
 
 const missing = (files: string[]) => files.filter((f) => !existsSync(`source/client/public${f}`));
 

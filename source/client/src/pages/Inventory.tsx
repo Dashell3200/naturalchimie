@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ITEM_USES } from "@naturalchimie/common/itemUses.ts";
 import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
-import { api, useApi } from "../api.ts";
-import type { Bag, ItemUse } from "../answers.ts";
-import { t, T, type TextId } from "../i18n.tsx";
-import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { BackToGame, Link } from "../router.tsx";
+import { api, useApi } from "../core/api.ts";
+import type { Bag, ItemUse } from "../core/answers.ts";
+import { t, T, type TextId } from "../core/i18n.tsx";
+import { byOrder, ItemIcon, itemInfo, ItemList } from "../components/items.tsx";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { BackToGame, Link } from "../core/router.tsx";
 
 /** Items that are used outside a play, according to their action in the archive. */
 const LABELS: Record<(typeof ITEM_USES)[number] | "throw", TextId> = {

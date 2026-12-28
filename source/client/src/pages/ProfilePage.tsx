@@ -1,14 +1,14 @@
 import { reputationName } from "@naturalchimie/common/names.ts";
 import { useState } from "react";
 import { MAX_DEDICATION } from "@naturalchimie/common/community.ts";
-import { useApi } from "../api.ts";
-import type { Contact, Me, Profile, Rank, Reputation } from "../answers.ts";
-import { RichText } from "../community.tsx";
-import { t, T, told } from "../i18n.tsx";
-import { useAct, Failure, LoadingPage } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Contact, Me, Profile, Rank, Reputation } from "../core/answers.ts";
+import { RichText } from "../components/community.tsx";
+import { t, T, told } from "../core/i18n.tsx";
+import { useAct, Failure, LoadingPage } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 import { HIGHEST_RANK, LOWEST_RANK } from "@naturalchimie/common/schools.ts";
-import { ReputationBar } from "../schools.tsx";
+import { ReputationBar } from "../components/schools.tsx";
 
 /** Test tubes of the original rack, from left to right: position and liquid of each category. */
 const TUBES: Record<string, { left: number; liquid: number }> = {

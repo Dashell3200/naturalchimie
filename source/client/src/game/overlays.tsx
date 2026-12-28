@@ -1,6 +1,6 @@
 /** Original panels laid over the board: pause and end of quest. */
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { t } from "../i18n.tsx";
+import { t } from "../core/i18n.tsx";
 import { MAX_VOLUME, type SoundSettings } from "./sound.ts";
 
 type AudioProps = { audio: SoundSettings; change: (changes: Partial<SoundSettings>) => void };

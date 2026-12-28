@@ -1,8 +1,8 @@
 import type { FormEvent } from "react";
 import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
-import { api } from "../api.ts";
-import { t, T } from "../i18n.tsx";
-import { useAction, Failure } from "../requests.tsx";
+import { api } from "../core/api.ts";
+import { t, T } from "../core/i18n.tsx";
+import { useAction, Failure } from "../core/requests.tsx";
 
 export function Account({ onDeleted }: { onDeleted: () => void }) {
   const { run, error } = useAction();

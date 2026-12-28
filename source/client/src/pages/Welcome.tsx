@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
-import { pick } from "../random.ts";
+import { pick } from "../utils/random.ts";
 import { MAX_USERNAME, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
-import { t, T } from "../i18n.tsx";
-import { useAction, Failure } from "../requests.tsx";
-import { goSignIn, hasEternaltwin } from "../signIn.ts";
+import { t, T } from "../core/i18n.tsx";
+import { useAction, Failure } from "../core/requests.tsx";
+import { goSignIn, hasEternaltwin } from "../core/signIn.ts";
 
 /** Kept out of the production build, form and code alike: the condition is false there, and the import disappears with it. */
 const PasswordForm = import.meta.env.MODE === "development" ? lazy(() => import("../dev/PasswordForm.tsx")) : null;

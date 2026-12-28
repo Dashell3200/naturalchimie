@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { api, messageOf } from "../api.ts";
-import { t } from "../i18n.tsx";
-import type { Me, Play } from "../answers.ts";
+import { api, messageOf } from "../core/api.ts";
+import { t } from "../core/i18n.tsx";
+import type { Me, Play } from "../core/answers.ts";
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
-import { Failure, useAction } from "../requests.tsx";
-import { justOpened, Link, navigate } from "../router.tsx";
+import { Failure, useAction } from "../core/requests.tsx";
+import { justOpened, Link, navigate } from "../core/router.tsx";
 import { LevelUp } from "./LevelUp.tsx";
 import { Result } from "./Result.tsx";
 

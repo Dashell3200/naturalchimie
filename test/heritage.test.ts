@@ -1,13 +1,13 @@
 /** What the review of the original sources brought back: Chouettex visits, rankings, contacts, archives. */
 import { say } from "@naturalchimie/common/text.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cupPlace, cupWeek } from "../source/server/src/cup.ts";
-import { recipes } from "../source/server/src/recipes.ts";
-import { transaction } from "../source/server/src/db.ts";
-import { sendFromGame } from "../source/server/src/letters.ts";
-import { questMoved, remindBeginner } from "../source/server/src/owl.ts";
-import { barterPlace } from "../source/server/src/barter.ts";
-import type { Player } from "../source/server/src/player.ts";
+import { cupPlace, cupWeek } from "../source/server/src/models/world/cup.ts";
+import { recipes } from "../source/server/src/models/world/recipes.ts";
+import { transaction } from "../source/server/src/core/db.ts";
+import { sendFromGame } from "../source/server/src/models/community/letters.ts";
+import { questMoved, remindBeginner } from "../source/server/src/models/player/owl.ts";
+import { barterPlace } from "../source/server/src/models/world/barter.ts";
+import type { Player } from "../source/server/src/models/player/player.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
 const THURSDAY = new Date("2027-01-14T12:00:00Z");

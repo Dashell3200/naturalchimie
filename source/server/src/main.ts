@@ -1,8 +1,8 @@
 import { buildApp } from "./app.ts";
-import { loadConfig } from "./config.ts";
-import { connect, migrate } from "./db.ts";
-import { connectEternaltwin } from "./eternaltwin.ts";
-import { keepSending } from "./statistics.ts";
+import { loadConfig } from "./core/config.ts";
+import { connect, migrate } from "./core/db.ts";
+import { connectEternaltwin } from "./core/eternaltwin.ts";
+import { keepSending } from "./models/player/statistics.ts";
 
 const config = loadConfig();
 const db = connect(config.databaseUrl);

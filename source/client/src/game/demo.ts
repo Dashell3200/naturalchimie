@@ -1,5 +1,5 @@
 import { Game, maxCol, type GameConfig } from "@naturalchimie/common/engine/game.ts";
-import { sceneView } from "../Stage.tsx";
+import { sceneView } from "../components/Stage.tsx";
 import { Board } from "./board.ts";
 import { bestDrop } from "./demoMoves.ts";
 

@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
-import type { Kingdom, MapPlace, Way } from "../answers.ts";
-import { hourOf } from "../dates.ts";
-import { t } from "../i18n.tsx";
-import { ItemIcon, RareElements } from "../items.tsx";
-import { Link } from "../router.tsx";
+import type { Kingdom, MapPlace, Way } from "../core/answers.ts";
+import { hourOf } from "../core/dates.ts";
+import { t } from "../core/i18n.tsx";
+import { ItemIcon, RareElements } from "../components/items.tsx";
+import { Link } from "../core/router.tsx";
 
 /** Size of the world in the archive. The original image is a quarter larger. */
 const WIDTH = 1500;

@@ -1,11 +1,11 @@
 import { SEASON_DATES } from "@naturalchimie/common/seasonDates.ts";
-import { useApi } from "../api.ts";
-import type { Photo } from "../answers.ts";
-import { Avatar } from "../Avatar.tsx";
-import { formatYearly } from "../dates.ts";
-import { t } from "../i18n.tsx";
-import { LoadingPage } from "../requests.tsx";
-import { BackToGame } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { Photo } from "../core/answers.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { formatYearly } from "../core/dates.ts";
+import { t } from "../core/i18n.tsx";
+import { LoadingPage } from "../core/requests.tsx";
+import { BackToGame } from "../core/router.tsx";
 
 /** The Christmas album: one photo per appearance and per year. */
 export function PhotosPage() {

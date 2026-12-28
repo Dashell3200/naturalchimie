@@ -59,7 +59,7 @@ function findCycles(): string[][] {
 
 describe("architecture", () => {
   it("sees the imports", () => {
-    expect(imports.get("source/server/src/wallet.ts")).toContain("source/server/src/counters.ts");
+    expect(imports.get("source/server/src/models/player/wallet.ts")).toContain("source/server/src/models/player/counters.ts");
   });
 
   it("has no dependency cycle", () => {
@@ -80,16 +80,16 @@ describe("architecture", () => {
   });
 
   it("reads the time zone and the length of a day in one place", () => {
-    const home = "source/server/src/calendar.ts";
+    const home = "source/server/src/core/calendar.ts";
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /Europe\/Paris|AT TIME ZONE|3_600_000|60 \* 60 \* 1000/.test(sources.get(file)!))).toEqual([]);
   });
 
   it("reads the environment in config.ts only", () => {
-    expect(files.filter((file) => layerOf(file) !== "tools" && /process\.env/.test(sources.get(file)!))).toEqual(["source/server/src/config.ts"]);
+    expect(files.filter((file) => layerOf(file) !== "tools" && /process\.env/.test(sources.get(file)!))).toEqual(["source/server/src/core/config.ts"]);
   });
 
   it("asks who the player is on every route, those open to visitors aside", () => {
-    const routes = files.filter((file) => layerOf(file) === "server" && file !== "source/server/src/routes.ts")
+    const routes = files.filter((file) => layerOf(file) === "server" && file !== "source/server/src/core/routes.ts")
       .flatMap((file) => sources.get(file)!.split(/(?=\bapp\.(?:get|post|put|patch|delete)\()/).slice(1));
     expect(routes.length).toBeGreaterThan(100);
     const open = routes.filter((route) => !/\b(?:as(?:Player|Admin|Member)(?:<[^(]*>)?|requireUser)\(/.test(route)).map((route) => /"([^"]+)"/.exec(route)![1]);
@@ -99,7 +99,26 @@ describe("architecture", () => {
   it("logs through the server's log, or for a developer in the browser's console", () => {
     const logging = files.filter((file) => layerOf(file) !== "tools" && /\bconsole\.|\.log\.(?:info|warn|error|debug)\(/.test(sources.get(file)!));
     // moderator.ts is a command, which answers in the terminal.
-    expect(logging.sort()).toEqual(["source/client/src/game/board.ts", "source/client/src/main.tsx", "source/server/src/app.ts", "source/server/src/main.ts", "source/server/src/moderator.ts", "source/server/src/signIn.ts"]);
+    expect(logging.sort()).toEqual(["source/client/src/game/board.ts", "source/client/src/main.tsx", "source/server/src/app.ts", "source/server/src/controllers/signIn.ts", "source/server/src/main.ts", "source/server/src/moderator.ts"]);
+  });
+
+  it("only lets the folders of a module import the ones below them", () => {
+    /** From the ground up. Files outside any folder put everything together. */
+    const FLOORS = {
+      server: [["core"], ["views"], ["models"], ["controllers", "dev"]],
+      client: [["core"], ["utils"], ["components", "game", "cauldron", "dev"], ["pages"]],
+    };
+    const wrong = Object.entries(FLOORS).flatMap(([module, floors]) => {
+      const root = `source/${module}/src/`;
+      const floorOf = (file: string) => {
+        const folder = file.slice(root.length).split("/");
+        return folder.length === 1 ? floors.length : floors.findIndex((floor) => floor.includes(folder[0]));
+      };
+      const own = files.filter((file) => file.startsWith(root));
+      expect(own.filter((file) => floorOf(file) < 0)).toEqual([]);
+      return own.flatMap((file) => imports.get(file)!.filter((path) => path.startsWith(root) && imports.has(path) && floorOf(path) > floorOf(file)).map((path) => `${file} -> ${path}`));
+    });
+    expect(wrong).toEqual([]);
   });
 
   it("gives each shared table a single writer", () => {
@@ -121,23 +140,23 @@ describe("architecture", () => {
       identities: ["accounts", "playerTokens", "statistics", "dev/passwords"],
     };
     const wrong = Object.entries(WRITERS).flatMap(([table, writers]) =>
-      files.filter((file) => layerOf(file) !== "tools" && new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file === `source/server/src/${name}.ts`)).map((file) => `${file} writes ${table}`),
+      files.filter((file) => layerOf(file) !== "tools" && new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file.startsWith("source/server/src/") && file.endsWith(`/${name}.ts`))).map((file) => `${file} writes ${table}`),
     );
     expect(wrong).toEqual([]);
   });
 
   it("talks to the outside through eternaltwin.ts only", () => {
-    expect(files.filter((file) => layerOf(file) === "server" && /\bfetch\(|from "(?:node:https?|undici)"/.test(sources.get(file)!.replace(/^import type .*$/gm, "")))).toEqual(["source/server/src/eternaltwin.ts"]);
-    expect(files.filter((file) => layerOf(file) === "server" && /translation\//.test(sources.get(file)!))).toEqual(["source/server/src/statistics.ts"]);
+    expect(files.filter((file) => layerOf(file) === "server" && /\bfetch\(|from "(?:node:https?|undici)"/.test(sources.get(file)!.replace(/^import type .*$/gm, "")))).toEqual(["source/server/src/core/eternaltwin.ts"]);
+    expect(files.filter((file) => layerOf(file) === "server" && /translation\//.test(sources.get(file)!))).toEqual(["source/server/src/models/player/statistics.ts"]);
   });
 
   it("changes the player's balances in the wallet only", () => {
     const writers = files.filter((file) => /UPDATE players SET (?:\$\{|[^"`]*\b(?:gold|tokens|xp) = )/.test(sources.get(file)!));
-    expect(writers.sort()).toEqual(["source/server/src/asPlayer.ts", "source/server/src/wallet.ts"]);
+    expect(writers.sort()).toEqual(["source/server/src/controllers/asPlayer.ts", "source/server/src/models/player/wallet.ts"]);
   });
 
   it("writes request schemas with routes.ts, which gives them their type", () => {
-    const home = "source/server/src/routes.ts";
+    const home = "source/server/src/core/routes.ts";
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|type: "object"|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
   });
 
@@ -176,10 +195,10 @@ describe("architecture", () => {
   it("runs actions, shows errors and writes dates through the client's shared helpers", () => {
     const client = files.filter((file) => layerOf(file) === "client");
     const using = (pattern: RegExp, ...homes: string[]) => client.filter((file) => pattern.test(sources.get(file)!) && !homes.includes(file));
-    expect(using(/className="error">\{/, "source/client/src/requests.tsx")).toEqual([]);
-    expect(using(/\bsetBusy\(/, "source/client/src/requests.tsx")).toEqual([]);
-    expect(using(/toLocale(?:Date|Time)?String\(|DateTimeFormat|NumberFormat/, "source/client/src/dates.ts", "source/client/src/i18n.tsx")).toEqual([]);
-    expect(using(/`\/joueur\//, "source/client/src/community.tsx")).toEqual([]);
+    expect(using(/className="error">\{/, "source/client/src/core/requests.tsx")).toEqual([]);
+    expect(using(/\bsetBusy\(/, "source/client/src/core/requests.tsx")).toEqual([]);
+    expect(using(/toLocale(?:Date|Time)?String\(|DateTimeFormat|NumberFormat/, "source/client/src/core/dates.ts", "source/client/src/core/i18n.tsx")).toEqual([]);
+    expect(using(/`\/joueur\//, "source/client/src/components/community.tsx")).toEqual([]);
   });
 
   it("names the palette's colors by their variable", () => {
@@ -192,15 +211,15 @@ describe("architecture", () => {
 
   it("writes each small rule once", () => {
     const homes: [RegExp, string][] = [
-      [/\^Elt\\\(/, "source/server/src/items.ts"],
-      [/\[randomInt\(\w+\.length\)\]/, "source/server/src/random.ts"],
-      [/createHash\("sha256"\)\.update\(.*digest\("hex"\)/, "source/server/src/random.ts"],
+      [/\^Elt\\\(/, "source/server/src/models/world/items.ts"],
+      [/\[randomInt\(\w+\.length\)\]/, "source/server/src/core/random.ts"],
+      [/createHash\("sha256"\)\.update\(.*digest\("hex"\)/, "source/server/src/core/random.ts"],
       [/, -n\]/, "source/common/src/quantities.ts"],
       [/"(?:gucaul|kirvie|chouet)"/, "source/common/src/landmarks.ts"],
-      [/SELECT \* FROM players WHERE user_id = \$1"|DELETE FROM conversations|SET face\[/, "source/server/src/player.ts"],
-      [/UPDATE classes SET (?:gold|\w+_reputation|\$\{)/, "source/server/src/classes.ts"],
+      [/SELECT \* FROM players WHERE user_id = \$1"|DELETE FROM conversations|SET face\[/, "source/server/src/models/player/player.ts"],
+      [/UPDATE classes SET (?:gold|\w+_reputation|\$\{)/, "source/server/src/models/classes/classes.ts"],
       [/Math\.max\(1, Math\.ceil/, "source/common/src/paging.ts"],
-      [/SELECT id, username FROM users WHERE lower\(username\) = lower\(\$1\)"/, "source/server/src/player.ts"],
+      [/SELECT id, username FROM users WHERE lower\(username\) = lower\(\$1\)"/, "source/server/src/models/player/player.ts"],
     ];
     expect(homes.flatMap(([pattern, home]) => files.filter((file) => file !== home && !file.startsWith("tools/") && pattern.test(sources.get(file)!)))).toEqual([]);
   });

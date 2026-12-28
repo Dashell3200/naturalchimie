@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
-import { api, useApi } from "../api.ts";
-import type { Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
-import { Avatar } from "../Avatar.tsx";
-import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
-import { longTime } from "../dates.ts";
-import { t, T } from "../i18n.tsx";
-import { useAct, useAction, Failure } from "../requests.tsx";
-import { Link, navigate } from "../router.tsx";
-import { hasEternaltwin } from "../signIn.ts";
+import { api, useApi } from "../core/api.ts";
+import type { Created, ForumList, ForumTopics, TopicView } from "../core/answers.ts";
+import { Avatar } from "../components/Avatar.tsx";
+import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../components/community.tsx";
+import { longTime } from "../core/dates.ts";
+import { t, T } from "../core/i18n.tsx";
+import { useAct, useAction, Failure } from "../core/requests.tsx";
+import { Link, navigate } from "../core/router.tsx";
+import { hasEternaltwin } from "../core/signIn.ts";
 import { CommunityForums } from "./CommunityPage.tsx";
 import { Waiting } from "./Waiting.tsx";
 

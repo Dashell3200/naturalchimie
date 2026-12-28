@@ -2,13 +2,13 @@ import { refusalName, rubricName } from "@naturalchimie/common/names.ts";
 import type { FormEvent } from "react";
 import { MAX_USERNAME, MAX_MUTE_DAYS } from "@naturalchimie/common/limits.ts";
 import { MAX_REASON, REFUSALS } from "@naturalchimie/common/community.ts";
-import { useApi } from "../api.ts";
-import type { ModerationQueue } from "../answers.ts";
-import { PlayerLink, pressTitle } from "../community.tsx";
-import { longTime } from "../dates.ts";
-import { t, T, told } from "../i18n.tsx";
-import { useAct, Failure, LoadingPage } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { useApi } from "../core/api.ts";
+import type { ModerationQueue } from "../core/answers.ts";
+import { PlayerLink, pressTitle } from "../components/community.tsx";
+import { longTime } from "../core/dates.ts";
+import { t, T, told } from "../core/i18n.tsx";
+import { useAct, Failure, LoadingPage } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 
 /** Reserved for moderators, appointed by « npm run moderator ». */
 export function ModerationPage() {

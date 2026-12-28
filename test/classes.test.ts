@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_MEMBERS } from "@naturalchimie/common/classRules.ts";
-import { raceAt } from "../source/server/src/race.ts";
+import { raceAt } from "../source/server/src/models/classes/race.ts";
 import { db, expectBalancedLedger, player, type Call } from "./server.ts";
 
 const TRUCE = new Date("2026-12-22T12:00:00Z");

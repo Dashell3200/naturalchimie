@@ -5,7 +5,7 @@ import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from 
 import { cellPoints, HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "@naturalchimie/common/engine/grid.ts";
 import { numberedCell, type Choice } from "@naturalchimie/common/engine/artefacts.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "@naturalchimie/common/engine/replay.ts";
-import { cellItem, itemInfo } from "../items.tsx";
+import { cellItem, itemInfo } from "../components/items.tsx";
 import { bounce, clamp, distance, elastic, linear, out, Particle, Chase, pick, quart, spray, type Point } from "./motion.ts";
 import { BOTTOM, cellX, cellY, centerOf, LEFT, playObjects, Roulette, type Artefact, type Theatre } from "./objects.ts";
 import { CELL, Item } from "./pieces.ts";

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { MAX_PAYMENTS } from "@naturalchimie/common/limits.ts";
-import { api, messageOf, useApi } from "../api.ts";
-import type { Bag, Donation, RaceInfo } from "../answers.ts";
+import { api, messageOf, useApi } from "../core/api.ts";
+import type { Bag, Donation, RaceInfo } from "../core/answers.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
-import { t, T } from "../i18n.tsx";
-import { ItemIcon, itemInfo } from "../items.tsx";
-import { useAction, Failure } from "../requests.tsx";
-import { Link } from "../router.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { ItemIcon, itemInfo } from "../components/items.tsx";
+import { useAction, Failure } from "../core/requests.tsx";
+import { Link } from "../core/router.tsx";
 import { NeedList, NotYet } from "./ClassRace.tsx";
 import { Action } from "./KingdomPage.tsx";
 

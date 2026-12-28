@@ -1,8 +1,8 @@
 /** Accounts with a password, for development only: a production build does not hold this file. */
 import { useState, type FormEvent } from "react";
 import { MAX_PASSWORD, MIN_PASSWORD, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
-import { api } from "../api.ts";
-import { Failure, useAction } from "../requests.tsx";
+import { api } from "../core/api.ts";
+import { Failure, useAction } from "../core/requests.tsx";
 
 export default function PasswordForm({ sponsor, onSignedIn }: { sponsor: string; onSignedIn: () => Promise<void> }) {
   const { run, busy, error } = useAction();

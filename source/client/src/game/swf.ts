@@ -1,5 +1,5 @@
 import { Assets, BlurFilter, Container, Rectangle, Sprite, Texture } from "pixi.js";
-import { readSheet, type Cut } from "../sheets.ts";
+import { readSheet, type Cut } from "../utils/sheets.ts";
 
 /** The original game counts time in thirty-seconds of a second: its durations and speeds are kept as they are. */
 export const TICKS_PER_SECOND = 32;

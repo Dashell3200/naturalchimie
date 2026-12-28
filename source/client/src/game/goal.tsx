@@ -1,6 +1,6 @@
 import type { Goal } from "@naturalchimie/common/engine/goals.ts";
-import { t, T } from "../i18n.tsx";
-import { ItemIcon } from "../items.tsx";
+import { t, T } from "../core/i18n.tsx";
+import { ItemIcon } from "../components/items.tsx";
 
 /** Recalls what the quest asks for in this play. */
 export function GoalText({ title, goal, have }: { title: string; goal: Goal; have: Record<string, number> }) {

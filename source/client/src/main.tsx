@@ -1,7 +1,7 @@
 import "./style.css";
 import { createRoot } from "react-dom/client";
-import { loadTexts } from "./i18n.tsx";
-import { language } from "./language.ts";
+import { loadTexts } from "./core/i18n.tsx";
+import { language } from "./core/language.ts";
 
 document.documentElement.lang = language.code;
 const root = createRoot(document.getElementById("root")!);

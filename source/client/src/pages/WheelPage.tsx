@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { WHEEL_PLACE } from "@naturalchimie/common/landmarks.ts";
-import { api, useApi } from "../api.ts";
-import type { Me, Spin, Wheel } from "../answers.ts";
-import { t, T, type TextId } from "../i18n.tsx";
-import { ItemIcon } from "../items.tsx";
-import { pick } from "../random.ts";
-import { useAction, Failure, LoadingPage } from "../requests.tsx";
-import { BackToGame } from "../router.tsx";
-import { Conversation, useTalk } from "../Talk.tsx";
-import { restAngle, startSpin, TICKS_PER_SECOND, type Motion } from "../wheelMotion.ts";
+import { api, useApi } from "../core/api.ts";
+import type { Me, Spin, Wheel } from "../core/answers.ts";
+import { t, T, type TextId } from "../core/i18n.tsx";
+import { ItemIcon } from "../components/items.tsx";
+import { pick } from "../utils/random.ts";
+import { useAction, Failure, LoadingPage } from "../core/requests.tsx";
+import { BackToGame } from "../core/router.tsx";
+import { Conversation, useTalk } from "../components/Talk.tsx";
+import { restAngle, startSpin, TICKS_PER_SECOND, type Motion } from "../utils/wheelMotion.ts";
 
 const COMPLIMENTS: TextId[] = ["world.complimentCap", "world.complimentNiceCap", "world.complimentHeadgear"];
 
