@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import type { Kingdom, Way, WithNotices } from "../contract.ts";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
 import { readyTimes, spend } from "./belongings.ts";
@@ -35,18 +36,6 @@ const TELEPORT_HOURS = 4;
 /** Dernier élément de l'eau, du feu, de la terre et du vent : ce que contient un Chronium. */
 const LAST_ELEMENTS = [15, 19, 23, 27];
 
-export type Way = {
-  id: string; name: string;
-  /** Points de déplacement depuis le lieu actuel, étapes comprises. */
-  cost: number;
-  blocked: string | null;
-  /** Dialogue de celui qui reçoit les visiteurs d'un lieu fermé. On y va sans fatigue, le temps de la conversation. */
-  visit: string | null;
-  /** Étape précédente du trajet : le lieu actuel pour un voisin. */
-  from: string;
-  /** Chemin dessiné depuis l'étape précédente. */
-  road: [number, number][] | null;
-};
 /** Trajets les moins fatigants vers tous les lieux qu'on peut atteindre à pied. Un lieu fermé est montré, sans qu'on puisse le traverser. */
 function findWays(start: Place, facts: Facts): Way[] {
   const ways = new Map<string, Way>();
@@ -69,7 +58,7 @@ function findWays(start: Place, facts: Facts): Way[] {
   return [...ways.values()];
 }
 
-async function describe(tx: Tx, before: Player) {
+async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
   const { active, notices } = await settleQuest(tx, before);
   const player = await reread(tx, before); // une quête terminée a pu donner des kubors
   const facts = await readFacts(tx, player);
@@ -109,7 +98,7 @@ async function describe(tx: Tx, before: Player) {
     reputations: reputationList(facts.reputations),
     teleporters: teleporters
       .filter((t) => facts.belongings.has(t.id))
-      .map((t) => ({ ...t, readyAt: resting.get(t.id) ?? null })),
+      .map((t) => ({ ...t, readyAt: resting.get(t.id)?.toISOString() ?? null })),
   };
 }
 

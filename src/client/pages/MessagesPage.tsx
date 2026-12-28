@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../../community.ts";
 import { avatarUrl } from "../../avatarParts.ts";
-import { useApi, type Contact, type Mail, type Mailbox, type Perks } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Contact, Mail, Mailbox, Perks } from "../../contract.ts";
 import { askReason, longTime, Pager, PlayerLink, PostFields, RichText, useAct } from "../community.tsx";
 import { Link, navigate } from "../router.tsx";
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, messageOf, type Me, type Play } from "../api.ts";
+import { api, messageOf } from "../api.ts";
+import type { Me, Play } from "../../contract.ts";
 import { GameView } from "../game/GameView.tsx";
 import { pendingActions } from "../game/sync.ts";
 import { justOpened, Link, navigate } from "../router.tsx";

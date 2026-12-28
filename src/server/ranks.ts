@@ -12,8 +12,9 @@ const CATEGORIES = { elem: "Élémentaire", morph: "Cosmétique", stupid: "Inuti
 export const RECIPE_CATEGORIES = Object.keys(CATEGORIES);
 export const categoryName = (id: string) => CATEGORIES[id as keyof typeof CATEGORIES];
 
-export const rankList = (rows: { category: string; points: number }[]) =>
+export const rankList = (rows: { category: string; points: number }[]): Rank[] =>
   Object.entries(CATEGORIES).map(([id, name]) => ({ id, category: name, ...rankOf(rows.find((r) => r.category === id)?.points ?? 0) }));
 
 /** Chances, en pour cent, qu'une réussite de plus fasse progresser le rang. */
-export const rankChance = (uses: number) => RANK_UP_PERCENT[Math.min(uses, RANK_UP_PERCENT.length - 1)];
+export const rankChance = (uses: number) => RANK_UP_PERCENT[Math.min(uses, RANK_UP_PERCENT.length - 1)];import type { Rank } from "../contract.ts";
+

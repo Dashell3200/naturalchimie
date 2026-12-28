@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { api, messageOf, type Me } from "../api.ts";
+import { api, messageOf } from "../api.ts";
+import type { Me } from "../../contract.ts";
 
 /** Page de passage de niveau, refaite d'après une image du jeu d'origine : une recette à choisir par catégorie. */
 export function LevelUp({ grade, up, refresh }: { grade: number; up: NonNullable<Me["gradeUp"]>; refresh: () => Promise<void> }) {

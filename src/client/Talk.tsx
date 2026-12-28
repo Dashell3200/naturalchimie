@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { api, messageOf, type DialogView, type Kingdom, type Talk as Reply } from "./api.ts";
+import { api, messageOf } from "./api.ts";
+import type { DialogView, Kingdom, Reply } from "../contract.ts";
 import { ItemList } from "./items.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";

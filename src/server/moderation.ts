@@ -1,4 +1,5 @@
 /** Modération : signalements, joueurs réduits au silence et file d'attente du journal. */
+import type { ModerationQueue } from "../contract.ts";
 import { MAX_REASON } from "../community.ts";
 import type { Tx } from "./db.ts";
 import { DAY_MS, formatMoment } from "./calendar.ts";
@@ -37,11 +38,14 @@ export async function report(tx: Tx, player: Player, target: { post: number } | 
 }
 export const REASON = writing(MAX_REASON);
 
+/** Une ligne de la file, avec sa date telle que la base la rend. */
+type Dated<List extends "reports" | "press"> = Omit<ModerationQueue[List][number], "at"> & { at: Date };
+
 export function registerModeration(app: App, asPlayer: AsPlayer) {
   app.get("/api/moderation", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<ModerationQueue>(request, async (tx, player) => {
       await requireModerator(tx, player);
-      const reports = await tx.query(
+      const reports = await tx.query<Dated<"reports">>(
         `SELECT r.id, r.reason, r.created_at AS "at", reporter.username AS reporter, author.username AS author, coalesce(p.body, m.body) AS body,
            p.id AS "postId", p.topic_id AS "topicId", t.title AS topic, m.subject, p.removed_by IS NOT NULL AS removed
          FROM reports r JOIN users reporter ON reporter.id = r.reporter_id
@@ -49,12 +53,16 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
          LEFT JOIN users author ON author.id = coalesce(p.user_id, m.sender_id)
          WHERE closed_at IS NULL ORDER BY r.id LIMIT 100`,
       );
-      const press = await tx.query(
+      const press = await tx.query<Dated<"press">>(
         `SELECT press.id, kind, rubric, title, body, days, username AS author, classes.name AS "className", submitted_at AS "at"
          FROM press JOIN users ON users.id = user_id LEFT JOIN classes ON classes.id = class_id WHERE status = 'submitted' ORDER BY submitted_at LIMIT 100`,
       );
-      const muted = await tx.query(`SELECT username, muted_until AS until FROM players JOIN users ON id = user_id WHERE muted_until > $1 ORDER BY username`, [new Date()]);
-      return { reports: reports.rows, press: press.rows, muted: muted.rows };
+      const muted = await tx.query<{ username: string; until: Date }>(`SELECT username, muted_until AS until FROM players JOIN users ON id = user_id WHERE muted_until > $1 ORDER BY username`, [new Date()]);
+      return {
+        reports: reports.rows.map((r) => ({ ...r, at: r.at.toISOString() })),
+        press: press.rows.map((p) => ({ ...p, at: p.at.toISOString() })),
+        muted: muted.rows.map((m) => ({ ...m, until: m.until.toISOString() })),
+      };
     }),
   );
 

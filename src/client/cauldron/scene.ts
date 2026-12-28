@@ -1,4 +1,5 @@
-import type { CauldronOutcome, Quantities } from "../api.ts";
+import type { CauldronOutcome } from "../../contract.ts";
+import type { Quantities } from "../../quantities.ts";
 import { clamp, elastic, out, pick, quart, quint, random } from "../game/curves.ts";
 import { byOrder } from "../items.tsx";
 import type { Vessel } from "./pot.ts";

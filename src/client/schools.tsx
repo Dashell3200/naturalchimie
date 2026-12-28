@@ -1,4 +1,4 @@
-import type { Reputation, ReputationGain } from "./api.ts";
+import type { Reputation, ReputationGain } from "../contract.ts";
 
 const BAR_WIDTH = 148;
 const BAR_LEFT = 30;

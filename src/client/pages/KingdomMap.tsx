@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { avatarUrl } from "../../avatarParts.ts";
 import shapes from "../../data/mapShapes.json" with { type: "json" };
-import type { Kingdom, MapPlace, Way } from "../api.ts";
+import type { Kingdom, MapPlace, Way } from "../../contract.ts";
 import { ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
 

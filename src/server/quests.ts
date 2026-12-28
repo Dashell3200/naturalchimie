@@ -3,7 +3,7 @@ import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { acquire, lose, owns } from "./belongings.ts";
 import { explain, FIRST_QUEST, isTrue, type Facts } from "./conditions.ts";
-import type { Notice } from "../contract.ts";
+import type { Notice, PlayReport, QuestList, QuestStep, QuestView, WithNotices } from "../contract.ts";
 import { parisDay } from "./calendar.ts";
 import { questBonus } from "./classRace.ts";
 import { drawDailyQuest } from "./dailyQuests.ts";
@@ -260,7 +260,6 @@ export function questPlay(active: ActiveQuest | null, place: string): QuestPlay 
   return null;
 }
 
-export type PlayReport = { quest: string; items: Quantities; done: boolean };
 
 /** Compte une partie finie pour l'étape qui l'avait demandée. */
 export async function recordPlay(tx: Tx, userId: number, questId: string, index: number, state: GameState): Promise<PlayReport | null> {
@@ -337,7 +336,7 @@ export async function finishDialog(tx: Tx, userId: number, active: ActiveQuest, 
 const goalTitle = ({ story }: ActiveQuest, goal: QuestStory["goals"][number]) =>
   goal.title ?? (goal.type === "talk" ? `Parler à ${dialogById.get(goal.dialog)!.person ?? "la personne qui vous attend"}` : goal.type === "use" ? goal.action : story.name);
 
-function describeGoal(active: ActiveQuest, index: number, player: Player, facts: Facts) {
+function describeGoal(active: ActiveQuest, index: number, player: Player, facts: Facts): QuestStep {
   const { progress } = active;
   const goal = active.story.goals[index];
   const done = progress.done.includes(index);
@@ -373,7 +372,7 @@ export function nextSteps(active: ActiveQuest): string[] {
   return place ? [`Retourner valider la quête à : ${placeName(place)}`] : [];
 }
 
-export function describeQuest(active: ActiveQuest, player: Player, facts: Facts) {
+export function describeQuest(active: ActiveQuest, player: Player, facts: Facts): QuestView {
   const { quest, story, progress, current } = active;
   const open = openGoals(story.goals, progress.done);
   const ended = isDone(active);
@@ -391,12 +390,11 @@ export function describeQuest(active: ActiveQuest, player: Player, facts: Facts)
     end: ended ? { place: place ? { id: place, name: placeName(place) } : null, here: place === null || place === player.place_id } : null,
   };
 }
-export type QuestView = ReturnType<typeof describeQuest>;
 
 export function registerQuests(app: App, asPlayer: AsPlayer) {
   const byQuest = { schema: { body: object({ quest: text(20) }) } };
 
-  const list = async (tx: Tx, before: Player, notices: Notice[] = []) => {
+  const list = async (tx: Tx, before: Player, notices: Notice[] = []): Promise<WithNotices<QuestList>> => {
     const settled = await settleQuest(tx, before);
     const player = await reread(tx, before);
     const facts = await readFacts(tx, player);

@@ -3,6 +3,7 @@ import {
   ALL_RIGHTS, APPLICATION_COST, APPLICATION_GRADE, CLASS_NAME, CREATION_COST, CREATION_GRADE, hasRight, MAX_DELEGATES, MAX_MEMBERS, MAX_PRESENTATION,
   MIN_MEMBERS, RIGHTS, type Right,
 } from "../classRights.ts";
+import type { ClassList, Created, LogDetails, LogKind, OwnClass, PublicClass } from "../contract.ts";
 import type { Db, Tx } from "./db.ts";
 import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
@@ -13,7 +14,6 @@ import { SCHOOLS, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
-import type { Quantities } from "../quantities.ts";
 import { change } from "./wallet.ts";
 
 /** Une classe toute neuve peut recruter même pendant la lutte. */
@@ -24,14 +24,6 @@ const LOG_LINES = 50;
 
 export type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; guild_reputation: number; school_reputation: number; victories: number; created_at: Date };
 export type Member = { user_id: number; username: string; face: number[]; school: School; grade: number; rights: Right[]; joined_at: Date };
-export type LogKind =
-  | "created" | "joined" | "left" | "fired" | "rights" | "gold" | "reputation"
-  | "given" | "completed" | "learned" | "joker" | "jokerUsed" | "action" | "ranked" | "rewards" | "awarded" | "ad";
-/** Précisions propres à chaque sorte de ligne : objets donnés, savoir appris, rang… */
-export type LogDetails = {
-  given?: Quantities; powers?: string[]; level?: number; prize?: "wheel" | "knowledge"; knowledge?: string; points?: number;
-  school?: School; rank?: number; wheels?: number; rewards?: string[]; item?: string;
-};
 
 /** Écrit dans l'historique. Sans auteur, la ligne vient du jeu lui-même. */
 export const log = (tx: Tx, classId: number, author: Player | null, kind: LogKind, { target = null, gold = null, details = null }: { target?: number | null; gold?: number | null; details?: LogDetails | null } = {}) =>
@@ -145,7 +137,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
   const byName = object({ username: text() });
 
   app.get("/api/classes", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<ClassList>(request, async (tx, player) => {
       const { rows } = await tx.query<SchoolClass & { members: number }>(
         "SELECT c.*, count(m.user_id) AS members FROM classes c LEFT JOIN class_members m ON m.class_id = c.id GROUP BY c.id ORDER BY c.grade DESC, members DESC, lower(c.name) LIMIT 500",
       );
@@ -178,11 +170,11 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
       await log(tx, created.id, player, "created");
       return created.id;
     });
-    return reply.code(201).send({ id });
+    return reply.code(201).send({ id } satisfies Created);
   });
 
   app.get("/api/classes/:id", { schema: { params: byId } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<PublicClass>(request, async (tx, player) => {
       const schoolClass = await findClass(tx, request.params.id);
       const members = await readMembers(tx, schoolClass.id);
       return {
@@ -193,7 +185,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         grade: schoolClass.grade,
         victories: schoolClass.victories,
         presentation: schoolClass.presentation,
-        since: schoolClass.created_at,
+        since: schoolClass.created_at.toISOString(),
         members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade })),
         applicationBlocked: await applicationBlocker(tx, player, schoolClass, members.length),
       };
@@ -221,7 +213,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
   });
 
   app.get("/api/class", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<OwnClass>(request, async (tx, player) => {
       const own = await findOwnClass(tx, player);
       if (!own) throw new HttpError(404, "Vous n'êtes dans aucune classe.");
       const { schoolClass, rights } = own;
@@ -251,9 +243,9 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
         recruiting: schoolClass.recruiting,
         /** Ce qui empêche d'accepter une candidature, même recrutement ouvert. */
         recruitingBlocked: recruitingBlocker({ ...schoolClass, recruiting: true }, members.length),
-        members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade, rights: m.rights, since: m.joined_at })),
-        applicants: hasRight(rights, "hunter") ? applicants.map((a) => ({ username: a.username, avatar: avatarOf(a), grade: a.grade, since: a.created_at })) : null,
-        log: lines.map((l) => ({ id: l.id, kind: l.kind, author: l.author, target: l.target, gold: l.gold, details: l.details, at: l.created_at })),
+        members: members.map((m) => ({ username: m.username, avatar: avatarOf(m), grade: m.grade, rights: m.rights, since: m.joined_at.toISOString() })),
+        applicants: hasRight(rights, "hunter") ? applicants.map((a) => ({ username: a.username, avatar: avatarOf(a), grade: a.grade, since: a.created_at.toISOString() })) : null,
+        log: lines.map((l) => ({ id: l.id, kind: l.kind, author: l.author, target: l.target, gold: l.gold, details: l.details, at: l.created_at.toISOString() })),
       };
     }),
   );

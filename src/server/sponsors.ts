@@ -1,4 +1,5 @@
 /** Le parrainage : une chouette d'or pour le parrain à chaque étape de son filleul. */
+import type { Sponsored } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
@@ -29,7 +30,7 @@ export async function thankSponsor(tx: Tx, userId: number): Promise<void> {
 
 export function registerSponsors(app: App, asPlayer: AsPlayer) {
   app.get("/api/sponsored", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Sponsored>(request, async (tx, player) => {
       const { rows } = await tx.query<{ username: string; face: number[]; school: School; grade: number; games: number }>(
         `SELECT username, ${wornFace("players")} AS face, school, grade,
            (SELECT count(*)::int FROM plays WHERE plays.user_id = players.user_id AND status = 'finished') AS games

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyRequest } from "fastify";
+import type { Me, Play, PlayReport, Profile, WithNotices } from "../contract.ts";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { ACTIONS, replay } from "../engine/replay.ts";
 import { belongingImage, belongings, owns, readBelongings } from "./belongings.ts";
@@ -18,7 +19,7 @@ import { maxEnergy } from "./energy.ts";
 import { claimGifts } from "./giftDelivery.ts";
 import { reread, type Player } from "./player.ts";
 import { addQuantities, type Quantities } from "../quantities.ts";
-import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
+import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, } from "./quests.ts";
 import { byId, integer, object, pattern, text, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
 import { countUnread } from "./messages.ts";
@@ -52,7 +53,7 @@ type PlayRow = {
   gold_score: number | null;
 };
 
-const publicPlay = (p: PlayRow) => ({
+const publicPlay = (p: PlayRow): Play => ({
   id: p.id,
   place: placeName(p.place_id),
   placeId: p.place_id,
@@ -139,7 +140,7 @@ export function registerPlays(
     return rows[0];
   };
 
-  app.get("/api/me", async (request) => {
+  app.get("/api/me", async (request): Promise<WithNotices<Me>> => {
     const userId = await requireUser(request);
     const { player, active, notices, playBlocked, haunted, energyMax, schoolClass, schoolRecipe } = await transaction(db, async (tx) => {
       const before = await lockPlayer(tx, userId, config.dailyTokens);
@@ -340,7 +341,7 @@ export function registerPlays(
     });
   });
 
-  app.get("/api/players/:username", { schema: { params: object({ username: text() }) } }, async (request) => {
+  app.get("/api/players/:username", { schema: { params: object({ username: text() }) } }, async (request): Promise<Profile> => {
     const { rows } = await db.query<{ id: number; username: string; grade: number; school: School; face: number[]; title: string | null; dedication: string | null }>(
       `SELECT id, username, grade, school, title, CASE WHEN muted_until > now() THEN NULL ELSE dedication END AS dedication, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],
@@ -359,7 +360,7 @@ export function registerPlays(
       grade: user.grade,
       gradeName: gradeName(user.grade),
       elementsWon: elementsWon(user.grade),
-      title: user.title && { id: user.title, name: titleName(user.title)! },
+      title: user.title ? { id: user.title, name: titleName(user.title)! } : null,
       goals,
       dedication: user.dedication,
       collection: belongings.filter((b) => owned.has(b.id)).map((b) => ({ ...b, image: belongingImage(b.id) })),

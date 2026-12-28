@@ -1,4 +1,4 @@
-import type { Me } from "../api.ts";
+import type { Me } from "../../contract.ts";
 import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";
 

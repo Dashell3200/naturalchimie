@@ -1,4 +1,4 @@
-import type { QuestView } from "./api.ts";
+import type { QuestView } from "../contract.ts";
 import { formatNumber, ItemIcon, itemInfo } from "./items.tsx";
 
 type Act = (url: string, body: object) => void;

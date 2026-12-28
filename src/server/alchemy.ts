@@ -1,7 +1,7 @@
 import { acquire, lose } from "./belongings.ts";
 import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
-import type { Brew } from "../contract.ts";
+import type { Bag, Brew, CauldronOutcome, Grimoire } from "../contract.ts";
 import { HOUR_MS } from "./calendar.ts";
 import { savedElement } from "./classRace.ts";
 import type { Tx } from "./db.ts";
@@ -177,7 +177,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
 }
 
 export function registerAlchemy(app: App, asPlayer: AsPlayer) {
-  const bag = async (tx: Tx, player: Player) => {
+  const bag = async (tx: Tx, player: Player): Promise<Bag> => {
     const active = await currentQuest(tx, player.user_id);
     const brewing = lentRecipes(active).length > 0;
     return {
@@ -212,7 +212,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/grimoire", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Grimoire>(request, async (tx, player) => {
       const mine = await tx.query<{ recipe: string; uses: number }>("SELECT recipe, uses FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
       const active = await currentQuest(tx, player.user_id);
       const lent = lentRecipes(active).map((recipe) => ({ recipe, uses: 0 }));
@@ -237,7 +237,7 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
     "/api/cauldron",
     { schema: { body: object({ ingredients: amounts(999, { minProperties: 1, maxProperties: 100 }) }) } },
     (request) =>
-      asPlayer(request, async (tx, player) => {
+      asPlayer<CauldronOutcome>(request, async (tx, player) => {
         const { ingredients } = request.body;
         for (const item of Object.keys(ingredients)) {
           const info = itemInfo(item);

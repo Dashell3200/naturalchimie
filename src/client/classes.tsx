@@ -1,4 +1,4 @@
-import type { RaceTime } from "./api.ts";
+import type { RaceTime } from "../contract.ts";
 
 /** Date d'une bascule entre lutte et trêve, « samedi 26 décembre ». */
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });

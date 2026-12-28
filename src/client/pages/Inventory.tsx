@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { api, messageOf, useApi, type Bag, type Quantities } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Bag } from "../../contract.ts";
+import type { Quantities } from "../../quantities.ts";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
 import { BackToGame, Link } from "../router.tsx";
 

@@ -1,5 +1,6 @@
 /** La lutte des classes : objectifs, savoirs, jokers, rouages, classement et récompenses. */
 import { randomInt } from "node:crypto";
+import type { Donation, RaceInfo, RaceScores } from "../contract.ts";
 import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
 import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass } from "./classes.ts";
@@ -392,7 +393,7 @@ const schoolRank = async (tx: Tx, season: number, school: School) =>
 
 export function registerClassRace(app: App, asPlayer: AsPlayer) {
   app.get("/api/race", (request) =>
-    asPlayer(request, async (tx) => {
+    asPlayer<RaceScores>(request, async (tx) => {
       await settleRaces(tx);
       const race = raceAt();
       const { rows } = await tx.query<{ id: number; name: string; school: School; level: number }>(
@@ -404,7 +405,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/class/race", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<RaceInfo>(request, async (tx, player) => {
       const { schoolClass, members, row } = await openRace(tx, player);
       const race = raceAt();
       const { rights } = members.find((m) => m.user_id === player.user_id)!;
@@ -471,7 +472,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
               current: level ? describeKnowledge(k, level, size) : null, next: level < k.max ? describeKnowledge(k, level + 1, size) : null, blocked: knowledgeBlocker(k, learned, row.knowledge_earned),
             };
           }),
-          spied: row.spied && { id: row.spied, name: knowledgeById.get(row.spied)!.name, description: describeKnowledge(knowledgeById.get(row.spied)!, 1, size) },
+          spied: row.spied ? { id: row.spied, name: knowledgeById.get(row.spied)!.name, description: describeKnowledge(knowledgeById.get(row.spied)!, 1, size) } : null,
           schoolRank: race.running ? null : rank,
           maxSteps: maxSteps(rank),
           rewards: wheelRewards.map(({ id, name, summary, line, step }) => ({ id, name, summary, line, step })),
@@ -485,7 +486,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
     "/api/class/race/give",
     { schema: { body: object({ level: integer(0), items: amounts(9999, { maxProperties: 60 }), payments: optional(integer(0, 9999)) }) } },
     (request) =>
-      asPlayer(request, async (tx, player) => {
+      asPlayer<Donation>(request, async (tx, player) => {
         const { level, items, payments = 0 } = request.body;
         const state = await running(tx, player);
         const { schoolClass, row } = state;

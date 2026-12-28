@@ -1,3 +1,4 @@
+import type { Purchase, Shop } from "../contract.ts";
 import { acquire, belongingImage, belongingInfo } from "./belongings.ts";
 import { parisDay } from "./calendar.ts";
 import { cupPerks, PRICE_FACTOR } from "./cup.ts";
@@ -159,7 +160,7 @@ async function openShop(tx: Tx, player: Player, id: string) {
   return { merchant, products };
 }
 
-async function showShop(tx: Tx, player: Player, id: string) {
+async function showShop(tx: Tx, player: Player, id: string): Promise<Shop> {
   const { merchant, products } = await openShop(tx, player, id);
   const { rows: [{ tokens, gold }] } = await tx.query<{ tokens: number; gold: number }>("SELECT tokens, gold FROM players WHERE user_id = $1", [player.user_id]);
   const items = await readInventory(tx, player.user_id);
@@ -219,7 +220,7 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
   );
 
   app.post("/api/shops/:id/buy", { schema: { params, body: object({ product: ITEM, quantity }) } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Purchase>(request, async (tx, player) => {
       const { id } = request.params;
       const { quantity } = request.body;
       const found = (await openShop(tx, player, id)).products.find((p) => p.product.id === request.body.product);
@@ -244,7 +245,7 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
 
   /** `quantity` compte des lots : cinq potions vertes forment un seul lot. */
   app.post("/api/shops/:id/sell", { schema: { params, body: object({ item: ITEM, quantity }) } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Purchase>(request, async (tx, player) => {
       const { id } = request.params;
       const { item, quantity } = request.body;
       const offer = (await openShop(tx, player, id)).merchant.buys.find((b) => b.item === item);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { School } from "../schoolNames.ts";
-import type { News } from "./api.ts";
+import type { News } from "../contract.ts";
 import { formatNumber } from "./items.tsx";
 
 /** Le graphique de schoolCup.swf : les points des quatre écoles, jour après jour. Mesures et couleurs de SchoolCup.hx. */

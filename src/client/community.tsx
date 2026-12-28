@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { FREE_SMILEYS, INKS, MAX_REASON, PIN_SMILEYS, SMILEYS, splitSmileys, STAMP } from "../community.ts";
-import { api, messageOf, type Perks } from "./api.ts";
+import { api, messageOf } from "./api.ts";
+import type { Perks } from "../contract.ts";
 import { Link } from "./router.tsx";
 
 export const longTime = (at: string) => new Date(at).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { SCHOOLS, type School } from "../../schoolNames.ts";
-import { useApi, type AdminView } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { AdminView } from "../../contract.ts";
 import { useAct } from "../community.tsx";
 
 /** Pour essayer le jeu chez soi sans attendre ni compter. */

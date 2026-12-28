@@ -1,4 +1,4 @@
-import type { Me, Play } from "../api.ts";
+import type { Me, Play } from "../../contract.ts";
 import { ScoreDigits, Won, WonItems } from "../Digits.tsx";
 import { formatNumber, plural } from "../items.tsx";
 import { navigate } from "../router.tsx";

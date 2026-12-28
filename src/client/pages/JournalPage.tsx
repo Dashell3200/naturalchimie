@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useApi, type Me, type News } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Me, News } from "../../contract.ts";
 import { PlayerLink, useAct } from "../community.tsx";
 import { ScoreDigits } from "../Digits.tsx";
 import { formatNumber, ItemIcon } from "../items.tsx";

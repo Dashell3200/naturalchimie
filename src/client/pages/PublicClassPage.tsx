@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { APPLICATION_COST } from "../../classRights.ts";
-import { api, messageOf, useApi, type Me, type PublicClass } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Me, PublicClass } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
 import { plural } from "../items.tsx";
 import { Link } from "../router.tsx";

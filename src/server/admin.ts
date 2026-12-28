@@ -1,4 +1,5 @@
 /** Mode admin, pour essayer le jeu chez soi. Ces routes n'existent que si le serveur est lancé avec ADMIN_MODE=1. */
+import type { AdminView } from "../contract.ts";
 import { HttpError } from "./errors.ts";
 import { places, findPlace } from "./places.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -21,7 +22,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
     });
 
   app.get("/api/admin", (request) =>
-    asPlayer(request, async (tx, player) => ({
+    asPlayer<AdminView>(request, async (tx, player) => ({
       on: player.admin,
       grade: player.grade,
       maxGrade: MAX_GRADE,

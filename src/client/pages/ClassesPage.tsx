@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS } from "../../classRights.ts";
 import { SCHOOLS } from "../../schoolNames.ts";
-import { api, messageOf, useApi, type ClassList, type Me } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { ClassList, Me } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
 import { formatNumber } from "../items.tsx";
 import { Link, navigate } from "../router.tsx";

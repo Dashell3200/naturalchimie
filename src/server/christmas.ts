@@ -1,5 +1,6 @@
 /** La fête de Noël : photos avec le Poum Noël, cadeaux, boules de Noël et boules de neige. Chances et quantités de Data.hx. */
 import { randomInt } from "node:crypto";
+import type { Photo } from "../contract.ts";
 import { acquire } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HOUR_MS, parisDay } from "./calendar.ts";
@@ -130,7 +131,12 @@ export function registerChristmas(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/photos", (request) =>
-    asPlayer(request, async (tx, player) =>
-      (await tx.query("SELECT id, avatar, year, taken_at AS \"at\", won_on IS NOT NULL AS won FROM christmas_photos WHERE user_id = $1 ORDER BY id DESC LIMIT 200", [player.user_id])).rows),
+    asPlayer<Photo[]>(request, async (tx, player) => {
+      const { rows } = await tx.query<Omit<Photo, "at"> & { taken_at: Date }>(
+        "SELECT id, avatar, year, taken_at, won_on IS NOT NULL AS won FROM christmas_photos WHERE user_id = $1 ORDER BY id DESC LIMIT 200",
+        [player.user_id],
+      );
+      return rows.map(({ taken_at, ...photo }) => ({ ...photo, at: taken_at.toISOString() }));
+    }),
   );
 }

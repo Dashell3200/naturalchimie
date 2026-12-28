@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { api, messageOf, useApi, type Bag, type Quantities, type RaceInfo } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Bag, Donation, RaceInfo } from "../../contract.ts";
+import type { Quantities } from "../../quantities.ts";
 import { WELL } from "../cauldron/pot.ts";
 import { CauldronScene, type SceneState } from "../cauldron/scene.ts";
 import { formatNumber, ItemIcon, itemInfo } from "../items.tsx";
@@ -9,8 +11,6 @@ import { Action } from "./KingdomPage.tsx";
 
 type State = NonNullable<RaceInfo["state"]>;
 type Objective = NonNullable<State["objective"]>;
-type Donation = { given: Quantities; used: Quantities; completed: boolean };
-
 /** Le puits hermétique, sous le Donjon K : on y jette ce que demande l'objectif de la classe. */
 export function WellPage({ refresh }: { refresh: () => Promise<void> }) {
   const { data: info, error, reload: reloadRace } = useApi<RaceInfo>("/api/class/race");

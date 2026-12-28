@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { api, messageOf, useApi, type QuestList, type QuestView } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { QuestList, QuestView } from "../../contract.ts";
 import { ItemList } from "../items.tsx";
 import { QuestGoals } from "../quests.tsx";
 

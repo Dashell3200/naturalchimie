@@ -1,5 +1,6 @@
 /** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
 import { randomInt } from "node:crypto";
+import type { Prize, Spin, Wheel } from "../contract.ts";
 import { acquire, lose, readBelongings } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -13,8 +14,7 @@ import { addPocket, change, readInventory } from "./wallet.ts";
 
 export const WHEEL_PLACE = "chouet";
 const OWL = "GodFather";
-const SLICES = ["pyram1", "pyram1", "pyram3", "pyram5", "slot", "pa", "pa", "recipe", "elt_earth", "elt_water", "elt_fire", "elt_wind"] as const;
-export type Prize = (typeof SLICES)[number];
+const SLICES = ["pyram1", "pyram1", "pyram3", "pyram5", "slot", "pa", "pa", "recipe", "elt_earth", "elt_water", "elt_fire", "elt_wind"] as const satisfies Prize[];
 
 const PYRAMS = { pyram1: [1, "un pyram"], pyram3: [3, "trois pyrams"], pyram5: [5, "cinq pyrams"] } as const;
 /** Les deux éléments les plus rares de chaque famille. */
@@ -86,12 +86,12 @@ export function registerWheel(app: App, asPlayer: AsPlayer) {
   const owls = async (tx: Tx, player: Player) => (await readInventory(tx, player.user_id))[OWL] ?? 0;
 
   app.get("/api/wheel", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Wheel>(request, async (tx, player) => {
       requireWheel(player);
       return { owls: await owls(tx, player) };
     }),
   );
   app.post("/api/wheel/spin", (request) =>
-    asPlayer(request, async (tx, player) => ({ ...(await spin(tx, player)), owls: await owls(tx, player) })),
+    asPlayer<Spin>(request, async (tx, player) => ({ ...(await spin(tx, player)), owls: await owls(tx, player) })),
   );
 }

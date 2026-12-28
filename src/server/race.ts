@@ -1,4 +1,5 @@
 /** Calendrier de la lutte des classes : trois semaines de lutte, puis une de trêve. */
+import type { RaceTime } from "../contract.ts";
 import { dayFromNumber, dayNumber, HOUR_MS, parisDay, parisInstant } from "./calendar.ts";
 
 const PAUSE_DAYS = 7;
@@ -18,14 +19,6 @@ export const raceStart = (season: number) => switchOn(ORIGINAL_END + (season - 1
 
 /** Fin d'une lutte, au début de la trêve. */
 export const raceEnd = (season: number) => switchOn(ORIGINAL_END + season * CYCLE_DAYS);
-
-export type RaceTime = {
-  /** Numéro de la lutte en cours, ou de celle qui vient de finir. */
-  season: number;
-  running: boolean;
-  /** Jour de la prochaine bascule, à 0 h 30. */
-  until: string;
-};
 
 export function raceAt(date = new Date()): RaceTime {
   const days = switchedDay(date) - ORIGINAL_END;

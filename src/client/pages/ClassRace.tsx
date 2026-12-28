@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { hasRight, type Right } from "../../classRights.ts";
-import { useApi, type OwnClass, type RaceInfo, type RaceScores } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { OwnClass, RaceInfo, RaceScores } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
 import { formatNumber, ItemIcon, itemInfo, plural } from "../items.tsx";
 import { Link } from "../router.tsx";

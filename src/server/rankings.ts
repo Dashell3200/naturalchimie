@@ -1,4 +1,5 @@
 /** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
+import type { Rankings } from "../contract.ts";
 import { parisInstant } from "./calendar.ts";
 import { cupWeek, weekStart } from "./cup.ts";
 import { findUser } from "./moderation.ts";
@@ -20,7 +21,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
   });
 
   app.get("/api/rankings", { schema: { querystring: query } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Rankings>(request, async (tx, player) => {
       const { place, period, among, search } = request.query;
       const wanted = search?.trim() ? await findUser(tx, search.trim()) : null;
       const values: unknown[] = [];
@@ -49,7 +50,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
         /** Le joueur cherché n'a pas de score ici. */
         missing: wanted && !found && request.query.page === undefined ? wanted.username : null,
         scores: rows.map((r) => ({
-          position: r.position, username: r.username, school: r.school, score: r.score, place: placeName(r.place_id), at: r.ended_at,
+          position: r.position, username: r.username, school: r.school, score: r.score, place: placeName(r.place_id), at: r.ended_at.toISOString(),
           highlight: wanted ? r.user_id === wanted.id : r.user_id === player.user_id,
         })),
       };

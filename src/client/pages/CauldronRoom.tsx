@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { avatarUrl } from "../../avatarParts.ts";
-import { api, messageOf, useApi, type Bag, type CauldronOutcome, type DialogView, type Grimoire, type KnownRecipe, type Me } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../../contract.ts";
 import { Book, hasAll } from "../Book.tsx";
 import { CAULDRON } from "../cauldron/pot.ts";
 import { CauldronScene, type SceneState } from "../cauldron/scene.ts";

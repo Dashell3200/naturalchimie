@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import type { Grimoire, KnownRecipe, Quantities } from "./api.ts";
+import type { Grimoire, KnownRecipe } from "../contract.ts";
+import type { Quantities } from "../quantities.ts";
 import { formatNumber, ItemIcon, plural } from "./items.tsx";
 
 /** Chapitres du grimoire, dans l'ordre des images de titre, avec le nom de leur signet et leur texte d'introduction. */

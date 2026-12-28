@@ -1,4 +1,5 @@
 /** Messages privés entre joueurs, et messages du jeu. */
+import type { Contact, Mail, Mailbox } from "../contract.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -28,7 +29,7 @@ export const countUnread = async (db: Db | Tx, userId: number) =>
   Number((await db.query<{ n: string }>("SELECT count(*) AS n FROM messages WHERE recipient_id = $1 AND NOT recipient_deleted AND read_at IS NULL", [userId])).rows[0].n);
 
 type Row = { id: number; mine: boolean; from_game: boolean; other: string | null; subject: string; body: string; created_at: Date; read_at: Date | null; archived: boolean };
-const describe = (m: Row) => ({ archived: m.archived && !m.mine, id: m.id, sent: m.mine, fromGame: m.from_game, other: m.other, subject: m.subject, at: m.created_at, read: m.read_at !== null });
+const describe = (m: Row): Mail => ({ archived: m.archived && !m.mine, id: m.id, sent: m.mine, fromGame: m.from_game, other: m.other, subject: m.subject, at: m.created_at.toISOString(), read: m.read_at !== null });
 
 async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
   const { rows } = await tx.query<Row>(
@@ -46,7 +47,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
     "/api/messages",
     { schema: { querystring: object({ box: withDefault(oneOf(["inbox", "archive", "sent"]), "inbox"), page: withDefault(pageNumber, 1) }) } },
     (request) =>
-      asPlayer(request, async (tx, player) => {
+      asPlayer<Mailbox>(request, async (tx, player) => {
         const { box, page } = request.query;
         const [own, other, deleted] = box === "sent" ? ["sender_id", "recipient_id", "sender_deleted"] : ["recipient_id", "sender_id", "recipient_deleted"];
         if (box === "inbox") await messagesSeen(tx, player.user_id);
@@ -61,7 +62,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/messages/:id", { schema: { params: byId } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Mail & { body: string }>(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await messagesSeen(tx, player.user_id);
       if (!message.mine) await tx.query("UPDATE messages SET read_at = coalesce(read_at, now()) WHERE id = $1", [message.id]);
@@ -134,7 +135,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
   );
 
   app.get("/api/contacts", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<Contact[]>(request, async (tx, player) => {
       const { rows } = await tx.query<{ username: string; face: number[]; school: School; grade: number }>(
         `SELECT username, ${wornFace("p")} AS face, school, grade FROM contacts JOIN users ON id = contact_id JOIN players p ON p.user_id = contact_id
          WHERE contacts.user_id = $1 ORDER BY lower(username)`,

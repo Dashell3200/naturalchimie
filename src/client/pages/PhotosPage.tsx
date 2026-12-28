@@ -1,4 +1,5 @@
-import { useApi, type Photo } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Photo } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
 import { BackToGame } from "../router.tsx";
 

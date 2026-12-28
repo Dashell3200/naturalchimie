@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { ARTICLE_RUBRICS, MAX_REASON, REFUSALS } from "../../community.ts";
-import { useApi, type ModerationQueue } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { ModerationQueue } from "../../contract.ts";
 import { longTime, PlayerLink, useAct } from "../community.tsx";
 import { plural } from "../items.tsx";
 import { Link } from "../router.tsx";

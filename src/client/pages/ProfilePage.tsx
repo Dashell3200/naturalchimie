@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MAX_DEDICATION } from "../../community.ts";
-import { useApi, type Contact, type Me, type Profile, type Rank, type Reputation } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Contact, Me, Profile, Rank, Reputation } from "../../contract.ts";
 import { RichText, useAct } from "../community.tsx";
 import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";

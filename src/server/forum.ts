@@ -1,4 +1,5 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
+import type { Created, ForumList, ForumTopics, Perks, TopicView } from "../contract.ts";
 import { FREE_SMILEYS, MAX_POST, MAX_SMILEYS, MAX_TOPIC_TITLE, PIN_SMILEYS, splitSmileys, STAMP } from "../community.ts";
 import { owns } from "./belongings.ts";
 import { classOf } from "./classes.ts";
@@ -124,7 +125,7 @@ async function write(tx: Tx, player: Player, topicId: number, body: string, colo
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);
 }
 
-export const readPerks = async (tx: Tx, player: Player) => {
+export const readPerks = async (tx: Tx, player: Player): Promise<Perks> => {
   const { rows } = await tx.query<{ kind: string; name: string; quantity: number }>(
     "SELECT kind, name, quantity FROM forum_perks WHERE user_id = $1 AND (quantity > 0 OR expires_at > now()) ORDER BY name",
     [player.user_id],
@@ -148,7 +149,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
   const post = { body: writing(MAX_POST), color: optional(orNull(text(2))) };
 
   app.get("/api/forums", (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<ForumList>(request, async (tx, player) => {
       const visitor = await visit(tx, player);
       const { rows } = await tx.query<{ forum: string; topics: string; unread: string; last: Date }>(
         `SELECT t.forum, count(*) AS topics, count(*) FILTER (WHERE ${UNREAD}) AS unread, max(last_post_at) AS last FROM topics t ${READS(2)}
@@ -157,13 +158,13 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       );
       return FORUMS.filter((f) => f.id !== "class" || visitor.schoolClass).map((f) => {
         const about = rows.find((r) => r.forum === f.id);
-        return { id: f.id, name: f.id === "class" ? `${f.name} : ${visitor.schoolClass!.name}` : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), unread: Number(about?.unread ?? 0), lastAt: about?.last ?? null };
+        return { id: f.id, name: f.id === "class" ? `${f.name} : ${visitor.schoolClass!.name}` : f.name, description: f.description, blocked: accessTo(f, player, visitor).read, topics: Number(about?.topics ?? 0), unread: Number(about?.unread ?? 0), lastAt: about?.last.toISOString() ?? null };
       });
     }),
   );
 
   app.get("/api/forums/:forum", { schema: { params: byForum, querystring: page } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<ForumTopics>(request, async (tx, player) => {
       const { forum, access, classId } = await enter(tx, player, request.params.forum);
       const at = request.query.page ?? 1;
       const { rows } = await tx.query<Topic & { author: string | null; posts: string; last_post_at: Date; last_author: string | null; unread: boolean; total: string }>(
@@ -177,7 +178,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       return {
         id: forum.id, name: forum.name, description: forum.description, writeBlocked: access.write, perks: await readPerks(tx, player),
         page: at, pages: Math.max(1, Math.ceil(Number(rows[0]?.total ?? 0) / TOPICS_PER_PAGE)),
-        topics: rows.map((t) => ({ id: t.id, title: t.title, pinned: t.pinned, locked: t.locked, unread: t.unread, author: t.author, answers: Number(t.posts) - 1, lastAuthor: t.last_author, lastAt: t.last_post_at })),
+        topics: rows.map((t) => ({ id: t.id, title: t.title, pinned: t.pinned, locked: t.locked, unread: t.unread, author: t.author, answers: Number(t.posts) - 1, lastAuthor: t.last_author, lastAt: t.last_post_at.toISOString() })),
       };
     }),
   );
@@ -186,7 +187,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
     "/api/forums/:forum",
     { schema: { params: byForum, body: object({ title: writing(MAX_TOPIC_TITLE), ...post }) } },
     async (request, reply) => {
-      const topic = await asPlayer(request, async (tx, player) => {
+      const topic = await asPlayer<Created>(request, async (tx, player) => {
         const { forum, access, classId } = await enter(tx, player, request.params.forum);
         if (access.write) throw new HttpError(403, access.write);
         const { rows } = await tx.query<{ id: number }>("INSERT INTO topics (forum, class_id, title) VALUES ($1, $2, $3) RETURNING id", [forum.id, classId, request.body.title.trim()]);
@@ -208,12 +209,12 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
 
   /** Sans page demandée, on arrive aux messages les plus récents. */
   app.get("/api/topics/:id", { schema: { params: byId, querystring: page } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<TopicView>(request, async (tx, player) => {
       const { topic, forum, access, visitor } = await findTopic(tx, player, request.params.id);
       const { rows: [{ total }] } = await tx.query<{ total: string }>("SELECT count(*) AS total FROM posts WHERE topic_id = $1", [topic.id]);
       const pages = Math.max(1, Math.ceil(Number(total) / POSTS_PER_PAGE));
       const at = Math.min(request.query.page ?? pages, pages);
-      const { rows } = await tx.query<{ id: number; body: string; color: string | null; created_at: Date; removed_by: string | null; user_id: number | null; username: string; face: number[]; school: School; grade: number; title: string | null; moderator: boolean }>(
+      const { rows } = await tx.query<{ id: number; body: string; color: string | null; created_at: Date; removed_by: "author" | "moderator" | null; user_id: number | null; username: string; face: number[]; school: School; grade: number; title: string | null; moderator: boolean }>(
         `SELECT posts.id, body, color, posts.created_at, removed_by, posts.user_id, username, ${wornFace("p")} AS face, school, grade, title, moderator
          FROM posts LEFT JOIN users u ON u.id = posts.user_id LEFT JOIN players p ON p.user_id = posts.user_id WHERE topic_id = $1 ORDER BY posts.id LIMIT $2 OFFSET $3`,
         [topic.id, POSTS_PER_PAGE, (at - 1) * POSTS_PER_PAGE],
@@ -223,7 +224,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
         id: topic.id, title: topic.title, pinned: topic.pinned, locked: topic.locked, forum: { id: forum.id, name: forum.name }, page: at, pages,
         moderator: visitor.moderator, writeBlocked: access.write ?? (topic.locked && !visitor.moderator ? "Cette discussion est fermée." : null), perks: await readPerks(tx, player),
         posts: rows.map((r) => ({
-          id: r.id, body: r.removed_by ? null : r.body, removedBy: r.removed_by, color: r.color, at: r.created_at, mine: r.user_id === player.user_id,
+          id: r.id, body: r.removed_by ? null : r.body, removedBy: r.removed_by, color: r.color, at: r.created_at.toISOString(), mine: r.user_id === player.user_id,
           author: r.user_id === null ? null : { username: r.username, avatar: avatarOf(r), title: titleName(r.title) ?? gradeName(r.grade), school: r.school, moderator: r.moderator },
         })),
       };

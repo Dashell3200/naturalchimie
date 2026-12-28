@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { api, messageOf, useApi, type Kingdom, type Me } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Kingdom, Me } from "../../contract.ts";
 import { formatNumber, ItemIcon } from "../items.tsx";
 import { Link } from "../router.tsx";
 import { Scene } from "../Stage.tsx";

@@ -14,7 +14,7 @@ import { acceptTonic, followToAltus } from "./owl.ts";
 import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
-import type { Notice } from "../contract.ts";
+import type { DialogView, Notice, Reply, WithNotices } from "../contract.ts";
 import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
 import { addQuantities, type Quantities } from "../quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
@@ -56,28 +56,9 @@ export const describeDialog = ({ dialog, forQuest }: { dialog: Dialog; forQuest:
   auto: dialog.auto,
 });
 
-type Choice = { id: string; text: string };
 /** Ce que le joueur a sous les yeux. */
-export type DialogView = {
-  dialog: string;
-  person: string;
-  text: string;
-  narration: boolean;
-  /** Lieu à montrer, quand la scène se passe ailleurs que là où est le joueur. */
-  scene: string | null;
-  /** Dessin de celui qui parle. */
-  face: string | null;
-  choices: Choice[];
-  /** Page à ouvrir ensuite, parmi `PAGES`. */
-  go: string | null;
-  /** Vrai quand un halo vert baigne les lieux. */
-  haunted: boolean;
-  items: Quantities;
-  offers: { id: string; name: string; text: string; daily: boolean }[] | null;
-  locked: { id: string; name: string; reason: string }[];
-};
 
-function choicesOf(dialog: Dialog, phase: string, facts: Facts): Choice[] {
+function choicesOf(dialog: Dialog, phase: string, facts: Facts): DialogView["choices"] {
   if (phase === OPENING) return ["begin", LEAVE].filter((id) => dialog.links[id]).map((id) => ({ id, text: dialog.links[id].text }));
   const { next = [], go } = dialog.phases[phase];
   if (go?.startsWith("dialog:") || go === "recall") return [{ id: CONTINUE, text: "Continuer" }];
@@ -150,7 +131,7 @@ async function visitSchool(tx: Tx, player: Player, school: string) {
   return `Le téléporteur vous dépose à destination : ${placeName(place)}.`;
 }
 
-const answer = async (tx: Tx, before: Player, view: DialogView | null, notices: Notice[] = []) => {
+const answer = async (tx: Tx, before: Player, view: DialogView | null, notices: Notice[] = []): Promise<WithNotices<Reply>> => {
   const settled = await settleQuest(tx, before);
   const player = await reread(tx, before);
   return { view, notices: [...notices, ...settled.notices], quest: settled.active && describeQuest(settled.active, player, await readFacts(tx, player)) };

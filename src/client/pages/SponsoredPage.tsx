@@ -1,4 +1,5 @@
-import { useApi, type Me, type Sponsored } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Me, Sponsored } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
 import { itemImage, plural } from "../items.tsx";
 import { BackToGame, Link } from "../router.tsx";

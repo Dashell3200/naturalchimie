@@ -1,4 +1,5 @@
-import { api, ApiError, messageOf, type Play } from "../api.ts";
+import { api, ApiError, messageOf } from "../api.ts";
+import type { Play } from "../../contract.ts";
 
 /** Envois encore en cours, y compris ceux d'une page déjà quittée. */
 const pending = new Set<Promise<void>>();

@@ -1,4 +1,5 @@
 /** Articles et petites annonces des joueurs dans le Guildian Express. */
+import type { Created, News, PressItem } from "../contract.ts";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "../community.ts";
 import { drawPhoto } from "./christmas.ts";
 import { log, ownClass } from "./classes.ts";
@@ -23,7 +24,7 @@ type Press = {
 };
 // La date sort en texte : elle ne dépend alors d'aucun fuseau horaire.
 const COLUMNS = "id, user_id, class_id, kind, rubric, title, body, days, status, refusal, published_on::text AS published_on";
-const describe = (p: Press) => ({
+const describe = (p: Press): PressItem => ({
   id: p.id, kind: p.kind, rubric: p.rubric, title: p.title, body: p.body, days: p.days, status: p.status, refusal: p.refusal, publishedOn: p.published_on, forClass: p.class_id !== null,
 });
 
@@ -79,7 +80,7 @@ export const readArchives = async (tx: Tx) =>
   (await tx.query<{ day: string }>("SELECT day::text FROM editions ORDER BY editions.day DESC LIMIT $1", [ARCHIVES_KEPT])).rows.map((r) => r.day);
 
 /** Article à la une. Faute de nouveauté, le dernier paru y reste. */
-export async function readFrontPage(tx: Tx, day: string) {
+export async function readFrontPage(tx: Tx, day: string): Promise<News["article"]> {
   const { rows: [article] } = await tx.query<Press & { author: string }>(
     `SELECT press.id, rubric, title, body, username AS author, published_on::text AS published_on FROM press JOIN users ON users.id = user_id
      WHERE kind = 'article' AND status = 'published' AND published_on <= $1 ORDER BY press.published_on DESC, press.id DESC LIMIT 1`,
@@ -108,7 +109,7 @@ export function registerPress(app: App, asPlayer: AsPlayer) {
   );
 
   app.post("/api/press", { schema: { body: draft } }, async (request, reply) => {
-    const created = await asPlayer(request, async (tx, player) => {
+    const created = await asPlayer<Created>(request, async (tx, player) => {
       const d = request.body;
       const classId = d.kind === "ad" && d.forClass ? (await ownClass(tx, player, "scribe")).id : null;
       const { rows: [{ n }] } = await tx.query<{ n: string }>("SELECT count(*) AS n FROM press WHERE user_id = $1 AND status IN ('draft', 'refused')", [player.user_id]);

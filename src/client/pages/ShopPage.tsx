@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import { api, messageOf, useApi, type Product, type Shop } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Product, Purchase, Shop } from "../../contract.ts";
 import { Price } from "../Digits.tsx";
 import { ItemIcon, itemInfo } from "../items.tsx";
 import { BackToGame, Link } from "../router.tsx";
@@ -87,7 +88,7 @@ export function ShopPage({ id, refresh }: { id: string; refresh: () => Promise<v
     setMessage("");
     try {
       const body = { [tab === "buy" ? "product" : "item"]: chosen.id, quantity };
-      const answer = await api<{ received: string; shop: Shop }>("POST", `${url}/${tab}`, body);
+      const answer = await api<Purchase>("POST", `${url}/${tab}`, body);
       setShop(answer.shop);
       setMessage(`Vous recevez : ${answer.received}.`);
       setError("");

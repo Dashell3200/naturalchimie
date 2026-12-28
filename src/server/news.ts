@@ -1,4 +1,5 @@
 /** Le Guildian Express : la coupe, les meilleurs scores de la semaine et les rubriques du jour. */
+import type { News } from "../contract.ts";
 import type { Mode } from "../engine/modes.ts";
 import { readPhoto } from "./christmas.ts";
 import { raceVictories } from "./classRace.ts";
@@ -74,7 +75,7 @@ async function readNews(tx: Tx, day: string) {
 export function registerNews(app: App, asPlayer: AsPlayer) {
   /** Sans jour demandé, le journal d'aujourd'hui. Les anciens numéros gardent leur une et leurs annonces. */
   app.get("/api/news", { schema: { querystring: object({ day: optional(day) }) } }, (request) =>
-    asPlayer(request, async (tx, player) => {
+    asPlayer<News>(request, async (tx, player) => {
       const today = parisDay();
       await composeEdition(tx, today);
       const archives = await readArchives(tx);

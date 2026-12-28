@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_SUBMITTED } from "../../community.ts";
-import { useApi, type Me, type PressItem } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Me, PressItem } from "../../contract.ts";
 import { useAct } from "../community.tsx";
 import { formatNumber, plural } from "../items.tsx";
 import { Link } from "../router.tsx";

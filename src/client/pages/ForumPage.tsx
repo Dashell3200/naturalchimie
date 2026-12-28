@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "../../community.ts";
-import { api, messageOf, useApi, type ForumList, type ForumTopics, type TopicView } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Created, ForumList, ForumTopics, TopicView } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, longTime, Pager, PlayerLink, PostFields, RichText, useAct } from "../community.tsx";
 import { plural } from "../items.tsx";
@@ -46,7 +47,7 @@ export function ForumPage({ id }: { id: string }) {
     const form = new FormData(event.currentTarget);
     setBusy(true);
     try {
-      const topic = await api<{ id: number }>("POST", `/api/forums/${id}`, { title: form.get("title"), body: form.get("body"), color: form.get("color") || null });
+      const topic = await api<Created>("POST", `/api/forums/${id}`, { title: form.get("title"), body: form.get("body"), color: form.get("color") || null });
       navigate(`/discussion/${topic.id}`);
     } catch (e) {
       setError(messageOf(e));

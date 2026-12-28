@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { listenNotices, type Notice } from "./api.ts";
+import { listenNotices } from "./api.ts";
+import type { Notice } from "../contract.ts";
 import { ItemList } from "./items.tsx";
 import { Inline } from "./Markup.tsx";
 import { navigate, usePath } from "./router.tsx";

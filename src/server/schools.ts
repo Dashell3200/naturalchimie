@@ -1,4 +1,4 @@
-import type { ReputationGain } from "../contract.ts";
+import type { Reputation, ReputationGain } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
 import { LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "../schoolNames.ts";
@@ -28,7 +28,7 @@ export type Reputations = Record<School, number>;
 export const reputationRank = (points: number) => REPUTATION_CAPS.filter((cap) => points >= cap).length + LOWEST_RANK;
 export const rankName = (rank: number) => RANK_NAMES[rank - LOWEST_RANK];
 
-export const reputationList = (reputations: Reputations) =>
+export const reputationList = (reputations: Reputations): (Reputation & { id: School })[] =>
   ALL.map((id) => {
     const rank = reputationRank(reputations[id]);
     const [floor, next] = [REPUTATION_CAPS[rank - LOWEST_RANK - 1] ?? 0, REPUTATION_CAPS[rank - LOWEST_RANK] ?? null];

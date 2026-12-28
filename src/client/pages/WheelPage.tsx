@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { api, messageOf, useApi, type Me, type Spin } from "../api.ts";
+import { api, messageOf, useApi } from "../api.ts";
+import type { Me, Spin, Wheel } from "../../contract.ts";
 import { ItemIcon, plural } from "../items.tsx";
 import { BackToGame } from "../router.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
@@ -22,7 +23,7 @@ const GEARS: [number, number, number][] = [[131.3, 93.2, 128], [369.55, 68.85, 1
 type Result = Spin & { remark: string };
 
 export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void> }) {
-  const { data, error: closed } = useApi<{ owls: number }>("/api/wheel");
+  const { data, error: closed } = useApi<Wheel>("/api/wheel");
   const [owls, setOwls] = useState<number | null>(null);
   const [motion, setMotion] = useState<Motion>(() => ({ angle: restAngle("pyram3"), gears: [0, 0, 0, 0], blur: 0, wing: 0 }));
   const [spinning, setSpinning] = useState<Result | null>(null);

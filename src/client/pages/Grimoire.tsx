@@ -1,4 +1,5 @@
-import { useApi, type Bag, type Grimoire } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Bag, Grimoire } from "../../contract.ts";
 import { Book } from "../Book.tsx";
 import { ownedIngredients, plural } from "../items.tsx";
 import { BackToGame } from "../router.tsx";

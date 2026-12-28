@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SCHOOLS } from "../../schoolNames.ts";
-import { useApi, type Rankings } from "../api.ts";
+import { useApi } from "../api.ts";
+import type { Rankings } from "../../contract.ts";
 import { PlayerLink } from "../community.tsx";
 import { ScoreDigits } from "../Digits.tsx";
 import { navigate } from "../router.tsx";

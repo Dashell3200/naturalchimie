@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, messageOf, type Me } from "./api.ts";
+import { api, ApiError, messageOf } from "./api.ts";
+import type { Me } from "../contract.ts";
 import { Notices } from "./Notices.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { Account } from "./pages/Account.tsx";

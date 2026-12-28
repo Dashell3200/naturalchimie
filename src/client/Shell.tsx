@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Me } from "./api.ts";
+import type { Me } from "../contract.ts";
 import { Avatar } from "./Avatar.tsx";
 import { Digits } from "./Digits.tsx";
 import { formatNumber, plural } from "./items.tsx";

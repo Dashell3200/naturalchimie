@@ -1,5 +1,5 @@
 /** Mouvement de la Chouette Roue de la Chance, repris de Wheel.hx : des angles en radians, et 32 pas par seconde. */
-import type { Prize } from "./api.ts";
+import type { Prize } from "../contract.ts";
 
 export const TICKS_PER_SECOND = 32;
 const TAU = 2 * Math.PI;

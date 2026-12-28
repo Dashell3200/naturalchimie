@@ -31,7 +31,7 @@ const MAY_IMPORT: Record<Layer, Layer[]> = {
   engine: [],
   shared: ["engine"],
   server: ["engine", "shared"],
-  client: ["engine", "shared", "server"],
+  client: ["engine", "shared"],
   tools: ["engine", "shared", "server"],
 };
 
@@ -104,5 +104,13 @@ describe("architecture", () => {
   it("writes request schemas with routes.ts, which gives them their type", () => {
     const home = "src/server/routes.ts";
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
+  });
+
+  it("answers with the types of contract.ts, never with shapes of the browser's own", () => {
+    const answers = files.filter((file) => layerOf(file) === "client").flatMap((file) => [...sources.get(file)!.matchAll(/\b(?:api|useApi)<(\w+|\{)/g)].map(([, type]) => type));
+    const described = sources.get("src/contract.ts")!;
+    expect(answers.filter((type) => type !== "T" && !described.includes(`export type ${type} =`))).toEqual([]);
+    const server = files.filter((file) => layerOf(file) === "server").map((file) => sources.get(file)!).join("\n");
+    expect(answers.filter((type) => type !== "T" && !new RegExp(`\\b${type}\\b`).test(server))).toEqual([]);
   });
 });
