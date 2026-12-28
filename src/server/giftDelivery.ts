@@ -1,4 +1,6 @@
 /** Remise des cadeaux gagnés sans être là (fin de la coupe, récompenses de la classe) et annonce des montées en réputation. */
+import { SNOWMAN } from "./christmas.ts";
+import { SCHOOLS, type School } from "../schoolNames.ts";
 import { acquire } from "./belongings.ts";
 import { count, describeTitle } from "./counters.ts";
 import type { Gift } from "./gifts.ts";
@@ -10,7 +12,7 @@ import { change } from "./wallet.ts";
 import type { Tx } from "./db.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { recipeById } from "./recipes.ts";
-import { changeReputation, rankName, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { changeReputation, rankName, type Reputations } from "./schools.ts";
 
 /** Annonce faite au joueur, selon le début de la cause : « class:award » vient de la classe. */
 const ANNOUNCEMENTS: Record<string, { title: string; text: string }> = {
@@ -40,7 +42,7 @@ export async function claimGifts(tx: Tx, player: Player): Promise<Notice[]> {
     await acquire(tx, player.user_id, "gfcall");
   }
   for (const { gift: { thrower } } of rows) {
-    if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour 24 heures.` });
+    if (thrower) notices.push({ title: "Plotch !", text: `**${thrower}** vient de vous lancer une boule de neige en pleine poire !\nVous voilà transformé en **bonhomme de neige** pour ${SNOWMAN.hours} heures.` });
   }
   for (const { gift: { title } } of rows) if (title) notices.push({ text: describeTitle(title) });
   const counts = rows.flatMap(({ gift }) => (gift.counts ? [gift.counts] : []));

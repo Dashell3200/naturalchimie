@@ -1,4 +1,5 @@
 /** Quêtes d'un joueur : en accepter une, franchir ses étapes, la terminer. */
+import type { School } from "../schoolNames.ts";
 import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
@@ -19,7 +20,7 @@ import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./p
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
 import { integer, object, text, type App } from "./routes.ts";
-import { changeReputation, readReputations, reputationGains, type School } from "./schools.ts";
+import { changeReputation, readReputations, reputationGains } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import { reread, type Player, readPlayer } from "./player.ts";

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { MAX_USERNAME } from "../../limits.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../../community.ts";
 import { avatarUrl } from "../../avatarParts.ts";
 import { useApi } from "../api.ts";
@@ -72,7 +73,7 @@ function Contacts() {
   };
   return (
     <>
-      <form className="inline" onSubmit={add}><label>Ajouter un contact : <input name="name" required maxLength={20} autoComplete="off" /></label> <button className="primary" disabled={busy}>Ajouter</button></form>
+      <form className="inline" onSubmit={add}><label>Ajouter un contact : <input name="name" required maxLength={MAX_USERNAME} autoComplete="off" /></label> <button className="primary" disabled={busy}>Ajouter</button></form>
       <Failure text={error} />
       {contacts.data.length === 0 && <p>Vous n'avez pas encore de contact.</p>}
       <ul className="topics contacts">
@@ -144,7 +145,7 @@ function Writer({ to }: { to: string }) {
   };
   return (
     <form className="page writer" onSubmit={send}>
-      <label>Destinataire<input name="to" required maxLength={20} defaultValue={to} autoComplete="off" list="contacts" /></label>
+      <label>Destinataire<input name="to" required maxLength={MAX_USERNAME} defaultValue={to} autoComplete="off" list="contacts" /></label>
       <datalist id="contacts">{contacts?.map((c) => <option key={c.username} value={c.username} />)}</datalist>
       <label>Sujet<input name="subject" required maxLength={MAX_SUBJECT} /></label>
       <PostFields perks={{ pin: false, stamps: 0, smileys: [], ...perks, colors: [] }} maxLength={MAX_MESSAGE} />

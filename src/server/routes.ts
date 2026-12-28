@@ -1,3 +1,4 @@
+import { MAX_EMAIL, MAX_USERNAME } from "../limits.ts";
 /**
  * How a route is declared. A schema validates what the browser sends and gives it its type:
  * `app.post(url, { schema: { body: object({ name: text(40) }) } }, (request) => request.body.name)`.
@@ -21,7 +22,7 @@ export const text = (maxLength?: number) => define<string>({ type: "string", ...
 export const writing = (maxLength: number) => define<string>({ type: "string", minLength: 1, maxLength, pattern: "\\S" });
 export const pattern = ({ source }: RegExp) => define<string>({ type: "string", pattern: source });
 export const secret = (minLength: number, maxLength: number) => define<string>({ type: "string", minLength, maxLength });
-export const email = define<string>({ type: "string", format: "email", maxLength: 254 });
+export const email = define<string>({ type: "string", format: "email", maxLength: MAX_EMAIL });
 /** Like "2026-12-22". */
 export const day = define<string>({ type: "string", format: "date" });
 export const integer = (minimum?: number, maximum?: number) => define<number>({ type: "integer", ...(minimum !== undefined && { minimum }), ...(maximum !== undefined && { maximum }) });
@@ -47,7 +48,7 @@ export const either = <A, B>(a: Schema<A>, b: Schema<B>) => define<A | B>({ oneO
 
 /** The id of an item, a recipe or a place. */
 export const ITEM = text(40);
-export const USERNAME = text(20);
+export const USERNAME = text(MAX_USERNAME);
 /** For routes on a single row, like `/api/messages/:id`. */
 export const byId = object({ id: integer(1, Number.MAX_SAFE_INTEGER) });
 export const pageNumber = integer(1, 100_000);

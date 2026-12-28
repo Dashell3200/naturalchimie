@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { APPLICATION_COST } from "../../classRights.ts";
+import { APPLICATION_COST } from "../../classRules.ts";
 import { api, useApi } from "../api.ts";
 import type { Me, PublicClass } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";

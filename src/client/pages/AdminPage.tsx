@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { MIN_ADMIN_REPUTATION } from "../../limits.ts";
 import { SCHOOLS, type School } from "../../schoolNames.ts";
 import { useApi } from "../api.ts";
 import type { AdminView } from "../../contract.ts";
@@ -37,7 +38,7 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
           {(Object.entries(data.reputations) as [School, number][]).map(([id, points]) => (
             <form key={id} className="tools" onSubmit={send("/api/admin/reputation", ["points"])}>
               <input type="hidden" name="school" value={id} />
-              <label>Réputation, {SCHOOLS[id]} <input key={points} name="points" type="number" min={-200} max={data.maxReputation} defaultValue={points} required /></label>
+              <label>Réputation, {SCHOOLS[id]} <input key={points} name="points" type="number" min={MIN_ADMIN_REPUTATION} max={data.maxReputation} defaultValue={points} required /></label>
               <button disabled={busy}>Changer</button>
             </form>
           ))}

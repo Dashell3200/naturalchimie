@@ -1,4 +1,5 @@
 /** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
+import type { School } from "../schoolNames.ts";
 import { WHEEL_PLACE } from "../landmarks.ts";
 import { acquire, lose } from "./belongings.ts";
 import { takePhoto } from "./christmas.ts";
@@ -15,13 +16,13 @@ import { acceptTonic, followToAltus } from "./owl.ts";
 import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places.ts";
 import { learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
-import type { DialogView, Notice, Reply, WithNotices } from "../contract.ts";
+import type { DialogView, Notice, Reply, WithNotices, DialogPage } from "../contract.ts";
 import { goTo, requireNoPlay, reread, type Player, endConversation } from "./player.ts";
 import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
-import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
+import { changeReputation, ENROLMENT_PLACES } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
 
 /** Dialogue de chaque gardien des chaudrons, et dialogues qui suivent deux recettes de quête. */
@@ -33,7 +34,7 @@ const OPENING = "";
 const CONTINUE = "continue";
 const LEAVE = "end";
 /** Pages où un dialogue peut mener. */
-const PAGES = ["play", "quest", "profile", "album", "wheel", "sponsored", "messages"];
+const PAGES: readonly DialogPage[] = ["play", "quest", "profile", "album", "wheel", "sponsored", "messages"];
 /** Ceux qui reçoivent à l'entrée d'un lieu fermé. */
 const GUIDES = new Set(places.flatMap((p) => p.closed.flatMap((c) => c.dialog ?? [])));
 /** Personnages qui changent de lieu avec le calendrier. */
@@ -114,7 +115,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
     scene: GUIDES.has(dialog.id) ? dialog.place : null,
     face: phase?.narration ? null : faceOf(dialog.look, phase?.frame),
     choices,
-    go: phase?.go === "photo" ? "album" : phase?.go && PAGES.includes(phase.go) ? phase.go : null,
+    go: phase?.go === "photo" ? "album" : PAGES.find((page) => page === phase?.go) ?? null,
     haunted: facts.belongings.has(CTHULHU),
     items,
     offers: offers && offers.open.map(({ quest, story }) => ({ id: quest.id, name: story.name, text: story.begin.text, daily: quest.daily })),

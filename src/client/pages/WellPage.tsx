@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAX_PAYMENTS } from "../../limits.ts";
 import { api, messageOf, useApi } from "../api.ts";
 import type { Bag, Donation, RaceInfo } from "../../contract.ts";
 import type { Quantities } from "../../quantities.ts";
@@ -114,7 +115,7 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
       {swaps.length > 0 && <p className="well-gift">Grâce aux savoirs de la classe, ces objets remplacent aussi un ingrédient : {swaps.map((id) => <span key={id}><ItemIcon id={id} label={false} /> {itemInfo(id).name} </span>)}</p>}
       {payment && (
         <p className="well-gift amount">
-          <label>Bakchich : éléments à payer {formatNumber(payment)} kubors chacun <input type="number" min={0} max={9999} value={payments} onChange={(e) => setPayments(Math.max(0, Math.trunc(Number(e.target.value))))} /></label>
+          <label>Bakchich : éléments à payer {formatNumber(payment)} kubors chacun <input type="number" min={0} max={MAX_PAYMENTS} value={payments} onChange={(e) => setPayments(Math.max(0, Math.trunc(Number(e.target.value))))} /></label>
           <button disabled={!idle || payments === 0} onClick={() => void pay()}>Payer</button>
         </p>
       )}

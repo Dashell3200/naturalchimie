@@ -1,4 +1,5 @@
 /** La Coupe des écoles : un lieu par semaine, le meilleur score de chacun, et trois trophées. */
+import { SCHOOLS, type School } from "../schoolNames.ts";
 import { CAULDRON_PLACE } from "../landmarks.ts";
 import { loseEverywhere } from "./belongings.ts";
 import { addDays, dayFromNumber, dayNumber, parisDay, parisInstant } from "./calendar.ts";
@@ -8,7 +9,7 @@ import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
 import type { Player } from "./player.ts";
 import { findPlace, openPlaces, placeName } from "./places.ts";
-import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
+import { TRUE_SCHOOLS } from "./schools.ts";
 import { seeded } from "./random.ts";
 
 // Valeurs de Data.hx et de l'aide du jeu.
@@ -18,6 +19,8 @@ const BEST_COUNT = 5;
 const REPUTATION_WON = [30, 20, 10, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2];
 export const REPUTATION_BONUS = 1.3;
 export const PRICE_FACTOR = 0.85;
+export const ENERGY_BONUS = 1;
+const percent = (part: number) => `${Math.round(part * 100)} %`;
 const TOP_SHOWN = 10;
 /** Data.OLD_CUP_WEEKS. */
 const OLD_WEEKS = 8;
@@ -27,9 +30,9 @@ const SCHOOL_TOP = 10;
 const WEEK_COUNTERS: Record<Mode | "normal", string> = { normal: "wdflt", ice: "wice", dig: "wdig", wind: "wwind", mission: "wmiss" };
 
 const TROPHIES = {
-  average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: "1 point de déplacement de plus" },
-  best: { name: "Coupe des supers balèzes", rule: "Somme des 5 meilleurs scores", perk: "30 % de réputation en plus à chaque partie" },
-  total: { name: "Coupe des gros tas de points", rule: "Somme de tous les scores", perk: "15 % de réduction dans les boutiques" },
+  average: { name: "Coupe des écoles", rule: "Meilleur score moyen", perk: `${ENERGY_BONUS} point de déplacement de plus` },
+  best: { name: "Coupe des supers balèzes", rule: `Somme des ${BEST_COUNT} meilleurs scores`, perk: `${percent(REPUTATION_BONUS - 1)} de réputation en plus à chaque partie` },
+  total: { name: "Coupe des gros tas de points", rule: "Somme de tous les scores", perk: `${percent(1 - PRICE_FACTOR)} de réduction dans les boutiques` },
 };
 type Trophy = keyof typeof TROPHIES;
 const TROPHY_IDS = Object.keys(TROPHIES) as Trophy[];

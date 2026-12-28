@@ -2,7 +2,7 @@
 import type { Created, News, PressItem } from "../contract.ts";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "../community.ts";
 import { drawPhoto } from "./christmas.ts";
-import { log, ownClass } from "./classes.ts";
+import { log, ownClass, changeChest } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { sendFromGame } from "./messages.ts";
@@ -30,8 +30,7 @@ const describe = (p: Press): PressItem => ({
 /** Paie une annonce, ou la rembourse si `gold` est positif. */
 async function pay(tx: Tx, item: Press, gold: number): Promise<void> {
   if (item.class_id === null) return change(tx, item.user_id, { gold }, `press:${item.id}`);
-  const { rowCount } = await tx.query("UPDATE classes SET gold = gold + $2 WHERE id = $1 AND gold + $2 >= 0", [item.class_id, gold]);
-  if (!rowCount) throw new HttpError(409, "Le coffre de la classe n'a pas assez de kubors.");
+  await changeChest(tx, item.class_id, { gold });
 }
 
 async function findOwn(tx: Tx, player: Player, id: number): Promise<Press> {

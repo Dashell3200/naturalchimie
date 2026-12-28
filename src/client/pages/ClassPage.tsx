@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, RIGHTS, type Right } from "../../classRights.ts";
+import { ALL_RIGHTS, hasRight, MAX_DELEGATES, MAX_PRESENTATION, MIN_MEMBERS, RIGHTS, type Right, LEAVING_DELAY, NEW_CLASS_HOURS } from "../../classRules.ts";
 import raceData from "../../data/race.json" with { type: "json" };
 import { SCHOOLS } from "../../schoolNames.ts";
 import { api, useApi } from "../api.ts";
@@ -123,7 +123,7 @@ function Recruiting({ data, act, busy }: TabProps) {
   if (!applicants) return <p>Seuls les délégués et les chasseurs de têtes gèrent le recrutement.</p>;
   return (
     <>
-      <p>Le recrutement est possible pendant la semaine de trêve. Pendant la lutte, seules les classes de moins de {MIN_MEMBERS} membres ou créées il y a moins de 48 heures peuvent recruter.</p>
+      <p>Le recrutement est possible pendant la semaine de trêve. Pendant la lutte, seules les classes de moins de {MIN_MEMBERS} membres ou créées il y a moins de {NEW_CLASS_HOURS} heures peuvent recruter.</p>
       <p>Votre recrutement est <strong>{data.recruiting ? "ouvert" : "fermé"}</strong>. <button disabled={busy} onClick={() => act("POST", "/api/class/recruiting", { open: !data.recruiting })}>{data.recruiting ? "Fermer" : "Ouvrir"} le recrutement</button></p>
       {data.recruitingBlocked && <p className="notice">{data.recruitingBlocked}</p>}
       <h2>Candidatures en attente</h2>
@@ -185,7 +185,7 @@ function Members({ data, me, act, busy }: TabProps) {
         {ALL_RIGHTS.map((r) => <div key={r}><dt><img src={`/skin/class_${r}.gif`} alt="" /> {RIGHTS[r].name}</dt><dd>{RIGHTS[r].description}</dd></div>)}
       </dl>
       <h2>Quitter la classe</h2>
-      <p>{data.members.length === 1 ? "Vous êtes la dernière personne de cette classe : votre départ la supprimera, avec son coffre." : "Vous pouvez changer de classe librement pendant la semaine de trêve. Un départ pendant la lutte impose sept jours d'attente avant d'en rejoindre une autre."}</p>
+      <p>{data.members.length === 1 ? "Vous êtes la dernière personne de cette classe : votre départ la supprimera, avec son coffre." : `Vous pouvez changer de classe librement pendant la semaine de trêve. Un départ pendant la lutte impose ${LEAVING_DELAY.text} d'attente avant d'en rejoindre une autre.`}</p>
       <p><button className="danger" disabled={busy} onClick={() => confirm("Quitter définitivement cette classe ?") && act("POST", "/api/class/leave")}>Quitter la classe</button></p>
     </>
   );

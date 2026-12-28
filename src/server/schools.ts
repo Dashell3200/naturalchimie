@@ -1,9 +1,8 @@
 import type { Reputation, ReputationGain } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import { sendGift } from "./gifts.ts";
-import { LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "../schoolNames.ts";
+import { LEAVING_LOSS, LOWEST_RANK, RANK_NAMES, SCHOOLS, type School } from "../schoolNames.ts";
 
-export { SCHOOLS, type School };
 export const isSchool = (id: string): id is School => Object.hasOwn(SCHOOLS, id);
 const ALL = Object.keys(SCHOOLS) as School[];
 /** Les quatre écoles, sans la Guilde. */
@@ -19,8 +18,6 @@ const REPUTATION_CAPS = [-150, -40, 0, 60, 530, 1870, 6070, 18670];
 const WELCOME = { own: 60, neutral: 30, opponent: -40 };
 const GAINS = { own: 4, neutral: 3, opponent: 2, lostAtOpponent: -3 };
 const LEAVING_COSTS = [900, 2500, 6000];
-/** Part de réputation perdue en quittant son école, d'après l'aide du jeu. */
-const LEAVING_LOSS = 0.15;
 
 export type Reputations = Record<School, number>;
 

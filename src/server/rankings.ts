@@ -1,4 +1,5 @@
 /** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
+import type { School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Rankings } from "../contract.ts";
 import { parisInstant } from "./calendar.ts";
@@ -6,7 +7,6 @@ import { cupWeek, weekStart } from "./cup.ts";
 import { openPlaces, placeName } from "./places.ts";
 import { findUser } from "./player.ts";
 import { object, oneOf, optional, pageNumber, USERNAME, withDefault, type App } from "./routes.ts";
-import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
 const PER_PAGE = 20;

@@ -8,3 +8,6 @@ export const ofSchool = (id: School) => (id === "gu" ? "de la Guilde" : id === "
 /** Rangs de réputation, du pire (-3) au meilleur (5). */
 export const LOWEST_RANK = -3;
 export const RANK_NAMES = ["Paria", "Ignoré", "Condescendant", "Neutre", "Bien disposé", "On se rappelle", "A bras ouverts", "Chouchou", "Pistonné"];
+
+/** Part de réputation perdue en quittant son école, d'après l'aide du jeu. */
+export const LEAVING_LOSS = 0.15;

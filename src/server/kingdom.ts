@@ -1,7 +1,8 @@
+import { ITEM_USES } from "../itemUses.ts";
 import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { Kingdom, Way, WithNotices, ItemUse } from "../contract.ts";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
-import { ofSchool } from "../schoolNames.ts";
+import { ofSchool, type School } from "../schoolNames.ts";
 import { readyTimes, spend } from "./belongings.ts";
 import { openChristmasBall, openGift } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
@@ -26,7 +27,7 @@ import { describeQuest, settleQuest } from "./quests.ts";
 import { pick } from "./random.ts";
 import { ITEM, object, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
-import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
+import { ENROLMENT_PLACES, reputationList } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
 
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
@@ -167,7 +168,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
       const action = itemInfo(item)?.action;
       const max = await maxEnergy(tx, player.user_id);
       if ((action === "refill" || action === "ceat") && player.energy >= max) throw new HttpError(409, "Vous êtes déjà en pleine forme.");
-      if (!action || !["refill", "ceat", "open", "sopen", "bopen", "gopen", "kexplode"].includes(action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
+      if (!action || !Object.hasOwn(ITEM_USES, action)) throw new HttpError(422, "Cet objet ne s'utilise pas ainsi.");
       await change(tx, player.user_id, { [item]: -1 }, `use:${item}`);
       if (action === "refill") {
         await count(tx, player.user_id, { opa: 1 });

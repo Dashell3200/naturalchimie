@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { LEAVING_LOSS } from "../../schoolNames.ts";
 import { WELL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Kingdom, Me } from "../../contract.ts";
@@ -12,7 +13,6 @@ import { KingdomMap } from "./KingdomMap.tsx";
 
 /** On y écrit pour le journal, et on y retrouve ses anciens numéros. */
 const NEWSPAPER_PLACE = "guexpr";
-/** Le puits hermétique de la lutte des classes s'y trouve. */
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });
@@ -50,7 +50,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
   };
   const leave = () => {
     const { school, cost } = kingdom.leaving!;
-    if (confirm(`Quitter ${school} pour ${formatNumber(cost)} kubors ? Vous perdrez aussi 15 % de votre réputation auprès de cette école.`)) void act("/api/school/leave");
+    if (confirm(`Quitter ${school} pour ${formatNumber(cost)} kubors ? Vous perdrez aussi ${Math.round(LEAVING_LOSS * 100)} % de votre réputation auprès de cette école.`)) void act("/api/school/leave");
   };
 
   const reloadAll = async () => {

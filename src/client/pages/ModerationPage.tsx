@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { MAX_USERNAME, MAX_MUTE_DAYS } from "../../limits.ts";
 import { ARTICLE_RUBRICS, MAX_REASON, REFUSALS } from "../../community.ts";
 import { useApi } from "../api.ts";
 import type { ModerationQueue } from "../../contract.ts";
@@ -71,8 +72,8 @@ export function ModerationPage() {
       <h2>Retirer la parole</h2>
       <p>Le joueur continue à jouer, mais n'écrit plus sur les forums, dans le journal, ni aux autres joueurs.</p>
       <form className="form" onSubmit={mute}>
-        <label>Joueur<input name="username" required maxLength={20} autoComplete="off" /></label>
-        <label>Jours<input name="days" type="number" required min={1} max={365} defaultValue={1} /></label>
+        <label>Joueur<input name="username" required maxLength={MAX_USERNAME} autoComplete="off" /></label>
+        <label>Jours<input name="days" type="number" required min={1} max={MAX_MUTE_DAYS} defaultValue={1} /></label>
         <button className="primary" disabled={busy}>Retirer la parole</button>
       </form>
       <ul className="topics">

@@ -1,6 +1,6 @@
 import { Application, ColorMatrixFilter, Container, Graphics, Sprite, Text, type Renderer } from "pixi.js";
 import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from "../../engine/game.ts";
-import { cellPoints, HEIGHT, LIMIT, occupied, parseObject, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
+import { cellPoints, HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "../../engine/grid.ts";
 import { numberedCell, type Choice } from "../../engine/artefacts.ts";
 import { encodeChoice, encodeDrop, encodeUse, playAction, STOP } from "../../engine/replay.ts";
 import { cellItem, itemInfo } from "../items.tsx";
@@ -22,8 +22,6 @@ const NEXT = { x: 230, y: 181 };
 const SPIRIT = { x: 247, y: 75 };
 const HELP_HIDDEN = -91;
 const POCKETS = [{ x: 202.8, y: 277.1 }, { x: 252.8, y: 277.1 }, { x: 204.8, y: 309.1 }, { x: 255.8, y: 319.1 }];
-/** Objets ramassés par une transmutation voisine : ils partent vers la pyramide. */
-const PICKED = new Set(["Catz", "QuestObj", "DigReward", "Pumpkin", "NowelBall", "Choco"]);
 
 const key = (p: Pos) => `${p.x},${p.y}`;
 
@@ -744,7 +742,7 @@ export class Board {
       const target = this.#take(m.target)!;
       return [...others.map((tile) => this.#vanish(tile, parts)), this.#reform(target, m.target, m.to, parts, combo)];
     });
-    for (const p of step.destroyed) work.push(this.#clear(this.#take(p)!));
+    for (const p of step.destroyed) work.push(this.#clear(this.#take(p)!, p.reward));
     for (const { cell, ...p } of step.changed) work.push(this.#wear(p, cell));
     await Promise.all(work);
   }
@@ -812,11 +810,11 @@ export class Board {
   }
 
   /** Un voisin de la transmutation disparaît, ou part vers la pyramide s'il se ramasse. */
-  async #clear(tile: Tile, wanted = false) {
+  async #clear(tile: Tile, picked = false) {
     await this.#warm(tile);
     const parts = this.#burst(centerOf(tile));
     const { cell } = tile.item;
-    if ((wanted || (typeof cell === "string" && PICKED.has(parseObject(cell).kind))) && this.#spirit) this.#collect(parts, cell);
+    if (picked && this.#spirit) this.#collect(parts, cell);
     else scatter(parts);
     await this.#fade(tile);
   }

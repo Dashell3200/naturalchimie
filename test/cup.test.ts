@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { School } from "../src/schoolNames.ts";
 import { parisDay } from "../src/server/calendar.ts";
 import { cupPlace, cupWeek, weekStart } from "../src/server/cup.ts";
 import { transaction } from "../src/server/db.ts";
 import { elements } from "../src/server/items.ts";
 import { openPlaces } from "../src/server/places.ts";
-import { changeReputation, type School } from "../src/server/schools.ts";
+import { changeReputation } from "../src/server/schools.ts";
 import { trocDeals, trocPlace } from "../src/server/troc.ts";
 import { change } from "../src/server/wallet.ts";
 import { db, expectBalancedLedger, finishedGame, give, player, put, type Call } from "./server.ts";

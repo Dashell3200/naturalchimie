@@ -1,5 +1,5 @@
 /** What the API answers. The server builds these shapes and the browser reads them: both import them from here. */
-import type { Right } from "./classRights.ts";
+import type { Right } from "./classRules.ts";
 import type { GameConfig } from "./engine/game.ts";
 import type { Goal } from "./engine/goals.ts";
 import type { Quantities } from "./quantities.ts";
@@ -174,6 +174,7 @@ export type QuestView = {
 };
 export type PlayReport = { quest: string; items: Quantities; done: boolean };
 type Choice = { id: string; text: string };
+export type DialogPage = "play" | "quest" | "profile" | "album" | "wheel" | "sponsored" | "messages";
 export type DialogView = {
   dialog: string;
   person: string;
@@ -184,8 +185,8 @@ export type DialogView = {
   /** Dessin de celui qui parle. */
   face: string | null;
   choices: Choice[];
-  /** Page à ouvrir ensuite, parmi `PAGES`. */
-  go: string | null;
+  /** Page à ouvrir ensuite. */
+  go: DialogPage | null;
   /** Vrai quand un halo vert baigne les lieux. */
   haunted: boolean;
   items: Quantities;

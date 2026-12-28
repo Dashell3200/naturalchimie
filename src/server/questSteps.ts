@@ -1,9 +1,9 @@
 /** Forme des quêtes, et ordre dans lequel leurs étapes s'ouvrent. */
+import type { School } from "../schoolNames.ts";
 import type { Tx } from "./db.ts";
 import { parseCondition } from "./conditions.ts";
 import { readData } from "./items.ts";
 import type { PlayChanges } from "./places.ts";
-import type { School } from "./schools.ts";
 import type { Quantities } from "../quantities.ts";
 
 type Common = {

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SCHOOLS } from "../src/schoolNames.ts";
 import { Game, maxCol } from "../src/engine/game.ts";
 import type { Goal } from "../src/engine/goals.ts";
 import { transaction } from "../src/server/db.ts";
@@ -12,7 +13,7 @@ import { isPlayGoal, openGoals, questById, quests, type Progress, type QuestGoal
 import { occupied } from "../src/engine/grid.ts";
 import { encodeDrop, replay } from "../src/engine/replay.ts";
 import { recipeById, recipes } from "../src/server/recipes.ts";
-import { changeReputation, SCHOOLS } from "../src/server/schools.ts";
+import { changeReputation } from "../src/server/schools.ts";
 import { db, expectBalancedLedger, give, newPlayer, player, put, restart, type Call } from "./server.ts";
 
 const ok = async (call: Call, url: string, payload?: object) => {

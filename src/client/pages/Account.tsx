@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { MAX_PASSWORD } from "../../limits.ts";
 import { api } from "../api.ts";
 import { useAction, Failure } from "../requests.tsx";
 
@@ -25,7 +26,7 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
       <form className="form" onSubmit={remove}>
         <label>
           Mot de passe
-          <input name="password" type="password" required maxLength={200} autoComplete="current-password" />
+          <input name="password" type="password" required maxLength={MAX_PASSWORD} autoComplete="current-password" />
         </label>
         <Failure text={error} />
         <button className="danger">Supprimer mon compte</button>

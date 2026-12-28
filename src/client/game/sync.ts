@@ -1,3 +1,4 @@
+import { MAX_BATCH } from "../../engine/replay.ts";
 import { api, ApiError, messageOf } from "../api.ts";
 import type { Play } from "../../contract.ts";
 
@@ -38,7 +39,7 @@ export class ActionSync {
     let failures = 0;
     while (this.#sent < this.#actions.length) {
       const from = this.#sent;
-      const actions = this.#actions.slice(from, from + 500);
+      const actions = this.#actions.slice(from, from + MAX_BATCH);
       try {
         const play = await api<Play>("POST", `/api/plays/${this.#play.id}/actions`, { from, actions });
         this.#sent = from + actions.length;

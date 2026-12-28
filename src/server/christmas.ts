@@ -22,7 +22,7 @@ import { pickIndex, recipeById } from "./recipes.ts";
 import { currentSeason } from "./seasons.ts";
 
 const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
-const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
+export const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
 
 /** Tire une clé selon son poids. */
 const draw = <K extends string>(weights: Record<K, number>) => (Object.keys(weights) as K[])[pickIndex(Object.values(weights))];

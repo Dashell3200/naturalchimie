@@ -1,4 +1,5 @@
 /** Messages privés entre joueurs, et messages du jeu. */
+import type { School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Contact, Mail, Mailbox } from "../contract.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../community.ts";
@@ -11,7 +12,6 @@ import { announceMessage, messagesSeen } from "./owl.ts";
 import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import { byId, flag, integer, object, oneOf, USERNAME, withDefault, writing, type App } from "./routes.ts";
-import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
 

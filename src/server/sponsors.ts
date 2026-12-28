@@ -1,4 +1,5 @@
 /** Le parrainage : une chouette d'or pour le parrain à chaque étape de son filleul. */
+import type { School } from "../schoolNames.ts";
 import type { Sponsored } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import { avatarOf, wornFace } from "./face.ts";
@@ -7,7 +8,6 @@ import { sendGift } from "./gifts.ts";
 import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import type { App } from "./routes.ts";
-import type { School } from "./schools.ts";
 
 /** Parties terminées par le filleul. L'archive donne 0, 20 et 100 : la première demande ici une vraie partie. */
 const SPONSOR_STEPS = [1, 20, 100];

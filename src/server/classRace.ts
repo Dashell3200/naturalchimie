@@ -1,10 +1,12 @@
 /** La lutte des classes : objectifs, savoirs, jokers, rouages, classement et récompenses. */
 import { randomInt } from "node:crypto";
+import { SCHOOLS, type School } from "../schoolNames.ts";
+import { MAX_PAYMENTS } from "../limits.ts";
 import { WELL_PLACE } from "../landmarks.ts";
 import type { Donation, RaceInfo, RaceScores } from "../contract.ts";
-import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
+import { MIN_MEMBERS, hasRight, type Right } from "../classRules.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
-import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass } from "./classes.ts";
+import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass, changeChest } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -23,10 +25,9 @@ import {
   LINES, maxSteps, powerOf, rankOfElement, reachedRewards, SCHOOL_POINTS_PER_MEMBER, spyOn, treeOf, wheelRewards, type Learned, type Need, type WheelReward,
 } from "./raceRules.ts";
 import { pickIndex, recipeById, recipes } from "./recipes.ts";
-import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
+import { changeReputation, readReputations, TRUE_SCHOOLS } from "./schools.ts";
 
-/** Le puits hermétique est au Donjon K. */
-const ONLY_IN_TEAM = "Il faut au moins 5 membres pour participer à la lutte des classes.";
+const ONLY_IN_TEAM = `Il faut au moins ${MIN_MEMBERS} membres pour participer à la lutte des classes.`;
 const DOUBLERS = { play: "Sct(actpl)", brew: "Sct(actrec)" };
 
 type Used = {
@@ -310,7 +311,7 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
   const blocked = actionBlocker(id, state, need);
   if (blocked) throw new HttpError(409, blocked);
   if (ONCE.includes(id)) row.used.actions = { ...row.used.actions, [id]: row.level };
-  const pay = (column: "gold" | "guild_reputation" | "school_reputation") => tx.query(`UPDATE classes SET ${column} = ${column} - $2 WHERE id = $1`, [schoolClass.id, cost]);
+  const pay = (column: "gold" | "guild_reputation" | "school_reputation") => changeChest(tx, schoolClass.id, { [column]: -cost });
   const drop = () => row.needs.splice(row.needs.indexOf(need!), 1);
   switch (id) {
     case "exch":
@@ -485,7 +486,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
   /** Donne des ingrédients au puits. Rend ce qui a servi : le reste n'est pas pris. */
   app.post(
     "/api/class/race/give",
-    { schema: { body: object({ level: integer(0), items: amounts(9999, { maxProperties: 60 }), payments: optional(integer(0, 9999)) }) } },
+    { schema: { body: object({ level: integer(0), items: amounts(9999, { maxProperties: 60 }), payments: optional(integer(0, MAX_PAYMENTS)) }) } },
     (request) =>
       asPlayer<Donation>(request, async (tx, player) => {
         const { level, items, payments = 0 } = request.body;
@@ -513,7 +514,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
       const blocked = jokerBlocker(row, members.length, schoolClass.gold);
       if (blocked) throw new HttpError(409, blocked);
       const price = jokerPrice(row, members.length);
-      await tx.query("UPDATE classes SET gold = gold - $2 WHERE id = $1", [schoolClass.id, price]);
+      await changeChest(tx, schoolClass.id, { gold: -price });
       row.jokers++;
       row.jokers_bought++;
       await save(tx, row);
@@ -643,8 +644,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         const school = target === "guild" ? "gu" : schoolClass.school;
         if ((await readReputations(tx, player.user_id))[school] < points) throw new HttpError(409, "Vous n'avez pas assez de réputation.");
         await changeReputation(tx, player.user_id, { [school]: -points }, `class:gift:${schoolClass.id}`);
-        const column = target === "guild" ? "guild_reputation" : "school_reputation";
-        await tx.query(`UPDATE classes SET ${column} = ${column} + $2 WHERE id = $1`, [schoolClass.id, points]);
+        await changeChest(tx, schoolClass.id, { [target === "guild" ? "guild_reputation" : "school_reputation"]: points });
         await log(tx, schoolClass.id, player, "reputation", { details: { school, points } });
         await count(tx, player.user_id, { rdonr: points });
       });

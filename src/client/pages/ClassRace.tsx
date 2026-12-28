@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { hasRight, type Right } from "../../classRights.ts";
+import { hasRight, type Right, STEPS_BY_SCHOOL_RANK } from "../../classRules.ts";
 import { useApi } from "../api.ts";
 import type { OwnClass, RaceInfo, RaceScores } from "../../contract.ts";
 import { RaceBanner } from "../classes.tsx";
@@ -94,8 +94,7 @@ function Jokers({ state: { jokers }, busy, run, can }: RaceProps) {
   );
 }
 
-type NeedView = NonNullable<State["objective"]>["needs"][number];
-function Actions({ state, needs, busy, run }: RaceProps & { needs: NeedView[] }) {
+function Actions({ state, needs, busy, run }: RaceProps & { needs: Need[] }) {
   // Une action qui vise un ingrédient n'apparaît qu'une fois, avec le choix de l'ingrédient.
   const targeted = new Map<string, { name: string; description: string; targets: { item: string; blocked: string | null }[] }>();
   for (const { item, actions } of needs) {
@@ -216,7 +215,8 @@ export function Knowledge(props: Props) {
 // --- Rouages et récompenses ---
 
 const LINE_NAMES = ["Première ligne", "Deuxième ligne", "Troisième ligne"];
-const STEPS = Array.from({ length: 14 }, (_, i) => i);
+const [FIRST, SECOND, THIRD, FOURTH] = STEPS_BY_SCHOOL_RANK;
+const STEPS = Array.from({ length: FIRST }, (_, i) => i);
 
 export function Wheels(props: Props) {
   const { props: race, loading } = useRace(props);
@@ -239,7 +239,7 @@ export function Wheels(props: Props) {
         <>
           <p>
             {info.race.running
-              ? "Les rouages se dépensent pendant la semaine de trêve. Plus votre école est bien classée, plus les lignes s'allongent : 14 crans pour la première école, 9 pour la deuxième, 5 pour la troisième et 2 pour la quatrième."
+              ? `Les rouages se dépensent pendant la semaine de trêve. Plus votre école est bien classée, plus les lignes s'allongent : ${FIRST} crans pour la première école, ${SECOND} pour la deuxième, ${THIRD} pour la troisième et ${FOURTH} pour la quatrième.`
               : `Votre école a fini ${state.schoolRank === 1 ? "première" : `à la place ${state.schoolRank}`} : chaque ligne accepte ${state.maxSteps} rouages.`}
             {state.rank && ` Votre classe a fini à la place ${state.rank}.`}
           </p>

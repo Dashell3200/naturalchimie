@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { FastifyReply } from "fastify";
+import { MAX_EMAIL, MAX_PASSWORD, MIN_PASSWORD, USERNAME_PATTERN } from "../limits.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
 import { forgetMember } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
@@ -61,7 +62,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
     "/api/auth/register",
     {
       config: strictLimit,
-      schema: { body: object({ username: pattern(/^[A-Za-z0-9_-]{3,20}$/), email, password: secret(10, 200), sponsor: optional(USERNAME) }) },
+      schema: { body: object({ username: pattern(USERNAME_PATTERN), email, password: secret(MIN_PASSWORD, MAX_PASSWORD), sponsor: optional(USERNAME) }) },
     },
     async (request, reply) => {
       const { username, email } = request.body;
@@ -90,7 +91,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
 
   app.post(
     "/api/auth/login",
-    { config: strictLimit, schema: { body: object({ login: text(254), password: text(200) }) } },
+    { config: strictLimit, schema: { body: object({ login: text(MAX_EMAIL), password: text(MAX_PASSWORD) }) } },
     async (request, reply) => {
       const { rows } = await db.query<{ id: number; username: string }>(
         "SELECT id, username FROM users WHERE lower(username) = lower($1) OR lower(email) = lower($1)",
@@ -113,7 +114,7 @@ export function registerAuth(app: App, db: Db, config: ServerConfig) {
 
   app.delete(
     "/api/me",
-    { config: strictLimit, schema: { body: object({ password: text(200) }) } },
+    { config: strictLimit, schema: { body: object({ password: text(MAX_PASSWORD) }) } },
     async (request, reply) => {
       const userId = await requireUser(request);
       if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, "Mot de passe incorrect.");

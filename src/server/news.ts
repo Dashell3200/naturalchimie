@@ -1,4 +1,5 @@
 /** Le Guildian Express : la coupe, les meilleurs scores de la semaine et les rubriques du jour. */
+import type { School } from "../schoolNames.ts";
 import type { News } from "../contract.ts";
 import type { Mode } from "../engine/modes.ts";
 import { readPhoto } from "./christmas.ts";
@@ -14,7 +15,6 @@ import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
 import { day, object, optional, type App } from "./routes.ts";
 import { christmasBallPlace, currentSeason } from "./seasons.ts";
-import type { School } from "./schools.ts";
 import { seeded, pick } from "./random.ts";
 import { trocPlace } from "./troc.ts";
 import type { AsPlayer } from "./asPlayer.ts";

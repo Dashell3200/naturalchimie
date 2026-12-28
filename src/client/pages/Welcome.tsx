@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { pick } from "../random.ts";
+import { MAX_EMAIL, MAX_PASSWORD, MAX_USERNAME, MIN_PASSWORD, MIN_USERNAME, USERNAME_PATTERN } from "../../limits.ts";
 import { api } from "../api.ts";
 import { useAction, Failure } from "../requests.tsx";
 
@@ -54,7 +56,7 @@ const TURN = 9000;
 
 function Demo() {
   const host = useRef<HTMLDivElement>(null);
-  const [place] = useState(() => PLACES[Math.floor(Math.random() * PLACES.length)]);
+  const [place] = useState(() => pick(PLACES));
   const [turn, setTurn] = useState(() => Math.floor(Math.random() * 28));
 
   useEffect(() => {
@@ -100,42 +102,42 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
 
   return (
     <form className="panel form" onSubmit={submit}>
-      <h2>{isNew ? "Créer un compte" : "Se connecter"}</h2>
-      {isNew ? (
+      <h2>{isNew ? "Créer un compte" : "Se connecter"}</h2>
+      {isNew ? (
         <>
           <label>
             Pseudo
-            <input name="username" required autoFocus pattern="[A-Za-z0-9_\-]{3,20}" autoComplete="username" />
-            <small>3 à 20 lettres, chiffres, tirets, sans accent. Visible par tous.</small>
+            <input name="username" required autoFocus pattern={USERNAME_PATTERN.source} autoComplete="username" />
+            <small>{MIN_USERNAME} à {MAX_USERNAME} lettres, chiffres, tirets, sans accent. Visible par tous.</small>
           </label>
           <label>
             Adresse e-mail
-            <input name="email" type="email" required maxLength={254} autoComplete="email" />
+            <input name="email" type="email" required maxLength={MAX_EMAIL} autoComplete="email" />
             <small>Jamais affichée aux autres joueurs.</small>
           </label>
         </>
       ) : (
         <label>
           Pseudo ou adresse e-mail
-          <input name="login" required autoFocus maxLength={254} autoComplete="username" />
+          <input name="login" required autoFocus maxLength={MAX_EMAIL} autoComplete="username" />
         </label>
       )}
       <label>
         Mot de passe
-        <input name="password" type="password" required minLength={isNew ? 10 : undefined} maxLength={200} autoComplete={isNew ? "new-password" : "current-password"} />
-        {isNew && <small>10 caractères au minimum.</small>}
+        <input name="password" type="password" required minLength={isNew ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={isNew ? "new-password" : "current-password"} />
+        {isNew && <small>{MIN_PASSWORD} caractères au minimum.</small>}
       </label>
       {isNew && (
         <label>
           Votre parrain
-          <input name="sponsor" maxLength={20} autoComplete="off" />
+          <input name="sponsor" maxLength={MAX_USERNAME} autoComplete="off" />
           <small>Facultatif : le pseudo du joueur qui vous a fait découvrir le jeu.</small>
         </label>
       )}
       <Failure text={error} />
-      <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
+      <button className="primary" disabled={busy}>{isNew ? "Créer mon compte" : "Me connecter"}</button>
       <p className="form-links">
-        <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? "J'ai déjà un compte" : "Je n'ai pas encore de compte"}</button>{" "}
+        <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? "J'ai déjà un compte" : "Je n'ai pas encore de compte"}</button>{" "}
         <button type="button" className="link" onClick={() => onMode(null)}>Retour</button>
       </p>
     </form>

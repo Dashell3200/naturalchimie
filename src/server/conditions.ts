@@ -1,6 +1,7 @@
-import { ofSchool } from "../schoolNames.ts";
+import { periodOf } from "../seasonDates.ts";
+import { ofSchool, SCHOOLS, type School } from "../schoolNames.ts";
 import { categoryName } from "./ranks.ts";
-import { rankName, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { rankName, reputationRank, type Reputations } from "./schools.ts";
 import { readData } from "./items.ts";
 import type { Quantities } from "../quantities.ts";
 
@@ -143,7 +144,7 @@ export function explain(condition: Condition | null, facts: Facts): string | nul
     case "quest": return `avoir terminé la quête « ${questName(args[0])} »`;
     case "rank": return `rang ${args[1]} en catégorie ${categoryName(args[0])}`;
     case "hascollection": return `posséder : ${collectionNames.get(args[0]) ?? args[0]}`;
-    case "worldmod": return args[0] === "xmas" ? "attendre Noël, du 1er décembre au 4 janvier" : "attendre la fête d'Halloween, du 25 octobre au 7 novembre";
+    case "worldmod": return args[0] === "xmas" ? `attendre Noël, ${periodOf("xmas")}` : `attendre la fête d'Halloween, ${periodOf("halow")}`;
     default: return null;
   }
 }

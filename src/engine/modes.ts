@@ -14,7 +14,7 @@ export type ModeState =
   | { mode: "mission"; wanted: number[]; turns: number; done: number };
 
 // --- Glace (IceAttack.hx) ---
-const ICE_START = 3;
+export const ICE_START = 3;
 export const ICE_LIMIT = 7;
 export const melt = (ice: number) => (ice <= ICE_START ? Math.max(ice - 1, 0) : ICE_START);
 

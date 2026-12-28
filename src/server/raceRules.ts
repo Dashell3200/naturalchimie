@@ -1,6 +1,7 @@
 /** Règles de la lutte des classes, sans base de données : objectifs, savoirs, échanges et paliers de récompenses. */
+import type { School } from "../schoolNames.ts";
+import { STEPS_BY_SCHOOL_RANK } from "../classRules.ts";
 import { itemInfo, readData, elementOf } from "./items.ts";
-import type { School } from "./schools.ts";
 import type { Quantities } from "../quantities.ts";
 
 export type Need = { item: string; quantity: number; given: number };
@@ -279,7 +280,6 @@ export const SCHOOL_POINTS_PER_MEMBER = 5;
 export const JOKER_COST_PER_MEMBER = 2500;
 
 /** Rouages qu'on peut placer sur une ligne, selon le rang de l'école : 2 pour la quatrième, 14 pour la première. */
-const STEPS_BY_SCHOOL_RANK = [14, 9, 5, 2];
 export const maxSteps = (schoolRank: number) => STEPS_BY_SCHOOL_RANK[schoolRank - 1];
 export const LINES = 3;
 /** Récompenses atteintes avec ce nombre de rouages sur chaque ligne. */

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.ts";
-import type { DialogView, Kingdom, Reply } from "../contract.ts";
+import type { DialogView, Kingdom, Reply, DialogPage } from "../contract.ts";
 import { profileOf } from "./community.tsx";
 import { ItemList } from "./items.tsx";
 import { useAction, Failure } from "./requests.tsx";
 import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
-const PAGES: Record<string, string> = { play: "/jouer", quest: "/quete", album: "/photos", wheel: "/roue", sponsored: "/filleuls", messages: "/messages" };
-const PAGE_NAMES: Record<string, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo", wheel: "Voir la roue", sponsored: "Voir le parrainage", messages: "Lire le message" };
+const PAGES: Record<Exclude<DialogPage, "profile">, string> = { play: "/jouer", quest: "/quete", album: "/photos", wheel: "/roue", sponsored: "/filleuls", messages: "/messages" };
+const PAGE_NAMES: Record<DialogPage, string> = { play: "Jouer", quest: "Voir la quête", profile: "Mon profil", album: "Voir l'album photo", wheel: "Voir la roue", sponsored: "Voir le parrainage", messages: "Lire le message" };
 
 /** Habitants à qui parler dans le lieu, et conversation en cours. */
 export function useTalk(kingdom: Kingdom | null) {
@@ -68,7 +68,7 @@ export function Conversation({ start, place, username, onChange, onClose }: Prop
       await onChange();
       onClose();
     });
-  const go = (page: string) => navigate(PAGES[page] ?? profileOf(username));
+  const go = (page: DialogPage) => navigate(page === "profile" ? profileOf(username) : PAGES[page]);
 
   return (
     <div ref={box} className={view.haunted ? "conversation haunted" : "conversation"} role="region" aria-label={`Conversation : ${view.person}`} aria-live="polite">

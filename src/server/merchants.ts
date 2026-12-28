@@ -1,3 +1,4 @@
+import { MAX_LOTS } from "../limits.ts";
 import type { Purchase, Shop } from "../contract.ts";
 import { acquire, belongingImage, belongingInfo } from "./belongings.ts";
 import { parisDay } from "./calendar.ts";
@@ -212,7 +213,7 @@ async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cau
 
 export function registerMerchants(app: App, asPlayer: AsPlayer) {
   const params = object({ id: text(20) });
-  const quantity = integer(1, 1000);
+  const quantity = integer(1, MAX_LOTS);
 
   app.get("/api/shops/:id", { schema: { params } }, (request) =>
     asPlayer(request, (tx, player) => showShop(tx, player, request.params.id)),

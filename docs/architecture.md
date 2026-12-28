@@ -54,6 +54,9 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Un jour, une heure, une durée | `calendar.ts` (serveur), `dates.ts` (affichage) |
 | Un tirage au hasard | `random.ts` ; avec `seeded` quand il vaut pour tout le royaume |
 | Une action d'une page, son attente, son erreur | `useAct` ou `useAction`, `Loading`, `Failure` (`requests.tsx`) |
+| Une limite vérifiée par un formulaire et par l'API | `limits.ts`, `community.ts` (textes) ou `classRules.ts` |
+| Une date de fête, et la phrase qui l'annonce | `seasonDates.ts` |
+| Le coffre d'une classe | `changeChest` (`classes.ts`) |
 | Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |
 | Une couleur de la palette | sa variable dans `style.css` |
 | Une variable d'environnement | `config.ts` |
@@ -62,7 +65,7 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 
 ## Contraintes à respecter
 
-- **Parties en cours** : `plays.config` est rejoué. Changer une règle impose d'augmenter `RULES_VERSION`.
+- **Parties en cours** : `plays.config` est rejoué. Changer une règle impose d'augmenter `RULES_VERSION` et de clore ou convertir les parties en cours : la version est notée, mais le moteur ne connaît que les règles actuelles.
 - **Migrations** : une migration publiée ne se modifie plus ; leurs noms sont en base.
 - **Contrats externes** : adresses `/api/*`, nom et forme du cookie, variables d'environnement, `Jouer.bat` et `Jouer.command`, `npm run moderator`.
 - **Fidélité** : textes, valeurs et tirages viennent de l'archive de Motion Twin. Les graines des tirages (`seeded`) font partie des règles : les changer change le jeu.

@@ -106,6 +106,11 @@ describe("architecture", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("changes the player's balances in the wallet only", () => {
+    const writers = files.filter((file) => /UPDATE players SET (?:\$\{|[^"`]*\b(?:gold|tokens|xp) = )/.test(sources.get(file)!));
+    expect(writers.sort()).toEqual(["src/server/asPlayer.ts", "src/server/wallet.ts"]);
+  });
+
   it("writes request schemas with routes.ts, which gives them their type", () => {
     const home = "src/server/routes.ts";
     expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|type: "object"|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
@@ -147,7 +152,8 @@ describe("architecture", () => {
       [/createHash\("sha256"\)\.update\(.*digest\("hex"\)/, "src/server/random.ts"],
       [/, -n\]/, "src/quantities.ts"],
       [/"(?:gucaul|kirvie|chouet)"/, "src/landmarks.ts"],
-      [/SELECT \* FROM players WHERE user_id = \$1"|DELETE FROM conversations/, "src/server/player.ts"],
+      [/SELECT \* FROM players WHERE user_id = \$1"|DELETE FROM conversations|SET face\[/, "src/server/player.ts"],
+      [/UPDATE classes SET (?:gold|\w+_reputation|\$\{)/, "src/server/classes.ts"],
       [/Math\.max\(1, Math\.ceil/, "src/paging.ts"],
       [/SELECT id, username FROM users WHERE lower\(username\) = lower\(\$1\)"/, "src/server/player.ts"],
     ];
@@ -162,6 +168,7 @@ describe("architecture", () => {
       [...source.matchAll(/import [^;"]*?\{([^}]*)\}[^;"]*?from "(\.[^"]*)"/g)].flatMap(([, names, path]) => names.split(",").map((name) => `${posix.join(dirname(file), path)} ${name.trim().replace(/^type /, "").split(" as ")[0]}`)),
     );
     const exported = files.filter((file) => !ELSEWHERE.includes(file)).flatMap((file) => [...sources.get(file)!.matchAll(/^export (?:\/\*.*?\*\/\s*)?(?:async )?(?:const|let|function|type|interface|class) (\w+)/gm)].map(([, name]) => `${file} ${name}`));
+    expect(files.filter((file) => /^export \{/m.test(sources.get(file)!))).toEqual([]);
     // The contract also names the parts of its own answers.
     expect(exported.filter((name) => !taken.includes(name) && !name.startsWith("src/contract.ts "))).toEqual([]);
   });

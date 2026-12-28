@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { MAX_LOTS } from "../../limits.ts";
 import { api, useApi } from "../api.ts";
 import type { Product, Purchase, Shop } from "../../contract.ts";
 import { Price } from "../Digits.tsx";
@@ -6,7 +7,6 @@ import { ItemIcon, itemInfo } from "../items.tsx";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
-const MAX_LOTS = 1000;
 type Tab = "buy" | "sell";
 
 /** Ce qui est en vente ou repris, présenté de la même façon dans les deux onglets. */

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAX_USERNAME } from "../../limits.ts";
 import { SCHOOLS } from "../../schoolNames.ts";
 import { useApi } from "../api.ts";
 import type { Rankings } from "../../contract.ts";
@@ -36,7 +37,7 @@ export function RankingsPage({ place }: { place: string }) {
             ))}
           </select>
         </label>
-        <label>Chercher un alchimiste : <input name="search" type="search" maxLength={20} autoComplete="off" /></label>
+        <label>Chercher un alchimiste : <input name="search" type="search" maxLength={MAX_USERNAME} autoComplete="off" /></label>
       </form>
       <div className="score-tabs">
         <div className="periods">{tab(PERIODS, period, setPeriod)}</div>

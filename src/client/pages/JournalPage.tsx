@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { lastDayOf } from "../../seasonDates.ts";
 import { useApi } from "../api.ts";
 import type { Me, News } from "../../contract.ts";
 import { PlayerLink } from "../community.tsx";
@@ -86,7 +87,7 @@ function FrontPage({ news: { article, photo, zoom, recipe, boards, ads, balls, t
           <Article title="La photo de Noël du jour !" rubric="Poum Noël">
             <ChristmasPhoto avatar={photo.avatar} alt={`Photo de Noël de ${photo.username}`} />
             <p>Aujourd'hui, <strong><PlayerLink name={photo.username} /></strong> voit sa photo sélectionnée et remporte <strong>{photo.tokens} pyrams et {photo.snowballs} boules de neige pour mitrailler ses amis !</strong></p>
-            <p>Rendez-vous à <strong>Vostok</strong>, la <em>cabane du Poum Noël</em> vous y attend ! Chaque alchimiste du royaume peut recevoir un cadeau surprise et une photo souvenir. Chaque jour jusqu'au 4 janvier, le Guildian Express sélectionne une photo.</p>
+            <p>Rendez-vous à <strong>Vostok</strong>, la <em>cabane du Poum Noël</em> vous y attend ! Chaque alchimiste du royaume peut recevoir un cadeau surprise et une photo souvenir. Chaque jour jusqu'au {lastDayOf("xmas")}, le Guildian Express sélectionne une photo.</p>
           </Article>
         )}
         <Article title={zoom.title} rubric="Le saviez-vous ?" image={<ItemIcon id={zoom.item} label={false} />}>

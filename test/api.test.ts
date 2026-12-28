@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { keepers, remarkOn } from "../src/server/keeper.ts";
 import { brew } from "../src/server/alchemy.ts";
@@ -69,6 +70,18 @@ describe("comptes", () => {
     const call = await player();
     await call("POST", "/api/plays");
     const { body } = await call("GET", "/api/me/export");
+    // Toute nouvelle table qui parle d'un joueur doit être exportée, ou écartée ici avec sa raison.
+    const LEFT_OUT = [
+      "identities", // secrets de connexion
+      "conversations", "topic_reads", "forum_reads", // où en est la lecture, sans contenu
+      "gifts", // en attente, visibles dès leur remise
+      "class_log", // histoire de la classe, commune à ses membres
+    ];
+    const source = readFileSync("src/server/profile.ts", "utf8");
+    const { rows: tables } = await db.query<{ table_name: string }>(
+      "SELECT DISTINCT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name ~ '(^|_)(user|sender|recipient|reporter|contact|blocked)_id$'",
+    );
+    expect(tables.map((t) => t.table_name).filter((name) => !new RegExp(`(?:FROM|JOIN) ${name}\\b`).test(source)).sort()).toEqual(LEFT_OUT.sort());
     expect(body.account.email).toBe("Altus@example.org");
     expect(body.plays).toHaveLength(1);
     expect(JSON.stringify(body)).not.toContain("argon2");

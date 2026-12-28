@@ -6,7 +6,8 @@ export const encodeDrop = ({ col, rotation }: Drop) => String.fromCharCode(65 + 
 /** Signes des choix, assez nombreux pour désigner chaque case du tableau. */
 const CHOICES = "abcdefghijklmnopqrstuvwxyz056789*+,-./:;=?";
 /** Suite d'actions envoyée en une fois. */
-export const ACTIONS = /^[A-X1-4!a-z05-9*+,\-./:;=?]{1,500}$/;
+export const MAX_BATCH = 500;
+export const ACTIONS = new RegExp(`^[A-X1-4!a-z05-9*+,\\-./:;=?]{1,${MAX_BATCH}}$`);
 export const encodeChoice = (option: number) => CHOICES[option];
 export const STOP = "!";
 export const encodeUse = (slot: number) => String(slot + 1);

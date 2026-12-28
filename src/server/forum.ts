@@ -1,4 +1,5 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
+import { SCHOOLS, type School } from "../schoolNames.ts";
 import { pageCount } from "../paging.ts";
 import type { Created, ForumList, ForumTopics, TopicView } from "../contract.ts";
 import { MAX_POST, MAX_TOPIC_TITLE } from "../community.ts";
@@ -12,7 +13,7 @@ import { isModerator, REASON, report, requireModerator, requireVoice } from "./m
 import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
 import { byId, flag, object, optional, orNull, pageNumber, text, writing, type App } from "./routes.ts";
-import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
+import { rankName, readReputations, reputationRank, type Reputations } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count, titleName } from "./counters.ts";
 import type { Player } from "./player.ts";

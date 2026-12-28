@@ -1,3 +1,4 @@
+import { periodOf } from "../../seasonDates.ts";
 import { useApi } from "../api.ts";
 import type { Photo } from "../../contract.ts";
 import { Avatar } from "../Avatar.tsx";
@@ -11,7 +12,7 @@ export function PhotosPage() {
   return (
     <section className="page wide">
       <h1>Vos photos avec le Poum Noël</h1>
-      {photos.length === 0 && <p>Votre album est vide. Le Poum Noël vous attend à Vostok, du 1er décembre au 4 janvier.</p>}
+      {photos.length === 0 && <p>Votre album est vide. Le Poum Noël vous attend à Vostok, {periodOf("xmas")}.</p>}
       <div className="album">
         {photos.map((p) => (
           <figure key={p.id}>

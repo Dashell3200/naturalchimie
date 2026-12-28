@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
+import type { School } from "../schoolNames.ts";
 import { isStartFace, RANK, SCHOOL, START_CHOICES } from "../avatarParts.ts";
 import { drawAvatar, type AvatarData } from "./avatarDrawing.ts";
 import { HttpError } from "./errors.ts";
@@ -8,7 +9,6 @@ import { readData } from "./items.ts";
 import { pick } from "./random.ts";
 import type { FaceChange } from "./recipes.ts";
 import { integer, list, object, oneOf, pattern, type App } from "./routes.ts";
-import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
 export const randomFace = () => START_CHOICES.map((n) => (n ? randomInt(n) : 0));

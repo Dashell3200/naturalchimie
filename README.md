@@ -64,6 +64,8 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 
 ## Organisation
 
+Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose sont décrits dans [docs/architecture.md](docs/architecture.md).
+
 - `src/engine` : règles du puzzle, partagées par le navigateur et le serveur. Aucune dépendance à l'affichage, à l'horloge ou à `Math.random`.
 - `src/server` : API, comptes, sessions et parties.
 - `src/client` : interface React et affichage PixiJS.
@@ -86,7 +88,7 @@ Les tests du serveur créent une base temporaire, puis la suppriment.
 - `public/fonts` : [Pirata One](https://fonts.google.com/specimen/Pirata+One) (licence OFL, jointe) pour les titres du livre de recettes ; la police d'origine n'est pas libre.
 - `migrations` : schéma de la base. Une migration publiée ne se modifie plus.
 
-**Changer une règle :** une partie en cours est rejouée depuis son premier coup. Un changement de règle doit donc augmenter `RULES_VERSION` et prévoir le sort des parties commencées avec l'ancienne version.
+**Changer une règle :** une partie en cours est rejouée depuis son premier coup. Un changement de règle doit donc augmenter `RULES_VERSION` et prévoir le sort des parties commencées avec l'ancienne version : celle-ci est notée avec la partie, mais le moteur ne sait rejouer que les règles actuelles.
 
 **Changer une quantité :** les pyrams, kubors, points d'expérience et objets passent tous par `change` (`src/server/wallet.ts`), qui écrit aussi dans la table `ledger`. La somme du journal doit toujours donner les soldes.
 

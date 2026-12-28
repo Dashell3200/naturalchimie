@@ -1,4 +1,5 @@
 /** What players see of themselves and of others: their own state, their public page, and all their data on request. */
+import { SCHOOLS, type School } from "../schoolNames.ts";
 import type { Me, Profile, WithNotices } from "../contract.ts";
 import { belongingImage, belongings, readBelongings } from "./belongings.ts";
 import { classOf } from "./classes.ts";
@@ -21,7 +22,7 @@ import { closedReason, findPlace, placeName } from "./places.ts";
 import { elementsWon, gradeName, schoolGift, xpNeeded } from "./progress.ts";
 import { categoryName, rankList, readRanks } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
-import { readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
+import { readReputations, reputationList } from "./schools.ts";
 import { activePlay, nextPlay, publicPlay } from "./plays.ts";
 
 export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlayer: AsPlayer) {

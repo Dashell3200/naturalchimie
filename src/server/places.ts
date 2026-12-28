@@ -1,10 +1,10 @@
+import type { School } from "../schoolNames.ts";
 import type { GameConfig, PieceKind } from "../engine/game.ts";
 import type { Goal } from "../engine/goals.ts";
 import type { Placed } from "../engine/grid.ts";
 import type { Mode } from "../engine/modes.ts";
 import { isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readData } from "./items.ts";
-import type { School } from "./schools.ts";
 
 type RawPlace = {
   id: string;
@@ -43,7 +43,7 @@ export const openPlaces = (() => {
   return places.filter((p) => reached.has(p.id));
 })();
 
-/** À augmenter à chaque changement de règle : une partie se rejoue avec la version qui l'a créée. */
+/** À augmenter à chaque changement de règle. Elle est seulement notée avec la partie : le moteur ne sait rejouer que les règles actuelles. */
 export const RULES_VERSION = 2;
 
 // Valeurs de Data.hx et Game.hx dans l'archive.

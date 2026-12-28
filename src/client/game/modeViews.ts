@@ -1,7 +1,7 @@
 /** Affichage des quatre modes spéciaux, porté de fla/game/src/mode. Les règles sont dans src/engine/modes.ts. */
 import { Container } from "pixi.js";
 import type { Step } from "../../engine/game.ts";
-import { melt, type ModeState } from "../../engine/modes.ts";
+import { melt, type ModeState, ICE_LIMIT, ICE_START } from "../../engine/modes.ts";
 import { elastic, out, Particle, pick, quart, quint } from "./motion.ts";
 import { whiten, blink, wait, plopIn, type Artefact, type Placed, type Theatre } from "./objects.ts";
 import { Item } from "./pieces.ts";
@@ -33,22 +33,21 @@ export function createModeView(mode: ModeState, theatre: () => Theatre, current:
 
 /** Le givre gagne le tableau et les glaçons s'empilent ; une transmutation les fait éclater. */
 function iceView(start: number, theatre: () => Theatre): ModeView {
-  const LOW = 3;
   const frost = new Clip("iceScreen");
   frost.position.set(8, 5);
   frost.alpha = 0.9;
   const panel = new Container();
-  const cubes = Array.from({ length: 7 }, (_, i) => {
+  const cubes = Array.from({ length: ICE_LIMIT }, (_, i) => {
     const cube = new Clip("iceStep");
-    cube.position.set(i < LOW ? 222 : 239, i < LOW ? 118 - 15 * i : 115 - 20 * (i - LOW));
-    cube.scale.set(i < LOW ? 1 : 1.25);
+    cube.position.set(i < ICE_START ? 222 : 239, i < ICE_START ? 118 - 15 * i : 115 - 20 * (i - ICE_START));
+    cube.scale.set(i < ICE_START ? 1 : 1.25);
     return cube;
   });
-  panel.addChild(...cubes.slice(LOW), ...cubes.slice(0, LOW));
+  panel.addChild(...cubes.slice(ICE_START), ...cubes.slice(0, ICE_START));
   let level = start;
   let shown = start;
   let work = Promise.resolve();
-  const frame = (n: number) => (frost.frame = Math.min(Math.max(n, 1), 7));
+  const frame = (n: number) => (frost.frame = Math.min(Math.max(n, 1), ICE_LIMIT));
   frame(start);
   cubes.forEach((cube, i) => (cube.alpha = i < start ? 1 : 0.4));
 

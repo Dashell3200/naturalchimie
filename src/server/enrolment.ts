@@ -1,6 +1,6 @@
 /** Entrer dans une école, et la quitter. */
 import { WELL_PLACE } from "../landmarks.ts";
-import { ofSchool } from "../schoolNames.ts";
+import { ofSchool, SCHOOLS, type School } from "../schoolNames.ts";
 import { acquire, lose } from "./belongings.ts";
 import { classOf, closeApplication } from "./classes.ts";
 import type { Facts } from "./conditions.ts";
@@ -13,9 +13,7 @@ import { count } from "./counters.ts";
 import { requireNoPlay, type Player } from "./player.ts";
 import { CHOOSING_SCHOOL } from "./quests.ts";
 import { change } from "./wallet.ts";
-import {
-  changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationRank, SCHOOLS, welcomeReputation, type School,
-} from "./schools.ts";
+import { changeReputation, ENROLMENT_PLACES, isSchool, leavingCost, leavingLoss, readReputations, reputationRank, welcomeReputation } from "./schools.ts";
 
 /** Le gardien du donjon s'occupe des départs. */
 const LEAVING_PLACE = WELL_PLACE;

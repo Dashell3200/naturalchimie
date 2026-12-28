@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS } from "../../classRights.ts";
+import { APPLICATION_COST, CREATION_COST, MAX_MEMBERS, MIN_MEMBERS, MAX_CLASS_NAME, MIN_CLASS_NAME } from "../../classRules.ts";
 import { SCHOOLS } from "../../schoolNames.ts";
 import { api, useApi } from "../api.ts";
 import type { ClassList, Me } from "../../contract.ts";
@@ -69,8 +69,8 @@ export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<vo
             <form className="form" onSubmit={create}>
               <label>
                 Nom de la classe
-                <input name="name" required minLength={5} maxLength={12} />
-                <small>5 à 12 caractères. Le nom ne change plus ensuite.</small>
+                <input name="name" required minLength={MIN_CLASS_NAME} maxLength={MAX_CLASS_NAME} />
+                <small>{MIN_CLASS_NAME} à {MAX_CLASS_NAME} caractères. Le nom ne change plus ensuite.</small>
               </label>
               <button className="primary" disabled={busy}>Créer pour {formatNumber(CREATION_COST)} kubors</button>
             </form>

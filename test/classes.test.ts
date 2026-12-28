@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_MEMBERS } from "../src/classRights.ts";
+import { MAX_MEMBERS } from "../src/classRules.ts";
 import { raceAt } from "../src/server/race.ts";
 import { db, expectBalancedLedger, password, player, type Call } from "./server.ts";
 

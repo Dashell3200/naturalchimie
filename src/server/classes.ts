@@ -2,7 +2,9 @@
 import {
   ALL_RIGHTS, APPLICATION_COST, APPLICATION_GRADE, CLASS_NAME, CREATION_COST, CREATION_GRADE, hasRight, MAX_DELEGATES, MAX_MEMBERS, MAX_PRESENTATION,
   MIN_MEMBERS, RIGHTS, type Right,
-} from "../classRights.ts";
+} from "../classRules.ts";
+import { SCHOOLS, type School } from "../schoolNames.ts";
+import { LEAVING_DELAY, MAX_CLASS_NAME, MIN_CLASS_NAME, NEW_CLASS_HOURS } from "../classRules.ts";
 import type { ClassList, Created, LogDetails, LogKind, OwnClass, PublicClass } from "../contract.ts";
 import type { Db, Tx } from "./db.ts";
 import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
@@ -10,16 +12,11 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
 import { byId, flag, integer, list, object, oneOf, text, type App } from "./routes.ts";
-import { SCHOOLS, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
 import { change } from "./wallet.ts";
 
-/** Une classe toute neuve peut recruter même pendant la lutte. */
-const NEW_CLASS_MS = 48 * HOUR_MS;
-/** Délai avant de retrouver une classe, pour qui part pendant la lutte. */
-const LEAVING_DELAY_MS = 7 * DAY_MS;
 const LOG_LINES = 50;
 
 export type SchoolClass = { id: number; name: string; school: School; presentation: string; grade: number; recruiting: boolean; gold: number; guild_reputation: number; school_reputation: number; victories: number; created_at: Date };
@@ -31,6 +28,15 @@ export const log = (tx: Tx, classId: number, author: Player | null, kind: LogKin
     "INSERT INTO class_log (class_id, user_id, kind, target_id, gold, details, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
     [classId, author?.user_id ?? null, kind, target, gold, details, new Date()],
   );
+
+/** Ce que le coffre d'une classe contient, dans les colonnes du même nom. */
+type Chest = Pick<SchoolClass, "gold" | "guild_reputation" | "school_reputation">;
+export async function changeChest(tx: Tx, classId: number, deltas: Partial<Chest>): Promise<void> {
+  for (const [column, delta] of Object.entries(deltas)) {
+    const { rowCount } = await tx.query(`UPDATE classes SET ${column} = ${column} + $2 WHERE id = $1 AND ${column} + $2 >= 0`, [classId, delta]);
+    if (!rowCount) throw new HttpError(409, `Le coffre de la classe n'a pas assez de ${column === "gold" ? "kubors" : "réputation"}.`);
+  }
+}
 
 export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
   (await tx.query<Member>(
@@ -44,8 +50,8 @@ export const readMembers = async (tx: Tx, classId: number): Promise<Member[]> =>
 function recruitingBlocker(schoolClass: SchoolClass, members: number): string | null {
   if (members >= MAX_MEMBERS) return "Cette classe est complète.";
   if (!schoolClass.recruiting) return "Cette classe ne recrute pas.";
-  if (raceAt().running && members >= MIN_MEMBERS && Date.now() - schoolClass.created_at.getTime() >= NEW_CLASS_MS) {
-    return "Pendant la lutte des classes, seules les classes de moins de 5 membres ou créées il y a moins de 48 heures recrutent.";
+  if (raceAt().running && members >= MIN_MEMBERS && Date.now() - schoolClass.created_at.getTime() >= NEW_CLASS_HOURS * HOUR_MS) {
+    return `Pendant la lutte des classes, seules les classes de moins de ${MIN_MEMBERS} membres ou créées il y a moins de ${NEW_CLASS_HOURS} heures recrutent.`;
   }
   return null;
 }
@@ -118,7 +124,7 @@ async function leaveClass(tx: Tx, player: Player): Promise<void> {
   }
   if (!others.some((m) => m.rights.includes("delegate"))) throw new HttpError(409, "Une classe doit toujours avoir un délégué. Nommez-en un autre avant de partir.");
   await tx.query("DELETE FROM class_members WHERE user_id = $1", [player.user_id]);
-  if (raceAt().running) await tx.query("UPDATE players SET no_class_until = $2 WHERE user_id = $1", [player.user_id, new Date(Date.now() + LEAVING_DELAY_MS)]);
+  if (raceAt().running) await tx.query("UPDATE players SET no_class_until = $2 WHERE user_id = $1", [player.user_id, new Date(Date.now() + LEAVING_DELAY.days * DAY_MS)]);
   await log(tx, schoolClass.id, player, "left");
 }
 
@@ -156,7 +162,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
 
   app.post("/api/classes", { schema: { body: object({ name: text(40) }) } }, async (request, reply) => {
     const name = request.body.name.trim().normalize("NFC").replace(/ +/g, " ");
-    if (!CLASS_NAME.test(name)) throw new HttpError(400, "Le nom compte de 5 à 12 caractères : lettres, chiffres, espaces, tirets et apostrophes.");
+    if (!CLASS_NAME.test(name)) throw new HttpError(400, `Le nom compte de ${MIN_CLASS_NAME} à ${MAX_CLASS_NAME} caractères : lettres, chiffres, espaces, tirets et apostrophes.`);
     const id = await asPlayer(request, async (tx, player) => {
       const blocked = await playerBlocker(tx, player, CREATION_GRADE);
       if (blocked) throw new HttpError(409, blocked);
@@ -326,7 +332,7 @@ export function registerClasses(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player);
       await change(tx, player.user_id, { gold: -gold }, `class:gift:${id}`);
-      await tx.query("UPDATE classes SET gold = gold + $2 WHERE id = $1", [id, gold]);
+      await changeChest(tx, id, { gold });
       await log(tx, id, player, "gold", { gold });
       await count(tx, player.user_id, { rdonk: gold });
     });

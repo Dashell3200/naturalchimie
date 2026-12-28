@@ -1,4 +1,5 @@
 /** Modération : signalements, joueurs réduits au silence et file d'attente du journal. */
+import { MAX_MUTE_DAYS } from "../limits.ts";
 import type { ModerationQueue } from "../contract.ts";
 import { MAX_REASON } from "../community.ts";
 import type { Tx } from "./db.ts";
@@ -8,8 +9,6 @@ import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
 import { findUser } from "./player.ts";
 import { byId, integer, object, USERNAME, writing, type App } from "./routes.ts";
-
-const MAX_MUTE_DAYS = 365;
 
 export const isModerator = async (tx: Pick<Tx, "query">, userId: number) =>
   (await tx.query<{ moderator: boolean }>("SELECT moderator FROM users WHERE id = $1", [userId])).rows[0].moderator;

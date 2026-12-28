@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { School } from "../src/server/schools.ts";
+import type { School } from "../src/schoolNames.ts";
 import { raceAt } from "../src/server/race.ts";
 import {
   contribute, drawObjective, isAccepted, isComplete, knowledgeBlocker, knowledgeById, knowledges, maxSteps, powerOf, reachedRewards, spyOn, wheelRewards, type Learned,

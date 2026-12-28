@@ -1,4 +1,5 @@
 /** Mode admin, pour essayer le jeu chez soi. Ces routes n'existent que si le serveur est lancé avec ADMIN_MODE=1. */
+import { MIN_ADMIN_REPUTATION } from "../limits.ts";
 import type { AdminView } from "../contract.ts";
 import { HttpError } from "./errors.ts";
 import { places, findPlace } from "./places.ts";
@@ -66,7 +67,7 @@ export function registerAdmin(app: App, asPlayer: AsPlayer) {
 
   app.post(
     "/api/admin/reputation",
-    { schema: { body: object({ school: text(), points: integer(-200, MAX_REPUTATION) }) } },
+    { schema: { body: object({ school: text(), points: integer(MIN_ADMIN_REPUTATION, MAX_REPUTATION) }) } },
     (request) =>
       asAdmin(request, async (tx, player) => {
         const { school, points } = request.body;

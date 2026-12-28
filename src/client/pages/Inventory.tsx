@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { ITEM_USES } from "../../itemUses.ts";
+import { MAX_USERNAME } from "../../limits.ts";
 import { api, useApi } from "../api.ts";
 import type { Bag, ItemUse } from "../../contract.ts";
 import { byOrder, ItemIcon, itemInfo, ItemList } from "../items.tsx";
@@ -6,7 +8,7 @@ import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame, Link } from "../router.tsx";
 
 /** Objets qui servent hors d'une partie, d'après leur action dans l'archive. */
-const USES: Record<string, string> = { refill: "Boire", ceat: "Manger", open: "Ouvrir", sopen: "Ouvrir", bopen: "Ouvrir", gopen: "Ouvrir", throw: "Lancer", kexplode: "Briser en 2 éléments rares" };
+const USES: Record<string, string> = { ...ITEM_USES, throw: "Lancer" };
 
 export function InventoryPage() {
   const { data: bag, setData: setBag, error: loadError, reload } = useApi<Bag>("/api/inventory");
@@ -67,7 +69,7 @@ export function InventoryPage() {
             {item.help && item.help !== item.description && <p className="hint">{item.help}</p>}
             {item.action === "throw" ? (
               <form className="inline" onSubmit={(event) => { event.preventDefault(); void use(item.id, String(new FormData(event.currentTarget).get("to")).trim()); }}>
-                <label>Sur qui ? <input name="to" required maxLength={20} /></label> <button className="primary" disabled={busy}>Lancer</button>
+                <label>Sur qui ? <input name="to" required maxLength={MAX_USERNAME} /></label> <button className="primary" disabled={busy}>Lancer</button>
               </form>
             ) : item.action && USES[item.action] && <button className="primary" disabled={busy} onClick={() => use(item.id)}>{USES[item.action]}</button>}
             {item.playable && bag.belt.map((worn, i) => (

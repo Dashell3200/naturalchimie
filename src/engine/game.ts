@@ -43,7 +43,7 @@ export type Piece = Cell[];
 export type Drop = { col: number; rotation: number };
 export type Step =
   | { type: "fall"; falls: Fall[]; grid: Grid }
-  | { type: "merge"; merges: Merge[]; destroyed: Pos[]; changed: Placed[]; grid: Grid }
+  | { type: "merge"; merges: Merge[]; destroyed: (Pos & { reward: boolean })[]; changed: Placed[]; grid: Grid }
   | ({ type: "artefact"; by: Placed[]; grid: Grid } & Required<Pick<Outcome, "destroyed" | "moved" | "added" | "changed" | "path">>);
 
 export type GameState = {
@@ -325,7 +325,7 @@ export class Game {
     return {
       type: "merge",
       merges,
-      destroyed: collaterals.filter((c) => c.to === null).map(({ x, y }) => ({ x, y })),
+      destroyed: collaterals.filter((c) => c.to === null).map(({ x, y, reward }) => ({ x, y, reward })),
       changed: collaterals.flatMap(({ x, y, to }) => (to === null ? [] : [{ x, y, cell: to }])),
       grid: copyGrid(s.grid),
     };
