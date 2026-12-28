@@ -23,7 +23,7 @@ import { goTo, requireNoPlay, reread, type Player, endConversation } from "./pla
 import { negate, addQuantities, type Quantities } from "@naturalchimie/common/quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
-import { change } from "./wallet.ts";
+import { change, neverGiven } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
 
@@ -82,7 +82,9 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   const { user_id } = player;
   if (dialog.kind === "quest" && !(await hearPhase(tx, user_id, active!, dialog.id, phaseId, phase.questGive, phase.questTake))) return {};
   const cause = `dialog:${dialog.id}`;
-  await change(tx, user_id, { ...phase.give, gold: phase.gold ?? 0 }, cause);
+  // A quest abandoned then accepted again tells its story once more, without giving its items twice.
+  const give = phase.give && dialog.kind === "quest" ? await neverGiven(tx, user_id, phase.give, cause) : phase.give ?? {};
+  await change(tx, user_id, { ...give, gold: phase.gold ?? 0 }, cause);
   await change(tx, user_id, negate(phase.take ?? {}), cause);
   await acquire(tx, user_id, ...(phase.effects ?? []), ...(phase.collection ? [phase.collection] : []));
   await lose(tx, user_id, ...(phase.noEffects ?? []), ...(phase.noCollection ? [phase.noCollection] : []));
@@ -91,7 +93,7 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   if (phase.go?.startsWith("join:")) await joinSchool(tx, player, phase.go.slice(5));
   if (phase.go?.startsWith("hair:")) await cutHair(tx, player, Number(phase.go.slice(5)));
   const photo = phase.go === "photo" ? await takePhoto(tx, player) : phase.go === "tonic" ? await acceptTonic(tx, player) : {};
-  return addQuantities(addQuantities(phase.give ?? {}, phase.questGive ?? {}), photo);
+  return addQuantities(addQuantities(give, phase.questGive ?? {}), photo);
 }
 
 /** Plays a line and prepares the possible answers. */

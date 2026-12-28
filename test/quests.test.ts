@@ -366,6 +366,22 @@ describe("quêtes", () => {
     expect((await call("POST", "/api/quests/act", { quest: "poumj", goal: 2 })).status).toBe(409);
   });
 
+  it("ne redonne pas un objet déjà reçu quand la quête est reprise", async () => {
+    const call = await player();
+    const nuggets = async () => (await db.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = 1 AND item = 'Elt(11)'")).rows[0]?.quantity ?? 0;
+    const before = await nuggets();
+    for (const received of [{ "Elt(11)": 1 }, {}]) {
+      await start("jzh", { done: [0, 1, 2, 3], bag: { "Elt(11)": 1 } });
+      await put({ place_id: "jzboy" });
+      let { view } = await ok(call, "/api/talk", { dialog: "jzhd" });
+      while (view.choices.length) view = (await ok(call, "/api/talk/answer", { choice: view.choices[0].id })).view;
+      expect(view.items).toEqual(received);
+      expect(await nuggets()).toBe(before + 1);
+      await ok(call, "/api/quests/abandon", { quest: "jzh" });
+    }
+    await expectBalancedLedger();
+  });
+
   it("ne laisse pas perdre un objet de quête dans un mauvais mélange", async () => {
     const call = await player();
     await put({ place_id: "gucaul" });

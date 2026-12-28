@@ -47,6 +47,12 @@ export async function change(tx: Tx, userId: number, deltas: Quantities, cause: 
   }
 }
 
+/** What of these items this cause has never brought the player, by the ledger. */
+export async function neverGiven(tx: Tx, userId: number, items: Quantities, cause: string): Promise<Quantities> {
+  const { rows } = await tx.query<{ item: string }>("SELECT item FROM ledger WHERE user_id = $1 AND cause = $2 AND delta > 0 AND item = ANY($3)", [userId, cause, Object.keys(items)]);
+  return Object.fromEntries(Object.entries(items).filter(([item]) => !rows.some((row) => row.item === item)));
+}
+
 export async function readInventory(tx: Tx, userId: number): Promise<Quantities> {
   const { rows } = await tx.query<{ item: string; quantity: number }>(
     "SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item",
