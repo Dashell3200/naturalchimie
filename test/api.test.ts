@@ -77,11 +77,11 @@ describe("comptes", () => {
       "gifts", // en attente, visibles dès leur remise
       "class_log", // histoire de la classe, commune à ses membres
     ];
-    const source = readFileSync("src/server/profile.ts", "utf8");
+    const [, exported] = readFileSync("src/server/profile.ts", "utf8").match(/"\/api\/me\/export"([\s\S]*?)\n  \}\);/)!;
     const { rows: tables } = await db.query<{ table_name: string }>(
-      "SELECT DISTINCT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name ~ '(^|_)(user|sender|recipient|reporter|contact|blocked)_id$'",
+      "SELECT DISTINCT conrelid::regclass::text AS table_name FROM pg_constraint WHERE contype = 'f' AND confrelid IN ('users'::regclass, 'players'::regclass)",
     );
-    expect(tables.map((t) => t.table_name).filter((name) => !new RegExp(`(?:FROM|JOIN) ${name}\\b`).test(source)).sort()).toEqual(LEFT_OUT.sort());
+    expect(tables.map((t) => t.table_name).filter((name) => !new RegExp(`(?:FROM|JOIN) ${name}\\b`).test(exported)).sort()).toEqual(LEFT_OUT.sort());
     expect(body.account.email).toBe("Altus@example.org");
     expect(body.plays).toHaveLength(1);
     expect(JSON.stringify(body)).not.toContain("argon2");
