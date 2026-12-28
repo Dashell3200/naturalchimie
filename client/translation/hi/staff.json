@@ -8,7 +8,6 @@
   "refuse": "अस्वीकार करें",
   "reports": "शिकायतें",
   "noReport": "कोई शिकायत नहीं।",
-  "privateMessage": "निजी संदेश: {subject}",
   "reportLine": "लेखक: {author}, शिकायतकर्ता: {reporter}, दिनांक {date}: {reason}",
   "erasePost": "संदेश मिटाएँ",
   "postErased": "संदेश मिटा दिया गया",

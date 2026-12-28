@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import recipes from "../server/data/recipes.json" with { type: "json" };
 import { INKS, SMILEYS, splitSmileys } from "@naturalchimie/common/community.ts";
+import { say } from "@naturalchimie/common/text.ts";
 import { transaction } from "../server/src/db.ts";
+import { sendFromGame } from "../server/src/letters.ts";
 import { composeEdition, readAds, readFrontPage } from "../server/src/press.ts";
 import { db, expectBalancedLedger, give, player, put, type Call } from "./server.ts";
 
@@ -116,21 +118,21 @@ describe("Forums", () => {
   });
 });
 
-/** A message from player 1 to player 2, from the time the game carried them itself. */
-const oldMessage = (subject: string, body: string) => db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES (1, 2, $1, $2)", [subject, body]);
+/** A letter from the game to player 2. */
+const letter = () => transaction(db, (tx) => sendFromGame(tx, 2, say("events.adPublished.subject"), say("events.adPublished.body")));
 
 describe("Courrier du jeu", () => {
   it("arrive non lu, puis se lit et se supprime, par son destinataire seulement", async () => {
-    await oldMessage("Coucou", "Bonjour");
+    await letter();
     expect((await get(brena, "/api/me")).unread).toBe(1);
-    const { letters: [letter] } = await get(brena, "/api/letters");
-    expect(letter).toMatchObject({ sender: "Altus", fromGame: false, subject: "Coucou", read: false });
-    for (const call of [altus, modo]) expect((await call("GET", `/api/letters/${letter.id}`)).status).toBe(404);
+    const { letters: [{ id, subject, read }] } = await get(brena, "/api/letters");
+    expect([subject, read]).toEqual(["Guildian Express : annonce publiée", false]);
+    expect((await altus("GET", `/api/letters/${id}`)).status).toBe(404);
     expect((await get(brena, "/api/me")).unread).toBe(1);
-    expect((await get(brena, `/api/letters/${letter.id}`)).body).toBe("Bonjour");
+    expect((await get(brena, `/api/letters/${id}`)).body).toContain("annonce");
     expect((await get(brena, "/api/me")).unread).toBe(0);
-    expect((await altus("DELETE", `/api/letters/${letter.id}`)).status).toBe(404);
-    expect((await brena("DELETE", `/api/letters/${letter.id}`)).status).toBe(204);
+    expect((await altus("DELETE", `/api/letters/${id}`)).status).toBe(404);
+    expect((await brena("DELETE", `/api/letters/${id}`)).status).toBe(204);
     expect((await get(brena, "/api/letters")).letters).toEqual([]);
   });
 
@@ -165,10 +167,10 @@ describe("Modération", () => {
 
   it("reçoit les signalements, et les classe ensemble", async () => {
     await post(altus, "/api/forums/general", { title: "Vilain", body: "Gros mot" });
-    await oldMessage("Vilain", "Autre gros mot");
+    await post(altus, "/api/forums/general", { title: "Vilain encore", body: "Autre gros mot" });
     expect(await post(altus, "/api/posts/1/report", { reason: "Moi" })).toBe(409);
     for (const call of [brena, brena, modo]) expect(await post(call, "/api/posts/1/report", { reason: "Grossier" })).toBe(204);
-    await db.query("INSERT INTO reports (reporter_id, message_id, reason) VALUES (2, 1, 'Grossier')");
+    expect(await post(brena, "/api/posts/2/report", { reason: "Grossier" })).toBe(204);
     const { reports } = await get(modo, "/api/moderation");
     expect(reports.map((r: any) => [r.reporter, r.author, r.body])).toEqual([["Brena", "Altus", "Gros mot"], ["Modo", "Altus", "Gros mot"], ["Brena", "Altus", "Autre gros mot"]]);
     await post(modo, `/api/moderation/reports/${reports[0].id}/close`);
@@ -200,7 +202,6 @@ describe("Articles et petites annonces", () => {
     expect((await read("2027-02-28")).article).toBeNull();
     const { letters } = await get(altus, "/api/letters");
     expect(letters.map((m: any) => m.subject)).toEqual(["Guildian Express : article publié", "Guildian Express : article accepté"]);
-    expect(letters[0].fromGame).toBe(true);
   });
 
   it("publie un seul article par jour, dans l'ordre des accords", async () => {
@@ -279,7 +280,8 @@ describe("Articles et petites annonces", () => {
 
 it("l'export des données contient les textes du joueur", async () => {
   await post(altus, "/api/forums/general", { title: "Moi", body: "Mon message" });
-  await oldMessage("Coucou", "Bonjour");
+  await letter();
   await post(altus, "/api/press", { kind: "article", rubric: 0, title: "Titre", body: "Texte" });
-  expect(await get(altus, "/api/me/export")).toMatchObject({ topicsAndPosts: [{ body: "Mon message" }], messages: [{ recipient: "Brena" }], press: [{ title: "Titre" }] });
+  expect(await get(altus, "/api/me/export")).toMatchObject({ topicsAndPosts: [{ body: "Mon message" }], press: [{ title: "Titre" }] });
+  expect((await get(brena, "/api/me/export")).letters).toHaveLength(1);
 });

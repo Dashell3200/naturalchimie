@@ -8,7 +8,7 @@ import type { Blacklist, Contact, LetterList, LetterWithBody, Me, NewThread, Thr
 import { Pager, PlayerLink, RichText } from "../community.tsx";
 import { CommunityText } from "../CommunityText.tsx";
 import { longTime } from "../dates.ts";
-import { t, T } from "../i18n.tsx";
+import { t } from "../i18n.tsx";
 import { useAct, useAction, Failure, Loading } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 import { hasEternaltwin } from "../signIn.ts";
@@ -146,7 +146,6 @@ function Letters() {
           <li key={letter.id} className={letter.read ? undefined : "unread"}>
             <div>
               <Link href={`/messages/courrier/${letter.id}`}>{letter.subject}</Link>{!letter.read && <small> {t("community.newMark")}</small>}
-              <p className="hint"><T id="community.mailFrom" values={{ direction: letter.fromGame ? "game" : "received", player: <PlayerLink name={letter.sender} /> }} /></p>
             </div>
             <p className="hint">{longTime(letter.at)}</p>
           </li>
@@ -166,7 +165,7 @@ function Letter({ id, refresh }: { id: string; refresh: Refresh }) {
   return (
     <>
       <h2>{letter.subject}</h2>
-      <p className="hint"><T id="community.mailHeading" values={{ direction: letter.fromGame ? "game" : "received", player: <PlayerLink name={letter.sender} />, date: longTime(letter.at) }} /></p>
+      <p className="hint">{t("community.mailHeading", { date: longTime(letter.at) })}</p>
       <p className="presentation"><RichText text={letter.body} /></p>
       <Failure text={error} />
       <p className="actions"><button disabled={busy} onClick={() => confirm(t("community.deleteMessageConfirm")) && act("DELETE", `/api/letters/${id}`)}>{t("common.delete")}</button></p>

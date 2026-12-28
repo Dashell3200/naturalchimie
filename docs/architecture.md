@@ -46,7 +46,7 @@ Chaque module range ses données dans son dossier `data` ; celles que les deux c
 | Début, nom et fin d'un compte, lien avec Eternaltwin | `users`, `identities` | `accounts.ts` ; à part, le rôle de modérateur (`moderator.ts`), la date d'envoi des statistiques (`statistics.ts`) et le mot de passe (`dev/passwords.ts`) |
 | Jeton du joueur chez Eternaltwin, et ce qu'il permet | `identities.access_token`, chiffré | `playerTokens.ts` |
 | Messages privés, notifications, sous-forums communs | Eternaltwin ; le jeu n'en garde aucune copie | `threads.ts`, `notifications.ts`, `community.ts` |
-| Courrier du jeu | `messages` | `letters.ts` |
+| Courrier du jeu | `letters` | `letters.ts` |
 | Contacts et liste noire | `contacts`, `player_blocks` | `contacts.ts` |
 | État des pages | Relu du serveur par `useApi` ; `Me` est tenu par `App` | `refresh`, passé aux pages |
 

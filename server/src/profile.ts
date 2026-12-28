@@ -104,10 +104,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
         effects: await one("SELECT effect, expires_at FROM player_effects WHERE user_id = $1"),
         forum: await one("SELECT kind, name, quantity, expires_at FROM forum_perks WHERE user_id = $1"),
         topicsAndPosts: await one("SELECT title AS topic, body, removed_by, posts.created_at FROM posts JOIN topics ON topics.id = topic_id WHERE user_id = $1 ORDER BY posts.id"),
-        messages: await one(
-          `SELECT s.username AS sender, r.username AS recipient, subject, body, told, m.created_at FROM messages m LEFT JOIN users s ON s.id = sender_id LEFT JOIN users r ON r.id = recipient_id
-           WHERE (sender_id = $1 AND NOT sender_deleted) OR (recipient_id = $1 AND NOT recipient_deleted) ORDER BY m.id`,
-        ),
+        letters: await one("SELECT told, created_at FROM letters WHERE user_id = $1 ORDER BY id"),
         blocked: await one("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1"),
         contacts: await one("SELECT username, added_at FROM contacts JOIN users ON id = contact_id WHERE user_id = $1 ORDER BY username"),
         press: await one("SELECT kind, title, body, days, status, refusal, published_on::text, created_at FROM press WHERE user_id = $1 ORDER BY id"),

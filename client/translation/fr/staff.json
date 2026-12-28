@@ -8,7 +8,6 @@
   "refuse": "Refuser",
   "reports": "Signalements",
   "noReport": "Aucun signalement.",
-  "privateMessage": "Message privé : {subject}",
   "reportLine": "écrit par {author}, signalé par {reporter} le {date} : {reason}",
   "erasePost": "Effacer le message",
   "postErased": "Message effacé",

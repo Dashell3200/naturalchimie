@@ -8,7 +8,6 @@
   "refuse": "却下",
   "reports": "通報",
   "noReport": "通報はありません。",
-  "privateMessage": "個人メッセージ：{subject}",
   "reportLine": "投稿者：{author}　通報者：{reporter}（{date}）理由：{reason}",
   "erasePost": "投稿を削除",
   "postErased": "削除済み",

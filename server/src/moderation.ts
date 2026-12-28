@@ -7,7 +7,6 @@ import type { Tx } from "./db.ts";
 import { DAY_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
-import { eraseUnseen } from "./mailbox.ts";
 import type { Player } from "./player.ts";
 import { findUser } from "./player.ts";
 import { byId, integer, object, USERNAME, writing, type App } from "./routes.ts";
@@ -28,7 +27,7 @@ export function requireVoice(player: Player): void {
 
 /** Beyond this, one player could hide the others' reports from the moderators. */
 const MAX_OPEN_REPORTS = 20;
-/** Records a report. The same player reports a text only once. Private messages are reported to Eternaltwin; the reports made here before are still handled. */
+/** Records a report. The same player reports a text only once. Private messages are reported to Eternaltwin. */
 export async function report(tx: Tx, player: Player, post: number, reason: string): Promise<void> {
   const { rows: [{ n }] } = await tx.query<{ n: number }>("SELECT count(*)::int AS n FROM reports WHERE reporter_id = $1 AND closed_at IS NULL", [player.user_id]);
   if (n >= MAX_OPEN_REPORTS) throw new HttpError(409, say("errors.tooManyReports", { n: MAX_OPEN_REPORTS }));
@@ -46,11 +45,10 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
     asPlayer<ModerationQueue>(request, async (tx, player) => {
       await requireModerator(tx, player);
       const reports = await tx.query<Dated<"reports">>(
-        `SELECT r.id, r.reason, r.created_at AS "at", reporter.username AS reporter, author.username AS author, coalesce(p.body, m.body) AS body,
-           p.id AS "postId", p.topic_id AS "topicId", t.title AS topic, m.subject, p.removed_by IS NOT NULL AS removed
+        `SELECT r.id, r.reason, r.created_at AS "at", reporter.username AS reporter, author.username AS author, p.body,
+           p.id AS "postId", p.topic_id AS "topicId", t.title AS topic, p.removed_by IS NOT NULL AS removed
          FROM reports r JOIN users reporter ON reporter.id = r.reporter_id
-         LEFT JOIN posts p ON p.id = r.post_id LEFT JOIN topics t ON t.id = p.topic_id LEFT JOIN messages m ON m.id = r.message_id
-         LEFT JOIN users author ON author.id = coalesce(p.user_id, m.sender_id)
+         JOIN posts p ON p.id = r.post_id JOIN topics t ON t.id = p.topic_id LEFT JOIN users author ON author.id = p.user_id
          WHERE closed_at IS NULL ORDER BY r.id LIMIT 100`,
       );
       const press = await tx.query<Dated<"press">>(
@@ -70,13 +68,11 @@ export function registerModeration(app: App, asPlayer: AsPlayer) {
     await asPlayer(request, async (tx, player) => {
       await requireModerator(tx, player);
       // Closing a report also closes the others on the same text.
-      const { rows } = await tx.query<{ message_id: number | null }>(
+      await tx.query(
         `UPDATE reports SET closed_at = now() FROM reports chosen
-         WHERE chosen.id = $1 AND (reports.post_id = chosen.post_id OR reports.message_id = chosen.message_id) AND reports.closed_at IS NULL
-         RETURNING reports.message_id`,
+         WHERE chosen.id = $1 AND reports.post_id = chosen.post_id AND reports.closed_at IS NULL`,
         [request.params.id],
       );
-      await eraseUnseen(tx, rows.flatMap((r) => r.message_id ?? []));
     });
   });
 

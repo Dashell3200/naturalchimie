@@ -8,7 +8,6 @@
   "refuse": "거절",
   "reports": "신고",
   "noReport": "신고가 없습니다.",
-  "privateMessage": "비공개 쪽지: {subject}",
   "reportLine": "작성: {author}, 신고: {reporter} ({date}): {reason}",
   "erasePost": "메시지 지우기",
   "postErased": "지운 메시지",

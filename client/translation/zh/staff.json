@@ -8,7 +8,6 @@
   "refuse": "拒绝",
   "reports": "举报",
   "noReport": "暂无举报。",
-  "privateMessage": "私信：{subject}",
   "reportLine": "作者 {author}，{reporter} 于 {date} 举报：{reason}",
   "erasePost": "删除该消息",
   "postErased": "消息已删除",

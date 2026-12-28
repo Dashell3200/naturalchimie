@@ -86,30 +86,6 @@ describe("abus des joueurs", () => {
     expect((await call("POST", "/api/teleport", { teleporter: "constructor" })).status).toBe(422);
   });
 
-  it("efface les messages que plus personne ne peut lire", async () => {
-    const [altus, brena] = [await player("Altus"), await player("Brena")];
-    for (const subject of ["Un", "Deux"]) await db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES (1, 2, $1, $1)", [subject]);
-    await brena("DELETE", "/api/letters/1");
-    await altus("DELETE", "/api/me", { username: "Altus" });
-    expect((await db.query("SELECT subject FROM messages")).rows).toEqual([{ subject: "Deux" }]);
-    await brena("DELETE", "/api/me", { username: "Brena" });
-    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
-  });
-
-  it("efface aussi un message signalé, une fois le signalement fermé ou son auteur parti", async () => {
-    const [, brena, modo] = [await player("Altus"), await player("Brena"), await player("Modo")];
-    await db.query("UPDATE users SET moderator = true WHERE username = 'Modo'");
-    for (const subject of ["Un", "Deux"]) await db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES (1, 2, $1, $1)", [subject]);
-    await db.query("INSERT INTO reports (reporter_id, message_id, reason) VALUES (2, 1, 'Insulte'), (2, 2, 'Insulte')");
-    await db.query("UPDATE messages SET sender_deleted = true");
-    await brena("DELETE", "/api/letters/1");
-    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(2);
-    await modo("POST", "/api/moderation/reports/1/close");
-    expect((await db.query("SELECT subject FROM messages")).rows).toEqual([{ subject: "Deux" }]);
-    await brena("DELETE", "/api/me", { username: "Brena" });
-    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
-  });
-
   it("limite les signalements en attente d'un même joueur", async () => {
     const [, brena] = [await player("Altus"), await player("Brena")];
     await db.query("INSERT INTO topics (forum, title) VALUES ('general', 'x')");

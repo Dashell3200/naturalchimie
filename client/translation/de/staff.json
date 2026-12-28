@@ -8,7 +8,6 @@
   "refuse": "Ablehnen",
   "reports": "Meldungen",
   "noReport": "Keine Meldungen.",
-  "privateMessage": "Private Nachricht: {subject}",
   "reportLine": "geschrieben von {author}, gemeldet von {reporter} am {date}: {reason}",
   "erasePost": "Nachricht löschen",
   "postErased": "Nachricht gelöscht",

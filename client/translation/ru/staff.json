@@ -8,7 +8,6 @@
   "refuse": "Отклонить",
   "reports": "Жалобы",
   "noReport": "Жалоб нет.",
-  "privateMessage": "Личное сообщение: {subject}",
   "reportLine": "автор: {author}, жалоба от игрока {reporter}, {date}: {reason}",
   "erasePost": "Удалить сообщение",
   "postErased": "Сообщение удалено",

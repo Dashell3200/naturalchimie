@@ -58,13 +58,13 @@ export function ModerationPage() {
         {data.reports.map((r) => (
           <li key={r.id}>
             <div>
-              <strong>{r.postId ? <Link href={`/discussion/${r.topicId}`}>{r.topic}</Link> : t("staff.privateMessage", { subject: r.subject! })}</strong>
+              <strong><Link href={`/discussion/${r.topicId}`}>{r.topic}</Link></strong>
               <p className="hint"><T id="staff.reportLine" values={{ author: <PlayerLink name={r.author} />, reporter: <PlayerLink name={r.reporter} />, date: longTime(r.at), reason: r.reason }} /></p>
               <p className="presentation">{r.body}</p>
             </div>
             <p className="tools">
-              {r.postId && !r.removed && <button className="danger" disabled={busy} onClick={() => act("DELETE", `/api/posts/${r.postId}`)}>{t("staff.erasePost")}</button>}
-              {r.postId && r.removed && <small>{t("staff.postErased")}</small>}
+              {!r.removed && <button className="danger" disabled={busy} onClick={() => act("DELETE", `/api/posts/${r.postId}`)}>{t("staff.erasePost")}</button>}
+              {r.removed && <small>{t("staff.postErased")}</small>}
               <button disabled={busy} onClick={() => act("POST", `/api/moderation/reports/${r.id}/close`)}>{t("staff.closeReport")}</button>
             </p>
           </li>

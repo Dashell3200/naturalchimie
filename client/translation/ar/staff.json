@@ -8,7 +8,6 @@
   "refuse": "رفض",
   "reports": "البلاغات",
   "noReport": "لا توجد بلاغات.",
-  "privateMessage": "رسالة خاصة: {subject}",
   "reportLine": "الكاتب: {author}، المُبلِّغ: {reporter}، بتاريخ {date}: {reason}",
   "erasePost": "محو الرسالة",
   "postErased": "مُحيت الرسالة",

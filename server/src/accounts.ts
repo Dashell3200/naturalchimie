@@ -5,7 +5,6 @@ import { parisDay } from "./calendar.ts";
 import { forgetMember } from "./classes.ts";
 import type { Db, Tx } from "./db.ts";
 import { randomFace } from "./face.ts";
-import { leaveMailbox } from "./mailbox.ts";
 import { welcome } from "./progress.ts";
 import { startPrologue } from "./quests.ts";
 
@@ -32,7 +31,6 @@ export const playersAmong = async (db: Db, members: string[]): Promise<Map<strin
 
 export async function deleteAccount(tx: Tx, player: Player): Promise<void> {
   await forgetMember(tx, player);
-  await leaveMailbox(tx, player.user_id);
   await tx.query("DELETE FROM users WHERE id = $1", [player.user_id]);
 }
 

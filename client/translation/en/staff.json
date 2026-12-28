@@ -8,7 +8,6 @@
   "refuse": "Reject",
   "reports": "Reports",
   "noReport": "No reports.",
-  "privateMessage": "Private message: {subject}",
   "reportLine": "written by {author}, reported by {reporter} on {date}: {reason}",
   "erasePost": "Delete message",
   "postErased": "Message deleted",

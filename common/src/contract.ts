@@ -459,9 +459,9 @@ export type NotificationKind = "FriendRequest" | "FriendAccepted" | "Message" | 
 type Notification = { id: string; kind: NotificationKind; actor: Person | null; title: string | null; count: number; at: string; read: boolean; thread: string | null; url: string };
 export type NotificationList = { allowed: boolean; items: Notification[]; page: number; pages: number };
 export type Unread = { notifications: number; threads: number };
-/** A letter from the game, or an old message from a player. */
-export type Letter = { id: number; fromGame: boolean; sender: string | null; subject: Text | string; at: string; read: boolean };
-export type LetterWithBody = Letter & { body: Text | string };
+/** A letter from the game. */
+export type Letter = { id: number; subject: Text; at: string; read: boolean };
+export type LetterWithBody = Letter & { body: Text };
 /** Names of the players this one no longer wants to hear from. */
 export type Blacklist = string[];
 export type LetterList = { letters: Letter[]; page: number; pages: number };
@@ -474,12 +474,12 @@ export type PressItem = {
   days: number | null;
   status: "draft" | "submitted" | "accepted" | "refused" | "published";
   /** Old ones are already written. */
-  refusal: Text | string | null;
+  refusal: Text | null;
   publishedOn: string | null;
   forClass: boolean;
 };
 export type ModerationQueue = {
-  reports: { id: number; reason: string; at: string; reporter: string; author: string | null; body: string; postId: number | null; topicId: number | null; topic: string | null; subject: string | null; removed: boolean }[];
+  reports: { id: number; reason: string; at: string; reporter: string; author: string | null; body: string; postId: number; topicId: number; topic: string; removed: boolean }[];
   press: { id: number; kind: "article" | "ad"; rubric: number | null; title: string; body: string; days: number | null; author: string; className: string | null; at: string }[];
   muted: { username: string; until: string }[];
 };
