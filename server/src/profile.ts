@@ -85,7 +85,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
       reply.header("content-disposition", 'attachment; filename="naturalchimie-donnees.json"');
       const one = async (sql: string) => (await tx.query(sql, [player.user_id])).rows;
       return {
-        account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],
+        account: (await one("SELECT username, created_at FROM users WHERE id = $1"))[0],
         player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face, title, dedication FROM players WHERE user_id = $1"))[0],
         inventory: await one("SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item"),
         belt: await one("SELECT position, item FROM belt_slots WHERE user_id = $1 ORDER BY position"),

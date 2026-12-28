@@ -92,7 +92,7 @@ describe("architecture", () => {
     const routes = files.filter((file) => layerOf(file) === "server" && file !== "server/src/routes.ts")
       .flatMap((file) => sources.get(file)!.split(/(?=\bapp\.(?:get|post|put|patch|delete)\()/).slice(1));
     expect(routes.length).toBeGreaterThan(100);
-    const open = routes.filter((route) => !/\b(?:as(?:Player|Admin)(?:<[^(]*>)?|requireUser)\(/.test(route)).map((route) => /"([^"]+)"/.exec(route)![1]);
+    const open = routes.filter((route) => !/\b(?:as(?:Player|Admin|Member)(?:<[^(]*>)?|requireUser)\(/.test(route)).map((route) => /"([^"]+)"/.exec(route)![1]);
     expect(open.sort()).toEqual(["/api/auth/callback", "/api/auth/events", "/api/auth/login", "/api/auth/logout", "/api/auth/register", "/api/auth/start", "/api/avatars/:frame/:face", "/api/players/:username"]);
   });
 
@@ -118,7 +118,7 @@ describe("architecture", () => {
       quests_done: ["quests"],
       sessions: ["auth"],
       users: ["accounts", "moderator"],
-      identities: ["accounts", "statistics", "dev/passwords"],
+      identities: ["accounts", "playerTokens", "statistics", "dev/passwords"],
     };
     const wrong = Object.entries(WRITERS).flatMap(([table, writers]) =>
       files.filter((file) => layerOf(file) !== "tools" && new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file === `server/src/${name}.ts`)).map((file) => `${file} writes ${table}`),

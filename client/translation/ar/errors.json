@@ -189,5 +189,9 @@
   "fewXp": "ليس لديك ما يكفي من نقاط الخبرة.",
   "fewItems": "ليس لديك ما يكفي من «{item}».",
   "goneTopic": "لم يعد هذا النقاش موجودًا.",
-  "wrongName": "هذا ليس اسم المستخدم الخاص بك."
+  "wrongName": "هذا ليس اسم المستخدم الخاص بك.",
+  "forumSignIn": "سجّل الدخول من جديد عبر Eternaltwin للكتابة في منتداه.",
+  "forumRefused": "لا يسمح لك Eternaltwin بالكتابة هنا.",
+  "forumInvalid": "لم يقبل Eternaltwin هذا النص.",
+  "forumDown": "منتدى Eternaltwin لا يستجيب. حاول مرة أخرى لاحقًا."
 }

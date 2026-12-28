@@ -189,5 +189,9 @@
   "fewXp": "경험치가 부족합니다.",
   "fewItems": "「{item}」이(가) 부족합니다.",
   "goneTopic": "이제 없는 글입니다.",
-  "wrongName": "회원님의 닉네임이 아닙니다."
+  "wrongName": "회원님의 닉네임이 아닙니다.",
+  "forumSignIn": "포럼에 글을 쓰려면 Eternaltwin으로 다시 로그인하세요.",
+  "forumRefused": "Eternaltwin에서 여기에 글쓰기를 허용하지 않습니다.",
+  "forumInvalid": "Eternaltwin이 이 글을 받아들이지 않았습니다.",
+  "forumDown": "Eternaltwin 포럼이 응답하지 않습니다. 나중에 다시 시도해 주세요."
 }

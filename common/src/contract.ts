@@ -403,8 +403,19 @@ export type Photo = { id: number; avatar: string; year: number; at: string; won:
 export type Perks = { pin: boolean; stamps: number; colors: string[]; smileys: { name: string; quantity: number }[] };
 /** Where the browser goes to sign in. */
 export type SignIn = { url: string };
-/** The game's section in the forum of Eternaltwin. null when it cannot be read. */
-export type Community = { url: string; threads: { title: string; url: string; answers: number; lastAuthor: string | null; lastAt: string | null }[] } | null;
+/** "signIn": the game may write there in the player's name once they sign in again and allow it. */
+type Writing = "yes" | "no" | "signIn";
+/** The game's section in the forum of Eternaltwin. */
+export type Community = {
+  url: string; writing: Writing; page: number; pages: number;
+  topics: { id: string; title: string; pinned: boolean; locked: boolean; answers: number; lastAuthor: string | null; lastAt: string | null }[];
+};
+/** `html`: as Eternaltwin wrote it, null for an erased post. To be shown by CommunityText only. */
+export type CommunityTopic = {
+  id: string; title: string; url: string; writing: Writing; page: number; pages: number;
+  posts: { id: string; url: string; author: string | null; at: string; html: string | null }[];
+};
+export type CreatedElsewhere = { id: string };
 export type ForumList = { id: string; name: Text; description: Text; blocked: Text | null; topics: number; unread: number; lastAt: string | null }[];
 export type ForumTopics = {
   id: string;

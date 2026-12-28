@@ -198,5 +198,10 @@
   "weekBestText": "الأفضل في كل طريقة لعب. يبدأ كل شيء من الصفر عند منتصف ليل كل اثنين.",
   "boardAtPlace": "{name}، {place}",
   "eternaltwinForum": "منتدى Eternaltwin",
-  "eternaltwinForumHint": "مشترك بين جميع ألعاب Eternaltwin. يُفتح في علامة تبويب جديدة."
+  "eternaltwinForumHint": "مشترك بين جميع ألعاب Eternaltwin.",
+  "forumAllow": "للكتابة هنا، سجّل الدخول من جديد واسمح للعبة بالنشر في المنتدى باسمك.",
+  "forumReconnect": "تسجيل الدخول من جديد عبر Eternaltwin",
+  "forumClosed": "لا يمكنك الكتابة هنا.",
+  "openOnEternaltwin": "فتح على Eternaltwin",
+  "postErased": "حُذفت الرسالة."
 }

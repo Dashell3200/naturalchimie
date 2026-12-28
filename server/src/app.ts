@@ -22,6 +22,7 @@ import { registerMessages } from "./messages.ts";
 import { registerModeration } from "./moderation.ts";
 import { registerNews } from "./news.ts";
 import { registerRankings } from "./rankings.ts";
+import { playerTokens } from "./playerTokens.ts";
 import { registerPlays } from "./plays.ts";
 import { registerProfiles } from "./profile.ts";
 import { registerPress } from "./press.ts";
@@ -77,7 +78,8 @@ export async function buildApp(db: Db, config: ServerConfig) {
 
   const eternaltwin = config.eternaltwin && connectEternaltwin(config.eternaltwin, config.origin);
   const { requireUser, openSession } = registerAuth(app, db, config, eternaltwin);
-  if (eternaltwin) registerSignIn(app, db, config, eternaltwin, openSession);
+  const tokens = config.eternaltwin && playerTokens(config.eternaltwin.clientSecret);
+  if (eternaltwin && tokens) registerSignIn(app, db, config, eternaltwin, tokens, openSession);
   // Loaded only when asked for: the production image does not have this file.
   if (config.passwords) (await import("./dev/passwords.ts")).registerPasswords(app, db, config.dailyTokens, openSession);
   const asPlayer = actingAsPlayer(db, config, requireUser);
@@ -95,7 +97,7 @@ export async function buildApp(db: Db, config: ServerConfig) {
   registerRankings(app, asPlayer);
   registerMessages(app, asPlayer);
   registerForum(app, asPlayer);
-  registerCommunity(app, asPlayer, eternaltwin);
+  if (eternaltwin && tokens) registerCommunity(app, asPlayer, eternaltwin, tokens);
   registerPress(app, asPlayer);
   registerModeration(app, asPlayer);
   registerTitles(app, asPlayer);

@@ -44,6 +44,7 @@ Chaque module range ses données dans son dossier `data` ; celles que les deux c
 | Session | `sessions` (empreinte du jeton), cookie `HttpOnly` | `auth.ts` |
 | Identité du joueur | Eternaltwin ; le jeu ne fait que la lire | `signIn.ts` (`dev/passwords.ts` en développement) |
 | Début, nom et fin d'un compte, lien avec Eternaltwin | `users`, `identities` | `accounts.ts` ; à part, le rôle de modérateur (`moderator.ts`), la date d'envoi des statistiques (`statistics.ts`) et le mot de passe (`dev/passwords.ts`) |
+| Jeton du joueur chez Eternaltwin | `identities.access_token`, chiffré | `playerTokens.ts` |
 | État des pages | Relu du serveur par `useApi` ; `Me` est tenu par `App` | `refresh`, passé aux pages |
 
 Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et ne touche jamais à celui d'un autre. Ce qui revient à un autre passe par `sendGift`, et lui est remis à sa prochaine visite.

@@ -12,10 +12,16 @@ import { app, client, config, db, expectBalancedLedger, origin, player, restart 
 
 const ALICE = "7fc3c864-f379-4e08-8357-9804d3834161";
 const BOB = "366908f4-653f-4c04-8c33-26e547e6947b";
+const TOPIC = "ef956899-4366-44fd-a916-5bdcbfb6827d";
+const ELSEWHERE = "0f956899-4366-44fd-a916-5bdcbfb6827d";
+const AT = "2026-12-28T20:56:23.429Z";
 const names = new Map<string, string>();
 /** What the provider was asked, and what it must refuse. */
 let asked: { path: string; authorization?: string; body: any }[] = [];
 let down = false;
+/** Permission to write on the forum, that a player may untick. */
+let mayWrite = true;
+let revoked = false;
 let provider: Server;
 
 const read = async (request: IncomingMessage) => {
@@ -35,12 +41,26 @@ beforeAll(async () => {
     if (down) return answer(503, {});
     // A code is « code- » and the member it stands for.
     if (path === "/oauth/token") return body.code.startsWith("code-") ? answer(200, { token_type: "Bearer", access_token: body.code.slice(5), expires_in: 7776000 }) : answer(401, { code: "Q1010" });
-    if (path === "/api/v1/auth/self") return answer(200, { type: "AccessToken", user: user(authorization!.slice(7)) });
+    if (revoked && authorization?.startsWith("Bearer ")) return answer(401, {});
+    if (path === "/api/v1/auth/self") return answer(200, { type: "AccessToken", user: user(authorization!.slice(7)), scopes: { base: true, forum_write: mayWrite } });
     if (path.startsWith("/api/v1/users/")) return answer(200, user(path.split("/")[4]));
     if (path === "/api/v1/activity/stats") return answer(200, { items: [] });
     if (path.startsWith("/api/v1/activity/")) return answer(204);
+    const writes = request.method === "POST";
     if (path === "/api/v1/forum/sections/na_main") {
-      return answer(200, { id: "s1", threads: { items: [{ id: "t1", title: "Bienvenue", posts: { count: 3 }, last_post: { ctime: "2026-12-28T20:56:23.429Z", author: { user: user(ALICE) } } }] } });
+      if (writes) return body.title === "Muet" ? answer(403, {}) : answer(200, { id: TOPIC });
+      return answer(200, {
+        id: "s1", self: { can_create_thread: Boolean(authorization) },
+        threads: { count: 21, items: [{ id: TOPIC, title: "Bienvenue", is_pinned: true, is_locked: false, posts: { count: 13 }, last_post: { ctime: AT, author: { user: user(ALICE) } } }] },
+      });
+    }
+    if (path === `/api/v1/forum/threads/${TOPIC}` || path === `/api/v1/forum/threads/${ELSEWHERE}`) {
+      if (writes) return answer(200, {});
+      const post = (number: number, last: object) => ({ id: `p${number}`, number, ctime: AT, author: { user: user(ALICE) }, revisions: { last } });
+      return answer(200, {
+        id: TOPIC, title: "Bienvenue", section: { key: path.endsWith(TOPIC) ? "na_main" : "autre" }, self: { can_post: Boolean(authorization) },
+        posts: { count: 13, items: [post(1, { content: { html: "<strong>Salut</strong>" }, moderation: null }), post(2, { content: null, moderation: null })] },
+      });
     }
     return answer(404, {});
   });
@@ -50,6 +70,8 @@ afterAll(() => provider.close());
 beforeEach(async () => {
   names.set(ALICE, "Alice").set(BOB, "Bob");
   down = false;
+  mayWrite = true;
+  revoked = false;
   config.eternaltwin = { uri: "https://eternaltwin.example", api: `http://127.0.0.1:${(provider.address() as AddressInfo).port}`, clientId: "naturalchimie@clients", clientSecret: "secret", forumSection: "na_main" };
   await restart();
   asked = [];
@@ -72,11 +94,11 @@ const notify = (event: string, id: string, credentials = "eternaltwin.dev:secret
   app.inject({ method: "POST", url: "/api/auth/events", headers: { authorization: `Basic ${Buffer.from(credentials).toString("base64")}` }, payload: { event, id: BOB, time: "2026-12-28T20:00:00.000Z", user: { type: "User", id } } });
 
 describe("connexion par Eternaltwin", () => {
-  it("envoie le joueur se connecter, en ne demandant que son identité", async () => {
+  it("envoie le joueur se connecter, en demandant de pouvoir écrire sur le forum", async () => {
     const start = await app.inject({ method: "POST", url: "/api/auth/start", headers: { origin }, payload: {} });
     const url = new URL(start.json().url);
     expect(url.origin + url.pathname).toBe("https://eternaltwin.example/oauth/authorize");
-    expect(Object.fromEntries(url.searchParams)).toMatchObject({ response_type: "code", client_id: "naturalchimie@clients", redirect_uri: `${origin}/api/auth/callback`, scope: "base" });
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({ response_type: "code", client_id: "naturalchimie@clients", redirect_uri: `${origin}/api/auth/callback`, scope: "forum:write" });
     expect(start.cookies[0]).toMatchObject({ httpOnly: true, sameSite: "Lax" });
     expect(start.body).not.toContain("secret");
   });
@@ -169,18 +191,66 @@ describe("connexion par Eternaltwin", () => {
     expect((await db.query("SELECT FROM users")).rowCount).toBe(0);
   });
 
-  it("montre les sujets du forum d'Eternaltwin, ou s'en passe", async () => {
-    const call = await player();
-    expect((await call("GET", "/api/community")).body).toEqual({
-      url: "https://eternaltwin.example/forum/sections/s1",
-      threads: [{ title: "Bienvenue", url: "https://eternaltwin.example/forum/threads/t1", answers: 2, lastAuthor: "Alice", lastAt: "2026-12-28T20:56:23.429Z" }],
+  const forumOf = (session: string | undefined) => async (method: "GET" | "POST", path = "", payload?: object) => {
+    const response = await app.inject({ method, url: `/api/community${path}`, headers: { origin, cookie: `session=${session}` }, payload });
+    return { status: response.statusCode, body: response.body && response.json() };
+  };
+  const lastAuthorization = () => asked.at(-1)!.authorization;
+
+  it("lit et écrit sur le forum d'Eternaltwin, au nom du joueur", async () => {
+    const forum = forumOf((await signIn(ALICE)).session);
+    expect((await forum("GET")).body).toEqual({
+      url: "https://eternaltwin.example/forum/sections/s1", writing: "yes", page: 1, pages: 2,
+      topics: [{ id: TOPIC, title: "Bienvenue", pinned: true, locked: false, answers: 12, lastAuthor: "Alice", lastAt: AT }],
     });
-    await call("GET", "/api/community");
-    expect(asked.filter(({ path }) => path.startsWith("/api/v1/forum"))).toHaveLength(1);
+    expect(lastAuthorization()).toBe(`Bearer ${ALICE}`);
+    expect((await forum("GET", `/${TOPIC}`)).body).toEqual({
+      id: TOPIC, title: "Bienvenue", url: `https://eternaltwin.example/forum/threads/${TOPIC}`, writing: "yes", page: 2, pages: 2,
+      posts: [
+        { id: "p1", url: "https://eternaltwin.example/p/1", author: "Alice", at: AT, html: "<strong>Salut</strong>" },
+        { id: "p2", url: "https://eternaltwin.example/p/2", author: "Alice", at: AT, html: null },
+      ],
+    });
+    expect((await forum("POST", "", { title: "Bonjour", body: "À **tous**" })).body).toEqual({ id: TOPIC });
+    expect(asked.at(-1)).toMatchObject({ path: "/api/v1/forum/sections/na_main", authorization: `Bearer ${ALICE}`, body: { title: "Bonjour", body: "À **tous**" } });
+    expect((await forum("POST", `/${TOPIC}`, { body: "Merci" })).status).toBeLessThan(300);
+    expect(asked.at(-1)).toMatchObject({ path: `/api/v1/forum/threads/${TOPIC}`, authorization: `Bearer ${ALICE}`, body: { body: "Merci" } });
+    // The refusals of Eternaltwin, the other games' sections, and addresses that are not topics.
+    expect((await forum("POST", "", { title: "Muet", body: "a" })).status).toBe(403);
+    expect((await forum("GET", `/${ELSEWHERE}`)).status).toBe(404);
+    expect((await forum("GET", "/..%2F..%2Fusers")).status).toBe(400);
     down = true;
-    await restart();
-    expect((await call("GET", "/api/community")).body).toBeNull();
-    expect((await client()("GET", "/api/community")).status).toBe(401);
+    expect((await forum("GET")).status).toBe(502);
+    expect((await forumOf("")("GET")).status).toBe(401);
+  });
+
+  it("laisse lire sans écrire celui qui ne l'a pas permis, ou plus", async () => {
+    mayWrite = false;
+    const reader = forumOf((await signIn(BOB)).session);
+    expect((await reader("GET")).body.writing).toBe("signIn");
+    expect(lastAuthorization()).toBeUndefined();
+    asked = [];
+    expect((await reader("POST", `/${TOPIC}`, { body: "Bonjour" })).status).toBe(403);
+    expect(asked).toEqual([]);
+    mayWrite = true;
+    const writer = forumOf((await signIn(ALICE)).session);
+    revoked = true;
+    expect((await writer("GET")).body.writing).toBe("signIn");
+    expect((await db.query("SELECT FROM identities WHERE access_token IS NOT NULL")).rowCount).toBe(0);
+  });
+
+  it("garde le jeton chiffré, lié à son joueur, et l'oublie quand l'accès est retiré", async () => {
+    const forum = forumOf((await signIn(ALICE)).session);
+    const other = forumOf((await signIn(BOB)).session);
+    const tokens = async () => (await db.query<{ access_token: string | null }>("SELECT access_token FROM identities ORDER BY user_id")).rows.map((row) => row.access_token);
+    const [sealed] = await tokens();
+    expect(Buffer.from(sealed!, "base64").toString("latin1")).not.toContain(ALICE);
+    // Copied to another player's row, it does not open.
+    await db.query("UPDATE identities SET access_token = $1 WHERE subject = $2", [sealed, BOB]);
+    expect((await other("GET")).body.writing).toBe("signIn");
+    expect((await forum("GET")).body.writing).toBe("yes");
+    await notify("UserAccessRevoked", ALICE);
+    expect((await tokens())[0]).toBeNull();
   });
 });
 

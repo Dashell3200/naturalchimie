@@ -189,5 +189,9 @@
   "fewXp": "У вас недостаточно очков опыта.",
   "fewItems": "У вас недостаточно предмета «{item}».",
   "goneTopic": "Этой темы больше нет.",
-  "wrongName": "Это не ваш ник."
+  "wrongName": "Это не ваш ник.",
+  "forumSignIn": "Войдите снова через Eternaltwin, чтобы писать на его форуме.",
+  "forumRefused": "Eternaltwin не разрешает вам писать здесь.",
+  "forumInvalid": "Eternaltwin не принял этот текст.",
+  "forumDown": "Форум Eternaltwin не отвечает. Попробуйте позже."
 }

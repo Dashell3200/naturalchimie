@@ -189,5 +189,9 @@
   "fewXp": "Du hast nicht genug Erfahrungspunkte.",
   "fewItems": "Du hast nicht genug „{item}“.",
   "goneTopic": "Dieses Thema gibt es nicht mehr.",
-  "wrongName": "Das ist nicht dein Spielername."
+  "wrongName": "Das ist nicht dein Spielername.",
+  "forumSignIn": "Melde dich erneut mit Eternaltwin an, um in seinem Forum zu schreiben.",
+  "forumRefused": "Eternaltwin lässt dich hier nicht schreiben.",
+  "forumInvalid": "Eternaltwin hat diesen Text nicht angenommen.",
+  "forumDown": "Das Forum von Eternaltwin antwortet nicht. Versuche es später noch einmal."
 }

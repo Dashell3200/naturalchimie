@@ -9,6 +9,7 @@ import type { ServerConfig } from "./config.ts";
 import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import type { Eternaltwin } from "./eternaltwin.ts";
+import type { PlayerTokens } from "./playerTokens.ts";
 import { object, optional, text, USERNAME, type App } from "./routes.ts";
 import { findSponsor } from "./sponsors.ts";
 
@@ -18,7 +19,7 @@ const ATTEMPT_SECONDS = 15 * 60;
 /** In constant time, whatever the lengths. */
 const same = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 
-export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltwin: Eternaltwin, openSession: OpenSession) {
+export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltwin: Eternaltwin, tokens: PlayerTokens, openSession: OpenSession) {
   const attempt = cookieOf(config, "attempt");
 
   /** The page asks for the address, then goes there: another site cannot start this for the player. */
@@ -45,18 +46,20 @@ export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltw
     reply.clearCookie(attempt.name, attempt.options);
     if (error) return back("refus");
     if (!code) return back("echec");
-    const { id, name } = await eternaltwin.identify(code);
+    const { id, name, token } = await eternaltwin.identify(code);
     const userId = await transaction(db, async (tx) => {
       // Two tabs may come back at once.
       await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
       const known = await findByMember(tx, id);
       if (known !== null) {
         await followName(tx, known, name);
+        await tokens.keep(tx, known, token);
         return known;
       }
       const godparent = sponsor ? await findSponsor(tx, sponsor).catch(() => null) : null;
       const created = await firstFreeName(gameName(name), (candidate) => createAccount(tx, candidate, godparent, config.dailyTokens));
       await linkMember(tx, created, id);
+      await tokens.keep(tx, created, token);
       return created;
     });
     await openSession(request, reply, userId);
@@ -73,7 +76,9 @@ export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltw
       // They cannot sign in again until Eternaltwin lets them.
       await transaction(db, async (tx) => {
         const userId = await findByMember(tx, id);
-        if (userId !== null) await closeSessions(tx, userId);
+        if (userId === null) return;
+        await closeSessions(tx, userId);
+        await tokens.keep(tx, userId, null);
       });
     } else if (event === "UserUpdated" && (await transaction(db, (tx) => findByMember(tx, id))) !== null) {
       const { name } = await eternaltwin.readMember(id);

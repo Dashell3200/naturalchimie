@@ -198,5 +198,10 @@
   "weekBestText": "遊び方ごとの上位者です。毎週月曜の午前0時にすべてリセットされます。",
   "boardAtPlace": "{name}（{place}）",
   "eternaltwinForum": "Eternaltwin のフォーラム",
-  "eternaltwinForumHint": "Eternaltwin の全ゲーム共通です。新しいタブで開きます。"
+  "eternaltwinForumHint": "Eternaltwin の全ゲーム共通です。",
+  "forumAllow": "ここに書き込むには、もう一度ログインし、あなたの名前でフォーラムに投稿することをゲームに許可してください。",
+  "forumReconnect": "Eternaltwin で再ログイン",
+  "forumClosed": "ここには書き込めません。",
+  "openOnEternaltwin": "Eternaltwin で開く",
+  "postErased": "メッセージは削除されました。"
 }

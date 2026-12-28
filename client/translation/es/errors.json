@@ -189,5 +189,9 @@
   "fewXp": "No tienes suficientes puntos de experiencia.",
   "fewItems": "No tienes suficientes «{item}».",
   "goneTopic": "Ese tema ya no existe.",
-  "wrongName": "Ese no es tu apodo."
+  "wrongName": "Ese no es tu apodo.",
+  "forumSignIn": "Vuelve a iniciar sesión con Eternaltwin para escribir en su foro.",
+  "forumRefused": "Eternaltwin no te deja escribir aquí.",
+  "forumInvalid": "Eternaltwin no ha aceptado este texto.",
+  "forumDown": "El foro de Eternaltwin no responde. Inténtalo más tarde."
 }

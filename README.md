@@ -21,7 +21,7 @@ Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordin
 
 ## Installer sur un serveur
 
-Les joueurs se connectent avec [Eternaltwin](https://eternaltwin.org) : le jeu doit y être déclaré, avec l'adresse de retour `https://exemple.org/api/auth/callback` et l'adresse des événements `https://exemple.org/api/auth/events`.
+Les joueurs se connectent avec [Eternaltwin](https://eternaltwin.org) : le jeu doit y être déclaré, avec l'adresse de retour `https://exemple.org/api/auth/callback` et l'adresse des événements `https://exemple.org/api/auth/events`. Il doit aussi y avoir le droit de demander `forum:write`, sans quoi Eternaltwin refuse la connexion.
 
 1. Copiez `.env.example` en `.env`, qui ne va jamais dans git.
 2. Remplissez-y `PUBLIC_ORIGIN`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` et `POSTGRES_PASSWORD`.

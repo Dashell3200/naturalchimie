@@ -189,5 +189,9 @@
   "fewXp": "आपके पास काफ़ी अनुभव अंक नहीं हैं।",
   "fewItems": "आपके पास “{item}” काफ़ी नहीं है।",
   "goneTopic": "यह चर्चा अब मौजूद नहीं है।",
-  "wrongName": "यह आपका उपनाम नहीं है।"
+  "wrongName": "यह आपका उपनाम नहीं है।",
+  "forumSignIn": "इसके फ़ोरम पर लिखने के लिए Eternaltwin से फिर साइन इन करें।",
+  "forumRefused": "Eternaltwin आपको यहाँ लिखने नहीं देता।",
+  "forumInvalid": "Eternaltwin ने यह पाठ स्वीकार नहीं किया।",
+  "forumDown": "Eternaltwin का फ़ोरम जवाब नहीं दे रहा। बाद में फिर कोशिश करें।"
 }

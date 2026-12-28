@@ -189,5 +189,9 @@
   "fewXp": "经验值不够。",
   "fewItems": "“{item}”不够。",
   "goneTopic": "这个话题已不存在。",
-  "wrongName": "这不是您的昵称。"
+  "wrongName": "这不是您的昵称。",
+  "forumSignIn": "请使用 Eternaltwin 重新登录，以便在其论坛发言。",
+  "forumRefused": "Eternaltwin 不允许您在此发言。",
+  "forumInvalid": "Eternaltwin 未接受这段文字。",
+  "forumDown": "Eternaltwin 论坛没有响应，请稍后再试。"
 }

@@ -198,5 +198,10 @@
   "weekBestText": "各种玩法的佼佼者。每周一凌晨零点全部清零。",
   "boardAtPlace": "{name}，{place}",
   "eternaltwinForum": "Eternaltwin 论坛",
-  "eternaltwinForumHint": "Eternaltwin 所有游戏共用，将在新标签页中打开。"
+  "eternaltwinForumHint": "Eternaltwin 所有游戏共用。",
+  "forumAllow": "要在此发言，请重新登录，并允许游戏以您的名义在论坛发帖。",
+  "forumReconnect": "使用 Eternaltwin 重新登录",
+  "forumClosed": "您不能在此发言。",
+  "openOnEternaltwin": "在 Eternaltwin 上打开",
+  "postErased": "消息已删除。"
 }

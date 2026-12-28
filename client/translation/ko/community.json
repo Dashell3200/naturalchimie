@@ -198,5 +198,10 @@
   "weekBestText": "게임 모드별 최고 기록입니다. 매주 월요일 0시에 모두 초기화됩니다.",
   "boardAtPlace": "{name}, {place}",
   "eternaltwinForum": "Eternaltwin 포럼",
-  "eternaltwinForumHint": "Eternaltwin의 모든 게임이 함께 쓰는 포럼입니다. 새 탭에서 열립니다."
+  "eternaltwinForumHint": "Eternaltwin의 모든 게임이 함께 쓰는 포럼입니다.",
+  "forumAllow": "여기에 글을 쓰려면 다시 로그인하고, 게임이 회원님의 이름으로 포럼에 글을 올리도록 허용하세요.",
+  "forumReconnect": "Eternaltwin으로 다시 로그인",
+  "forumClosed": "여기에는 글을 쓸 수 없습니다.",
+  "openOnEternaltwin": "Eternaltwin에서 열기",
+  "postErased": "삭제된 메시지입니다."
 }

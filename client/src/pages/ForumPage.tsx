@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
 import { api, useApi } from "../api.ts";
-import type { Community, Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
+import type { Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
 import { useAct, useAction, Failure, LoadingPage } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
+import { hasEternaltwin } from "../signIn.ts";
 
-const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">{t("community.allForums")}</Link></p>}</LoadingPage>;
+export const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">{t("community.allForums")}</Link></p>}</LoadingPage>;
 
 export function ForumsPage() {
   const { data, error } = useApi<ForumList>("/api/forums");
@@ -25,29 +26,14 @@ export function ForumsPage() {
             <p className="hint">{f.blocked ?? (f.lastAt ? t("community.forumSummary", { topics: f.topics, date: longTime(f.lastAt) }) : t("community.noTopic"))}</p>
           </li>
         ))}
-      </ul>
-      <EternaltwinForum />
-    </section>
-  );
-}
-
-/** The forum shared with the other games opens over there. Without an answer from it, the page does without. */
-function EternaltwinForum() {
-  const { data } = useApi<Community>("/api/community");
-  if (!data) return null;
-  return (
-    <>
-      <h2><a href={data.url} target="_blank" rel="noopener">{t("community.eternaltwinForum")}</a></h2>
-      <p>{t("community.eternaltwinForumHint")}</p>
-      <ul className="topics">
-        {data.threads.map((thread) => (
-          <li key={thread.url}>
-            <a href={thread.url} target="_blank" rel="noopener">{thread.title}</a>
-            <p className="hint">{t("community.answers", { count: thread.answers })}{thread.lastAt && <><br /><T id="community.lastPost" values={{ date: longTime(thread.lastAt), author: thread.lastAuthor ?? "" }} /></>}</p>
+        {hasEternaltwin && (
+          <li>
+            <h2><Link href="/forum/eternaltwin">{t("community.eternaltwinForum")}</Link></h2>
+            <p>{t("community.eternaltwinForumHint")}</p>
           </li>
-        ))}
+        )}
       </ul>
-    </>
+    </section>
   );
 }
 

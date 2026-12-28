@@ -198,5 +198,10 @@
   "weekBestText": "The best of each way of playing. Everything is reset every Monday at midnight.",
   "boardAtPlace": "{name}, {place}",
   "eternaltwinForum": "The Eternaltwin forum",
-  "eternaltwinForumHint": "Shared by all the Eternaltwin games. It opens in a new tab."
+  "eternaltwinForumHint": "Shared by all the Eternaltwin games.",
+  "forumAllow": "To write here, sign in again and allow the game to post on the forum in your name.",
+  "forumReconnect": "Sign in again with Eternaltwin",
+  "forumClosed": "You cannot write here.",
+  "openOnEternaltwin": "Open on Eternaltwin",
+  "postErased": "Message erased."
 }

@@ -9,6 +9,7 @@ import { Account } from "./pages/Account.tsx";
 import { ClassesPage } from "./pages/ClassesPage.tsx";
 import { ClassPage } from "./pages/ClassPage.tsx";
 import { ChooseFacePage } from "./pages/ChooseFacePage.tsx";
+import { CommunityPage, CommunityTopicPage } from "./pages/CommunityPage.tsx";
 import { ForumPage, ForumsPage, TopicPage } from "./pages/ForumPage.tsx";
 import { BankPage } from "./pages/BankPage.tsx";
 import { GrimoirePage } from "./pages/Grimoire.tsx";
@@ -64,6 +65,7 @@ export function App() {
   const ownClass = /^\/classe(?:\/(\w+))?$/.exec(path);
   const journal = /^\/journal(?:\/(\w+)(?:\/([\w-]+))?)?$/.exec(path);
   const forum = /^\/forum\/(\w+)$/.exec(path);
+  const shared = /^\/forum\/eternaltwin\/([0-9a-f-]+)$/.exec(path);
   const topic = /^\/discussion\/(\d+)$/.exec(path);
   const messages = /^\/messages(?:\/(\w+)(?:\/([^/]+))?)?$/.exec(path);
   const page = () => {
@@ -79,6 +81,8 @@ export function App() {
     if (journal) return <JournalPage key={journal[1] === "classement" ? path : ""} me={me} tab={journal[1] ?? "une"} detail={journal[2] ?? ""} />;
     if (path === "/redaction") return <PressPage me={me} refresh={refresh} />;
     if (path === "/forum") return <ForumsPage />;
+    if (path === "/forum/eternaltwin") return <CommunityPage />;
+    if (shared) return <CommunityTopicPage key={shared[1]} id={shared[1]} />;
     if (forum) return <ForumPage key={forum[1]} id={forum[1]} />;
     if (topic) return <TopicPage key={topic[1]} id={topic[1]} />;
     if (messages) return <MessagesPage tab={messages[1] ?? ""} to={decodeURIComponent(messages[2] ?? "")} refresh={refresh} />;

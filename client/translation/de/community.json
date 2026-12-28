@@ -198,5 +198,10 @@
   "weekBestText": "Die Besten jeder Spielart. Jeden Montagmorgen um Mitternacht geht alles wieder bei null los.",
   "boardAtPlace": "{name}, {place}",
   "eternaltwinForum": "Das Forum von Eternaltwin",
-  "eternaltwinForumHint": "Gemeinsam für alle Spiele von Eternaltwin. Es öffnet sich in einem neuen Tab."
+  "eternaltwinForumHint": "Gemeinsam für alle Spiele von Eternaltwin.",
+  "forumAllow": "Um hier zu schreiben, melde dich erneut an und erlaube dem Spiel, in deinem Namen im Forum zu schreiben.",
+  "forumReconnect": "Erneut mit Eternaltwin anmelden",
+  "forumClosed": "Du kannst hier nicht schreiben.",
+  "openOnEternaltwin": "Auf Eternaltwin öffnen",
+  "postErased": "Nachricht gelöscht."
 }

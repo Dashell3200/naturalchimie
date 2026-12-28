@@ -1,16 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { pick } from "../random.ts";
 import { MAX_USERNAME, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
-import { api } from "../api.ts";
-import type { SignIn } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
+import { goSignIn, hasEternaltwin } from "../signIn.ts";
 
 /** Kept out of the production build, form and code alike: the condition is false there, and the import disappears with it. */
 const PasswordForm = import.meta.env.MODE === "development" ? lazy(() => import("../dev/PasswordForm.tsx")) : null;
-
-/** A trial without an Eternaltwin server only has passwords. */
-const hasEternaltwin = import.meta.env.VITE_PASSWORD_ONLY !== "1";
 
 /** How the last attempt ended, as the server wrote it in the address. The address is then cleaned. */
 function readOutcome(): string {
@@ -107,10 +103,7 @@ function SignInPanel({ outcome, onBack, onSignedIn }: { outcome: string; onBack:
 
   const leave = async (event: FormEvent) => {
     event.preventDefault();
-    await run(async () => {
-      const { url } = await api<SignIn>("POST", "/api/auth/start", sponsor ? { sponsor } : {});
-      location.assign(url);
-    });
+    await run(() => goSignIn(sponsor));
   };
 
   return (

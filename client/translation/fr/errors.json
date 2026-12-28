@@ -189,5 +189,9 @@
   "fewXp": "Vous n'avez pas assez de points d'expérience.",
   "fewItems": "Vous n'avez pas assez de « {item} ».",
   "goneTopic": "Cette discussion n'existe plus.",
-  "wrongName": "Ce n'est pas votre pseudo."
+  "wrongName": "Ce n'est pas votre pseudo.",
+  "forumSignIn": "Reconnectez-vous avec Eternaltwin pour écrire sur son forum.",
+  "forumRefused": "Eternaltwin ne vous laisse pas écrire ici.",
+  "forumInvalid": "Eternaltwin n'a pas accepté ce texte.",
+  "forumDown": "Le forum d'Eternaltwin ne répond pas. Réessayez plus tard."
 }

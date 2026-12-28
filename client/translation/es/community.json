@@ -198,5 +198,10 @@
   "weekBestText": "Los mejores de cada forma de jugar. Todo vuelve a cero cada lunes a medianoche.",
   "boardAtPlace": "{name}, {place}",
   "eternaltwinForum": "El foro de Eternaltwin",
-  "eternaltwinForumHint": "Común a todos los juegos de Eternaltwin. Se abre en una pestaña nueva."
+  "eternaltwinForumHint": "Común a todos los juegos de Eternaltwin.",
+  "forumAllow": "Para escribir aquí, vuelve a iniciar sesión y permite que el juego publique en el foro en tu nombre.",
+  "forumReconnect": "Volver a iniciar sesión con Eternaltwin",
+  "forumClosed": "No puedes escribir aquí.",
+  "openOnEternaltwin": "Abrir en Eternaltwin",
+  "postErased": "Mensaje borrado."
 }

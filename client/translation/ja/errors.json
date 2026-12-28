@@ -189,5 +189,9 @@
   "fewXp": "経験値が足りません。",
   "fewItems": "「{item}」が足りません。",
   "goneTopic": "この話題はもうありません。",
-  "wrongName": "あなたのニックネームではありません。"
+  "wrongName": "あなたのニックネームではありません。",
+  "forumSignIn": "フォーラムに書き込むには、Eternaltwin でもう一度ログインしてください。",
+  "forumRefused": "Eternaltwin により、ここへの書き込みは許可されていません。",
+  "forumInvalid": "Eternaltwin がこの文章を受け付けませんでした。",
+  "forumDown": "Eternaltwin のフォーラムが応答しません。後でもう一度お試しください。"
 }
