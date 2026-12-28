@@ -1,5 +1,4 @@
 /** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
-import type { FastifyInstance } from "fastify";
 import { acquire, lose } from "./belongings.ts";
 import { takePhoto } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
@@ -19,6 +18,7 @@ import type { Notice } from "../contract.ts";
 import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
 import { addQuantities, type Quantities } from "../quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
+import { object, text, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
@@ -162,12 +162,9 @@ export async function talkAfterRecipe(tx: Tx, player: Player, recipe: string) {
   return answer(tx, player, id ? await enter(tx, player, dialogById.get(id)!, "begin", null) : null);
 }
 
-export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
-  const body = (name: string) => ({
-    schema: { body: { type: "object", required: [name], additionalProperties: false, properties: { [name]: { type: "string", maxLength: 30 } } } },
-  });
+export function registerDialogs(app: App, asPlayer: AsPlayer) {
 
-  app.post<{ Body: { dialog: string } }>("/api/talk", body("dialog"), (request) =>
+  app.post("/api/talk", { schema: { body: object({ dialog: text(30) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { active } = await settleQuest(tx, player);
       const facts = await readFacts(tx, player);
@@ -184,7 +181,7 @@ export function registerDialogs(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { choice: string } }>("/api/talk/answer", body("choice"), (request) =>
+  app.post("/api/talk/answer", { schema: { body: object({ choice: text(30) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { choice } = request.body;
       const { rows: [row] } = await tx.query<{ dialog: string; phase: string }>("SELECT dialog, phase FROM conversations WHERE user_id = $1", [player.user_id]);

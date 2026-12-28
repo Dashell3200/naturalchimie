@@ -1,5 +1,4 @@
 /** Articles et petites annonces des joueurs dans le Guildian Express. */
-import type { FastifyInstance } from "fastify";
 import { AD_PRICES, adPrice, ARTICLE_RUBRICS, MAX_AD, MAX_ARTICLE, MAX_ARTICLE_TITLE, MAX_REASON, MAX_SUBMITTED, REFUSALS } from "../community.ts";
 import { drawPhoto } from "./christmas.ts";
 import { log, ownClass } from "./classes.ts";
@@ -9,6 +8,7 @@ import { sendFromGame } from "./messages.ts";
 import { isModerator, requireModerator, requireVoice } from "./moderation.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
+import { byId, either, flag, integer, object, oneOf, optional, text, writing, type App, type ValueOf } from "./routes.ts";
 import { change } from "./wallet.ts";
 
 const MAX_DRAFTS = 20;
@@ -88,22 +88,13 @@ export async function readFrontPage(tx: Tx, day: string) {
   return article ? { id: article.id, rubric: ARTICLE_RUBRICS[article.rubric!], title: article.title, body: article.body, author: article.author, publishedOn: article.published_on! } : null;
 }
 
-export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
-  const params = { type: "object", properties: { id: { type: "integer", minimum: 1 } } } as const;
-  type Draft = { kind: "article"; rubric: number; title: string; body: string } | { kind: "ad"; days: number; body: string; forClass?: boolean };
-  const body = { type: "string", minLength: 1, pattern: "\\S" } as const;
-  const draft = {
-    oneOf: [
-      {
-        type: "object", required: ["kind", "rubric", "title", "body"], additionalProperties: false,
-        properties: { kind: { const: "article" }, rubric: { type: "integer", minimum: 0, maximum: ARTICLE_RUBRICS.length - 1 }, title: { ...body, maxLength: MAX_ARTICLE_TITLE }, body: { ...body, maxLength: MAX_ARTICLE } },
-      },
-      {
-        type: "object", required: ["kind", "days", "body"], additionalProperties: false,
-        properties: { kind: { const: "ad" }, days: { enum: AD_PRICES.map((p) => p.days) }, body: { ...body, maxLength: MAX_AD }, forClass: { type: "boolean" } },
-      },
-    ],
-  };
+export function registerPress(app: App, asPlayer: AsPlayer) {
+  const kind = <const K extends string>(value: K) => oneOf([value]);
+  const draft = either(
+    object({ kind: kind("article"), rubric: integer(0, ARTICLE_RUBRICS.length - 1), title: writing(MAX_ARTICLE_TITLE), body: writing(MAX_ARTICLE) }),
+    object({ kind: kind("ad"), days: oneOf(AD_PRICES.map((p) => p.days)), body: writing(MAX_AD), forClass: optional(flag) }),
+  );
+  type Draft = ValueOf<typeof draft>;
   const values = (d: Draft) => (d.kind === "article" ? [d.rubric, d.title.trim(), d.body.trim(), null] : [null, "", d.body.trim(), d.days]);
 
   app.get("/api/press", (request) =>
@@ -116,7 +107,7 @@ export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: Draft }>("/api/press", { schema: { body: draft } }, async (request, reply) => {
+  app.post("/api/press", { schema: { body: draft } }, async (request, reply) => {
     const created = await asPlayer(request, async (tx, player) => {
       const d = request.body;
       const classId = d.kind === "ad" && d.forClass ? (await ownClass(tx, player, "scribe")).id : null;
@@ -128,17 +119,16 @@ export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
     return reply.code(201).send(created);
   });
 
-  app.post<{ Params: { id: number }; Body: Draft }>("/api/press/:id", { schema: { params, body: draft } }, async (request, reply) => {
+  app.post("/api/press/:id", { schema: { params: byId, body: draft } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const item = await findOwn(tx, player, request.params.id);
       if (item.kind !== request.body.kind) throw new HttpError(422, "Un article ne devient pas une annonce.");
       if (item.status !== "draft" && item.status !== "refused") throw new HttpError(409, "Ce texte est déjà parti au journal.");
       await tx.query("UPDATE press SET rubric = $2, title = $3, body = $4, days = $5, status = 'draft' WHERE id = $1", [item.id, ...values(request.body)]);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Params: { id: number } }>("/api/press/:id/submit", { schema: { params } }, async (request, reply) => {
+  app.post("/api/press/:id/submit", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       requireVoice(player);
       const item = await findOwn(tx, player, request.params.id);
@@ -152,10 +142,9 @@ export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
       }
       await tx.query("UPDATE press SET status = 'submitted', submitted_at = now(), refusal = NULL WHERE id = $1", [item.id]);
     });
-    return reply.code(204).send();
   });
 
-  app.delete<{ Params: { id: number } }>("/api/press/:id", { schema: { params } }, async (request, reply) => {
+  app.delete("/api/press/:id", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       // Un modérateur retire un texte déjà paru.
       if (await isModerator(tx, player.user_id)) {
@@ -167,21 +156,12 @@ export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
       if (item.kind === "ad" && (item.status === "submitted" || item.status === "accepted")) await pay(tx, item, adPrice(item.days!)!);
       await tx.query("DELETE FROM press WHERE id = $1", [item.id]);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Params: { id: number }; Body: { accept: boolean; refusal?: number; note?: string } }>(
+  app.post(
     "/api/moderation/press/:id",
-    {
-      schema: {
-        params,
-        body: {
-          type: "object", required: ["accept"], additionalProperties: false,
-          properties: { accept: { type: "boolean" }, refusal: { type: "integer", minimum: 0, maximum: REFUSALS.length - 1 }, note: { type: "string", maxLength: MAX_REASON } },
-        },
-      },
-    },
-    async (request, reply) => {
+    { schema: { params: byId, body: object({ accept: flag, refusal: optional(integer(0, REFUSALS.length - 1)), note: optional(text(MAX_REASON)) }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         await requireModerator(tx, player);
         const { accept, refusal = 0, note = "" } = request.body;
@@ -201,7 +181,6 @@ export function registerPress(app: FastifyInstance, asPlayer: AsPlayer) {
           `${quoted} n'a pas été retenu${item.kind === "ad" ? "e" : ""} par le comité de publication pour la raison suivante :\n\n${reason}\n\n${item.kind === "ad" ? "Les kubors dépensés ont été remboursés. Vous pouvez la corriger et la" : "Vous pouvez le corriger et le"} proposer à nouveau.`,
         );
       });
-      return reply.code(204).send();
     },
   );
 }

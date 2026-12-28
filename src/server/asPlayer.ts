@@ -49,9 +49,11 @@ export async function lockPlayer(tx: Tx, userId: number, dailyTokens: number): P
   return read();
 }
 
+/** All that is needed from a request to know who sent it. */
+export type WithSession = Pick<FastifyRequest, "cookies">;
 /** Exécute une action dans une transaction, avec le joueur connecté et verrouillé. */
-export type AsPlayer = <T>(request: FastifyRequest, run: (tx: Tx, player: Player) => Promise<T>) => Promise<T>;
-export const actingAsPlayer = (db: Db, dailyTokens: number, requireUser: (request: FastifyRequest) => Promise<number>): AsPlayer =>
+export type AsPlayer = <T>(request: WithSession, run: (tx: Tx, player: Player) => Promise<T>) => Promise<T>;
+export const actingAsPlayer = (db: Db, dailyTokens: number, requireUser: (request: WithSession) => Promise<number>): AsPlayer =>
   async (request, run) => {
     const userId = await requireUser(request);
     return transaction(db, async (tx) => run(tx, await lockPlayer(tx, userId, dailyTokens)));

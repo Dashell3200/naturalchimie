@@ -100,4 +100,9 @@ describe("architecture", () => {
     );
     expect(wrong).toEqual([]);
   });
+
+  it("writes request schemas with routes.ts, which gives them their type", () => {
+    const home = "src/server/routes.ts";
+    expect(files.filter((file) => file !== home && layerOf(file) === "server" && /additionalProperties|\bBody: \{|\bParams: \{|\bQuerystring: \{/.test(sources.get(file)!))).toEqual([]);
+  });
 });

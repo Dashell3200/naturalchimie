@@ -1,5 +1,4 @@
 /** Le Guildian Express : la coupe, les meilleurs scores de la semaine et les rubriques du jour. */
-import type { FastifyInstance } from "fastify";
 import type { Mode } from "../engine/modes.ts";
 import { readPhoto } from "./christmas.ts";
 import { raceVictories } from "./classRace.ts";
@@ -12,6 +11,7 @@ import { parisDay, parisInstant } from "./calendar.ts";
 import { composeEdition, readAds, readArchives, readFrontPage } from "./press.ts";
 import { categoryName } from "./ranks.ts";
 import { recipes } from "./recipes.ts";
+import { day, object, optional, type App } from "./routes.ts";
 import { christmasBallPlace, currentSeason } from "./seasons.ts";
 import type { School } from "./schools.ts";
 import { seeded } from "./seeded.ts";
@@ -71,9 +71,9 @@ async function readNews(tx: Tx, day: string) {
   return [...cups, ...races].sort((a, b) => b.day.localeCompare(a.day));
 }
 
-export function registerNews(app: FastifyInstance, asPlayer: AsPlayer) {
+export function registerNews(app: App, asPlayer: AsPlayer) {
   /** Sans jour demandé, le journal d'aujourd'hui. Les anciens numéros gardent leur une et leurs annonces. */
-  app.get<{ Querystring: { day?: string } }>("/api/news", { schema: { querystring: { type: "object", properties: { day: { type: "string", format: "date" } } } } }, (request) =>
+  app.get("/api/news", { schema: { querystring: object({ day: optional(day) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const today = parisDay();
       await composeEdition(tx, today);

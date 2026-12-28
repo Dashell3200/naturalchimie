@@ -1,7 +1,6 @@
 import { acquire, lose } from "./belongings.ts";
 import { CTHULHU } from "./facts.ts";
 import { randomInt } from "node:crypto";
-import type { FastifyInstance } from "fastify";
 import type { Brew } from "../contract.ts";
 import { HOUR_MS } from "./calendar.ts";
 import { savedElement } from "./classRace.ts";
@@ -18,6 +17,7 @@ import { count } from "./counters.ts";
 import { isKeeperAway, type Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
+import { amounts, integer, ITEM, object, orNull, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
 import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
@@ -176,9 +176,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
   }
 }
 
-export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
-  const itemSchema = { type: "string", maxLength: 40 };
-
+export function registerAlchemy(app: App, asPlayer: AsPlayer) {
   const bag = async (tx: Tx, player: Player) => {
     const active = await currentQuest(tx, player.user_id);
     const brewing = lentRecipes(active).length > 0;
@@ -193,18 +191,9 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
 
   app.get("/api/inventory", (request) => asPlayer(request, bag));
 
-  app.post<{ Body: { position: number; item: string | null } }>(
+  app.post(
     "/api/belt",
-    {
-      schema: {
-        body: {
-          type: "object",
-          required: ["position", "item"],
-          additionalProperties: false,
-          properties: { position: { type: "integer", minimum: 0, maximum: 3 }, item: { ...itemSchema, nullable: true } },
-        },
-      },
-    },
+    { schema: { body: object({ position: integer(0, 3), item: orNull(ITEM) }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { position, item } = request.body;
@@ -244,26 +233,9 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { ingredients: Quantities } }>(
+  app.post(
     "/api/cauldron",
-    {
-      schema: {
-        body: {
-          type: "object",
-          required: ["ingredients"],
-          additionalProperties: false,
-          properties: {
-            ingredients: {
-              type: "object",
-              minProperties: 1,
-              maxProperties: 100,
-              propertyNames: itemSchema,
-              additionalProperties: { type: "integer", minimum: 1, maximum: 999 },
-            },
-          },
-        },
-      },
-    },
+    { schema: { body: object({ ingredients: amounts(999, { minProperties: 1, maxProperties: 100 }) }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { ingredients } = request.body;
@@ -279,13 +251,9 @@ export function registerAlchemy(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Valide le passage au niveau suivant, avec une recette en récompense. */
-  app.post<{ Body: { recipe: string | null } }>(
+  app.post(
     "/api/grade",
-    {
-      schema: {
-        body: { type: "object", required: ["recipe"], additionalProperties: false, properties: { recipe: { ...itemSchema, nullable: true } } },
-      },
-    },
+    { schema: { body: object({ recipe: orNull(ITEM) }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { recipe } = request.body;

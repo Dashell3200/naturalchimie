@@ -1,4 +1,3 @@
-import type { FastifyInstance } from "fastify";
 import { acquire, belongingImage, belongingInfo } from "./belongings.ts";
 import { parisDay } from "./calendar.ts";
 import { cupPerks, PRICE_FACTOR } from "./cup.ts";
@@ -11,6 +10,7 @@ import { itemInfo, itemName, readData } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
+import { integer, ITEM, object, text, type App } from "./routes.ts";
 import { PUMPKIN_DEAL, trocDeals, trocPlace, type Deal } from "./troc.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
@@ -210,25 +210,15 @@ async function deliver(tx: Tx, player: Player, p: Product, quantity: number, cau
   return `${p.quantity * quantity} × ${p.name}`;
 }
 
-export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
-  const params = { type: "object", properties: { id: { type: "string", maxLength: 20 } } };
-  const order = (name: string) => ({
-    schema: {
-      params,
-      body: {
-        type: "object",
-        required: [name, "quantity"],
-        additionalProperties: false,
-        properties: { [name]: { type: "string", maxLength: 40 }, quantity: { type: "integer", minimum: 1, maximum: 1000 } },
-      },
-    },
-  });
+export function registerMerchants(app: App, asPlayer: AsPlayer) {
+  const params = object({ id: text(20) });
+  const quantity = integer(1, 1000);
 
-  app.get<{ Params: { id: string } }>("/api/shops/:id", { schema: { params } }, (request) =>
+  app.get("/api/shops/:id", { schema: { params } }, (request) =>
     asPlayer(request, (tx, player) => showShop(tx, player, request.params.id)),
   );
 
-  app.post<{ Params: { id: string }; Body: { product: string; quantity: number } }>("/api/shops/:id/buy", order("product"), (request) =>
+  app.post("/api/shops/:id/buy", { schema: { params, body: object({ product: ITEM, quantity }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { id } = request.params;
       const { quantity } = request.body;
@@ -253,7 +243,7 @@ export function registerMerchants(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** `quantity` compte des lots : cinq potions vertes forment un seul lot. */
-  app.post<{ Params: { id: string }; Body: { item: string; quantity: number } }>("/api/shops/:id/sell", order("item"), (request) =>
+  app.post("/api/shops/:id/sell", { schema: { params, body: object({ item: ITEM, quantity }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { id } = request.params;
       const { item, quantity } = request.body;

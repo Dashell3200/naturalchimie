@@ -1,6 +1,5 @@
 /** La fête de Noël : photos avec le Poum Noël, cadeaux, boules de Noël et boules de neige. Chances et quantités de Data.hx. */
 import { randomInt } from "node:crypto";
-import type { FastifyInstance } from "fastify";
 import { acquire } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HOUR_MS, parisDay } from "./calendar.ts";
@@ -11,6 +10,7 @@ import { count } from "./counters.ts";
 import { sendGift } from "./gifts.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
+import { object, USERNAME, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
 import { itemName } from "./items.ts";
 import { findUser } from "./moderation.ts";
@@ -105,11 +105,11 @@ export async function openGift(tx: Tx, player: Player): Promise<Opened> {
   return receiveItems(tx, player, `Elt(${elements[index]})`, index < 4 && quantity === 1 ? 2 : quantity, "gift");
 }
 
-export function registerChristmas(app: FastifyInstance, asPlayer: AsPlayer) {
+export function registerChristmas(app: App, asPlayer: AsPlayer) {
   /** Lance une boule de neige : la cible devient un bonhomme de neige. */
-  app.post<{ Body: { to: string } }>(
+  app.post(
     "/api/items/throw",
-    { schema: { body: { type: "object", required: ["to"], additionalProperties: false, properties: { to: { type: "string", maxLength: 20 } } } } },
+    { schema: { body: object({ to: USERNAME }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const target = await findUser(tx, request.body.to);

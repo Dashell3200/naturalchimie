@@ -1,11 +1,11 @@
 /** Le parrainage : une chouette d'or pour le parrain à chaque étape de son filleul. */
-import type { FastifyInstance } from "fastify";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { sendGift } from "./gifts.ts";
 import { gradeName } from "./progress.ts";
+import type { App } from "./routes.ts";
 import type { School } from "./schools.ts";
 
 /** Parties terminées par le filleul. L'archive donne 0, 20 et 100 : la première demande ici une vraie partie. */
@@ -27,7 +27,7 @@ export async function thankSponsor(tx: Tx, userId: number): Promise<void> {
   if (sponsor && SPONSOR_STEPS.includes(games)) await sendGift(tx, [sponsor], `sponsor:${userId}:${games}`, { items: { GodFather: 1 } });
 }
 
-export function registerSponsors(app: FastifyInstance, asPlayer: AsPlayer) {
+export function registerSponsors(app: App, asPlayer: AsPlayer) {
   app.get("/api/sponsored", (request) =>
     asPlayer(request, async (tx, player) => {
       const { rows } = await tx.query<{ username: string; face: number[]; school: School; grade: number; games: number }>(

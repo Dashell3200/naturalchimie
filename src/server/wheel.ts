@@ -1,6 +1,5 @@
 /** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
 import { randomInt } from "node:crypto";
-import type { FastifyInstance } from "fastify";
 import { acquire, lose, readBelongings } from "./belongings.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -9,6 +8,7 @@ import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
+import type { App } from "./routes.ts";
 import { addPocket, change, readInventory } from "./wallet.ts";
 
 export const WHEEL_PLACE = "chouet";
@@ -82,7 +82,7 @@ export async function spin(tx: Tx, player: Player, prize: Prize = SLICES[randomI
   return { prize, ...won, hat };
 }
 
-export function registerWheel(app: FastifyInstance, asPlayer: AsPlayer) {
+export function registerWheel(app: App, asPlayer: AsPlayer) {
   const owls = async (tx: Tx, player: Player) => (await readInventory(tx, player.user_id))[OWL] ?? 0;
 
   app.get("/api/wheel", (request) =>

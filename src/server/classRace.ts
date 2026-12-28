@@ -1,6 +1,5 @@
 /** La lutte des classes : objectifs, savoirs, jokers, rouages, classement et récompenses. */
 import { randomInt } from "node:crypto";
-import type { FastifyInstance } from "fastify";
 import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
 import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass } from "./classes.ts";
@@ -11,6 +10,7 @@ import { count } from "./counters.ts";
 import { sendGift, type Gift } from "./gifts.ts";
 import { goTo, requireNoPlay, type Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
+import { amounts, integer, ITEM, list, object, oneOf, optional, text, type App } from "./routes.ts";
 import { change, readInventory } from "./wallet.ts";
 import { itemInfo, itemName } from "./items.ts";
 import { knownRecipes } from "./progress.ts";
@@ -390,10 +390,7 @@ async function giveReward(tx: Tx, schoolClass: SchoolClass, members: Member[], r
 const schoolRank = async (tx: Tx, season: number, school: School) =>
   (await tx.query<{ school_ranks: Record<School, number> }>("SELECT school_ranks FROM races WHERE season = $1", [season])).rows[0]?.school_ranks[school] ?? TRUE_SCHOOLS.length;
 
-export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
-  const body = (properties: Record<string, object>, required = Object.keys(properties)) => ({ type: "object", required, additionalProperties: false, properties });
-  const itemSchema = { type: "string", maxLength: 40 };
-
+export function registerClassRace(app: App, asPlayer: AsPlayer) {
   app.get("/api/race", (request) =>
     asPlayer(request, async (tx) => {
       await settleRaces(tx);
@@ -484,20 +481,9 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Donne des ingrédients au puits. Rend ce qui a servi : le reste n'est pas pris. */
-  app.post<{ Body: { level: number; items: Quantities; payments?: number } }>(
+  app.post(
     "/api/class/race/give",
-    {
-      schema: {
-        body: body(
-          {
-            level: { type: "integer", minimum: 0 },
-            items: { type: "object", maxProperties: 60, propertyNames: itemSchema, additionalProperties: { type: "integer", minimum: 1, maximum: 9999 } },
-            payments: { type: "integer", minimum: 0, maximum: 9999 },
-          },
-          ["level", "items"],
-        ),
-      },
-    },
+    { schema: { body: object({ level: integer(0), items: amounts(9999, { maxProperties: 60 }), payments: optional(integer(0, 9999)) }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { level, items, payments = 0 } = request.body;
@@ -519,7 +505,7 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       }),
   );
 
-  app.post("/api/class/race/joker/buy", async (request, reply) => {
+  app.post("/api/class/race/joker/buy", async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { schoolClass, members, row } = await running(tx, player, "tactician");
       const blocked = jokerBlocker(row, members.length, schoolClass.gold);
@@ -531,10 +517,9 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       await save(tx, row);
       await log(tx, schoolClass.id, player, "joker", { gold: price });
     });
-    return reply.code(204).send();
   });
 
-  app.post("/api/class/race/joker/use", async (request, reply) => {
+  app.post("/api/class/race/joker/use", async (request) => {
     await asPlayer(request, async (tx, player) => {
       const state = await running(tx, player, "tactician");
       const { schoolClass, row } = state;
@@ -546,10 +531,9 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       await finishObjective(tx, player, state);
       await save(tx, row);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { id: string } }>("/api/class/race/knowledge", { schema: { body: body({ id: itemSchema }) } }, async (request, reply) => {
+  app.post("/api/class/race/knowledge", { schema: { body: object({ id: ITEM }) } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { schoolClass, row } = await running(tx, player, "researcher");
       const k = treeOf(schoolClass.school).find((o) => o.id === request.body.id);
@@ -564,13 +548,12 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       await log(tx, schoolClass.id, player, "learned", { details: { knowledge: k.id, points: row.knowledge[k.id] } });
       if (k.id === "spy") await log(tx, schoolClass.id, player, "learned", { details: { knowledge: row.spied!, points: 1 } });
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { id: string; item?: string } }>(
+  app.post(
     "/api/class/race/action",
-    { schema: { body: body({ id: { enum: [...ONCE, ...ON_NEED, "tp"] }, item: itemSchema }, ["id"]) } },
-    async (request, reply) => {
+    { schema: { body: object({ id: oneOf([...ONCE, ...ON_NEED, "tp"]), item: optional(ITEM) }) } },
+    async (request) => {
       const { id, item = null } = request.body;
       await asPlayer(request, async (tx, player) => {
         const state = await running(tx, player, id === "tp" ? undefined : "tactician");
@@ -578,14 +561,13 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         await finishObjective(tx, player, state);
         await save(tx, state.row);
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Body: { lines: number[] } }>(
+  app.post(
     "/api/class/race/wheels",
-    { schema: { body: body({ lines: { type: "array", minItems: LINES, maxItems: LINES, items: { type: "integer", minimum: 0, maximum: maxSteps(1) } } }) } },
-    async (request, reply) => {
+    { schema: { body: object({ lines: list(integer(0, maxSteps(1)), { minItems: LINES, maxItems: LINES }) }) } },
+    async (request) => {
       const { lines } = request.body;
       await asPlayer(request, async (tx, player) => {
         const { schoolClass, members, row } = await openRace(tx, player, "treasurer");
@@ -602,11 +584,10 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         for (const reward of reached) await giveReward(tx, schoolClass, members, rewarded, reward);
         await log(tx, schoolClass.id, player, "rewards", { details: { rewards: reached.map((r) => r.summary) } });
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Body: { item: string; username: string } }>("/api/class/race/award", { schema: { body: body({ item: itemSchema, username: itemSchema }) } }, async (request, reply) => {
+  app.post("/api/class/race/award", { schema: { body: object({ item: ITEM, username: text(40) }) } }, async (request) => {
     const { item, username } = request.body;
     await asPlayer(request, async (tx, player) => {
       const { schoolClass, members } = await openRace(tx, player, "treasurer");
@@ -622,10 +603,9 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
       await offer(tx, [member], "class:award", recipe ? { recipe } : { items: { [item]: 1 } });
       await log(tx, schoolClass.id, player, "awarded", { target: member.user_id, details: { item: chestItemName(item) } });
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { what: keyof typeof DOUBLERS } }>("/api/class/race/double", { schema: { body: body({ what: { enum: Object.keys(DOUBLERS) } }) } }, (request) =>
+  app.post("/api/class/race/double", { schema: { body: object({ what: oneOf(Object.keys(DOUBLERS) as (keyof typeof DOUBLERS)[]) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { what } = request.body;
       const { schoolClass, row } = await running(tx, player);
@@ -650,10 +630,10 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { target: "guild" | "school"; points: number } }>(
+  app.post(
     "/api/class/chest/reputation",
-    { schema: { body: body({ target: { enum: ["guild", "school"] }, points: { type: "integer", minimum: 1, maximum: 1_000_000 } }) } },
-    async (request, reply) => {
+    { schema: { body: object({ target: oneOf(["guild", "school"]), points: integer(1, 1_000_000) }) } },
+    async (request) => {
       const { target, points } = request.body;
       await asPlayer(request, async (tx, player) => {
         const { schoolClass, row } = await running(tx, player);
@@ -666,7 +646,6 @@ export function registerClassRace(app: FastifyInstance, asPlayer: AsPlayer) {
         await log(tx, schoolClass.id, player, "reputation", { details: { school, points } });
         await count(tx, player.user_id, { rdonr: points });
       });
-      return reply.code(204).send();
     },
   );
 }

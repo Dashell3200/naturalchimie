@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import type { Game, GameConfig } from "../engine/game.ts";
 import { ACTIONS, replay } from "../engine/replay.ts";
 import { belongingImage, belongings, owns, readBelongings } from "./belongings.ts";
@@ -19,6 +19,7 @@ import { claimGifts } from "./giftDelivery.ts";
 import { reread, type Player } from "./player.ts";
 import { addQuantities, type Quantities } from "../quantities.ts";
 import { currentQuest, isDone, nextSteps, questPlay, recordPlay, scoreTarget, settleQuest, type ActiveQuest, type PlayReport } from "./quests.ts";
+import { byId, integer, object, pattern, text, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
 import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
@@ -127,13 +128,11 @@ function nextPlay(player: Player, active: ActiveQuest | null) {
 }
 
 export function registerPlays(
-  app: FastifyInstance,
+  app: App,
   db: Db,
   config: ServerConfig,
   requireUser: (request: FastifyRequest) => Promise<number>,
 ) {
-  const idParam = { type: "object", properties: { id: { type: "integer", minimum: 1 } } };
-
   const lockPlay = async (tx: Tx, userId: number, id: number) => {
     const { rows } = await tx.query<PlayRow>("SELECT * FROM plays WHERE id = $1 AND user_id = $2 FOR UPDATE", [id, userId]);
     if (!rows[0]) throw new HttpError(404, "Partie introuvable.");
@@ -298,19 +297,9 @@ export function registerPlays(
   };
 
   /** Ajoute des actions. `from` est leur position, ce qui rend un nouvel envoi sans effet. */
-  app.post<{ Params: { id: number }; Body: { from: number; actions: string } }>(
+  app.post(
     "/api/plays/:id/actions",
-    {
-      schema: {
-        params: idParam,
-        body: {
-          type: "object",
-          required: ["from", "actions"],
-          additionalProperties: false,
-          properties: { from: { type: "integer", minimum: 0 }, actions: { type: "string", pattern: ACTIONS.source } },
-        },
-      },
-    },
+    { schema: { params: byId, body: object({ from: integer(0), actions: pattern(ACTIONS) }) } },
     async (request) => {
       const userId = await requireUser(request);
       const { from, actions } = request.body;
@@ -339,7 +328,7 @@ export function registerPlays(
     },
   );
 
-  app.post<{ Params: { id: number } }>("/api/plays/:id/abandon", { schema: { params: idParam } }, async (request) => {
+  app.post("/api/plays/:id/abandon", { schema: { params: byId } }, async (request) => {
     const userId = await requireUser(request);
     return transaction(db, async (tx) => {
       const play = await lockPlay(tx, userId, request.params.id);
@@ -351,7 +340,7 @@ export function registerPlays(
     });
   });
 
-  app.get<{ Params: { username: string } }>("/api/players/:username", async (request) => {
+  app.get("/api/players/:username", { schema: { params: object({ username: text() }) } }, async (request) => {
     const { rows } = await db.query<{ id: number; username: string; grade: number; school: School; face: number[]; title: string | null; dedication: string | null }>(
       `SELECT id, username, grade, school, title, CASE WHEN muted_until > now() THEN NULL ELSE dedication END AS dedication, ${wornFace("players")} AS face FROM users JOIN players ON user_id = id WHERE lower(username) = lower($1)`,
       [request.params.username],

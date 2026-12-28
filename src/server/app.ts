@@ -27,11 +27,12 @@ import { registerPress } from "./press.ts";
 import { actingAsPlayer } from "./asPlayer.ts";
 import { registerQuests } from "./quests.ts";
 import { registerTitles } from "./titles.ts";
+import type { App } from "./routes.ts";
 import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
 export async function buildApp(db: Db, config: ServerConfig, options: FastifyServerOptions = {}) {
-  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, ...options });
+  const app = Fastify({ bodyLimit: 16 * 1024, trustProxy: config.trustProxy, ...options }) as App;
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.statusCode).send({ error: error.message });
@@ -40,6 +41,11 @@ export async function buildApp(db: Db, config: ServerConfig, options: FastifySer
     if (status < 500) return reply.code(status).send({ error: "Requête invalide." });
     request.log.error(error);
     return reply.code(500).send({ error: "Une erreur est survenue. Réessayez." });
+  });
+
+  // An action with nothing to answer returns nothing.
+  app.addHook("onSend", async (_request, reply, payload) => {
+    if (payload === undefined && reply.statusCode === 200) reply.code(204);
   });
 
   app.addHook("onRequest", async (request, reply) => {

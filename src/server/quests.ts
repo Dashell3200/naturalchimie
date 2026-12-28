@@ -1,5 +1,4 @@
 /** Quêtes d'un joueur : en accepter une, franchir ses étapes, la terminer. */
-import type { FastifyInstance } from "fastify";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { acquire, lose, owns } from "./belongings.ts";
@@ -18,6 +17,7 @@ import { placeName, type PlayChanges } from "./places.ts";
 import { drawUnknownRecipes, knownRecipes, learnRecipe, prepareGrade } from "./progress.ts";
 import { isPlayGoal, openGoals, questById, quests, type Progress, type Quest, type QuestGoal, type QuestStory } from "./questSteps.ts";
 import { recipeById } from "./recipes.ts";
+import { integer, object, text, type App } from "./routes.ts";
 import { changeReputation, readReputations, reputationGains, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
@@ -393,11 +393,8 @@ export function describeQuest(active: ActiveQuest, player: Player, facts: Facts)
 }
 export type QuestView = ReturnType<typeof describeQuest>;
 
-export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
-  const body = (properties: Record<string, object>) => ({
-    schema: { body: { type: "object", required: Object.keys(properties), additionalProperties: false, properties } },
-  });
-  const byQuest = body({ quest: { type: "string", maxLength: 20 } });
+export function registerQuests(app: App, asPlayer: AsPlayer) {
+  const byQuest = { schema: { body: object({ quest: text(20) }) } };
 
   const list = async (tx: Tx, before: Player, notices: Notice[] = []) => {
     const settled = await settleQuest(tx, before);
@@ -417,7 +414,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
 
   app.get("/api/quests", (request) => asPlayer(request, (tx, player) => list(tx, player)));
 
-  app.post<{ Body: { quest: string } }>("/api/quests/accept", byQuest, (request) =>
+  app.post("/api/quests/accept", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const quest = questById.get(request.body.quest);
       const facts = await readFacts(tx, player);
@@ -430,7 +427,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Suit une autre quête ; celle d'avant passe en pause. */
-  app.post<{ Body: { quest: string } }>("/api/quests/follow", byQuest, (request) =>
+  app.post("/api/quests/follow", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const { quest } = await find(tx, player, request.body.quest);
       await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND current", [player.user_id]);
@@ -439,7 +436,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { quest: string } }>("/api/quests/pause", byQuest, (request) =>
+  app.post("/api/quests/pause", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const { quest } = await find(tx, player, request.body.quest);
       await tx.query("UPDATE player_quests SET current = false WHERE user_id = $1 AND quest = $2", [player.user_id, quest.id]);
@@ -447,7 +444,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { quest: string } }>("/api/quests/abandon", byQuest, (request) =>
+  app.post("/api/quests/abandon", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const { quest } = await find(tx, player, request.body.quest);
       if (quest.locked) throw new HttpError(409, "Cette quête ne peut pas être abandonnée.");
@@ -457,7 +454,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { quest: string } }>("/api/quests/finish", byQuest, (request) =>
+  app.post("/api/quests/finish", byQuest, (request) =>
     asPlayer(request, async (tx, player) => {
       const active = await find(tx, player, request.body.quest);
       if (!isDone(active)) throw new HttpError(409, "Il reste des étapes à franchir.");
@@ -468,7 +465,7 @@ export function registerQuests(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Fait le geste demandé par une étape : donner, poser, utiliser. */
-  app.post<{ Body: { quest: string; goal: number } }>("/api/quests/act", body({ quest: { type: "string", maxLength: 20 }, goal: { type: "integer", minimum: 0, maximum: 50 } }), (request) =>
+  app.post("/api/quests/act", { schema: { body: object({ quest: text(20), goal: integer(0, 50) }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const active = await find(tx, player, request.body.quest);
       const step = active.current ? openIn(active).find((g) => g.index === request.body.goal) : null;

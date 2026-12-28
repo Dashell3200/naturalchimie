@@ -1,14 +1,14 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
-import type { FastifyInstance } from "fastify";
 import { FREE_SMILEYS, MAX_POST, MAX_SMILEYS, MAX_TOPIC_TITLE, PIN_SMILEYS, splitSmileys, STAMP } from "../community.ts";
 import { owns } from "./belongings.ts";
 import { classOf } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
-import { isModerator, reasonSchema, report, requireModerator, requireVoice } from "./moderation.ts";
+import { isModerator, REASON, report, requireModerator, requireVoice } from "./moderation.ts";
 import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
+import { byId, flag, object, optional, orNull, pageNumber, text, writing, type App } from "./routes.ts";
 import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count, titleName } from "./counters.ts";
@@ -142,10 +142,10 @@ export const readPerks = async (tx: Tx, player: Player) => {
 const READS = (user: number) => `LEFT JOIN topic_reads tr ON tr.topic_id = t.id AND tr.user_id = $${user} LEFT JOIN forum_reads fr ON fr.forum = t.forum AND fr.user_id = $${user}`;
 const UNREAD = "last_post_at > coalesce(greatest(tr.read_at, fr.read_at), '-infinity')";
 
-export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
-  const id = { type: "integer", minimum: 1 } as const;
-  const page = { type: "object", properties: { page: { type: "integer", minimum: 1, maximum: 100_000 } } } as const;
-  const text = { body: { type: "string", minLength: 1, maxLength: MAX_POST, pattern: "\\S" }, color: { type: ["string", "null"], maxLength: 2 } } as const;
+export function registerForum(app: App, asPlayer: AsPlayer) {
+  const byForum = object({ forum: text() });
+  const page = object({ page: optional(pageNumber) });
+  const post = { body: writing(MAX_POST), color: optional(orNull(text(2))) };
 
   app.get("/api/forums", (request) =>
     asPlayer(request, async (tx, player) => {
@@ -162,7 +162,7 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.get<{ Params: { forum: string }; Querystring: { page?: number } }>("/api/forums/:forum", { schema: { querystring: page } }, (request) =>
+  app.get("/api/forums/:forum", { schema: { params: byForum, querystring: page } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { forum, access, classId } = await enter(tx, player, request.params.forum);
       const at = request.query.page ?? 1;
@@ -182,9 +182,9 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Params: { forum: string }; Body: { title: string; body: string; color?: string | null } }>(
+  app.post(
     "/api/forums/:forum",
-    { schema: { body: { type: "object", required: ["title", "body"], additionalProperties: false, properties: { title: { type: "string", minLength: 1, maxLength: MAX_TOPIC_TITLE, pattern: "\\S" }, ...text } } } },
+    { schema: { params: byForum, body: object({ title: writing(MAX_TOPIC_TITLE), ...post }) } },
     async (request, reply) => {
       const topic = await asPlayer(request, async (tx, player) => {
         const { forum, access, classId } = await enter(tx, player, request.params.forum);
@@ -197,18 +197,17 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     },
   );
 
-  app.post<{ Params: { forum: string } }>("/api/forums/:forum/read", async (request, reply) => {
+  app.post("/api/forums/:forum/read", { schema: { params: byForum } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { forum } = await enter(tx, player, request.params.forum);
       await tx.query("INSERT INTO forum_reads (user_id, forum) VALUES ($1, $2) ON CONFLICT (user_id, forum) DO UPDATE SET read_at = now()", [player.user_id, forum.id]);
     });
-    return reply.code(204).send();
   });
 
   app.get("/api/perks", (request) => asPlayer(request, readPerks));
 
   /** Sans page demandée, on arrive aux messages les plus récents. */
-  app.get<{ Params: { id: number }; Querystring: { page?: number } }>("/api/topics/:id", { schema: { params: { type: "object", properties: { id } }, querystring: page } }, (request) =>
+  app.get("/api/topics/:id", { schema: { params: byId, querystring: page } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { topic, forum, access, visitor } = await findTopic(tx, player, request.params.id);
       const { rows: [{ total }] } = await tx.query<{ total: string }>("SELECT count(*) AS total FROM posts WHERE topic_id = $1", [topic.id]);
@@ -231,35 +230,33 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Params: { id: number }; Body: { body: string; color?: string | null } }>(
+  app.post(
     "/api/topics/:id",
-    { schema: { params: { type: "object", properties: { id } }, body: { type: "object", required: ["body"], additionalProperties: false, properties: text } } },
-    async (request, reply) => {
+    { schema: { params: byId, body: object(post) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const { topic, access, visitor } = await findTopic(tx, player, request.params.id);
         if (access.write) throw new HttpError(403, access.write);
         if (topic.locked && !visitor.moderator) throw new HttpError(409, "Cette discussion est fermée.");
         await write(tx, player, topic.id, request.body.body, request.body.color ?? null);
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Params: { id: number }; Body: { pinned: boolean; locked: boolean } }>(
+  app.post(
     "/api/topics/:id/state",
-    { schema: { params: { type: "object", properties: { id } }, body: { type: "object", required: ["pinned", "locked"], additionalProperties: false, properties: { pinned: { type: "boolean" }, locked: { type: "boolean" } } } } },
-    async (request, reply) => {
+    { schema: { params: byId, body: object({ pinned: flag, locked: flag }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         await requireModerator(tx, player);
         const { topic } = await findTopic(tx, player, request.params.id);
         await tx.query("UPDATE topics SET pinned = $2, locked = $3 WHERE id = $1", [topic.id, request.body.pinned, request.body.locked]);
       });
-      return reply.code(204).send();
     },
   );
 
   /** Chacun efface ses messages, un modérateur efface aussi ceux des autres. */
-  app.delete<{ Params: { id: number } }>("/api/posts/:id", { schema: { params: { type: "object", properties: { id } } } }, async (request, reply) => {
+  app.delete("/api/posts/:id", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       // Un modérateur peut agir sur un signalement venu du forum privé d'une classe.
       if (await isModerator(tx, player.user_id)) {
@@ -270,19 +267,17 @@ export function registerForum(app: FastifyInstance, asPlayer: AsPlayer) {
       if (post.user_id !== player.user_id) throw new HttpError(403, "Ce message n'est pas le vôtre.");
       await tx.query("UPDATE posts SET removed_by = 'author' WHERE id = $1", [post.id]);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Params: { id: number }; Body: { reason: string } }>(
+  app.post(
     "/api/posts/:id/report",
-    { schema: { params: { type: "object", properties: { id } }, body: { type: "object", required: ["reason"], additionalProperties: false, properties: { reason: reasonSchema } } } },
-    async (request, reply) => {
+    { schema: { params: byId, body: object({ reason: REASON }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const { post } = await findPost(tx, player, request.params.id);
         if (post.user_id === player.user_id) throw new HttpError(409, "Ce message est le vôtre : vous pouvez l'effacer.");
         await report(tx, player, { post: post.id }, request.body.reason);
       });
-      return reply.code(204).send();
     },
   );
 }

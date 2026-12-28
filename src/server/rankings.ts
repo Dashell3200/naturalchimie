@@ -1,29 +1,25 @@
 /** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
-import type { FastifyInstance } from "fastify";
 import { parisInstant } from "./calendar.ts";
 import { cupWeek, weekStart } from "./cup.ts";
 import { findUser } from "./moderation.ts";
 import { openPlaces, placeName } from "./places.ts";
+import { object, oneOf, optional, pageNumber, USERNAME, withDefault, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
 const PER_PAGE = 20;
 const EVERYWHERE = "partout";
 
-export function registerRankings(app: FastifyInstance, asPlayer: AsPlayer) {
-  type Query = { place: string; period: "week" | "ever"; among: "all" | "school" | "contacts"; page?: number; search?: string };
-  const query = {
-    type: "object",
-    properties: {
-      place: { enum: [EVERYWHERE, ...openPlaces.map((p) => p.id)], default: EVERYWHERE },
-      period: { enum: ["week", "ever"], default: "week" },
-      among: { enum: ["all", "school", "contacts"], default: "all" },
-      page: { type: "integer", minimum: 1, maximum: 100_000 },
-      search: { type: "string", maxLength: 20 },
-    },
-  } as const;
+export function registerRankings(app: App, asPlayer: AsPlayer) {
+  const query = object({
+    place: withDefault(oneOf([EVERYWHERE, ...openPlaces.map((p) => p.id)]), EVERYWHERE),
+    period: withDefault(oneOf(["week", "ever"]), "week"),
+    among: withDefault(oneOf(["all", "school", "contacts"]), "all"),
+    page: optional(pageNumber),
+    search: optional(USERNAME),
+  });
 
-  app.get<{ Querystring: Query }>("/api/rankings", { schema: { querystring: query } }, (request) =>
+  app.get("/api/rankings", { schema: { querystring: query } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { place, period, among, search } = request.query;
       const wanted = search?.trim() ? await findUser(tx, search.trim()) : null;

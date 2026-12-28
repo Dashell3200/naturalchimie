@@ -1,11 +1,11 @@
 /** Modération : signalements, joueurs réduits au silence et file d'attente du journal. */
-import type { FastifyInstance } from "fastify";
 import { MAX_REASON } from "../community.ts";
 import type { Tx } from "./db.ts";
 import { DAY_MS, formatMoment } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
+import { byId, integer, object, USERNAME, writing, type App } from "./routes.ts";
 
 const MAX_MUTE_DAYS = 365;
 
@@ -35,11 +35,9 @@ export async function report(tx: Tx, player: Player, target: { post: number } | 
     player.user_id, "post" in target ? target.post : null, "message" in target ? target.message : null, reason,
   ]);
 }
-export const reasonSchema = { type: "string", minLength: 1, maxLength: MAX_REASON, pattern: "\\S" } as const;
+export const REASON = writing(MAX_REASON);
 
-export function registerModeration(app: FastifyInstance, asPlayer: AsPlayer) {
-  const id = { params: { type: "object", properties: { id: { type: "integer", minimum: 1 } } } } as const;
-
+export function registerModeration(app: App, asPlayer: AsPlayer) {
   app.get("/api/moderation", (request) =>
     asPlayer(request, async (tx, player) => {
       await requireModerator(tx, player);
@@ -60,7 +58,7 @@ export function registerModeration(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Params: { id: number } }>("/api/moderation/reports/:id/close", { schema: id }, async (request, reply) => {
+  app.post("/api/moderation/reports/:id/close", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       await requireModerator(tx, player);
       // Fermer un signalement ferme aussi les autres sur le même texte.
@@ -70,21 +68,13 @@ export function registerModeration(app: FastifyInstance, asPlayer: AsPlayer) {
         [request.params.id],
       );
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { username: string; days: number } }>(
+  app.post(
     "/api/moderation/mute",
-    {
-      schema: {
-        body: {
-          type: "object", required: ["username", "days"], additionalProperties: false,
-          // Zéro jour rend la parole.
-          properties: { username: { type: "string", maxLength: 20 }, days: { type: "integer", minimum: 0, maximum: MAX_MUTE_DAYS } },
-        },
-      },
-    },
-    async (request, reply) => {
+    // Zéro jour rend la parole.
+    { schema: { body: object({ username: USERNAME, days: integer(0, MAX_MUTE_DAYS) }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         await requireModerator(tx, player);
         const { username, days } = request.body;
@@ -92,7 +82,6 @@ export function registerModeration(app: FastifyInstance, asPlayer: AsPlayer) {
         if (await isModerator(tx, target.id)) throw new HttpError(409, "On ne retire pas la parole à un modérateur.");
         await tx.query("UPDATE players SET muted_until = $2 WHERE user_id = $1", [target.id, days ? new Date(Date.now() + days * DAY_MS) : null]);
       });
-      return reply.code(204).send();
     },
   );
 }

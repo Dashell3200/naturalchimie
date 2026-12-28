@@ -1,5 +1,4 @@
 import { randomInt } from "node:crypto";
-import type { FastifyInstance } from "fastify";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
 import { readyTimes, spend } from "./belongings.ts";
@@ -23,6 +22,7 @@ import { maxEnergy, recover } from "./energy.ts";
 import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
+import { ITEM, object, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
 import { openSurprise } from "./surprises.ts";
@@ -113,16 +113,13 @@ async function describe(tx: Tx, before: Player) {
   };
 }
 
-export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
-  const body = (name: string) => ({
-    schema: { body: { type: "object", required: [name], additionalProperties: false, properties: { [name]: { type: "string", maxLength: 40 } } } },
-  });
+export function registerKingdom(app: App, asPlayer: AsPlayer) {
   /** Renvoie le royaume tel qu'il est après l'action. */
   const after = async (tx: Tx, player: Player) => describe(tx, await reread(tx, player));
 
   app.get("/api/kingdom", (request) => asPlayer(request, describe));
 
-  app.post<{ Body: { to: string } }>("/api/move", body("to"), (request) =>
+  app.post("/api/move", { schema: { body: object({ to: ITEM }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       await requireNoPlay(tx, player);
       const facts = await readFacts(tx, player);
@@ -137,7 +134,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { teleporter: string } }>("/api/teleport", body("teleporter"), (request) =>
+  app.post("/api/teleport", { schema: { body: object({ teleporter: ITEM }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       await requireNoPlay(tx, player);
       const target = TELEPORT_TARGETS[request.body.teleporter];
@@ -159,7 +156,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { school: string } }>("/api/school/join", body("school"), (request) =>
+  app.post("/api/school/join", { schema: { body: object({ school: ITEM }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       await joinSchool(tx, player, request.body.school);
       return after(tx, player);
@@ -174,7 +171,7 @@ export function registerKingdom(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Utilise un objet de l'inventaire hors d'une partie. */
-  app.post<{ Body: { item: string } }>("/api/items/use", body("item"), (request) =>
+  app.post("/api/items/use", { schema: { body: object({ item: ITEM }) } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const { item } = request.body;
       const action = itemInfo(item)?.action;

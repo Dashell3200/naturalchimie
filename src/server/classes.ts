@@ -1,5 +1,4 @@
 /** Les classes : des groupes de 5 à 20 joueurs d'une même école, avec un coffre commun. */
-import type { FastifyInstance } from "fastify";
 import {
   ALL_RIGHTS, APPLICATION_COST, APPLICATION_GRADE, CLASS_NAME, CREATION_COST, CREATION_GRADE, hasRight, MAX_DELEGATES, MAX_MEMBERS, MAX_PRESENTATION,
   MIN_MEMBERS, RIGHTS, type Right,
@@ -9,6 +8,7 @@ import { DAY_MS, formatMoment, HOUR_MS } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { raceAt } from "./race.ts";
+import { byId, flag, integer, list, object, oneOf, text, type App } from "./routes.ts";
 import { SCHOOLS, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
@@ -141,9 +141,8 @@ export async function forgetMember(tx: Tx, player: Player): Promise<void> {
   await leaveClass(tx, player);
 }
 
-export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
-  const idParam = { type: "object", properties: { id: { type: "integer", minimum: 1, maximum: Number.MAX_SAFE_INTEGER } } };
-  const body = (properties: Record<string, object>) => ({ type: "object", required: Object.keys(properties), additionalProperties: false, properties });
+export function registerClasses(app: App, asPlayer: AsPlayer) {
+  const byName = object({ username: text() });
 
   app.get("/api/classes", (request) =>
     asPlayer(request, async (tx, player) => {
@@ -163,7 +162,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { name: string } }>("/api/classes", { schema: { body: body({ name: { type: "string", maxLength: 40 } }) } }, async (request, reply) => {
+  app.post("/api/classes", { schema: { body: object({ name: text(40) }) } }, async (request, reply) => {
     const name = request.body.name.trim().normalize("NFC").replace(/ +/g, " ");
     if (!CLASS_NAME.test(name)) throw new HttpError(400, "Le nom compte de 5 à 12 caractères : lettres, chiffres, espaces, tirets et apostrophes.");
     const id = await asPlayer(request, async (tx, player) => {
@@ -182,7 +181,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
     return reply.code(201).send({ id });
   });
 
-  app.get<{ Params: { id: number } }>("/api/classes/:id", { schema: { params: idParam } }, (request) =>
+  app.get("/api/classes/:id", { schema: { params: byId } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const schoolClass = await findClass(tx, request.params.id);
       const members = await readMembers(tx, schoolClass.id);
@@ -205,7 +204,7 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
     (await playerBlocker(tx, player, APPLICATION_GRADE)) ??
     (player.school === schoolClass.school ? recruitingBlocker(schoolClass, members) : `Cette classe est réservée à l'école ${SCHOOLS[schoolClass.school]}.`);
 
-  app.post<{ Params: { id: number } }>("/api/classes/:id/apply", { schema: { params: idParam } }, async (request, reply) => {
+  app.post("/api/classes/:id/apply", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const schoolClass = await findClass(tx, request.params.id, true);
       const blocked = await applicationBlocker(tx, player, schoolClass, (await readMembers(tx, schoolClass.id)).length);
@@ -213,14 +212,12 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
       await change(tx, player.user_id, { gold: -APPLICATION_COST }, `class:apply:${schoolClass.id}`);
       await tx.query("INSERT INTO class_applications (user_id, class_id, created_at) VALUES ($1, $2, $3)", [player.user_id, schoolClass.id, new Date()]);
     });
-    return reply.code(204).send();
   });
 
   /** Annule une candidature, ou ferme celle qui a été refusée. */
-  app.delete("/api/classes/application", async (request, reply) => {
+  app.delete("/api/classes/application", async (request) => {
     const closed = await asPlayer(request, closeApplication);
     if (!closed) throw new HttpError(404, "Vous n'avez pas de candidature.");
-    return reply.code(204).send();
   });
 
   app.get("/api/class", (request) =>
@@ -261,26 +258,24 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { text: string } }>("/api/class/presentation", { schema: { body: body({ text: { type: "string", maxLength: MAX_PRESENTATION } }) } }, async (request, reply) => {
+  app.post("/api/class/presentation", { schema: { body: object({ text: text(MAX_PRESENTATION) }) } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player, "scribe");
       await tx.query("UPDATE classes SET presentation = $2 WHERE id = $1", [id, request.body.text.trim()]);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { open: boolean } }>("/api/class/recruiting", { schema: { body: body({ open: { type: "boolean" } }) } }, async (request, reply) => {
+  app.post("/api/class/recruiting", { schema: { body: object({ open: flag }) } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player, "hunter");
       await tx.query("UPDATE classes SET recruiting = $2 WHERE id = $1", [id, request.body.open]);
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Params: { username: string }; Body: { accept: boolean } }>(
+  app.post(
     "/api/class/applicants/:username",
-    { schema: { body: body({ accept: { type: "boolean" } }) } },
-    async (request, reply) => {
+    { schema: { params: byName, body: object({ accept: flag }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const schoolClass = await ownClass(tx, player, "hunter");
         const { rows: [applicant] } = await tx.query<{ user_id: number }>(
@@ -298,14 +293,13 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         await tx.query("INSERT INTO class_members (user_id, class_id, joined_at) VALUES ($1, $2, $3)", [applicant.user_id, schoolClass.id, new Date()]);
         await log(tx, schoolClass.id, player, "joined", { target: applicant.user_id });
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Params: { username: string }; Body: { rights: Right[] } }>(
+  app.post(
     "/api/class/members/:username/rights",
-    { schema: { body: body({ rights: { type: "array", uniqueItems: true, items: { enum: ALL_RIGHTS } } }) } },
-    async (request, reply) => {
+    { schema: { params: byName, body: object({ rights: list(oneOf(ALL_RIGHTS), { uniqueItems: true }) }) } },
+    async (request) => {
       const { rights } = request.body;
       await asPlayer(request, async (tx, player) => {
         const { id } = await ownClass(tx, player, "delegate");
@@ -317,11 +311,10 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
         await tx.query("UPDATE class_members SET rights = $2 WHERE user_id = $1", [member.user_id, rights]);
         await log(tx, id, player, "rights", { target: member.user_id });
       });
-      return reply.code(204).send();
     },
   );
 
-  app.delete<{ Params: { username: string } }>("/api/class/members/:username", async (request, reply) => {
+  app.delete("/api/class/members/:username", { schema: { params: byName } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player, "delegate");
       const member = findMember(await readMembers(tx, id), request.params.username);
@@ -330,15 +323,13 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
       await tx.query("DELETE FROM class_members WHERE user_id = $1", [member.user_id]);
       await log(tx, id, player, "fired", { target: member.user_id });
     });
-    return reply.code(204).send();
   });
 
-  app.post("/api/class/leave", async (request, reply) => {
+  app.post("/api/class/leave", async (request) => {
     await asPlayer(request, leaveClass);
-    return reply.code(204).send();
   });
 
-  app.post<{ Body: { gold: number } }>("/api/class/chest", { schema: { body: body({ gold: { type: "integer", minimum: 1, maximum: 1_000_000_000 } }) } }, async (request, reply) => {
+  app.post("/api/class/chest", { schema: { body: object({ gold: integer(1, 1_000_000_000) }) } }, async (request) => {
     const { gold } = request.body;
     await asPlayer(request, async (tx, player) => {
       const { id } = await ownClass(tx, player);
@@ -347,6 +338,5 @@ export function registerClasses(app: FastifyInstance, asPlayer: AsPlayer) {
       await log(tx, id, player, "gold", { gold });
       await count(tx, player.user_id, { rdonk: gold });
     });
-    return reply.code(204).send();
   });
 }

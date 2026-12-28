@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyReply } from "fastify";
 import { DAY_MS, parisDay } from "./calendar.ts";
 import { forgetMember } from "./classes.ts";
 import type { ServerConfig } from "./config.ts";
@@ -8,8 +8,9 @@ import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { randomFace } from "./face.ts";
 import { welcome } from "./progress.ts";
-import { lockPlayer } from "./asPlayer.ts";
+import { lockPlayer, type WithSession } from "./asPlayer.ts";
 import { startPrologue } from "./quests.ts";
+import { email, object, optional, pattern, secret, text, USERNAME, type App } from "./routes.ts";
 import { findSponsor } from "./sponsors.ts";
 
 const SESSION_DAYS = 30;
@@ -20,13 +21,13 @@ const dummyHash = hash(randomBytes(16).toString("hex"), ARGON);
 
 const sha256 = (token: string) => createHash("sha256").update(token).digest();
 
-export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig) {
+export function registerAuth(app: App, db: Db, config: ServerConfig) {
   const secure = config.origin.startsWith("https:");
   const cookieName = secure ? "__Host-session" : "session";
   const cookieOptions = { path: "/", httpOnly: true, secure, sameSite: "lax" } as const;
   const strictLimit = { rateLimit: { max: 10, timeWindow: "10 minutes" } };
 
-  const requireUser = async (request: FastifyRequest): Promise<number> => {
+  const requireUser = async (request: WithSession): Promise<number> => {
     const token = request.cookies[cookieName];
     if (token) {
       const { rows } = await db.query<{ user_id: number }>(
@@ -55,25 +56,12 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
     return valid && rows.length > 0;
   };
 
-  const password = { type: "string", minLength: 10, maxLength: 200 };
 
-  app.post<{ Body: { username: string; email: string; password: string; sponsor?: string } }>(
+  app.post(
     "/api/auth/register",
     {
       config: strictLimit,
-      schema: {
-        body: {
-          type: "object",
-          required: ["username", "email", "password"],
-          additionalProperties: false,
-          properties: {
-            username: { type: "string", pattern: "^[A-Za-z0-9_-]{3,20}$" },
-            email: { type: "string", format: "email", maxLength: 254 },
-            password,
-            sponsor: { type: "string", maxLength: 20 },
-          },
-        },
-      },
+      schema: { body: object({ username: pattern(/^[A-Za-z0-9_-]{3,20}$/), email, password: secret(10, 200), sponsor: optional(USERNAME) }) },
     },
     async (request, reply) => {
       const { username, email } = request.body;
@@ -100,19 +88,9 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
     },
   );
 
-  app.post<{ Body: { login: string; password: string } }>(
+  app.post(
     "/api/auth/login",
-    {
-      config: strictLimit,
-      schema: {
-        body: {
-          type: "object",
-          required: ["login", "password"],
-          additionalProperties: false,
-          properties: { login: { type: "string", maxLength: 254 }, password: { type: "string", maxLength: 200 } },
-        },
-      },
-    },
+    { config: strictLimit, schema: { body: object({ login: text(254), password: text(200) }) } },
     async (request, reply) => {
       const { rows } = await db.query<{ id: number; username: string }>(
         "SELECT id, username FROM users WHERE lower(username) = lower($1) OR lower(email) = lower($1)",
@@ -131,17 +109,11 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
     const token = request.cookies[cookieName];
     if (token) await db.query("DELETE FROM sessions WHERE token_hash = $1", [sha256(token)]);
     reply.clearCookie(cookieName, cookieOptions);
-    return reply.code(204).send();
   });
 
-  app.delete<{ Body: { password: string } }>(
+  app.delete(
     "/api/me",
-    {
-      config: strictLimit,
-      schema: {
-        body: { type: "object", required: ["password"], additionalProperties: false, properties: { password: { type: "string", maxLength: 200 } } },
-      },
-    },
+    { config: strictLimit, schema: { body: object({ password: text(200) }) } },
     async (request, reply) => {
       const userId = await requireUser(request);
       if (!(await checkPassword(userId, request.body.password))) throw new HttpError(403, "Mot de passe incorrect.");
@@ -150,7 +122,6 @@ export function registerAuth(app: FastifyInstance, db: Db, config: ServerConfig)
         await tx.query("DELETE FROM users WHERE id = $1", [userId]);
       });
       reply.clearCookie(cookieName, cookieOptions);
-      return reply.code(204).send();
     },
   );
 

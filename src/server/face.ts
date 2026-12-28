@@ -1,12 +1,12 @@
 import { randomInt } from "node:crypto";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import type { FastifyInstance } from "fastify";
-import { isStartFace, RANK, SCHOOL, START_CHOICES, type Frame } from "../avatarParts.ts";
+import { isStartFace, RANK, SCHOOL, START_CHOICES } from "../avatarParts.ts";
 import { drawAvatar, type AvatarData } from "./avatarDrawing.ts";
 import { HttpError } from "./errors.ts";
 import { readData } from "./items.ts";
 import type { FaceChange } from "./recipes.ts";
+import { integer, list, object, oneOf, pattern, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
@@ -56,21 +56,16 @@ export function avatarOf({ face, school, grade }: { face: number[]; school: Scho
 const METAMORPHOSES = 8;
 const compress = promisify(gzip);
 
-export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
+export function registerFaces(app: App, asPlayer: AsPlayer) {
   const people = readData<AvatarData>("avatar");
   const metamorphoses = readData<AvatarData>("avatarMisc");
 
-  app.get<{ Params: { frame: Frame; face: string } }>(
+  app.get(
     "/api/avatars/:frame/:face",
     {
       // Un dessin ne change jamais : le navigateur le garde, une page peut donc en montrer plusieurs.
       config: { rateLimit: { max: 600, timeWindow: "1 minute" } },
-      schema: {
-        params: {
-          type: "object",
-          properties: { frame: { enum: ["portrait", "full", "figure"] }, face: { type: "string", pattern: "^\\d{1,4}(\\.\\d{1,4}){26}$" } },
-        },
-      },
+      schema: { params: object({ frame: oneOf(["portrait", "full", "figure"]), face: pattern(/^\d{1,4}(\.\d{1,4}){26}$/) }) },
     },
     async (request, reply) => {
       const face = request.params.face.split(".").map(Number);
@@ -82,26 +77,16 @@ export function registerFaces(app: FastifyInstance, asPlayer: AsPlayer) {
   );
 
   /** Le personnage se choisit une seule fois. Ensuite, seules les recettes le changent. */
-  app.post<{ Body: { face: number[] } }>(
+  app.post(
     "/api/me/face",
-    {
-      schema: {
-        body: {
-          type: "object",
-          required: ["face"],
-          additionalProperties: false,
-          properties: { face: { type: "array", minItems: START_CHOICES.length, maxItems: START_CHOICES.length, items: { type: "integer" } } },
-        },
-      },
-    },
-    async (request, reply) => {
+    { schema: { body: object({ face: list(integer(), { minItems: START_CHOICES.length, maxItems: START_CHOICES.length }) }) } },
+    async (request) => {
       const { face } = request.body;
       if (!isStartFace(face)) throw new HttpError(400, "Cette apparence n'est pas proposée aux nouveaux joueurs.");
       await asPlayer(request, async (tx, player) => {
         if (player.face_chosen) throw new HttpError(409, "Vous avez déjà choisi votre personnage.");
         await tx.query("UPDATE players SET face = $2, face_chosen = true WHERE user_id = $1", [player.user_id, face]);
       });
-      return reply.code(204).send();
     },
   );
 }

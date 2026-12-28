@@ -1,13 +1,13 @@
 /** Messages privés entre joueurs, et messages du jeu. */
-import type { FastifyInstance } from "fastify";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import { spendSmileys } from "./forum.ts";
-import { findUser, reasonSchema, report, requireVoice } from "./moderation.ts";
+import { findUser, REASON, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
 import { gradeName } from "./progress.ts";
+import { byId, flag, object, oneOf, pageNumber, USERNAME, withDefault, writing, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
@@ -41,12 +41,10 @@ async function findMessage(tx: Tx, player: Player, id: number): Promise<Row> {
   return rows[0];
 }
 
-export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
-  const params = { type: "object", properties: { id: { type: "integer", minimum: 1 } } } as const;
-
-  app.get<{ Querystring: { box: "inbox" | "archive" | "sent"; page: number } }>(
+export function registerMessages(app: App, asPlayer: AsPlayer) {
+  app.get(
     "/api/messages",
-    { schema: { querystring: { type: "object", properties: { box: { enum: ["inbox", "archive", "sent"], default: "inbox" }, page: { type: "integer", minimum: 1, maximum: 10_000, default: 1 } } } } },
+    { schema: { querystring: object({ box: withDefault(oneOf(["inbox", "archive", "sent"]), "inbox"), page: withDefault(pageNumber, 1) }) } },
     (request) =>
       asPlayer(request, async (tx, player) => {
         const { box, page } = request.query;
@@ -62,7 +60,7 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
       }),
   );
 
-  app.get<{ Params: { id: number } }>("/api/messages/:id", { schema: { params } }, (request) =>
+  app.get("/api/messages/:id", { schema: { params: byId } }, (request) =>
     asPlayer(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await messagesSeen(tx, player.user_id);
@@ -71,21 +69,10 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { to: string; subject: string; body: string } }>(
+  app.post(
     "/api/messages",
-    {
-      schema: {
-        body: {
-          type: "object", required: ["to", "subject", "body"], additionalProperties: false,
-          properties: {
-            to: { type: "string", maxLength: 20 },
-            subject: { type: "string", minLength: 1, maxLength: MAX_SUBJECT, pattern: "\\S" },
-            body: { type: "string", minLength: 1, maxLength: MAX_MESSAGE, pattern: "\\S" },
-          },
-        },
-      },
-    },
-    async (request, reply) => {
+    { schema: { body: object({ to: USERNAME, subject: writing(MAX_SUBJECT), body: writing(MAX_MESSAGE) }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         requireVoice(player);
         const to = await findUser(tx, request.body.to);
@@ -103,11 +90,10 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
         await tx.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES ($1, $2, $3, $4)", [player.user_id, to.id, request.body.subject.trim(), request.body.body.trim()]);
         await announceMessage(tx, to.id);
       });
-      return reply.code(204).send();
     },
   );
 
-  app.delete<{ Params: { id: number } }>("/api/messages/:id", { schema: { params } }, async (request, reply) => {
+  app.delete("/api/messages/:id", { schema: { params: byId } }, async (request) => {
     await asPlayer(request, async (tx, player) => {
       const message = await findMessage(tx, player, request.params.id);
       await tx.query(`UPDATE messages SET ${message.mine ? "sender_deleted" : "recipient_deleted"} = true WHERE id = $1`, [message.id]);
@@ -118,27 +104,25 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
         [message.id],
       );
     });
-    return reply.code(204).send();
   });
 
-  app.post<{ Params: { id: number }; Body: { archived: boolean } }>(
+  app.post(
     "/api/messages/:id/archive",
-    { schema: { params, body: { type: "object", required: ["archived"], additionalProperties: false, properties: { archived: { type: "boolean" } } } } },
-    async (request, reply) => {
+    { schema: { params: byId, body: object({ archived: flag }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const message = await findMessage(tx, player, request.params.id);
         if (message.mine) throw new HttpError(409, "Seul un message reçu s'archive.");
         await tx.query("UPDATE messages SET archived = $2 WHERE id = $1", [message.id, request.body.archived]);
       });
-      return reply.code(204).send();
     },
   );
 
   /** Range ou marque comme lue toute la boîte de réception. */
-  app.post<{ Body: { do: "read" | "archive" } }>(
+  app.post(
     "/api/messages/all",
-    { schema: { body: { type: "object", required: ["do"], additionalProperties: false, properties: { do: { enum: ["read", "archive"] } } } } },
-    async (request, reply) => {
+    { schema: { body: object({ do: oneOf(["read", "archive"]) }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         await messagesSeen(tx, player.user_id);
         await tx.query(
@@ -146,7 +130,6 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
           [player.user_id, request.body.do === "archive"],
         );
       });
-      return reply.code(204).send();
     },
   );
 
@@ -161,10 +144,10 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
     }),
   );
 
-  app.post<{ Body: { username: string; contact: boolean } }>(
+  app.post(
     "/api/contacts",
-    { schema: { body: { type: "object", required: ["username", "contact"], additionalProperties: false, properties: { username: { type: "string", maxLength: 20 }, contact: { type: "boolean" } } } } },
-    async (request, reply) => {
+    { schema: { body: object({ username: USERNAME, contact: flag }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const other = await findUser(tx, request.body.username);
         if (other.id === player.user_id) throw new HttpError(409, "Vous êtes déjà votre meilleur contact.");
@@ -174,27 +157,25 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
         await tx.query("DELETE FROM player_blocks WHERE user_id = $1 AND blocked_id = $2", [player.user_id, other.id]);
         await tx.query("INSERT INTO contacts (user_id, contact_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [player.user_id, other.id]);
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Params: { id: number }; Body: { reason: string } }>(
+  app.post(
     "/api/messages/:id/report",
-    { schema: { params, body: { type: "object", required: ["reason"], additionalProperties: false, properties: { reason: reasonSchema } } } },
-    async (request, reply) => {
+    { schema: { params: byId, body: object({ reason: REASON }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const message = await findMessage(tx, player, request.params.id);
         if (message.mine || message.from_game) throw new HttpError(409, "Seul un message reçu d'un joueur se signale.");
         await report(tx, player, { message: message.id }, request.body.reason);
       });
-      return reply.code(204).send();
     },
   );
 
-  app.post<{ Body: { username: string; blocked: boolean } }>(
+  app.post(
     "/api/blocks",
-    { schema: { body: { type: "object", required: ["username", "blocked"], additionalProperties: false, properties: { username: { type: "string", maxLength: 20 }, blocked: { type: "boolean" } } } } },
-    async (request, reply) => {
+    { schema: { body: object({ username: USERNAME, blocked: flag }) } },
+    async (request) => {
       await asPlayer(request, async (tx, player) => {
         const other = await findUser(tx, request.body.username);
         if (other.id === player.user_id) throw new HttpError(409, "Vous ne pouvez pas vous bloquer vous-même.");
@@ -204,7 +185,6 @@ export function registerMessages(app: FastifyInstance, asPlayer: AsPlayer) {
           [player.user_id, other.id],
         );
       });
-      return reply.code(204).send();
     },
   );
 }
