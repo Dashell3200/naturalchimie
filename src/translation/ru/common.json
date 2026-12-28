@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams} и {kubors}",
   "free": "Бесплатно",
   "xpPoints": "{count, plural, one {# очко опыта} few {# очка опыта} many {# очков опыта} other {# очка опыта}}",
-  "points": "{count, plural, one {# очко} few {# очка} many {# очков} other {# очка}}"
+  "points": "{count, plural, one {# очко} few {# очка} many {# очков} other {# очка}}",
+  "back": "Назад",
+  "school": "Школа",
+  "classifieds": "Объявления",
+  "edit": "Изменить",
+  "accept": "Принять",
+  "formerPlayer": "бывший игрок",
+  "pages": "Страницы",
+  "previousPage": "Предыдущая страница",
+  "nextPage": "Следующая страница",
+  "schoolCup": "Кубок школ",
+  "place": "Место",
+  "journalArchives": "Архив газеты",
+  "noScore": "Результатов пока нет.",
+  "emptyPocket": "Пустой карман",
+  "resume": "Продолжить",
+  "pageBroken": "Не удалось показать эту страницу."
 }

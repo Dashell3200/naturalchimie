@@ -9,7 +9,7 @@ import { navigate } from "./router.tsx";
 import { Stage } from "./Stage.tsx";
 
 const PAGES: Record<Exclude<DialogPage, "profile">, string> = { play: "/jouer", quest: "/quete", album: "/photos", wheel: "/roue", sponsored: "/filleuls", messages: "/messages" };
-const PAGE_NAMES: Record<DialogPage, TextId> = { play: "world.play", quest: "world.seeQuest", profile: "world.myProfile", album: "world.seeAlbum", wheel: "world.seeWheel", sponsored: "world.seeSponsorship", messages: "world.readMessage" };
+const PAGE_NAMES: Record<DialogPage, TextId> = { play: "common.play", quest: "world.seeQuest", profile: "world.myProfile", album: "world.seeAlbum", wheel: "world.seeWheel", sponsored: "world.seeSponsorship", messages: "world.readMessage" };
 
 /** Inhabitants to talk to in the place, and the current conversation. */
 export function useTalk(kingdom: Kingdom | null) {

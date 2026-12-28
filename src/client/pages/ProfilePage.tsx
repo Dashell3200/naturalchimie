@@ -73,10 +73,10 @@ export function ProfilePage({ username, me, refresh }: { username: string; me: M
         <h1>{profile.username}</h1>
         {profile.schoolClass && <p className="plate-class"><T id="player.memberOf" values={{ name: profile.schoolClass.name, link: (inside) => <Link href={`/classes/${profile.schoolClass!.id}`}>{inside}</Link> }} /></p>}
         <div className="plate-rank tipped">{profile.gradeName}{profile.title && <small>{profile.title.name}</small>}<LevelTip profile={profile} /></div>
-        {profile.school && <p className={`plate-school school-${profile.schoolId}`}><img src={`/smileys/${profile.schoolId}.gif`} alt={t("player.school")} /> {profile.school}</p>}
+        {profile.school && <p className={`plate-school school-${profile.schoolId}`}><img src={`/smileys/${profile.schoolId}.gif`} alt={t("common.school")} /> {profile.school}</p>}
         <p className="plate-words">
           {profile.dedication ? <RichText text={profile.dedication} /> : isMe && t("player.noDedication")}{" "}
-          {isMe && <button className="link" aria-expanded={editing} onClick={() => setEditing(!editing)}>{t("player.edit")}</button>}
+          {isMe && <button className="link" aria-expanded={editing} onClick={() => setEditing(!editing)}>{t("common.edit")}</button>}
         </p>
         {me && !isMe && <p className="plate-write"><Link href={`/messages/ecrire/${encodeURIComponent(profile.username)}`}>{t("player.writeTo", { name: profile.username })}</Link> <ContactButton username={profile.username} /></p>}
         <ul className="tubes" aria-label={t("player.ranks")}>{profile.ranks.map((r) => <Tube key={r.id} rank={r} />)}</ul>

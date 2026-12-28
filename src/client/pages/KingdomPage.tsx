@@ -107,7 +107,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
         </div>
         {!place.playBlocked && <p className="tube" title={t("world.rareElementsHere")}><RareElements ids={place.rareElements} /></p>}
         <ul>
-          <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : t("world.playCost")} disabled={place.playBlocked !== null && !me.activePlay}>{t(me.activePlay ? "world.resume" : "world.play")}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small><T id="world.cupNote" values={{ link: (inside) => <Link href="/journal">{inside}</Link> }} /></small>}</li>
+          <li><Action icon="play" kind="play" href="/jouer" title={me.activePlay ? undefined : t("world.playCost")} disabled={place.playBlocked !== null && !me.activePlay}>{t(me.activePlay ? "common.resume" : "common.play")}</Action>{place.playBlocked && !me.activePlay ? <small>{place.playBlocked}</small> : me.isCup && <small><T id="world.cupNote" values={{ link: (inside) => <Link href="/journal">{inside}</Link> }} /></small>}</li>
           <li><Action icon="move" disabled={busy || talk.start !== null} onClick={() => setMoving(!moving)}>{t(moving ? "world.stayHere" : "world.move")}</Action></li>
           {!place.playBlocked && <li><Action icon="rank" href={`/journal/classement/${place.id}`} title={t("world.placeRanking")}>{t("world.ranking")}</Action></li>}
           {talk.people.map((p) => (
@@ -123,7 +123,7 @@ export function KingdomPage({ me, refresh, showMap }: { me: Me; refresh: () => P
           {kingdom.shops.map((s) => <li key={s.id}><Action icon="shop" href={`/boutique/${s.id}`} disabled={s.closed !== null}>{s.name}</Action>{s.closed && <small>{s.closed}</small>}</li>)}
           {place.forum && <li><Action icon="talk" href={`/forum/${place.forum}`}>{t("world.discussForum")}</Action></li>}
           {place.id === NEWSPAPER_PLACE && <li><Action icon="talk" href="/redaction">{t("world.articlesAndAds")}</Action></li>}
-          {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">{t("world.newspaperArchives")}</Action></li>}
+          {place.id === NEWSPAPER_PLACE && <li><Action icon="rank" href="/journal/archives">{t("common.journalArchives")}</Action></li>}
           {place.id === WELL_PLACE && <li><Action icon="down" href="/puits">{t("world.goDownWell")}</Action></li>}
           {place.canRest && <li><Action icon="sleep" disabled={busy || energy >= maxEnergy} onClick={() => act("/api/rest")}>{t("world.rest")}</Action></li>}
         </ul>

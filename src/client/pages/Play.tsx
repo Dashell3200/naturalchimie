@@ -72,7 +72,7 @@ export function PlayPage({ me, refresh }: { me: Me; refresh: () => Promise<void>
   if (!result) {
     return (
       <section className="lobby">
-        {error && <><Failure text={error} /><Link href="/" className="primary">{t("game.back")}</Link></>}
+        {error && <><Failure text={error} /><Link href="/" className="primary">{t("common.back")}</Link></>}
       </section>
     );
   }

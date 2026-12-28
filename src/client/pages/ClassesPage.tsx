@@ -48,7 +48,7 @@ export function ClassesPage({ me, refresh }: { me: Me; refresh: () => Promise<vo
       <Failure text={error} />
       {classes.length === 0 ? <p>{t("classes.noClass")}</p> : (
         <table className="class-list">
-          <thead><tr><th>{t("classes.columnClass")}</th><th>{t("classes.columnSchool")}</th><th>{t("classes.columnGrade")}</th><th>{t("classes.members")}</th><th>{t("classes.recruitment")}</th></tr></thead>
+          <thead><tr><th>{t("common.class")}</th><th>{t("common.school")}</th><th>{t("classes.columnGrade")}</th><th>{t("classes.members")}</th><th>{t("classes.recruitment")}</th></tr></thead>
           <tbody>
             {classes.map((c) => (
               <tr key={c.id}>

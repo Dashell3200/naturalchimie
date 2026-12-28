@@ -64,9 +64,9 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
       </div>
       <div className="leaf">
         <p className="leaf-pages">
-          <button className="link" aria-label={t("world.previousPage")} disabled={shown === 0} onClick={() => setPage(shown - 1)}>&lt;</button>
+          <button className="link" aria-label={t("common.previousPage")} disabled={shown === 0} onClick={() => setPage(shown - 1)}>&lt;</button>
           {" "}{shown + 1}/{pages}{" "}
-          <button className="link" aria-label={t("world.nextPage")} disabled={shown === pages - 1} onClick={() => setPage(shown + 1)}>&gt;</button>
+          <button className="link" aria-label={t("common.nextPage")} disabled={shown === pages - 1} onClick={() => setPage(shown + 1)}>&gt;</button>
         </p>
         <ul>
           {recipes.slice(shown * PER_PAGE, (shown + 1) * PER_PAGE).map((r) => (

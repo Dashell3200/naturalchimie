@@ -76,7 +76,7 @@ export function Press({ gold, forClass, refresh }: { gold: number; forClass: boo
               </div>
               <p className="tools">
                 {item.status === "draft" && <button disabled={busy} onClick={() => submit(item)}>{t("community.propose")}</button>}
-                {(item.status === "draft" || item.status === "refused") && <button className="link" onClick={() => setEdited(item)}>{item.status === "refused" ? t("community.correct") : t("community.edit")}</button>}
+                {(item.status === "draft" || item.status === "refused") && <button className="link" onClick={() => setEdited(item)}>{item.status === "refused" ? t("community.correct") : t("common.edit")}</button>}
                 <button className="link" disabled={busy} onClick={() => confirm(t("community.deleteTextConfirm")) && act("DELETE", `/api/press/${item.id}`)}>{t("common.delete")}</button>
               </p>
             </li>

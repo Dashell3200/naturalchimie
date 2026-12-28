@@ -20,7 +20,7 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
   };
   return (
     <section className="page">
-      <h1>{t("staff.adminMode")}</h1>
+      <h1>{t("common.adminMode")}</h1>
       <p>{t("staff.adminIntro")}</p>
       <Failure text={error} />
       <p><button className="primary" disabled={busy} onClick={() => act("POST", "/api/admin", { on: !data.on })}>{data.on ? t("staff.adminOff") : t("staff.adminOn")}</button></p>
@@ -31,7 +31,7 @@ export function AdminPage({ refresh }: { refresh: () => Promise<void> }) {
             <button disabled={busy}>{t("staff.changeLevel")}</button>
           </form>
           <form className="tools" onSubmit={send("/api/admin/place")}>
-            <label>{t("staff.place")}{" "}
+            <label>{t("common.place")}{" "}
               <select key={data.place} name="place" defaultValue={data.place}>{data.places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             </label>
             <button disabled={busy}>{t("staff.goThere")}</button>

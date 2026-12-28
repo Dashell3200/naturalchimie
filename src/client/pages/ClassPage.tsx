@@ -22,7 +22,7 @@ const TABS: { id: string; name: TextId }[] = [
   { id: "rouages", name: "classes.tabWheels" },
   { id: "classement", name: "classes.tabRanking" },
   { id: "coffre", name: "classes.tabChest" },
-  { id: "annonces", name: "classes.tabAds" },
+  { id: "annonces", name: "common.classifieds" },
   { id: "recrutement", name: "classes.recruitment" },
   { id: "membres", name: "classes.tabMembers" },
 ];
@@ -85,7 +85,7 @@ function Home({ data, act, busy }: TabProps) {
       ) : (
         <>
           <p className="presentation">{data.presentation || t("classes.noPresentation")}</p>
-          <p>{hasRight(data.rights, "scribe") && <button onClick={() => setEditing(true)}>{t("classes.edit")}</button>} <Link href={`/classes/${data.id}`}>{t("classes.publicPage")}</Link></p>
+          <p>{hasRight(data.rights, "scribe") && <button onClick={() => setEditing(true)}>{t("common.edit")}</button>} <Link href={`/classes/${data.id}`}>{t("classes.publicPage")}</Link></p>
         </>
       )}
       <h2>{t("classes.history")}</h2>
@@ -144,7 +144,7 @@ function Recruiting({ data, act, busy }: TabProps) {
             <li key={a.username}>
               <Avatar face={a.avatar} frame="portrait" alt="" />
               <span><T id="classes.applicant" values={{ name: <PlayerLink name={a.username} />, level: a.grade }} /></span>
-              <button disabled={busy || data.recruitingBlocked !== null} onClick={() => answer(true)}>{t("classes.accept")}</button>
+              <button disabled={busy || data.recruitingBlocked !== null} onClick={() => answer(true)}>{t("common.accept")}</button>
               <button disabled={busy} onClick={() => answer(false)}>{t("classes.refuse")}</button>
             </li>
           );
@@ -226,7 +226,7 @@ const LINES: Record<ClassLogLine["kind"], (l: ClassLogLine, author: ReactNode, t
 const knowledgeName = (id: string) => raceData.knowledges.find((k) => k.id === id)!.name;
 const listItems = (items: Record<string, number>) => Object.keys(items).sort(byOrder).map((id) => `${items[id]} ${itemInfo(id).name}`).join(", ");
 const Powers = ({ ids = [] }: { ids?: string[] }) => ids.length > 0 && <small> {t("classes.powersUsed", { names: ids.map(knowledgeName).join(", ") })}</small>;
-const Name = ({ name }: { name: string | null }) => (name ? <strong>{name}</strong> : <>{t("classes.formerPlayer")}</>);
+const Name = ({ name }: { name: string | null }) => (name ? <strong>{name}</strong> : <>{t("common.formerPlayer")}</>);
 
 const Log = ({ lines }: { lines: ClassLogLine[] }) => (
   <ul className="class-log">

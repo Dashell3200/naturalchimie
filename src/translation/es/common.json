@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams} y {kubors}",
   "free": "Gratis",
   "xpPoints": "{count, plural, one {# punto de experiencia} other {# puntos de experiencia}}",
-  "points": "{count, plural, one {# punto} other {# puntos}}"
+  "points": "{count, plural, one {# punto} other {# puntos}}",
+  "back": "Volver",
+  "school": "Escuela",
+  "classifieds": "Anuncios",
+  "edit": "Modificar",
+  "accept": "Aceptar",
+  "formerPlayer": "un antiguo jugador",
+  "pages": "Páginas",
+  "previousPage": "Página anterior",
+  "nextPage": "Página siguiente",
+  "schoolCup": "Copa de las escuelas",
+  "place": "Lugar",
+  "journalArchives": "Hemeroteca",
+  "noScore": "Todavía no hay puntuaciones.",
+  "emptyPocket": "Bolsillo vacío",
+  "resume": "Reanudar",
+  "pageBroken": "No se ha podido mostrar esta página."
 }

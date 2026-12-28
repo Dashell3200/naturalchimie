@@ -57,7 +57,7 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Une limite vérifiée par un formulaire et par l'API | `limits.ts`, `community.ts` (textes) ou `classRules.ts` |
 | Un texte de l'interface | `src/translation/<langue>/<domaine>.json`, dans les neuf langues, lu par `t` ou `<T>` (`client/i18n.tsx`) |
 | Une langue | `LANGUAGES` (`client/language.ts`) et son dossier dans `src/translation` |
-| Une date de fête, et la phrase qui l'annonce | `seasonDates.ts` |
+| Une date de fête | `seasonDates.ts`, avec la phrase du serveur ; `formatYearly` (`client/dates.ts`) l'écrit dans la langue du joueur |
 | Le coffre d'une classe | `changeChest` (`classes.ts`) |
 | Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |
 | Une couleur de la palette | sa variable dans `style.css` |

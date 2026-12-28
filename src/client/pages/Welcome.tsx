@@ -139,7 +139,7 @@ function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode 
       <button className="primary" disabled={busy}>{isNew ? t("account.createMine") : t("account.signMeIn")}</button>
       <p className="form-links">
         <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? t("account.haveAccount") : t("account.noAccount")}</button>{" "}
-        <button type="button" className="link" onClick={() => onMode(null)}>{t("account.back")}</button>
+        <button type="button" className="link" onClick={() => onMode(null)}>{t("common.back")}</button>
       </p>
     </form>
   );

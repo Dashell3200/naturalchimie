@@ -3,6 +3,7 @@ import { api, ApiError, messageOf } from "./api.ts";
 import { t } from "./i18n.tsx";
 import type { Me } from "../contract.ts";
 import { Notices } from "./Notices.tsx";
+import { PageBoundary } from "./PageBoundary.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { Account } from "./pages/Account.tsx";
 import { ClassesPage } from "./pages/ClassesPage.tsx";
@@ -99,7 +100,7 @@ export function App() {
   return (
     <Shell me={me ?? null} onLogout={logout}>
       {error && <p role="alert" className="error banner">{error} <button className="link" onClick={refresh}>{t("common.retry")}</button></p>}
-      <Notices>{page()}</Notices>
+      <Notices><PageBoundary path={path} page={page} /></Notices>
     </Shell>
   );
 }

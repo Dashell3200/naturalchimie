@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams} और {kubors}",
   "free": "मुफ़्त",
   "xpPoints": "{count, plural, one {# अनुभव अंक} other {# अनुभव अंक}}",
-  "points": "{count, plural, one {# अंक} other {# अंक}}"
+  "points": "{count, plural, one {# अंक} other {# अंक}}",
+  "back": "वापस",
+  "school": "स्कूल",
+  "classifieds": "वर्गीकृत विज्ञापन",
+  "edit": "बदलें",
+  "accept": "स्वीकार करें",
+  "formerPlayer": "एक पूर्व खिलाड़ी",
+  "pages": "पन्ने",
+  "previousPage": "पिछला पन्ना",
+  "nextPage": "अगला पन्ना",
+  "schoolCup": "स्कूल कप",
+  "place": "जगह",
+  "journalArchives": "अख़बार के पुराने अंक",
+  "noScore": "अभी कोई स्कोर नहीं।",
+  "emptyPocket": "खाली जेब",
+  "resume": "जारी रखें",
+  "pageBroken": "यह पेज नहीं दिखाया जा सका।"
 }

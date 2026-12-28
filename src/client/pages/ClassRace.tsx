@@ -64,7 +64,7 @@ function CurrentObjective({ info, state, objective: { needs, atWell }, busy, run
       <h2>{t("classes.objectiveTitle", { level: state.level + 1 })}</h2>
       <p>{t("classes.objectiveRule")}</p>
       <NeedList needs={needs} />
-      <p className="notice">{t("classes.wellNotice")} {atWell ? <Link href="/puits">{t("classes.goToWell")}</Link> : <Link href="/royaume">{t("classes.seeMap")}</Link>}</p>
+      <p className="notice">{t("classes.wellNotice")} {atWell ? <Link href="/puits">{t("world.goDownWell")}</Link> : <Link href="/royaume">{t("classes.seeMap")}</Link>}</p>
       <Jokers {...{ info, state, busy, run, can }} />
       <Actions {...{ info, state, busy, run, can }} needs={needs} />
       <Doublers {...{ info, busy, run }} />
@@ -265,7 +265,7 @@ export function Wheels(props: Props) {
             </div>
           </div>
           {!info.race.running && (can("treasurer") ? <p><button className="primary" disabled={busy || reached.length === 0} onClick={validate}>{t("classes.validateRewards")}</button></p> : <p className="hint">{t("classes.treasurersRule")}</p>)}
-          <h2>{t("classes.rewards")}</h2>
+          <h2>{t("common.rewards")}</h2>
           <div className="reward-lines">
             {LINE_NAMES.map((name, line) => (
               <section key={name}>
@@ -347,7 +347,7 @@ export function Ranking() {
       <h2>{t("classes.allClasses")}</h2>
       {data.classes.length === 0 ? <p>{t("classes.noObjectiveYet")}</p> : (
         <table className="class-list">
-          <thead><tr><th>{t("classes.columnRank")}</th><th>{t("classes.columnClass")}</th><th>{t("classes.columnSchool")}</th><th>{t("classes.columnObjectives")}</th></tr></thead>
+          <thead><tr><th>{t("classes.columnRank")}</th><th>{t("common.class")}</th><th>{t("common.school")}</th><th>{t("classes.columnObjectives")}</th></tr></thead>
           <tbody>{data.classes.map((c) => <tr key={c.id}><td>{c.rank}</td><td><Link href={`/classes/${c.id}`}>{c.name}</Link></td><td>{data.schools.find((s) => s.school === c.school)!.name}</td><td>{c.level}</td></tr>)}</tbody>
         </table>
       )}

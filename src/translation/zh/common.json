@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams}和{kubors}",
   "free": "免费",
   "xpPoints": "{count, plural, other {# 点经验}}",
-  "points": "{count, plural, other {# 分}}"
+  "points": "{count, plural, other {# 分}}",
+  "back": "返回",
+  "school": "学院",
+  "classifieds": "分类广告",
+  "edit": "编辑",
+  "accept": "通过",
+  "formerPlayer": "一位前玩家",
+  "pages": "分页",
+  "previousPage": "上一页",
+  "nextPage": "下一页",
+  "schoolCup": "学院杯",
+  "place": "地点",
+  "journalArchives": "报纸往期",
+  "noScore": "暂无分数。",
+  "emptyPocket": "空口袋",
+  "resume": "继续",
+  "pageBroken": "此页面无法显示。"
 }

@@ -22,6 +22,7 @@
 body { margin: 0; background: url("/skin/bigFoot.png") repeat-x 50% calc(100% + 240px), var(--plum-light) url("/skin/bg.jpg") no-repeat 50% 0; }
 h1, h2, h3 { line-height: 1.15; margin: 0; color: var(--cream); text-wrap: balance; }
 h1 { font-size: 30px; letter-spacing: 1px; padding: 0 0 6px; background: url("/skin/h2_letrine.gif") no-repeat 14px 10px; }
+/* Arabic and Hindi join their letters: no larger first letter there. */
 :where(:not(:lang(ar), :lang(hi))) > h1::first-letter { padding: 0 7px; font-size: 120%; letter-spacing: 0; color: var(--muted); background: var(--line); }
 h2 { font-size: 1.15rem; color: var(--muted); }
 :where(:not(:lang(ar), :lang(hi))) > h2::first-letter { font-size: 120%; color: var(--cream); }
@@ -33,7 +34,6 @@ a:hover, .link:hover:enabled { color: #9fff22; }
 :focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Arabic and Hindi join their letters: titles have no larger first letter there. */
 /* Each text takes the direction of its own language, since players of all languages write side by side.
    The page itself stays left to right: its drawings are placed to the pixel. */
 :is(p, h1, h2, h3, h4, li, dt, dd, th, td, label, legend, small, button, option, summary, figcaption, textarea, input) { unicode-bidi: plaintext; }
@@ -366,7 +366,7 @@ progress { accent-color: var(--ember); vertical-align: middle; }
 .here > :not(.stage, .about, :has(> .cauldron-room, > .stage)) { margin-inline: 12px; }
 .here > .about { margin: 0 10px 0 12px; }
 .about { padding: 4px 4px 8px; font-size: 14px; line-height: 14px; color: var(--cream); }
-.about::first-letter { float: left; margin-right: 5px; font-size: 32px; line-height: 1; font-weight: 700; color: var(--initial, inherit); }
+:where(:not(:lang(ar), :lang(hi))) > .about::first-letter { float: left; margin-right: 5px; font-size: 32px; line-height: 1; font-weight: 700; color: var(--initial, inherit); }
 .about.school-ap { color: #c8e0ea; --initial: #ffb521; }
 .about.school-jz { color: #d7acf4; --initial: #a34fe0; }
 .about.school-gm { color: #e9ee87; --initial: #f76d18; }
@@ -540,7 +540,7 @@ button.product.sold-out:not(.link) { background-image: url("/skin/product_bg_sol
 .roll img { position: absolute; top: 4px; right: 85px; }
 .quest-paper { display: grid; gap: 12px; width: 446px; margin: -4px 0 10px 16px; padding: 14px 12px 34px; background: #71603b; color: #d6c69e; font-size: 13px; line-height: 15px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 88% calc(100% - 13px), 84% calc(100% - 4px), 80% calc(100% - 10px), 52% calc(100% - 4px), 48% calc(100% - 17px), 46% calc(100% - 7px), 14% calc(100% - 15px), 9% 100%, 6% calc(100% - 9px), 0 calc(100% - 6px)); }
 .quest-paper h3 { color: #ead9ad; font-size: 14px; }
-.quest-paper h3::first-letter { color: #fff; font-size: 125%; }
+.quest-paper :where(:not(:lang(ar), :lang(hi))) > h3::first-letter { color: #fff; font-size: 125%; }
 .quest-goals, .quest-goals .needs { list-style: none; margin: 0; padding: 0; }
 .quest-goals { display: grid; gap: 14px; }
 .quest-goals > li { position: relative; display: grid; gap: 4px; justify-items: start; padding-left: 30px; color: #fff6dd; }

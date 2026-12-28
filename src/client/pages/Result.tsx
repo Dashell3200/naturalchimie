@@ -20,9 +20,9 @@ export function Result({ play, me, busy, error, replay, levelUp }: { play: Play;
         )}
         {gains && (
           <>
-            <h3>{t("game.rewards")}</h3>
+            <h3>{t("common.rewards")}</h3>
             <dl>
-              {gains.xp > 0 && <><dt>{t("game.experience")}</dt><dd><Won kind="xp" value={gains.xp} /></dd></>}
+              {gains.xp > 0 && <><dt>{t("common.experienceLabel")}</dt><dd><Won kind="xp" value={gains.xp} /></dd></>}
               <dt>{t("game.kuborsWon")}</dt>
               <dd>
                 <Won kind="kubor" value={gains.gold} />
@@ -38,7 +38,7 @@ export function Result({ play, me, busy, error, replay, levelUp }: { play: Play;
         {me.playBlocked && <p className="about">{me.playBlocked}</p>}
         <Failure text={error} />
         <p className="board-links">
-          <button className="arrow-back" onClick={() => navigate("/")}>{t("game.back")}</button>
+          <button className="arrow-back" onClick={() => navigate("/")}>{t("common.back")}</button>
           {me.gradeUp ? <button className="arrow-next" onClick={levelUp}>{t("game.levelUp", { level: me.grade + 1 })}</button>
             : !me.playBlocked && <button className="arrow-next" onClick={replay} disabled={busy || me.tokens < 1} title={t("game.pyramsLeft", { count: me.tokens })}>{t("game.replay")}</button>}
         </p>

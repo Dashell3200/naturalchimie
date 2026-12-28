@@ -15,7 +15,7 @@ export function MessagesPage({ tab, to, refresh }: { tab: string; to: string; re
   const box = tab === "envoyes" ? "sent" : tab === "archives" ? "archive" : "inbox";
   return (
     <section className="page owl-desk mailbox">
-      <h1 className="sr-only">{t("community.messages")}</h1>
+      <h1 className="sr-only">{t("common.messages")}</h1>
       <nav className="tabs" aria-label={t("community.yourMessages")}>
         <Link href="/messages" aria-current={tab === "" ? "page" : undefined}>{t("community.inbox")}</Link>
         <Link href="/messages/envoyes" aria-current={box === "sent" ? "page" : undefined}>{t("community.sentBox")}</Link>

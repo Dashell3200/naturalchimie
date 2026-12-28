@@ -38,6 +38,10 @@ export const language = chooseLanguage(readChoice(), globalThis.navigator?.langu
 
 /** The page starts again, so that no text of the previous language is left. */
 export function changeLanguage(code: LanguageCode) {
-  localStorage.setItem(STORAGE_KEY, code);
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+  } catch {
+    return; // storage refused: the browser's language stays
+  }
   location.reload();
 }

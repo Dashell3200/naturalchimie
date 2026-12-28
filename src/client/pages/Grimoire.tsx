@@ -14,7 +14,7 @@ export function GrimoirePage() {
 
   return (
     <section className="page wide">
-      <h1 className="sr-only">{t("world.grimoire")}</h1>
+      <h1 className="sr-only">{t("common.grimoire")}</h1>
       {bag && <Book grimoire={grimoire} owned={ownedIngredients(bag)} />}
       <BackToGame />
       <p className="book-notes">{t("world.recipeCount", { count: grimoire.recipes.length, total: grimoire.total })}</p>

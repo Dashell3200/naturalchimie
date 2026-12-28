@@ -91,7 +91,7 @@ export function InventoryPage() {
       <h1 className="belt-title">{t("world.alchemistBelt")}</h1>
       <div className="strap">
         {bag.belt.map((id, i) => (
-          <button key={i} aria-expanded={pocket === i} onClick={() => setPocket(pocket === i ? null : i)} title={id ? itemInfo(id).name : t("world.emptyPocket")} aria-label={t("world.pocketLabel", { pocket: i + 1, filled: id ? "yes" : "no", item: id ? itemInfo(id).name : "" })}>
+          <button key={i} aria-expanded={pocket === i} onClick={() => setPocket(pocket === i ? null : i)} title={id ? itemInfo(id).name : t("common.emptyPocket")} aria-label={t("world.pocketLabel", { pocket: i + 1, filled: id ? "yes" : "no", item: id ? itemInfo(id).name : "" })}>
             {id && <ItemIcon id={id} label={false} />}
           </button>
         ))}

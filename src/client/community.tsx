@@ -7,15 +7,15 @@ import { Link } from "./router.tsx";
 /** Address of a player's profile. */
 export const profileOf = (name: string) => `/joueur/${encodeURIComponent(name)}`;
 export const PlayerLink = ({ name }: { name: string | null }) =>
-  name === null ? <>{t("community.formerPlayer")}</> : <Link href={profileOf(name)}>{name}</Link>;
+  name === null ? <>{t("common.formerPlayer")}</> : <Link href={profileOf(name)}>{name}</Link>;
 
 export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
   if (pages < 2) return null;
   return (
-    <nav className="pager" aria-label={t("community.pages")}>
-      <button disabled={page <= 1} onClick={() => onPage(page - 1)}>{t("community.previousPage")}</button>
+    <nav className="pager" aria-label={t("common.pages")}>
+      <button disabled={page <= 1} onClick={() => onPage(page - 1)}>{t("common.previousPage")}</button>
       <span>{t("community.pageOf", { page, pages })}</span>
-      <button disabled={page >= pages} onClick={() => onPage(page + 1)}>{t("community.nextPage")}</button>
+      <button disabled={page >= pages} onClick={() => onPage(page + 1)}>{t("common.nextPage")}</button>
     </nav>
   );
 }

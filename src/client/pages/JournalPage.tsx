@@ -21,7 +21,7 @@ const TABS: { id: string; name: TextId }[] = [
   { id: "une", name: "community.tabFront" },
   { id: "nouveautes", name: "community.tabNovelties" },
   { id: "classement", name: "community.tabRanking" },
-  { id: "coupe", name: "community.tabCup" },
+  { id: "coupe", name: "common.schoolCup" },
   { id: "lutte", name: "community.tabRace" },
 ];
 
@@ -47,7 +47,7 @@ export function JournalPage({ me, tab, detail }: { me: Me; tab: string; detail: 
         <div className="express-head">
           <h1 className="sr-only">{t("community.journalName")}</h1>
           <p className="edition">{formatFullDay(news.day)}</p>
-          <p className="express-cup"><b>{t("community.tabCup")}</b><MiniMap place={news.cup.place.id} position={news.cup.place.position} /><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
+          <p className="express-cup"><b>{t("common.schoolCup")}</b><MiniMap place={news.cup.place.id} position={news.cup.place.position} /><Link href="/journal/coupe">{news.cup.place.name}</Link></p>
           <nav aria-label={t("community.journalSections")}>
             {TABS.map(({ id, name }) => <span key={id}><Link href={id === "une" ? "/journal" : `/journal/${id}`} aria-current={id === tab ? "page" : undefined}>{t(name)}</Link> - </span>)}
             <Link href="/journal/archives" aria-current={tab === "archives" ? "page" : undefined}>{t("community.archives")}</Link> - <Link href="/redaction">{t("community.editorial")}</Link>
@@ -110,7 +110,7 @@ function FrontPage({ news: { article, photo, zoom, recipe, boards, ads, balls, t
             </li>
           ))}
         </ul>
-        <h3>{t("community.classifieds")}</h3>
+        <h3>{t("common.classifieds")}</h3>
         <section>
           <h4>{t("community.byTroc")}</h4>
           <p>{t("community.trocWaiting")}<br /><T id="community.trocPlace" values={{ place: troc.name }} /></p>
@@ -157,7 +157,7 @@ function Cup({ news: { cup, pastCups } }: { news: News }) {
       {pastCups.length > 0 && (
         <Article title={t("community.pastCups")} rubric={t("community.archives")}>
           <table className="past-cups">
-            <thead><tr><th>{t("community.weekEnded")}</th><th>{t("community.place")}</th>{pastCups[0].winners.map((w) => <th key={w.trophy}>{w.trophy}</th>)}</tr></thead>
+            <thead><tr><th>{t("community.weekEnded")}</th><th>{t("common.place")}</th>{pastCups[0].winners.map((w) => <th key={w.trophy}>{w.trophy}</th>)}</tr></thead>
             <tbody>{pastCups.map((c) => <tr key={c.day}><td>{formatDay(c.day)}</td><td>{c.place}</td>{c.winners.map((w) => <td key={w.trophy}>{w.school ?? t("community.noWinner")}</td>)}</tr>)}</tbody>
           </table>
         </Article>
@@ -177,7 +177,7 @@ const Novelties = ({ news: { news, boards } }: { news: News }) => (
 
 const Archives = ({ days }: { days: string[] }) => (
   <div className="express-wide">
-    <Article title={t("community.journalArchives")} rubric="Guildian Express">
+    <Article title={t("common.journalArchives")} rubric="Guildian Express">
       <ul className="old-editions">{days.map((day) => <li key={day}><Link href={`/journal/une/${day}`}>{formatFullDay(day)}</Link></li>)}</ul>
     </Article>
   </div>
@@ -190,6 +190,6 @@ const Score = ({ username, score, school }: ScoreLine) => (
 const Ranking = ({ title, scores }: { title: string; scores: ScoreLine[] }) => (
   <section className="ranking">
     <h3>{title}</h3>
-    {scores.length ? <ol className="glory">{scores.map((s) => <li key={s.username}><Score {...s} /></li>)}</ol> : <p>{t("community.noScore")}</p>}
+    {scores.length ? <ol className="glory">{scores.map((s) => <li key={s.username}><Score {...s} /></li>)}</ol> : <p>{t("common.noScore")}</p>}
   </section>
 );

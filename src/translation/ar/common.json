@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams} و{kubors}",
   "free": "مجاني",
   "xpPoints": "{count, plural, zero {# نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}}",
-  "points": "{count, plural, zero {# نقطة} one {نقطة واحدة} two {نقطتان} few {# نقاط} many {# نقطة} other {# نقطة}}"
+  "points": "{count, plural, zero {# نقطة} one {نقطة واحدة} two {نقطتان} few {# نقاط} many {# نقطة} other {# نقطة}}",
+  "back": "رجوع",
+  "school": "المدرسة",
+  "classifieds": "الإعلانات المبوبة",
+  "edit": "تعديل",
+  "accept": "قبول",
+  "formerPlayer": "لاعب سابق",
+  "pages": "الصفحات",
+  "previousPage": "الصفحة السابقة",
+  "nextPage": "الصفحة التالية",
+  "schoolCup": "كأس المدارس",
+  "place": "المكان",
+  "journalArchives": "أرشيف الجريدة",
+  "noScore": "لا توجد نتائج بعد.",
+  "emptyPocket": "جيب فارغ",
+  "resume": "استئناف",
+  "pageBroken": "تعذّر عرض هذه الصفحة."
 }

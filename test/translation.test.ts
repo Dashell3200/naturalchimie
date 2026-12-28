@@ -8,15 +8,16 @@ const REFERENCE = "fr";
 const domains = readdirSync(`src/translation/${REFERENCE}`).sort();
 const read = (code: string, file: string): Record<string, string> => JSON.parse(readFileSync(`src/translation/${code}/${file}`, "utf8"));
 
-type Shape = { names: Set<string>; plurals: { name: string; cases: string[] }[] };
-/** Arguments and tags of a message, wherever they are, and the cases of its plurals. */
-function shapeOf(elements: MessageFormatElement[], shape: Shape = { names: new Set(), plurals: [] }): Shape {
+type Shape = { names: Set<string>; plurals: { name: string; cases: string[] }[]; selects: Set<string> };
+/** Arguments and tags of a message, wherever they are, and the cases of its plurals and choices. */
+function shapeOf(elements: MessageFormatElement[], shape: Shape = { names: new Set(), plurals: [], selects: new Set() }): Shape {
   for (const element of elements) {
     if (element.type === TYPE.literal || element.type === TYPE.pound) continue;
     shape.names.add(element.type === TYPE.tag ? `<${element.value}>` : element.value);
     if (element.type === TYPE.tag) shapeOf(element.children, shape);
     if (element.type === TYPE.plural || element.type === TYPE.select) {
       if (element.type === TYPE.plural && element.pluralType === "cardinal") shape.plurals.push({ name: element.value, cases: Object.keys(element.options) });
+      if (element.type === TYPE.select) shape.selects.add(`${element.value}: ${Object.keys(element.options).sort()}`);
       for (const { value } of Object.values(element.options)) shapeOf(value, shape);
     }
   }
@@ -28,7 +29,7 @@ describe("translations", () => {
     expect(readdirSync("src/translation").sort()).toEqual(LANGUAGES.map(({ code }) => code).sort());
   });
 
-  it.each(LANGUAGES.filter(({ code }) => code !== REFERENCE))("says everything in $name, with the same arguments", ({ code, locale }) => {
+  it.each(LANGUAGES)("says everything in $name, with the same arguments", ({ code, locale }) => {
     expect(readdirSync(`src/translation/${code}`).sort()).toEqual(domains);
     // Millions and fractions have their own case in some languages: `other` serves them.
     const needed = new Intl.PluralRules(locale).resolvedOptions().pluralCategories.filter((category) => category !== "many" || ["ar", "ru"].includes(code));
@@ -40,14 +41,48 @@ describe("translations", () => {
       for (const [key, text] of Object.entries(texts)) {
         const [mine, theirs] = [shapeOf(parse(text)), shapeOf(parse(reference[key]))];
         const id = `${basename(file, ".json")}.${key}`;
-        if (!text.trim() || String([...mine.names].sort()) !== String([...theirs.names].sort())) wrong.push(`${id}: ${text}`);
-        for (const { name, cases } of mine.plurals) if (!needed.every((category) => cases.includes(category))) wrong.push(`${id}: {${name}} lacks one of ${needed}`);
+        const same = (a: Set<string>, b: Set<string>) => String([...a].sort()) === String([...b].sort());
+        if (!text.trim() || !same(mine.names, theirs.names) || !same(mine.selects, theirs.selects)) wrong.push(`${id}: ${text}`);
+        // The reference keeps the original game's wording, which has labels always in the plural.
+        if (code !== REFERENCE) for (const { name, cases } of mine.plurals) if (!needed.every((category) => cases.includes(category))) wrong.push(`${id}: {${name}} lacks one of ${needed}`);
       }
     }
     expect(wrong).toEqual([]);
   });
 
-  const client = globSync("src/client/**/*.{ts,tsx}").map((file) => [file.replaceAll("\\", "/"), readFileSync(file, "utf8")] as const);
+  const client = globSync("src/client/**/*.{ts,tsx}").map((file) =>
+    [file.replaceAll("\\", "/"), readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "")] as const);
+
+  /** What follows `start`, up to the end of the call or element it is in. */
+  const restOfCall = (source: string, start: number) => {
+    let depth = 0;
+    for (let i = start; i < source.length; i++) {
+      if ("({[".includes(source[i])) depth++;
+      else if (")}]".includes(source[i]) && --depth < 0) return source.slice(start, i);
+      else if (depth === 0 && source.startsWith("/>", i)) return source.slice(start, i);
+    }
+    return source.slice(start);
+  };
+
+  it("receives every argument where it is shown", () => {
+    const missing: string[] = [];
+    let calls = 0;
+    for (const [file, source] of client) {
+      for (const match of source.matchAll(/(?:\bt\(|<T\s+id=)"(\w+)\.([^"]+)"/g)) {
+        calls++;
+        const [start, domain, key] = match;
+        const call = restOfCall(source, match.index + start.length);
+        // Values made by a function of the same file are looked for in the whole file.
+        const given = /values=\{\w+\(|\.\.\.\w+\(/.test(call) ? source : call;
+        for (const name of shapeOf(parse(read(REFERENCE, `${domain}.json`)[key])).names) {
+          const plain = name.replace(/[<>]/g, "");
+          if (name !== "<b>" && name !== "<i>" && !new RegExp(`\\b${plain}\\s*[:,}(]`).test(given)) missing.push(`${file}: ${domain}.${key} lacks ${name}`);
+        }
+      }
+    }
+    expect(calls).toBeGreaterThan(500);
+    expect(missing).toEqual([]);
+  });
 
   it("uses every text", () => {
     const sources = client.map(([, source]) => source).join("\n");
@@ -62,7 +97,7 @@ describe("translations", () => {
     /** Names of languages, and the front page's address, /journal/une. */
     const NAMES = /Français|Español|"une"|\/une\b/g;
     const left = client.flatMap(([file, source]) =>
-      source.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "").split("\n")
+      source.split("\n")
         .filter((line) => /[àâçéèêëîïôùûœÀÉÈÊ]|\b(?:vous|votre|vos|une|les|des|est|pour|avec)\b/.test(line.replace(NAMES, "")) && !/^import /.test(line))
         .map((line) => `${file}: ${line.trim()}`));
     expect(left).toEqual([]);

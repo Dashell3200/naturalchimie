@@ -46,7 +46,7 @@ export function RankingsPage({ place }: { place: string }) {
         <div className="score-table" aria-live="polite">
           {error && <p role="alert">{error}</p>}
           {data?.missing && <p>{t("player.noScoreYet", { name: data.missing })}</p>}
-          {data && !data.scores.length && !data.missing && <p>{t("player.noScore")}</p>}
+          {data && !data.scores.length && !data.missing && <p>{t("common.noScore")}</p>}
           {data && data.scores.length > 0 && (
             <table>
               <thead><tr><th>{t("player.columnPosition")}</th><th>{t("player.columnName")}</th><th>{t("player.columnScore")}</th><th>{t("player.columnPlace")}</th></tr></thead>
@@ -63,11 +63,11 @@ export function RankingsPage({ place }: { place: string }) {
             </table>
           )}
           {data && data.pages > 1 && (
-            <nav className="score-pager" aria-label={t("player.pager")}>
+            <nav className="score-pager" aria-label={t("common.pages")}>
               <button disabled={data.page <= 1} onClick={() => setPage(1)} aria-label={t("player.firstPage")}>«</button>
-              <button disabled={data.page <= 1} onClick={() => setPage(data.page - 1)} aria-label={t("player.previousPage")}>‹</button>
+              <button disabled={data.page <= 1} onClick={() => setPage(data.page - 1)} aria-label={t("common.previousPage")}>‹</button>
               <span>{t("player.pageOf", { page: data.page, pages: data.pages })}</span>
-              <button disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)} aria-label={t("player.nextPage")}>›</button>
+              <button disabled={data.page >= data.pages} onClick={() => setPage(data.page + 1)} aria-label={t("common.nextPage")}>›</button>
               <button disabled={data.page >= data.pages} onClick={() => setPage(data.pages)} aria-label={t("player.lastPage")}>»</button>
             </nav>
           )}

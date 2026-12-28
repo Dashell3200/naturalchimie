@@ -19,7 +19,7 @@ export function PausePanel({ audio, change, resume }: AudioProps & { resume: () 
       {toggle("sound", t("game.sound"), !audio.muted, { muted: !audio.muted })}
       {toggle("music", t("game.music"), audio.music, { music: !audio.music })}
       {toggle("effects", t("game.effects"), audio.effects, { effects: !audio.effects })}
-      <button ref={button} className="pause-resume" onClick={resume} aria-label={t("game.resume")} />
+      <button ref={button} className="pause-resume" onClick={resume} aria-label={t("common.resume")} />
     </div>
   );
 }

@@ -4,7 +4,14 @@ import { loadTexts } from "./i18n.tsx";
 import { language } from "./language.ts";
 
 document.documentElement.lang = language.code;
-await loadTexts();
-// Loaded once the texts are there, since some modules read them right away.
-const { App } = await import("./App.tsx");
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+try {
+  await loadTexts();
+  // Loaded once the texts are there, since some modules read them right away.
+  const { App } = await import("./App.tsx");
+  root.render(<App />);
+} catch (error) {
+  // A file did not arrive, maybe one with the texts: only a sign that needs none can be shown.
+  console.error(error);
+  root.render(<main><button aria-label="Reload" onClick={() => location.reload()}>↻</button></main>);
+}

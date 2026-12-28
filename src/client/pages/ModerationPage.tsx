@@ -28,7 +28,7 @@ export function ModerationPage() {
   };
   return (
     <section className="page">
-      <h1>{t("staff.moderation")}</h1>
+      <h1>{t("common.moderation")}</h1>
       <Failure text={error} />
 
       <h2>{t("staff.pressHeading")}</h2>
@@ -42,7 +42,7 @@ export function ModerationPage() {
               <p className="presentation">{item.body}</p>
             </div>
             <form className="tools" onSubmit={(event) => refuse(event, item.id)}>
-              <button type="button" className="primary" disabled={busy} onClick={() => act("POST", `/api/moderation/press/${item.id}`, { accept: true })}>{t("staff.accept")}</button>
+              <button type="button" className="primary" disabled={busy} onClick={() => act("POST", `/api/moderation/press/${item.id}`, { accept: true })}>{t("common.accept")}</button>
               <select name="refusal" aria-label={t("staff.refusalReason")}>{REFUSALS.map((r, i) => <option key={r} value={i}>{r}</option>)}</select>
               <input name="note" aria-label={t("staff.noteLabel")} placeholder={t("staff.note")} maxLength={MAX_REASON} />
               <button disabled={busy}>{t("staff.refuse")}</button>

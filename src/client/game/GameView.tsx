@@ -192,8 +192,8 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
                 }}
                 onPointerEnter={() => board.current?.hover(i, true)}
                 onPointerLeave={() => board.current?.hover(i, false)}
-                title={id ? t("game.pocketItem", { name: itemInfo(id).name, description: itemInfo(id).description }) : t("game.emptyPocket")}
-                aria-label={id ? itemInfo(id).name : t("game.emptyPocket")}
+                title={id ? t("game.pocketItem", { name: itemInfo(id).name, description: itemInfo(id).description }) : t("common.emptyPocket")}
+                aria-label={id ? itemInfo(id).name : t("common.emptyPocket")}
               />
             ))}
             {!paused && <SoundButtons audio={audio} change={change} />}
@@ -211,7 +211,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           </div>
         </div>
         <div className="client-foot">
-          <p className="client-place">{play.place}{play.isCup && <strong>{t("game.schoolCup")}</strong>}</p>
+          <p className="client-place">{play.place}{play.isCup && <strong>{t("common.schoolCup")}</strong>}</p>
           <div role="status" className="game-status">
             {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
             {view.choice && <p className="question">{t(QUESTIONS[view.choice.kind])} {t(view.choice.kind === "roll" ? "game.spaceOrTouch" : view.choice.kind === "shift" ? "game.arrowsEnter" : "game.arrowsEnterOrTouch")}</p>}
@@ -224,7 +224,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
             {t("game.keysHint")}
             {view.belt.length > 0 && ` ${t("game.beltHint")}`}
           </p>
-          <p className="game-links">{pausable && <button className="link" onClick={togglePause}>{t(paused ? "game.resume" : "game.pause")}</button>}<Link href="/">{t("game.quitForLater")}</Link>{!view.over && <button className="link" onClick={abandon}>{t("game.abandon")}</button>}</p>
+          <p className="game-links">{pausable && <button className="link" onClick={togglePause}>{t(paused ? "common.resume" : "game.pause")}</button>}<Link href="/">{t("game.quitForLater")}</Link>{!view.over && <button className="link" onClick={abandon}>{t("game.abandon")}</button>}</p>
         </div>
       </div>
 

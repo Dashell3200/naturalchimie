@@ -63,5 +63,21 @@
   "priceBoth": "{pyrams}と{kubors}",
   "free": "無料",
   "xpPoints": "{count, plural, other {経験値#}}",
-  "points": "{count, plural, other {#ポイント}}"
+  "points": "{count, plural, other {#ポイント}}",
+  "back": "戻る",
+  "school": "学院",
+  "classifieds": "三行広告",
+  "edit": "編集",
+  "accept": "承認",
+  "formerPlayer": "元プレイヤー",
+  "pages": "ページ",
+  "previousPage": "前のページ",
+  "nextPage": "次のページ",
+  "schoolCup": "学院杯",
+  "place": "場所",
+  "journalArchives": "新聞のバックナンバー",
+  "noScore": "まだスコアがありません。",
+  "emptyPocket": "空のポケット",
+  "resume": "再開",
+  "pageBroken": "このページを表示できませんでした。"
 }
