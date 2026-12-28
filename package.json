@@ -15,6 +15,7 @@
     "moderator": "node src/server/moderator.ts",
     "check": "tsc --noEmit",
     "test": "vitest run",
+    "verify": "npm run check && npm test && npm run build",
     "convert": "node tools/convert-data.ts",
     "convert:avatars": "node tools/convert-avatars.ts",
     "convert:avatars-misc": "node tools/convert-avatars-misc.ts",

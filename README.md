@@ -47,9 +47,17 @@ Pour développer, lancez `npm run dev:server` et `npm run dev:client` dans deux 
 
 ## Tests
 
+Avec [Docker](https://www.docker.com/), sans rien installer d'autre : double-cliquez sur `Verifier.bat`, ou lancez
+
 ```sh
-npm run check
-TEST_DATABASE_URL=postgres://localhost/postgres npm test
+docker compose run --rm verify
+```
+
+Sans Docker, avec votre propre PostgreSQL :
+
+```sh
+npm ci
+TEST_DATABASE_URL=postgres://localhost/postgres npm run verify
 ```
 
 Les tests du serveur créent une base temporaire, puis la suppriment.
