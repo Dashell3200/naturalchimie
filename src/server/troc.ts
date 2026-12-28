@@ -3,10 +3,10 @@ import { elements } from "./items.ts";
 import { openPlaces } from "./places.ts";
 import { parisDay } from "./calendar.ts";
 import { rankOfElement } from "./raceRules.ts";
-import { seeded } from "./seeded.ts";
+import { seeded, pick } from "./random.ts";
 
 const stops = openPlaces.filter((p) => p.event === 1 || p.event === 2);
-export const trocPlace = (day = parisDay()) => stops[seeded(`troc:${day}`).next(stops.length)].id;
+export const trocPlace = (day = parisDay()) => pick(stops, seeded(`troc:${day}`)).id;
 
 // L'archive nomme les échanges sans dire ce qu'ils contiennent : ceux-ci suivent le prix des éléments.
 const DEALS = [

@@ -8,7 +8,8 @@ import type { Tx } from "./db.ts";
 import { talkAfterRecipe } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
 import { changeFace } from "./face.ts";
-import { elements, isQuestObject, itemInfo, itemName } from "./items.ts";
+import { giveSmileys, giveColor } from "./forumPerks.ts";
+import { elements, isQuestObject, itemInfo, itemName, elementOf, plural } from "./items.ts";
 import { keeperFace, keeperOnDuty, nextShift, remarkOn } from "./keeper.ts";
 import { findPlace } from "./places.ts";
 import { learnRecipe, prepareGrade, schoolGift, xpNeeded } from "./progress.ts";
@@ -19,7 +20,7 @@ import type { Quantities } from "../quantities.ts";
 import { brewingGoal, currentQuest, lentRecipes, recordBrew, takeFromBag, type ActiveQuest } from "./quests.ts";
 import { amounts, integer, ITEM, object, orNull, type App } from "./routes.ts";
 import { change, readBelt, readInventory } from "./wallet.ts";
-import { categoryName, rankChance, rankList, rankOf } from "./ranks.ts";
+import { categoryName, rankChance, rankList, rankOf, readRanks } from "./ranks.ts";
 import { findRecipe, isForbidden, recipeById, recipes, type FaceChange, type Recipe, type Result } from "./recipes.ts";
 
 /** Compteur de titres de chaque catégorie de recettes. */
@@ -30,9 +31,11 @@ const beltLimit = (item: string) => ({ Empty: 4, PolarBomb: 2 })[item] ?? 1;
 
 for (const { result } of recipes) {
   // Une erreur dans les données doit arrêter le serveur au démarrage, pas une recette en cours.
-  const element = result.type === "add" && /^Elt\((\d+)\)$/.exec(result.item);
-  if (result.type === "add" && !itemInfo(result.item)?.inventory) throw new Error(`résultat hors inventaire : ${result.item}`);
-  if (element && !elements[Number(element[1])]) throw new Error(`élément inconnu : ${result.item}`);
+  if (result.type === "add") {
+    if (!itemInfo(result.item)?.inventory) throw new Error(`résultat hors inventaire : ${result.item}`);
+    const element = elementOf(result.item);
+    if (element !== null && !elements[element]) throw new Error(`élément inconnu : ${result.item}`);
+  }
   if (result.type === "spirit" && !SPIRIT_HOURS[result.effect]) throw new Error(`effet inconnu : ${result.effect}`);
 }
 
@@ -119,7 +122,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
   const { result } = recipe;
   const cause = `recipe:${recipe.id}`;
   // Un ingrédient libre qui n'est pas un élément donne un résultat au hasard.
-  const jokerId = joker === null ? 0 : Number(/^Elt\((\d+)\)$/.exec(joker)?.[1] ?? randomInt(27));
+  const jokerId = joker === null ? 0 : elementOf(joker) ?? randomInt(27);
   const onlyText = (text: string) => ({ text, items: {} });
   const newFace = (changes: FaceChange[]) =>
     // Le pyram flottant garde sa forme : seule sa couleur suit l'ingrédient libre.
@@ -135,7 +138,7 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
     case "win": {
       const items = Object.fromEntries(Object.entries({ tokens: result.tokens, gold: result.gold }).filter(([, n]) => n > 0));
       if (!confiscated) await change(tx, userId, items, cause);
-      return { text: result.gold ? `${result.gold} kubors` : `${result.tokens} pyram${result.tokens > 1 ? "s" : ""}`, items };
+      return { text: result.gold ? `${result.gold} kubors` : plural(result.tokens, "pyram"), items };
     }
     case "face":
       if (!confiscated) await tx.query("UPDATE players SET face = $2 WHERE user_id = $1", [userId, newFace(result.changes)]);
@@ -150,20 +153,12 @@ async function applyResult(tx: Tx, player: Player, recipe: Recipe, joker: string
       return onlyText(`Vous êtes transformé pour ${SPIRIT_HOURS[result.effect] / 24} jours.`);
     case "smiley":
       if (!confiscated) {
-        await tx.query(
-          `INSERT INTO forum_perks (user_id, kind, name, quantity) VALUES ($1, 'smiley', $2, $3)
-           ON CONFLICT (user_id, kind, name) DO UPDATE SET quantity = forum_perks.quantity + excluded.quantity`,
-          [userId, result.name, result.quantity],
-        );
+        await giveSmileys(tx, userId, result.name, result.quantity);
       }
       return onlyText(`${result.quantity} smileys pour le forum.`);
     case "color":
       if (!confiscated) {
-        await tx.query(
-          `INSERT INTO forum_perks (user_id, kind, name, expires_at) VALUES ($1, 'color', $2, now() + make_interval(days => $3))
-           ON CONFLICT (user_id, kind, name) DO UPDATE SET expires_at = excluded.expires_at`,
-          [userId, result.name, result.days],
-        );
+        await giveColor(tx, userId, result.name, result.days);
       }
       return onlyText("Une nouvelle couleur d'écriture pour le forum.");
     case "keeper":
@@ -216,12 +211,11 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
       const mine = await tx.query<{ recipe: string; uses: number }>("SELECT recipe, uses FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
       const active = await currentQuest(tx, player.user_id);
       const lent = lentRecipes(active).map((recipe) => ({ recipe, uses: 0 }));
-      const ranks = await tx.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [player.user_id]);
       return {
         total: recipes.length,
         cauldronHere: findPlace(player.place_id).cauldron,
         keeper: keeperFace(keeperOnDuty(player, active?.quest.id ?? null)),
-        ranks: rankList(ranks.rows),
+        ranks: rankList(await readRanks(tx, player.user_id)),
         recipes: [...lent, ...mine.rows.filter((r) => !lent.some((l) => l.recipe === r.recipe))]
           .map(({ recipe: id, uses }, i) => {
             const recipe = recipeById.get(id)!;

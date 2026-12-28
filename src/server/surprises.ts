@@ -1,7 +1,8 @@
 import { randomInt } from "node:crypto";
 import type { Tx } from "./db.ts";
-import { itemName } from "./items.ts";
+import { itemName, plural } from "./items.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
+import { pick } from "./random.ts";
 import { pickIndex } from "./recipes.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
@@ -26,7 +27,6 @@ const ELEMENTS = [
   [[10, 12, 13, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26], [11, 13, 14, 15, 17, 18, 19, 21, 22, 24, 25, 26, 27]],
   [[], [11, 14, 18, 23, 26, 15, 19, 22, 27]],
 ];
-const pick = <T>(list: T[]) => list[randomInt(list.length)];
 
 /** Chance d'ouverture, de 0 (ordinaire) à 3 (exceptionnelle). */
 function drawLuck(size: number): number {
@@ -63,7 +63,7 @@ export async function openSurprise(tx: Tx, player: Player, size: number): Promis
   if (kind === "pyram") {
     const tokens = luck < 2 ? 1 : luck - 1 + randomInt(2);
     await change(tx, player.user_id, { tokens }, cause);
-    return { text: `${tokens} pyram${tokens > 1 ? "s" : ""}`, items: {} };
+    return { text: plural(tokens, "pyram"), items: {} };
   }
   if (kind === "gold") {
     const amount = [3 + randomInt(12), 50 + randomInt(70), 120 + randomInt(120), 200 + randomInt(105)][luck];

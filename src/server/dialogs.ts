@@ -16,7 +16,7 @@ import { learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { DialogView, Notice, Reply, WithNotices } from "../contract.ts";
 import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
-import { addQuantities, type Quantities } from "../quantities.ts";
+import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
@@ -77,7 +77,7 @@ async function hear(tx: Tx, player: Player, dialog: Dialog, phaseId: string, act
   if (dialog.kind === "quest" && !(await hearPhase(tx, user_id, active!, dialog.id, phaseId, phase.questGive, phase.questTake))) return {};
   const cause = `dialog:${dialog.id}`;
   await change(tx, user_id, { ...phase.give, gold: phase.gold ?? 0 }, cause);
-  await change(tx, user_id, Object.fromEntries(Object.entries(phase.take ?? {}).map(([item, n]) => [item, -n])), cause);
+  await change(tx, user_id, negate(phase.take ?? {}), cause);
   await acquire(tx, user_id, ...(phase.effects ?? []), ...(phase.collection ? [phase.collection] : []));
   await lose(tx, user_id, ...(phase.noEffects ?? []), ...(phase.noCollection ? [phase.noCollection] : []));
   if (phase.recipe) await learnRecipe(tx, user_id, phase.recipe);

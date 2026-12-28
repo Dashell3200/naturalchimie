@@ -2,13 +2,12 @@
  * Quêtes quotidiennes des écoles. Leurs textes, leurs huit types et leurs gains de base viennent de l'archive ;
  * le tirage lui-même était dans le code perdu du serveur et a été réécrit.
  */
-import { createHash } from "node:crypto";
-import { createRng } from "../engine/rng.ts";
 import { SCHOOLS } from "../schoolNames.ts";
 import type { Facts } from "./conditions.ts";
 import { readData } from "./items.ts";
 import { closedReason, openPlaces } from "./places.ts";
 import type { Quest, QuestGoal, QuestStory } from "./questSteps.ts";
+import { pick, seeded } from "./random.ts";
 import { isForbidden, recipeById, recipes } from "./recipes.ts";
 import { OPPONENTS } from "./schools.ts";
 import type { Quantities } from "../quantities.ts";
@@ -36,11 +35,11 @@ const difficultyOf = (quest: Quest) => (quest.id === ALWAYS_SCORE ? 2 : "abc".in
 
 /** La même quête toute la journée pour un joueur donné : la refuser ne permet pas d'en tirer une autre. */
 export function drawDailyQuest(quest: Quest, userId: number, day: string, facts: Facts, known: Set<string>): QuestStory {
-  const rng = createRng(createHash("sha256").update(`${userId} ${quest.id} ${day}`).digest("hex").slice(0, 32));
-  const pick = <T>(list: T[]) => list[rng.next(list.length)];
+  const rng = seeded(`${userId} ${quest.id} ${day}`);
+  const pickOne = <T>(list: T[]) => pick(list, rng);
   const difficulty = difficultyOf(quest);
 
-  const place = pick(openPlaces.filter((p) => p.game.mode === "dft" && !closedReason(p, facts)));
+  const place = pickOne(openPlaces.filter((p) => p.game.mode === "dft" && !closedReason(p, facts)));
   const allowed = recipes.filter((r) => !r.questOnly && !r.flash && !isForbidden(r, facts.school) && r.needs.every((n) => n.item.startsWith("Elt(")));
   const lent = allowed.filter((r) => r.sources.some((s) => s.way === "random" && s.weight >= [200, 100, 1][difficulty]));
   const mine = allowed.filter((r) => known.has(r.id));
@@ -51,16 +50,16 @@ export function drawDailyQuest(quest: Quest, userId: number, day: string, facts:
     if (t === TYPE.transmute) return products.length > 0;
     return t !== TYPE.repeatRecipe || mine.length > 0;
   });
-  const type = pick(types);
-  const text = pick(texts[type]);
+  const type = pickOne(types);
+  const text = pickOne(texts[type]);
 
   const elements = (): Quantities => {
     const { common, rare, rareCount } = ELEMENTS[difficulty];
     const wanted: Quantities = { [`Elt(${4 + rng.next(3)})`]: common[0] + rng.next(4), "Elt(7)": common[1] + rng.next(3) };
-    if (rareCount) wanted[type === TYPE.createThere ? `Elt(${place.game.chain[rng.next(rare)]})` : `Elt(${pick([12, 16, 20, 24])})`] = rareCount;
+    if (rareCount) wanted[type === TYPE.createThere ? `Elt(${place.game.chain[rng.next(rare)]})` : `Elt(${pickOne([12, 16, 20, 24])})`] = rareCount;
     return wanted;
   };
-  const recipe = pick(type === TYPE.lentRecipe ? lent : type === TYPE.transmute ? products : mine.length ? mine : lent);
+  const recipe = pickOne(type === TYPE.lentRecipe ? lent : type === TYPE.transmute ? products : mine.length ? mine : lent);
   const times = 2 + difficulty;
   const words: Record<string, string> = {
     zone: place.name,

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { START_CHOICES } from "../../avatarParts.ts";
 import { api } from "../api.ts";
 import { Avatar } from "../Avatar.tsx";
+import { pick } from "../random.ts";
 import { useAction, Failure } from "../requests.tsx";
 
 // Dans l'ordre des dessins du jeu d'origine : deux genres pour chacune des trois familles.
@@ -17,7 +18,6 @@ const GROUPS = [
   { name: "Décor", parts: [26] },
 ];
 
-const pick = <T,>(values: T[]) => values[Math.floor(Math.random() * values.length)];
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 function reroll(face: number[], parts: number[]): number[] {

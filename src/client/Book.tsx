@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Grimoire, KnownRecipe } from "../contract.ts";
+import { pageCount } from "../paging.ts";
 import type { Quantities } from "../quantities.ts";
 import { formatNumber, ItemIcon, plural } from "./items.tsx";
 
@@ -29,7 +30,7 @@ export function Book({ grimoire, owned, action }: { grimoire: Grimoire; owned: Q
   const rank = grimoire.ranks[chapter];
   const { intro } = CHAPTERS[chapter];
   const recipes = grimoire.recipes.filter((r) => r.category === rank.category);
-  const pages = Math.max(1, Math.ceil(recipes.length / PER_PAGE));
+  const pages = pageCount(recipes.length, PER_PAGE);
   const shown = Math.min(page, pages - 1);
   const recipe = recipes.find((r) => r.id === selected);
 

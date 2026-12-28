@@ -93,6 +93,7 @@ describe("architecture", () => {
     const WRITERS: Record<string, string[]> = {
       belongings: ["belongings"],
       counters: ["counters"],
+      forum_perks: ["forumPerks"],
       gifts: ["gifts", "giftDelivery"],
       // The admin stock is written in bulk, and reputations have their own ledger lines.
       ledger: ["wallet", "schools", "asPlayer"],
@@ -125,5 +126,17 @@ describe("architecture", () => {
     expect(using(/\bsetBusy\(/, "src/client/requests.tsx")).toEqual([]);
     expect(using(/toLocale(?:Date|Time)?String\((?!"fr-FR"\))|DateTimeFormat/, "src/client/dates.ts")).toEqual([]);
     expect(using(/`\/joueur\//, "src/client/community.tsx")).toEqual([]);
+  });
+
+  it("writes each small rule once", () => {
+    const homes: [RegExp, string][] = [
+      [/\^Elt\\\(/, "src/server/items.ts"],
+      [/\[randomInt\(\w+\.length\)\]/, "src/server/random.ts"],
+      [/createHash\("sha256"\)\.update\(.*digest\("hex"\)/, "src/server/random.ts"],
+      [/, -n\]/, "src/quantities.ts"],
+      [/Math\.max\(1, Math\.ceil/, "src/paging.ts"],
+      [/SELECT id, username FROM users WHERE lower\(username\) = lower\(\$1\)"/, "src/server/player.ts"],
+    ];
+    expect(homes.flatMap(([pattern, home]) => files.filter((file) => file !== home && !file.startsWith("tools/") && pattern.test(sources.get(file)!)))).toEqual([]);
   });
 });

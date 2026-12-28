@@ -19,7 +19,7 @@ import { countUnread } from "./messages.ts";
 import { isModerator } from "./moderation.ts";
 import { closedReason, findPlace, placeName } from "./places.ts";
 import { elementsWon, gradeName, schoolGift, xpNeeded } from "./progress.ts";
-import { categoryName, rankList } from "./ranks.ts";
+import { categoryName, rankList, readRanks } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { readReputations, reputationList, SCHOOLS, type School } from "./schools.ts";
 import { activePlay, nextPlay, publicPlay } from "./plays.ts";
@@ -126,7 +126,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
     const user = rows[0];
     if (!user) throw new HttpError(404, "Ce joueur n'existe pas.");
     const [ranks, schoolClass, goals, owned] = await Promise.all([
-      db.query<{ category: string; points: number }>("SELECT category, points FROM recipe_ranks WHERE user_id = $1", [user.id]),
+      readRanks(db, user.id),
       classOf(db, user.id),
       readTitles(db, user.id),
       readBelongings(db, user.id),
@@ -145,7 +145,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
       school: user.school === "gu" ? null : SCHOOLS[user.school],
       schoolClass,
       reputations: reputationList(await readReputations(db, user.id)),
-      ranks: rankList(ranks.rows),
+      ranks: rankList(ranks),
     };
   });
 }

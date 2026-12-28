@@ -1,12 +1,14 @@
 /** Messages privés entre joueurs, et messages du jeu. */
+import { pageCount } from "../paging.ts";
 import type { Contact, Mail, Mailbox } from "../contract.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "../community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
-import { spendSmileys } from "./forum.ts";
-import { findUser, REASON, report, requireVoice } from "./moderation.ts";
+import { spendSmileys } from "./forumPerks.ts";
+import { REASON, report, requireVoice } from "./moderation.ts";
 import { announceMessage, messagesSeen } from "./owl.ts";
+import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import { byId, flag, object, oneOf, pageNumber, USERNAME, withDefault, writing, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
@@ -57,7 +59,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
           [player.user_id, PER_PAGE, (page - 1) * PER_PAGE, box === "sent"],
         );
         const blocked = await tx.query<{ username: string }>("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1 ORDER BY username", [player.user_id]);
-        return { messages: rows.map(describe), page, pages: Math.max(1, Math.ceil(Number(rows[0]?.total ?? 0) / PER_PAGE)), blocked: blocked.rows.map((r) => r.username) };
+        return { messages: rows.map(describe), page, pages: pageCount(rows[0]?.total ?? 0, PER_PAGE), blocked: blocked.rows.map((r) => r.username) };
       }),
   );
 

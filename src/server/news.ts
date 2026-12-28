@@ -15,7 +15,7 @@ import { recipes } from "./recipes.ts";
 import { day, object, optional, type App } from "./routes.ts";
 import { christmasBallPlace, currentSeason } from "./seasons.ts";
 import type { School } from "./schools.ts";
-import { seeded } from "./seeded.ts";
+import { seeded, pick } from "./random.ts";
 import { trocPlace } from "./troc.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 
@@ -31,7 +31,7 @@ const BOARDS: { mode: Mode | null; name: string; place: string | null }[] = [
 const zooms = readData<{ id: string; title: string; item: string; text: string }[]>("zooms");
 /** Les recettes réservées à une quête ou à un événement ne paraissent pas dans le journal. */
 const printable = recipes.filter((r) => !r.questOnly && !r.flash && r.id !== "beta");
-const pick = <T>(rubric: string, day: string, from: T[]): T => from[seeded(`${rubric}:${day}`).next(from.length)];
+const pickFor = <T>(rubric: string, day: string, from: T[]): T => pick(from, seeded(`${rubric}:${day}`));
 
 async function bestScores(tx: Tx, week: number) {
   // Une quête peut changer la partie : ses scores ne se comparent pas aux autres.
@@ -81,7 +81,7 @@ export function registerNews(app: App, asPlayer: AsPlayer) {
       const archives = await readArchives(tx);
       const day = request.query.day ?? today;
       if (!archives.includes(day)) throw new HttpError(404, "Ce numéro du journal n'est pas dans les archives.");
-      const recipe = pick("recipe", day, printable);
+      const recipe = pickFor("recipe", day, printable);
       return {
         day,
         today: day === today,
@@ -95,7 +95,7 @@ export function registerNews(app: App, asPlayer: AsPlayer) {
         cup: await describeCup(tx, player),
         troc: { id: trocPlace(day), name: placeName(trocPlace(day)) },
         boards: await bestScores(tx, cupWeek(day)),
-        zoom: pick("zoom", day, zooms),
+        zoom: pickFor("zoom", day, zooms),
         recipe: { name: recipe.name, category: categoryName(recipe.category), description: recipe.description, flavor: recipe.flavor },
       };
     }),

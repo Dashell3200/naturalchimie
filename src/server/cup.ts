@@ -8,7 +8,7 @@ import { sendGift } from "./gifts.ts";
 import type { Player } from "./player.ts";
 import { findPlace, openPlaces, placeName } from "./places.ts";
 import { SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
-import { seeded } from "./seeded.ts";
+import { seeded } from "./random.ts";
 
 // Valeurs de Data.hx et de l'aide du jeu.
 export const CUP_GRADE = 4;

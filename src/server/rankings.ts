@@ -1,9 +1,10 @@
 /** Les classements du journal : par lieu, de la semaine ou de toujours, parmi tous, son école ou ses contacts. */
+import { pageCount } from "../paging.ts";
 import type { Rankings } from "../contract.ts";
 import { parisInstant } from "./calendar.ts";
 import { cupWeek, weekStart } from "./cup.ts";
-import { findUser } from "./moderation.ts";
 import { openPlaces, placeName } from "./places.ts";
+import { findUser } from "./player.ts";
 import { object, oneOf, optional, pageNumber, USERNAME, withDefault, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
@@ -46,7 +47,7 @@ export function registerRankings(app: App, asPlayer: AsPlayer) {
       return {
         places: openPlaces.map(({ id, name, school }) => ({ id, name, school })),
         page: at,
-        pages: Math.max(1, Math.ceil((rows[0]?.total ?? 0) / PER_PAGE)),
+        pages: pageCount(rows[0]?.total ?? 0, PER_PAGE),
         /** Le joueur cherché n'a pas de score ici. */
         missing: wanted && !found && request.query.page === undefined ? wanted.username : null,
         scores: rows.map((r) => ({

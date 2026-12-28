@@ -8,13 +8,15 @@ import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
+import { giveSmileys } from "./forumPerks.ts";
 import { sendGift } from "./gifts.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
+import { findUser } from "./player.ts";
+import { pick } from "./random.ts";
 import { object, USERNAME, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
-import { itemName } from "./items.ts";
-import { findUser } from "./moderation.ts";
+import { itemName, plural } from "./items.ts";
 import { knownRecipes, learnRecipe } from "./progress.ts";
 import { pickIndex, recipeById } from "./recipes.ts";
 import { currentSeason } from "./seasons.ts";
@@ -23,10 +25,8 @@ const PHOTO_PRIZE = { tokens: 10, SnowBall: 12 };
 const SNOWMAN = { effect: "xmav", family: 11, hours: 24 };
 
 type Opened = { text: string; items: Quantities };
-const pick = <T>(list: T[]) => list[randomInt(list.length)];
 /** Tire une clé selon son poids. */
 const draw = <K extends string>(weights: Record<K, number>) => (Object.keys(weights) as K[])[pickIndex(Object.values(weights))];
-const pyrams = (n: number) => `${n} pyram${n > 1 ? "s" : ""}`;
 
 /** Année où commence la fête : janvier appartient au Noël précédent. */
 const christmasOf = (day: string) => Number(day.slice(0, 4)) - (day.slice(5, 7) === "01" ? 1 : 0);
@@ -83,11 +83,7 @@ export async function openChristmasBall(tx: Tx, player: Player): Promise<Opened>
   if (kind === "SnowBall" || kind === "Choco") return receiveItems(tx, player, kind, pick([2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5]), "ball");
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? receiveItems(tx, player, "SnowBall", 4, "ball");
   const quantity = pick([3, 3, 3, 5, 5, 5, 8, 12]);
-  await tx.query(
-    `INSERT INTO forum_perks (user_id, kind, name, quantity) VALUES ($1, 'smiley', $2, $3)
-     ON CONFLICT (user_id, kind, name) DO UPDATE SET quantity = forum_perks.quantity + excluded.quantity`,
-    [player.user_id, kind, quantity],
-  );
+  await giveSmileys(tx, player.user_id, kind, quantity);
   return { text: `${quantity} smileys « :${kind}: » pour le forum`, items: {} };
 }
 
@@ -95,7 +91,7 @@ export async function openGift(tx: Tx, player: Player): Promise<Opened> {
   const kind = draw({ 1: 75, 2: 23, 3: 8, 5: 3, xmhat: 18, xmbg: 18, element: 100 });
   const tokens = async (n: number) => {
     await change(tx, player.user_id, { tokens: n }, "gift");
-    return { text: pyrams(n), items: {} };
+    return { text: plural(n, "pyram"), items: {} };
   };
   if (kind === "xmhat" || kind === "xmbg") return (await giveRecipe(tx, player, kind)) ?? tokens(1);
   if (kind !== "element") return tokens(Number(kind));

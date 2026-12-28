@@ -6,6 +6,7 @@ import { DAY_MS, formatMoment } from "./calendar.ts";
 import { HttpError } from "./errors.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";
+import { findUser } from "./player.ts";
 import { byId, integer, object, USERNAME, writing, type App } from "./routes.ts";
 
 const MAX_MUTE_DAYS = 365;
@@ -22,12 +23,6 @@ export function requireVoice(player: Player): void {
   if (player.muted_until && player.muted_until > new Date()) {
     throw new HttpError(403, `Un modérateur vous a retiré la parole jusqu'au ${formatMoment(player.muted_until)}.`);
   }
-}
-
-export async function findUser(tx: Tx, username: string): Promise<{ id: number; username: string }> {
-  const { rows } = await tx.query<{ id: number; username: string }>("SELECT id, username FROM users WHERE lower(username) = lower($1)", [username]);
-  if (!rows[0]) throw new HttpError(404, "Ce joueur n'existe pas.");
-  return rows[0];
 }
 
 /** Enregistre un signalement. Le même joueur ne signale un texte qu'une fois. */

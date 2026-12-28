@@ -55,3 +55,9 @@ export async function goTo(tx: Tx, player: Player, place: string): Promise<void>
   const { rows: [{ visited }] } = await tx.query<{ visited: number }>("SELECT count(*)::int AS visited FROM visited_places WHERE user_id = $1", [player.user_id]);
   await reach(tx, player.user_id, "zone", visited);
 }
+
+export async function findUser(tx: Tx, username: string, missing = "Ce joueur n'existe pas."): Promise<{ id: number; username: string }> {
+  const { rows } = await tx.query<{ id: number; username: string }>("SELECT id, username FROM users WHERE lower(username) = lower($1)", [username]);
+  if (!rows[0]) throw new HttpError(404, missing);
+  return rows[0];
+}

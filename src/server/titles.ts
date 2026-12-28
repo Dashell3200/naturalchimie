@@ -3,7 +3,7 @@ import type { AsPlayer } from "./asPlayer.ts";
 import { readTitles } from "./counters.ts";
 import { MAX_DEDICATION } from "../community.ts";
 import { HttpError } from "./errors.ts";
-import { spendSmileys } from "./forum.ts";
+import { spendSmileys } from "./forumPerks.ts";
 import { requireVoice } from "./moderation.ts";
 import { object, orNull, text, type App } from "./routes.ts";
 

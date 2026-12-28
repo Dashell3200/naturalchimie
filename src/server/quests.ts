@@ -22,7 +22,7 @@ import { changeReputation, readReputations, reputationGains, type School } from 
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import { reread, type Player } from "./player.ts";
-import { addQuantities, type Quantities } from "../quantities.ts";
+import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { addPocket, change } from "./wallet.ts";
 
 /** Souvenir laissé par Altus tant que le joueur n'a pas choisi son école. */
@@ -472,7 +472,7 @@ export function registerQuests(app: App, asPlayer: AsPlayer) {
       if (goal.place && goal.place !== player.place_id) throw new HttpError(409, "Ce n'est pas ici.");
       if (goal.type === "use") {
         takeFromBag(active.progress, goal.questItems);
-        const paid = Object.fromEntries(Object.entries({ ...goal.items, gold: goal.gold ?? 0 }).map(([item, n]) => [item, -n]));
+        const paid = negate({ ...goal.items, gold: goal.gold ?? 0 });
         await change(tx, player.user_id, paid, `quest:${active.quest.id}`);
         add(active.progress.bag, goal.questGive);
       }

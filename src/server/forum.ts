@@ -1,11 +1,13 @@
 /** Forums : celui de la Grande place, un par école et un par classe. */
-import type { Created, ForumList, ForumTopics, Perks, TopicView } from "../contract.ts";
-import { FREE_SMILEYS, MAX_POST, MAX_SMILEYS, MAX_TOPIC_TITLE, PIN_SMILEYS, splitSmileys, STAMP } from "../community.ts";
+import { pageCount } from "../paging.ts";
+import type { Created, ForumList, ForumTopics, TopicView } from "../contract.ts";
+import { MAX_POST, MAX_TOPIC_TITLE } from "../community.ts";
 import { owns } from "./belongings.ts";
 import { classOf } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
+import { readPerks, requireColor, spendSmileys } from "./forumPerks.ts";
 import { isModerator, REASON, report, requireModerator, requireVoice } from "./moderation.ts";
 import { placeName } from "./places.ts";
 import { gradeName } from "./progress.ts";
@@ -14,7 +16,6 @@ import { rankName, readReputations, reputationRank, SCHOOLS, type Reputations, t
 import type { AsPlayer } from "./asPlayer.ts";
 import { count, titleName } from "./counters.ts";
 import type { Player } from "./player.ts";
-import { change } from "./wallet.ts";
 
 const TOPICS_PER_PAGE = 20;
 const POSTS_PER_PAGE = 15;
@@ -23,7 +24,6 @@ const MAX_POSTS_PER_HOUR = 40;
 const FRIEND_RANK = 3;
 /** La Boule à papote ouvre les forums de partout. */
 const ANYWHERE = "papote";
-const PIN = "chxpin";
 
 type Forum = { id: string; name: string; description: string; place: string | null; school?: School };
 // Lieux et descriptions de forumgroup.xml et de l'aide du jeu.
@@ -88,56 +88,19 @@ async function findPost(tx: Tx, player: Player, id: number) {
 }
 
 /** Vérifie les smileys d'un texte et dépense ceux qui sont comptés. */
-export async function spendSmileys(tx: Tx, player: Player, text: string): Promise<void> {
-  const smileys = new Map<string, number>();
-  const written = splitSmileys(text).filter((_, i) => i % 2);
-  if (written.length > MAX_SMILEYS) throw new HttpError(422, "Votre message est apparenté à du flood et n'a donc pas été envoyé. Merci d'utiliser moins d'icônes.");
-  for (const name of written) smileys.set(name, (smileys.get(name) ?? 0) + 1);
-  for (const [name, quantity] of smileys) {
-    if (name in FREE_SMILEYS) continue;
-    if (name in PIN_SMILEYS) {
-      if (!(await owns(tx, player.user_id, PIN))) throw new HttpError(409, "Il faut le Pin's Chouettex édition Collector pour ce smiley.");
-      continue;
-    }
-    if (name === STAMP) {
-      const { rows: [stock] } = await tx.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = $1 AND item = 'Stamp'", [player.user_id]);
-      if ((stock?.quantity ?? 0) < quantity) throw new HttpError(409, "Impossible d'envoyer le message, vous n'avez pas de Chouette Timbre à coller dessus.");
-      await change(tx, player.user_id, { Stamp: -quantity }, "stamp");
-      continue;
-    }
-    const { rowCount } = await tx.query("UPDATE forum_perks SET quantity = quantity - $3 WHERE user_id = $1 AND kind = 'smiley' AND name = $2 AND quantity >= $3", [player.user_id, name, quantity]);
-    if (!rowCount) throw new HttpError(409, `Vous n'avez plus assez de smileys « :${name}: ».`);
-  }
-}
-
-/** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
+export /** Publie une réponse. Les smileys spéciaux se dépensent, et l'encre doit être encore valable. */
 async function write(tx: Tx, player: Player, topicId: number, body: string, color: string | null): Promise<void> {
   requireVoice(player);
   const { rows: [{ recent }] } = await tx.query<{ recent: string }>("SELECT count(*) AS recent FROM posts WHERE user_id = $1 AND created_at > now() - interval '1 hour'", [player.user_id]);
   if (Number(recent) >= MAX_POSTS_PER_HOUR) throw new HttpError(429, "Vous avez beaucoup écrit. Réessayez dans une heure.");
   if (color !== null) {
-    const { rowCount } = await tx.query("SELECT 1 FROM forum_perks WHERE user_id = $1 AND kind = 'color' AND name = $2 AND expires_at > now()", [player.user_id, color]);
-    if (!rowCount) throw new HttpError(409, "Vous n'avez pas cette couleur d'écriture.");
+    await requireColor(tx, player.user_id, color);
   }
   await spendSmileys(tx, player, body);
   await tx.query("INSERT INTO posts (topic_id, user_id, body, color) VALUES ($1, $2, $3, $4)", [topicId, player.user_id, body.trim(), color]);
   await count(tx, player.user_id, { msg: 1 });
   await tx.query("UPDATE topics SET last_post_at = now() WHERE id = $1", [topicId]);
 }
-
-export const readPerks = async (tx: Tx, player: Player): Promise<Perks> => {
-  const { rows } = await tx.query<{ kind: string; name: string; quantity: number }>(
-    "SELECT kind, name, quantity FROM forum_perks WHERE user_id = $1 AND (quantity > 0 OR expires_at > now()) ORDER BY name",
-    [player.user_id],
-  );
-  const { rows: [stamps] } = await tx.query<{ quantity: number }>("SELECT quantity FROM inventory_items WHERE user_id = $1 AND item = 'Stamp'", [player.user_id]);
-  return {
-    pin: await owns(tx, player.user_id, PIN),
-    stamps: stamps?.quantity ?? 0,
-    colors: rows.filter((r) => r.kind === "color").map((r) => r.name),
-    smileys: rows.filter((r) => r.kind === "smiley").map(({ name, quantity }) => ({ name, quantity })),
-  };
-};
 
 /** Une discussion est lue si elle l'a été depuis son dernier message, seule ou avec tout le forum. `user` : numéro du paramètre. */
 const READS = (user: number) => `LEFT JOIN topic_reads tr ON tr.topic_id = t.id AND tr.user_id = $${user} LEFT JOIN forum_reads fr ON fr.forum = t.forum AND fr.user_id = $${user}`;
@@ -177,7 +140,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       );
       return {
         id: forum.id, name: forum.name, description: forum.description, writeBlocked: access.write, perks: await readPerks(tx, player),
-        page: at, pages: Math.max(1, Math.ceil(Number(rows[0]?.total ?? 0) / TOPICS_PER_PAGE)),
+        page: at, pages: pageCount(rows[0]?.total ?? 0, TOPICS_PER_PAGE),
         topics: rows.map((t) => ({ id: t.id, title: t.title, pinned: t.pinned, locked: t.locked, unread: t.unread, author: t.author, answers: Number(t.posts) - 1, lastAuthor: t.last_author, lastAt: t.last_post_at.toISOString() })),
       };
     }),
@@ -212,7 +175,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
     asPlayer<TopicView>(request, async (tx, player) => {
       const { topic, forum, access, visitor } = await findTopic(tx, player, request.params.id);
       const { rows: [{ total }] } = await tx.query<{ total: string }>("SELECT count(*) AS total FROM posts WHERE topic_id = $1", [topic.id]);
-      const pages = Math.max(1, Math.ceil(Number(total) / POSTS_PER_PAGE));
+      const pages = pageCount(total, POSTS_PER_PAGE);
       const at = Math.min(request.query.page ?? pages, pages);
       const { rows } = await tx.query<{ id: number; body: string; color: string | null; created_at: Date; removed_by: "author" | "moderator" | null; user_id: number | null; username: string; face: number[]; school: School; grade: number; title: string | null; moderator: boolean }>(
         `SELECT posts.id, body, color, posts.created_at, removed_by, posts.user_id, username, ${wornFace("p")} AS face, school, grade, title, moderator

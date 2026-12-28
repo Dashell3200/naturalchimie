@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, useApi } from "../api.ts";
 import type { Me, Spin, Wheel } from "../../contract.ts";
 import { ItemIcon, plural } from "../items.tsx";
+import { pick } from "../random.ts";
 import { useAction, Failure, LoadingPage } from "../requests.tsx";
 import { BackToGame } from "../router.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
@@ -13,7 +14,6 @@ const COMPLIMENTS = [
   "Chouette casquette, en tout cas.",
   "J'adore votre couvre-chef, soit dit en passant.",
 ];
-const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
 /** Place un dessin dans la scène d'origine, large de 500 et haute de 300. */
 const at = (x: number, y: number, width: number, height = width): CSSProperties => ({ left: `${x / 5}%`, top: `${y / 3}%`, width: `${width / 5}%`, height: `${height / 3}%` });

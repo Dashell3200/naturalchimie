@@ -5,6 +5,7 @@ import { isStartFace, RANK, SCHOOL, START_CHOICES } from "../avatarParts.ts";
 import { drawAvatar, type AvatarData } from "./avatarDrawing.ts";
 import { HttpError } from "./errors.ts";
 import { readData } from "./items.ts";
+import { pick } from "./random.ts";
 import type { FaceChange } from "./recipes.ts";
 import { integer, list, object, oneOf, pattern, type App } from "./routes.ts";
 import type { School } from "./schools.ts";
@@ -23,7 +24,7 @@ export function changeFace(face: number[], changes: FaceChange[], jokerValue: (p
       next[c.part] = next[c.part] + c.by < 0 ? 99 : next[c.part] + c.by;
     } else if (c.type === "random") {
       const others = Array.from({ length: c.count }, (_, i) => c.from + i).filter((v) => v !== next[c.part]);
-      if (others.length) next[c.part] = others[randomInt(others.length)];
+      if (others.length) next[c.part] = pick(others);
     } else if (c.part === SWAP_GENDER) {
       if (next[0] < 6) next[0] ^= 1;
     } else if (c.part === SWAP_FAMILY) {

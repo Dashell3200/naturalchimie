@@ -1,5 +1,5 @@
 /** Règles de la lutte des classes, sans base de données : objectifs, savoirs, échanges et paliers de récompenses. */
-import { itemInfo, readData } from "./items.ts";
+import { itemInfo, readData, elementOf } from "./items.ts";
 import type { School } from "./schools.ts";
 import type { Quantities } from "../quantities.ts";
 
@@ -43,10 +43,6 @@ export const knowledgeById = new Map(knowledges.map((k) => [k.id, k]));
 // --- Ingrédients ---
 
 const POTIONS = 12;
-const elementOf = (item: string) => {
-  const id = /^Elt\((\d+)\)$/.exec(item)?.[1];
-  return id === undefined ? null : Number(id);
-};
 /** Rang d'un élément, de 0 (potion verte) à 11 (pépite d'or, magma…), ou null pour un objet. */
 export const rankOfElement = (item: string): number | null => {
   const id = elementOf(item);

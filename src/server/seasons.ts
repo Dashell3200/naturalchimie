@@ -2,7 +2,7 @@ import { readData } from "./items.ts";
 import { openPlaces, type Place, type PlayChanges } from "./places.ts";
 import { forcedSeason } from "./config.ts";
 import { parisDay } from "./calendar.ts";
-import { seeded } from "./seeded.ts";
+import { seeded, pick } from "./random.ts";
 
 type Season = { id: string; name: string; mods: { school: string | null; place: string | null; play: PlayChanges }[] };
 const seasons = readData<Season[]>("seasons");
@@ -23,7 +23,7 @@ export function currentSeason(now = new Date()): string | null {
 /** Lieu où les Poum lutins cachent leurs boules de Noël : il change chaque jour. */
 const DAILY_PLACE = "dayRand";
 const hidingPlaces = openPlaces.filter((p) => p.event === 1 || p.event === 2);
-export const christmasBallPlace = (day = parisDay()) => hidingPlaces[seeded(`balls:${day}`).next(hidingPlaces.length)].id;
+export const christmasBallPlace = (day = parisDay()) => pick(hidingPlaces, seeded(`balls:${day}`)).id;
 
 /** Ce que la fête en cours change aux parties jouées dans ce lieu. */
 export const seasonChanges = (place: Place): PlayChanges[] =>

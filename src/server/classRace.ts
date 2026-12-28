@@ -10,7 +10,8 @@ import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import { sendGift, type Gift } from "./gifts.ts";
 import { goTo, requireNoPlay, type Player } from "./player.ts";
-import type { Quantities } from "../quantities.ts";
+import { negate, type Quantities } from "../quantities.ts";
+import { pick } from "./random.ts";
 import { amounts, integer, ITEM, list, object, oneOf, optional, text, type App } from "./routes.ts";
 import { change, readInventory } from "./wallet.ts";
 import { itemInfo, itemName } from "./items.ts";
@@ -209,7 +210,7 @@ export async function savedElement(tx: Tx, player: Player, ingredients: Quantiti
   });
   const best = ranked.filter((r) => r.rank === Math.max(...ranked.map((o) => o.rank)));
   if (best.length === 0) return null;
-  const { item } = best[randomInt(best.length)];
+  const { item } = pick(best);
   await change(tx, player.user_id, { [item]: 1 }, "class:lump");
   return item;
 }
@@ -360,7 +361,7 @@ async function rewardedMembers(tx: Tx, schoolClass: SchoolClass, members: Member
 
 function drawSecretRecipe(kind: "obj" | "avatar"): string {
   const pool = recipes.filter((r) => r.sources.some((s) => s.way === "secretrace") && (r.category === "object") === (kind === "obj"));
-  return pool[randomInt(pool.length)].id;
+  return pick(pool).id;
 }
 /** Plus une recette demande de réputation à l'achat, plus elle est rare : c'est le poids « race » de l'archive. */
 function drawOtherRecipe(school: School): string {
@@ -496,7 +497,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         const { needs, used, payments: paid, given, powers } = contribute(row.needs, items, payments, schoolClass.school, learned, randomInt);
         if (Object.keys(given).length === 0) return { given, used: {}, completed: false };
         const gold = paid * powerOf(learned, "bakch");
-        await change(tx, player.user_id, { ...Object.fromEntries(Object.entries(used).map(([item, n]) => [item, -n])), gold: -gold }, `class:give:${schoolClass.id}`);
+        await change(tx, player.user_id, negate({ ...used, gold }), `class:give:${schoolClass.id}`);
         row.needs = needs;
         await log(tx, schoolClass.id, player, "given", { gold: gold || null, details: { given, powers } });
         await count(tx, player.user_id, { rnbing: Object.values(given).reduce((sum, n) => sum + n, 0) });

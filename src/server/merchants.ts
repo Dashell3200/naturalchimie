@@ -7,8 +7,8 @@ import { readFacts } from "./facts.ts";
 import type { Tx } from "./db.ts";
 import { faceOf } from "./dialogData.ts";
 import { HttpError } from "./errors.ts";
-import { itemInfo, itemName, readData } from "./items.ts";
-import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
+import { itemInfo, itemName, readData, plural } from "./items.ts";
+import { drawUnknownRecipes, learnRecipe, knownRecipes } from "./progress.ts";
 import { RECIPE_CATEGORIES } from "./ranks.ts";
 import { recipeById } from "./recipes.ts";
 import { integer, ITEM, object, text, type App } from "./routes.ts";
@@ -139,12 +139,11 @@ async function openShop(tx: Tx, player: Player, id: string) {
   const facts = await readFacts(tx, player);
   const closed = lockedReason(merchant.condition, facts);
   if (closed) throw new HttpError(409, closed);
-  const known = await tx.query<{ recipe: string }>("SELECT recipe FROM player_recipes WHERE user_id = $1 AND known", [player.user_id]);
   const bought = await tx.query<{ product: string; quantity: number }>(
     "SELECT product, quantity FROM purchases WHERE user_id = $1 AND merchant = $2 AND day = $3",
     [player.user_id, id, parisDay()],
   );
-  const recipes = new Set(known.rows.map((r) => r.recipe));
+  const recipes = await knownRecipes(tx, player.user_id);
   const state = (p: Product) => {
     const today = bought.rows.find((r) => r.product === p.id)?.quantity ?? 0;
     return {
@@ -253,7 +252,7 @@ export function registerMerchants(app: App, asPlayer: AsPlayer) {
       const gold = offer.gold * quantity;
       await change(tx, player.user_id, { [item]: -offer.lot * quantity, gold }, `sell:${id}`);
       await count(tx, player.user_id, { ksell: gold });
-      return { received: `${gold} kubor${gold > 1 ? "s" : ""}`, shop: await showShop(tx, player, id) };
+      return { received: plural(gold, "kubor"), shop: await showShop(tx, player, id) };
     }),
   );
 }

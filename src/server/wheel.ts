@@ -1,5 +1,4 @@
 /** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
-import { randomInt } from "node:crypto";
 import type { Prize, Spin, Wheel } from "../contract.ts";
 import { acquire, lose, readBelongings } from "./belongings.ts";
 import type { Tx } from "./db.ts";
@@ -9,6 +8,7 @@ import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
 import type { Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
+import { pick } from "./random.ts";
 import type { App } from "./routes.ts";
 import { addPocket, change, readInventory } from "./wallet.ts";
 
@@ -60,7 +60,7 @@ async function givePrize(tx: Tx, player: Player, prize: Prize): Promise<Won> {
     }
     default: {
       const [elements, text] = ELEMENTS[prize];
-      return receive(text, { [`Elt(${elements[randomInt(elements.length)]})`]: 1 });
+      return receive(text, { [`Elt(${pick<number>(elements)})`]: 1 });
     }
   }
 }
@@ -70,7 +70,7 @@ const requireWheel = (player: Player) => {
 };
 
 /** Dépense une chouette d'or. `hat` : la casquette promo est offerte à qui ne la porte pas. */
-export async function spin(tx: Tx, player: Player, prize: Prize = SLICES[randomInt(SLICES.length)]) {
+export async function spin(tx: Tx, player: Player, prize: Prize = pick(SLICES)) {
   requireWheel(player);
   await change(tx, player.user_id, { [OWL]: -1 }, "wheel");
   const won = await givePrize(tx, player, prize);

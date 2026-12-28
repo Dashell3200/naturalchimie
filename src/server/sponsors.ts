@@ -1,10 +1,10 @@
 /** Le parrainage : une chouette d'or pour le parrain à chaque étape de son filleul. */
 import type { Sponsored } from "../contract.ts";
 import type { Tx } from "./db.ts";
-import { HttpError } from "./errors.ts";
 import { avatarOf, wornFace } from "./face.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { sendGift } from "./gifts.ts";
+import { findUser } from "./player.ts";
 import { gradeName } from "./progress.ts";
 import type { App } from "./routes.ts";
 import type { School } from "./schools.ts";
@@ -13,9 +13,7 @@ import type { School } from "./schools.ts";
 export const SPONSOR_STEPS = [1, 20, 100];
 
 export async function findSponsor(tx: Tx, username: string): Promise<number> {
-  const { rows: [sponsor] } = await tx.query<{ id: number }>("SELECT id FROM users WHERE lower(username) = lower($1)", [username]);
-  if (!sponsor) throw new HttpError(404, "Aucun joueur ne porte le pseudo de ce parrain.");
-  return sponsor.id;
+  return (await findUser(tx, username, "Aucun joueur ne porte le pseudo de ce parrain.")).id;
 }
 
 /** À appeler quand une partie se termine, juste avant de l'enregistrer comme finie. */

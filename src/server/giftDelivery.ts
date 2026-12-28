@@ -3,6 +3,7 @@ import { acquire } from "./belongings.ts";
 import { count, describeTitle } from "./counters.ts";
 import type { Gift } from "./gifts.ts";
 import type { Notice } from "../contract.ts";
+import { plural } from "./items.ts";
 import type { Player } from "./player.ts";
 import { addQuantities, type Quantities } from "../quantities.ts";
 import { change } from "./wallet.ts";
@@ -68,7 +69,7 @@ async function receive(tx: Tx, player: Player, gifts: { cause: string; gift: Gif
     }
   }
   const { tokens, ...items } = all;
-  if (tokens) rewards.unshift(`${tokens} pyram${tokens > 1 ? "s" : ""}`);
+  if (tokens) rewards.unshift(plural(tokens, "pyram"));
   for (const [school, points] of Object.entries(reputation)) rewards.push(`${points} points de réputation : ${SCHOOLS[school as School]}`);
   return { rewards, items };
 }

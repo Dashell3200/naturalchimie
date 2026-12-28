@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import type { Kingdom, Way, WithNotices } from "../contract.ts";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
@@ -23,6 +22,7 @@ import { maxEnergy, recover } from "./energy.ts";
 import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { describeQuest, settleQuest } from "./quests.ts";
+import { pick } from "./random.ts";
 import { ITEM, object, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
 import { ENROLMENT_PLACES, reputationList, type School } from "./schools.ts";
@@ -181,7 +181,7 @@ export function registerKingdom(app: App, asPlayer: AsPlayer) {
       if (action === "kexplode") {
         const items: Quantities = {};
         for (let i = 0; i < 2; i++) {
-          const shard = `Elt(${LAST_ELEMENTS[randomInt(LAST_ELEMENTS.length)]})`;
+          const shard = `Elt(${pick(LAST_ELEMENTS)})`;
           items[shard] = (items[shard] ?? 0) + 1;
         }
         await change(tx, player.user_id, items, `use:${item}`);
