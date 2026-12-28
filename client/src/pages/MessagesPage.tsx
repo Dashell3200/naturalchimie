@@ -3,7 +3,7 @@ import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "@naturalchimie/common/community.ts";
 import { avatarUrl } from "@naturalchimie/common/avatarParts.ts";
 import { useApi } from "../api.ts";
-import type { Contact, Mail, Mailbox, MailWithBody, Perks } from "../answers.ts";
+import type { Blacklist, Contact, Mail, Mailbox, MailWithBody, Perks } from "../answers.ts";
 import { askReason, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
@@ -65,9 +65,9 @@ function Box({ box, refresh }: { box: "inbox" | "archive" | "sent"; refresh: () 
 /** The player's contacts, and their blacklist. */
 function Contacts() {
   const contacts = useApi<Contact[]>("/api/contacts");
-  const box = useApi<Mailbox>("/api/messages?box=sent");
-  const { act, busy, error } = useAct(() => Promise.all([contacts.reload(), box.reload()]));
-  if (!contacts.data || !box.data) return <Loading error={contacts.error} />;
+  const blocks = useApi<Blacklist>("/api/blocks");
+  const { act, busy, error } = useAct(() => Promise.all([contacts.reload(), blocks.reload()]));
+  if (!contacts.data || !blocks.data) return <Loading error={contacts.error || blocks.error} />;
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -89,12 +89,12 @@ function Contacts() {
           </li>
         ))}
       </ul>
-      {box.data.blocked.length > 0 && (
+      {blocks.data.length > 0 && (
         <>
           <h2>{t("community.blacklist")}</h2>
           <p>{t("community.blacklistHint")}</p>
           <ul className="topics">
-            {box.data.blocked.map((name) => (
+            {blocks.data.map((name) => (
               <li key={name}><PlayerLink name={name} /><button className="link" disabled={busy} onClick={() => act("POST", "/api/blocks", { username: name, blocked: false })}>{t("community.unblock")}</button></li>
             ))}
           </ul>

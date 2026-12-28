@@ -2,7 +2,7 @@ import { say, type Text } from "@naturalchimie/common/text.ts";
 import type { School } from "@naturalchimie/common/schools.ts";
 import type { GameConfig, PieceKind } from "@naturalchimie/common/engine/game.ts";
 import type { Goal } from "@naturalchimie/common/engine/goals.ts";
-import type { Placed } from "@naturalchimie/common/engine/grid.ts";
+import { KNOWN_CHAIN, type Placed } from "@naturalchimie/common/engine/grid.ts";
 import type { Mode } from "@naturalchimie/common/engine/modes.ts";
 import { isTrue, parseCondition, type Condition, type Facts } from "./conditions.ts";
 import { readSharedData } from "./items.ts";
@@ -48,7 +48,7 @@ export const openPlaces = (() => {
 export const RULES_VERSION = 2;
 
 // Values from Data.hx and Game.hx in the archive.
-const COMMON_CHAIN = [0, 1, 2, 3, 4, 5, 6, 7];
+const COMMON_CHAIN = Array.from({ length: KNOWN_CHAIN }, (_, element) => element);
 const CHAIN_WEIGHTS = [18, 18, 18, 18, 12, 8, 7, 5, 4, 1, 1, 0];
 const PRESETS: Record<string, string> = {
   default: "Elts(2,null):4500;Elts(2,Neutral):500",

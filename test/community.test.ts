@@ -149,7 +149,7 @@ describe("Messages privés", () => {
   it("respecte un blocage jusqu'à sa levée", async () => {
     await post(brena, "/api/blocks", { username: "Altus", blocked: true });
     expect(await send(altus, "Brena")).toBe(403);
-    expect((await get(brena, "/api/messages")).blocked).toEqual(["Altus"]);
+    expect(await get(brena, "/api/blocks")).toEqual(["Altus"]);
     await post(brena, "/api/blocks", { username: "Altus", blocked: false });
     expect(await send(altus, "Brena")).toBe(204);
   });

@@ -51,6 +51,7 @@ export type Spin = Told<Contract.Spin>;
 export type Sponsored = Told<Contract.Sponsored>;
 export type SignIn = Told<Contract.SignIn>;
 export type Community = Told<Contract.Community>;
+export type Blacklist = Told<Contract.Blacklist>;
 export type TopicView = Told<Contract.TopicView>;
 export type Way = Told<Contract.Way>;
 export type Wheel = Told<Contract.Wheel>;

@@ -435,7 +435,9 @@ export type TopicView = {
 };
 export type Mail = { id: number; sent: boolean; fromGame: boolean; other: string | null; subject: Text | string; at: string; read: boolean; archived: boolean };
 export type MailWithBody = Mail & { body: Text | string };
-export type Mailbox = { messages: Mail[]; page: number; pages: number; blocked: string[] };
+/** Names of the players whose messages are refused. */
+export type Blacklist = string[];
+export type Mailbox = { messages: Mail[]; page: number; pages: number };
 export type PressItem = {
   id: number;
   kind: "article" | "ad";

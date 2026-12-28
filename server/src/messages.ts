@@ -3,7 +3,7 @@ import { gradeName } from "@naturalchimie/common/names.ts";
 import { say, type Text } from "@naturalchimie/common/text.ts";
 import type { School } from "@naturalchimie/common/schools.ts";
 import { pageCount } from "@naturalchimie/common/paging.ts";
-import type { Contact, Mail, Mailbox, MailWithBody } from "@naturalchimie/common/contract.ts";
+import type { Blacklist, Contact, Mail, Mailbox, MailWithBody } from "@naturalchimie/common/contract.ts";
 import { MAX_MESSAGE, MAX_SUBJECT } from "@naturalchimie/common/community.ts";
 import type { Db, Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
@@ -62,8 +62,7 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
            WHERE ${own} = $1 AND NOT ${deleted} ${box === "sent" ? "" : `AND archived = ${box === "archive"}`} ORDER BY m.id DESC LIMIT $2 OFFSET $3`,
           [player.user_id, PER_PAGE, (page - 1) * PER_PAGE, box === "sent"],
         );
-        const blocked = await tx.query<{ username: string }>("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1 ORDER BY username", [player.user_id]);
-        return { messages: rows.map(describe), page, pages: pageCount(rows[0]?.total ?? 0, PER_PAGE), blocked: blocked.rows.map((r) => r.username) };
+        return { messages: rows.map(describe), page, pages: pageCount(rows[0]?.total ?? 0, PER_PAGE) };
       }),
   );
 
@@ -133,6 +132,13 @@ export function registerMessages(app: App, asPlayer: AsPlayer) {
         );
       });
     },
+  );
+
+  app.get("/api/blocks", (request) =>
+    asPlayer<Blacklist>(request, async (tx, player) => {
+      const { rows } = await tx.query<{ username: string }>("SELECT username FROM player_blocks JOIN users ON id = blocked_id WHERE user_id = $1 ORDER BY lower(username)", [player.user_id]);
+      return rows.map((r) => r.username);
+    }),
   );
 
   app.get("/api/contacts", (request) =>
