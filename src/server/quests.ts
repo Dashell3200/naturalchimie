@@ -1,4 +1,5 @@
 /** Quêtes d'un joueur : en accepter une, franchir ses étapes, la terminer. */
+import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { GameState } from "../engine/game.ts";
 import { gathered, isMet, type Goal } from "../engine/goals.ts";
 import { acquire, lose, owns } from "./belongings.ts";
@@ -21,7 +22,7 @@ import { integer, object, text, type App } from "./routes.ts";
 import { changeReputation, readReputations, reputationGains, type School } from "./schools.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
-import { reread, type Player } from "./player.ts";
+import { reread, type Player, readPlayer } from "./player.ts";
 import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { addPocket, change } from "./wallet.ts";
 
@@ -239,7 +240,7 @@ async function startQuest(tx: Tx, player: Player, quest: Quest, story: QuestStor
 /** Tout nouveau joueur doit d'abord prouver sa valeur à Altus. */
 export async function startPrologue(tx: Tx, userId: number): Promise<void> {
   const quest = questById.get(FIRST_QUEST)!;
-  await startQuest(tx, (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [userId])).rows[0], quest, quest);
+  await startQuest(tx, await readPlayer(tx, userId), quest, quest);
 }
 
 // --- Parties ---
@@ -340,7 +341,7 @@ function describeGoal(active: ActiveQuest, index: number, player: Player, facts:
   const { progress } = active;
   const goal = active.story.goals[index];
   const done = progress.done.includes(index);
-  const place = goalPlace(goal) ?? (goal.type === "cauldron" || goal.type === "transmute" ? "gucaul" : null);
+  const place = goalPlace(goal) ?? (goal.type === "cauldron" || goal.type === "transmute" ? CAULDRON_PLACE : null);
   const counts = progress.counts[index] ?? {};
   const wanted = "items" in goal && goal.items ? goal.items : {};
   const needs = goal.type === "use" ? [

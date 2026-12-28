@@ -19,6 +19,7 @@
     "convert": "node tools/convert-data.ts",
     "convert:avatars": "node tools/convert-avatars.ts",
     "convert:avatars-misc": "node tools/convert-avatars-misc.ts",
+    "convert:map": "node tools/convert-map.ts",
     "essai": "node tools/essai.ts"
   },
   "dependencies": {

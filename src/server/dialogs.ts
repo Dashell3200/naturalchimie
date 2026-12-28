@@ -1,4 +1,5 @@
 /** Conversations avec les personnages. Le serveur garde la réplique en cours et vérifie chaque réponse. */
+import { WHEEL_PLACE } from "../landmarks.ts";
 import { acquire, lose } from "./belongings.ts";
 import { takePhoto } from "./christmas.ts";
 import { isTrue, type Facts } from "./conditions.ts";
@@ -15,14 +16,13 @@ import { findPlace, guideAt, OPEN_DAYS_PLACE, placeName, places } from "./places
 import { learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { DialogView, Notice, Reply, WithNotices } from "../contract.ts";
-import { goTo, requireNoPlay, reread, type Player } from "./player.ts";
+import { goTo, requireNoPlay, reread, type Player, endConversation } from "./player.ts";
 import { negate, addQuantities, type Quantities } from "../quantities.ts";
 import { describeQuest, expectedDialogs, finishDialog, hearPhase, questOffers, settleQuest, type ActiveQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
 import { change } from "./wallet.ts";
 import { changeReputation, ENROLMENT_PLACES, type School } from "./schools.ts";
 import { trocPlace } from "./troc.ts";
-import { WHEEL_PLACE } from "./wheel.ts";
 
 /** Dialogue de chaque gardien des chaudrons, et dialogues qui suivent deux recettes de quête. */
 const KEEPER_DIALOGS: Record<string, string> = { tuto: "tuto_1", g1: "g1_dialog", g2: "g2_dialog", g3: "g3_dialog", g4: "g4_dialog" };
@@ -102,7 +102,7 @@ async function enter(tx: Tx, player: Player, dialog: Dialog, phaseId: string, ac
       [user_id, dialog.id, phaseId],
     );
   } else {
-    await tx.query("DELETE FROM conversations WHERE user_id = $1", [user_id]);
+    await endConversation(tx, user_id);
     if (dialog.kind === "quest" && active && !phase!.next && !phase!.failed) await finishDialog(tx, user_id, active, dialog.id);
   }
   const offers = phase?.quests ? await questOffers(tx, await reread(tx, player), facts, phase.quests) : null;
@@ -177,7 +177,7 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
       const go = choice === CONTINUE ? dialog.phases[row.phase].go! : link?.go;
       // La visite finie, l'organisateur des portes ouvertes n'attend que ceux qui sont venus de la Grande Place.
       if (GUIDES.has(dialog.id) && go?.startsWith("dialog:") && player.place_id !== OPEN_DAYS_PLACE) {
-        await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
+        await endConversation(tx, player.user_id);
         return answer(tx, player, null);
       }
       if (go?.startsWith("dialog:")) return answer(tx, player, await enter(tx, player, dialogById.get(go.slice(7))!, "begin", active));
@@ -186,7 +186,7 @@ export function registerDialogs(app: App, asPlayer: AsPlayer) {
         return answer(tx, player, null);
       }
       if (link && !link.to) {
-        await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
+        await endConversation(tx, player.user_id);
         const text = go?.startsWith("enrol:") ? await visitSchool(tx, player, go.slice(6)) : null;
         return answer(tx, player, null, text ? [{ title: "Portes ouvertes", text }] : []);
       }

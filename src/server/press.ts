@@ -19,9 +19,8 @@ const ARCHIVES_KEPT = 60;
 const FROM = "Guildian Express";
 
 type Press = {
-  id: number; user_id: number; class_id: number | null; kind: "article" | "ad"; rubric: number | null; title: string; body: string; days: number | null;
-  status: "draft" | "submitted" | "accepted" | "refused" | "published"; refusal: string | null; published_on: string | null;
-};
+  id: number; user_id: number; class_id: number | null; published_on: string | null;
+} & Pick<PressItem, "kind" | "rubric" | "title" | "body" | "days" | "status" | "refusal">;
 // La date sort en texte : elle ne dépend alors d'aucun fuseau horaire.
 const COLUMNS = "id, user_id, class_id, kind, rubric, title, body, days, status, refusal, published_on::text AS published_on";
 const describe = (p: Press): PressItem => ({

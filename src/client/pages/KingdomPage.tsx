@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { WELL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Kingdom, Me } from "../../contract.ts";
 import { formatNumber, ItemIcon } from "../items.tsx";
@@ -12,7 +13,6 @@ import { KingdomMap } from "./KingdomMap.tsx";
 /** On y écrit pour le journal, et on y retrouve ses anciens numéros. */
 const NEWSPAPER_PLACE = "guexpr";
 /** Le puits hermétique de la lutte des classes s'y trouve. */
-const WELL_PLACE = "kirvie";
 const QUEST_TIP = "Action à réaliser pour continuer votre quête actuelle.";
 
 type ActionProps = { icon: string; children: ReactNode; kind?: "play" | "quest"; title?: string; disabled?: boolean } & ({ href: string } | { onClick: () => void });

@@ -1,4 +1,5 @@
 /** Entrer dans une école, et la quitter. */
+import { WELL_PLACE } from "../landmarks.ts";
 import { ofSchool } from "../schoolNames.ts";
 import { acquire, lose } from "./belongings.ts";
 import { classOf, closeApplication } from "./classes.ts";
@@ -17,7 +18,7 @@ import {
 } from "./schools.ts";
 
 /** Le gardien du donjon s'occupe des départs. */
-const LEAVING_PLACE = "kirvie";
+const LEAVING_PLACE = WELL_PLACE;
 /** Quêtes à finir avant les portes ouvertes. */
 const BEFORE_SCHOOL = ["grim", "siflex"];
 

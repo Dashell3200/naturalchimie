@@ -1,5 +1,6 @@
 /** Le gardien des chaudrons : qui est de garde, et ce qu'il dit d'une recette. */
 import { randomInt } from "node:crypto";
+import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { Brew, KeeperRemark } from "../contract.ts";
 import { parisDay, parisHour, parisInstant } from "./calendar.ts";
 import { faceOf } from "./dialogData.ts";
@@ -10,7 +11,6 @@ type Remark = { text: string; frame: string; effect?: string; category?: string 
 type Keeper = { id: string; look: string; forbidden: Remark; fail: Remark; luck: Remark; goOut: Remark[]; success: Remark[] };
 export const keepers = readData<Keeper[]>("keepers");
 
-const CAULDRON_PLACE = "gucaul";
 /** Le nouveau suit sa première leçon avec un gardien qui n'est là que pour lui. */
 const LESSON_QUEST = "grim";
 const LESSON_KEEPER = "tuto";

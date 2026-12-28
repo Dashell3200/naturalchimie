@@ -38,9 +38,18 @@ export type Player = {
 /** Vrai quand une recette a fait fuir le gardien des chaudrons, jusqu'à la relève. */
 export const isKeeperAway = (player: Player): boolean => player.keeper_away_until !== null && player.keeper_away_until > new Date();
 
+export const readPlayer = async (tx: Tx, userId: number): Promise<Player> => (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [userId])).rows[0];
 /** Relit le joueur après un changement, dans la même transaction. */
-export const reread = async (tx: Tx, player: Player): Promise<Player> => (await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [player.user_id])).rows[0];
+export const reread = (tx: Tx, player: Player): Promise<Player> => readPlayer(tx, player.user_id);
 
+/** `part` compte depuis 0, comme dans avatarParts.ts ; les tableaux de PostgreSQL comptent depuis 1. */
+export async function changeFacePart(tx: Tx, player: Player, part: number, value: number): Promise<void> {
+  await tx.query("UPDATE players SET face[$2] = $3 WHERE user_id = $1", [player.user_id, part + 1, value]);
+}
+
+export async function endConversation(tx: Tx, userId: number): Promise<void> {
+  await tx.query("DELETE FROM conversations WHERE user_id = $1", [userId]);
+}
 
 /** Certaines actions changeraient le lieu ou l'école au milieu d'une partie. */
 export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
@@ -49,7 +58,7 @@ export async function requireNoPlay(tx: Tx, player: Player): Promise<void> {
 }
 /** Change de lieu. La conversation en cours s'arrête là. */
 export async function goTo(tx: Tx, player: Player, place: string): Promise<void> {
-  await tx.query("DELETE FROM conversations WHERE user_id = $1", [player.user_id]);
+  await endConversation(tx, player.user_id);
   await tx.query("UPDATE players SET place_id = $2 WHERE user_id = $1", [player.user_id, place]);
   await tx.query("INSERT INTO visited_places (user_id, place_id) VALUES ($1, $2), ($1, $3) ON CONFLICT DO NOTHING", [player.user_id, player.place_id, place]);
   const { rows: [{ visited }] } = await tx.query<{ visited: number }>("SELECT count(*)::int AS visited FROM visited_places WHERE user_id = $1", [player.user_id]);

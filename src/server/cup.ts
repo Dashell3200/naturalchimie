@@ -1,4 +1,5 @@
 /** La Coupe des écoles : un lieu par semaine, le meilleur score de chacun, et trois trophées. */
+import { CAULDRON_PLACE } from "../landmarks.ts";
 import { loseEverywhere } from "./belongings.ts";
 import { addDays, dayFromNumber, dayNumber, parisDay, parisInstant } from "./calendar.ts";
 import { pickWeighted } from "../engine/rng.ts";
@@ -13,7 +14,6 @@ import { seeded } from "./random.ts";
 // Valeurs de Data.hx et de l'aide du jeu.
 const CUP_GRADE = 4;
 const PLACE_WEIGHTS: Record<number, number> = { 1: 12, 2: 5 };
-const EXCLUDED_PLACE = "gucaul";
 const BEST_COUNT = 5;
 const REPUTATION_WON = [30, 20, 10, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2];
 export const REPUTATION_BONUS = 1.3;
@@ -41,7 +41,7 @@ export const cupWeek = (day = parisDay()) => Math.floor((dayNumber(day) - FIRST_
 /** Premier jour d'une semaine, comme « 2026-12-20 ». */
 export const weekStart = (week: number) => dayFromNumber(week * 7 + FIRST_MONDAY);
 
-const candidates = openPlaces.filter((p) => PLACE_WEIGHTS[p.event] && p.id !== EXCLUDED_PLACE);
+const candidates = openPlaces.filter((p) => PLACE_WEIGHTS[p.event] && p.id !== CAULDRON_PLACE);
 export const cupPlace = (week = cupWeek()) => candidates[pickWeighted(seeded(`cup:${week}`), candidates.map((p) => PLACE_WEIGHTS[p.event]))].id;
 
 /** Pourquoi ce joueur ne participe pas à la coupe cette semaine, ou null. */

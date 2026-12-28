@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CAULDRON_PLACE } from "../../landmarks.ts";
 import { avatarUrl } from "../../avatarParts.ts";
 import { api, messageOf, useApi } from "../api.ts";
 import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../../contract.ts";
@@ -36,7 +37,7 @@ export function CauldronRoom({ me, refresh, cover, children }: Props) {
     <div ref={top}>
       <Failure text={error} />
       {talk ? (
-        <Conversation place="gucaul" start={talk} username={me.username} onChange={reload} onClose={() => setTalk(null)} />
+        <Conversation place={CAULDRON_PLACE} start={talk} username={me.username} onChange={reload} onClose={() => setTalk(null)} />
       ) : cover || !owned || !grimoire ? (
         cover || <div className="cauldron-room"><p className="hint">{error ? "" : "Chargement…"}</p></div>
       ) : (

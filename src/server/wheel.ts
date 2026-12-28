@@ -1,4 +1,5 @@
 /** La Chouette Roue de la Chance, au siège de Chouettex. Les douze cases viennent de Data.REF_WINS. */
+import { WHEEL_PLACE } from "../landmarks.ts";
 import type { Prize, Spin, Wheel } from "../contract.ts";
 import { acquire, lose, readBelongings } from "./belongings.ts";
 import type { Tx } from "./db.ts";
@@ -6,13 +7,12 @@ import { HttpError } from "./errors.ts";
 import { drawUnknownRecipes, learnRecipe } from "./progress.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
-import type { Player } from "./player.ts";
+import { changeFacePart, type Player } from "./player.ts";
 import type { Quantities } from "../quantities.ts";
 import { pick } from "./random.ts";
 import type { App } from "./routes.ts";
 import { addPocket, change, readInventory } from "./wallet.ts";
 
-export const WHEEL_PLACE = "chouet";
 const OWL = "GodFather";
 const SLICES = ["pyram1", "pyram1", "pyram3", "pyram5", "slot", "pa", "pa", "recipe", "elt_earth", "elt_water", "elt_fire", "elt_wind"] as const satisfies Prize[];
 
@@ -76,7 +76,7 @@ export async function spin(tx: Tx, player: Player, prize: Prize = pick(SLICES)) 
   const won = await givePrize(tx, player, prize);
   const hat = player.face[HAT] !== CHOUETTEX_HAT;
   if (hat) {
-    await tx.query("UPDATE players SET face[$2] = $3 WHERE user_id = $1", [player.user_id, HAT + 1, CHOUETTEX_HAT]);
+    await changeFacePart(tx, player, HAT, CHOUETTEX_HAT);
     await count(tx, player.user_id, { gfcas: 1 });
   }
   return { prize, ...won, hat };

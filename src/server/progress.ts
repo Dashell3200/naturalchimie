@@ -1,3 +1,4 @@
+import { readPlayer } from "./player.ts";
 import type { ReputationGain } from "../contract.ts";
 import type { Tx } from "./db.ts";
 import type { GameState } from "../engine/game.ts";
@@ -86,7 +87,7 @@ export async function drawUnknownRecipes(tx: Tx, player: Player, count: number, 
 
 /** Prépare le choix de recettes dès que l'expérience suffit pour passer au niveau suivant. */
 export async function prepareGrade(tx: Tx, userId: number): Promise<void> {
-  const { rows: [player] } = await tx.query<Player>("SELECT * FROM players WHERE user_id = $1", [userId]);
+  const player = await readPlayer(tx, userId);
   const needed = xpNeeded(player.grade);
   if (needed === null || player.xp < needed || player.grade_choice) return;
   // Une recette par catégorie, comme sur la page d'origine.

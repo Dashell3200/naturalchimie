@@ -138,6 +138,8 @@ describe("architecture", () => {
       [/\[randomInt\(\w+\.length\)\]/, "src/server/random.ts"],
       [/createHash\("sha256"\)\.update\(.*digest\("hex"\)/, "src/server/random.ts"],
       [/, -n\]/, "src/quantities.ts"],
+      [/"(?:gucaul|kirvie|chouet)"/, "src/landmarks.ts"],
+      [/SELECT \* FROM players WHERE user_id = \$1"|DELETE FROM conversations/, "src/server/player.ts"],
       [/Math\.max\(1, Math\.ceil/, "src/paging.ts"],
       [/SELECT id, username FROM users WHERE lower\(username\) = lower\(\$1\)"/, "src/server/player.ts"],
     ];

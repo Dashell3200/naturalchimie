@@ -1,5 +1,6 @@
 /** La lutte des classes : objectifs, savoirs, jokers, rouages, classement et récompenses. */
 import { randomInt } from "node:crypto";
+import { WELL_PLACE } from "../landmarks.ts";
 import type { Donation, RaceInfo, RaceScores } from "../contract.ts";
 import { MIN_MEMBERS, hasRight, type Right } from "../classRights.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
@@ -25,7 +26,6 @@ import { pickIndex, recipeById, recipes } from "./recipes.ts";
 import { changeReputation, readReputations, SCHOOLS, TRUE_SCHOOLS, type School } from "./schools.ts";
 
 /** Le puits hermétique est au Donjon K. */
-const WELL = "kirvie";
 const ONLY_IN_TEAM = "Il faut au moins 5 membres pour participer à la lutte des classes.";
 const DOUBLERS = { play: "Sct(actpl)", brew: "Sct(actrec)" };
 
@@ -338,10 +338,10 @@ async function runAction(tx: Tx, player: Player, state: State, id: string, item:
       drop();
       break;
     case "tp":
-      if (player.place_id === WELL) throw new HttpError(409, "Vous êtes déjà au puits hermétique.");
+      if (player.place_id === WELL_PLACE) throw new HttpError(409, "Vous êtes déjà au puits hermétique.");
       await requireNoPlay(tx, player);
       row.used.teleports = { day: parisDay(), count: powerOf(learnedIn(row), "tp") - teleportsLeft(row) + 1 };
-      await goTo(tx, player, WELL);
+      await goTo(tx, player, WELL_PLACE);
       await count(tx, player.user_id, { rtp: 1 });
   }
   await log(tx, schoolClass.id, player, "action", { details: { knowledge: id, ...(item && { item }) } });
@@ -449,7 +449,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
                     : [],
                 })),
                 /** Au puits seulement : ce que ce joueur peut donner. */
-                atWell: player.place_id === WELL,
+                atWell: player.place_id === WELL_PLACE,
                 offers: Object.fromEntries(Object.entries(stock).filter(([item]) => isAccepted(item, row.needs, learned))),
                 payment: acceptsPayment(row.needs, learned) ? powerOf(learned, "bakch") : null,
               }
@@ -491,7 +491,7 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         const { level, items, payments = 0 } = request.body;
         const state = await running(tx, player);
         const { schoolClass, row } = state;
-        if (player.place_id !== WELL) throw new HttpError(409, "Le puits hermétique est au Donjon K.");
+        if (player.place_id !== WELL_PLACE) throw new HttpError(409, "Le puits hermétique est au Donjon K.");
         if (level !== row.level) throw new HttpError(409, "Un autre membre a déjà rempli cet objectif. Vous n'avez rien perdu : voici le nouveau.");
         const learned = learnedIn(row);
         const { needs, used, payments: paid, given, powers } = contribute(row.needs, items, payments, schoolClass.school, learned, randomInt);

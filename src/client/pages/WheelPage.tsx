@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { WHEEL_PLACE } from "../../landmarks.ts";
 import { api, useApi } from "../api.ts";
 import type { Me, Spin, Wheel } from "../../contract.ts";
 import { ItemIcon, plural } from "../items.tsx";
@@ -8,7 +9,6 @@ import { BackToGame } from "../router.tsx";
 import { Conversation, useTalk } from "../Talk.tsx";
 import { restAngle, startSpin, TICKS_PER_SECOND, type Motion } from "../wheelMotion.ts";
 
-const PLACE = "chouet";
 const COMPLIMENTS = [
   "Je vois que vous portez fièrement votre casquette promo. Vous êtes vraiment magnifique, comme ça.",
   "Chouette casquette, en tout cas.",
@@ -77,7 +77,7 @@ export function WheelPage({ me, refresh }: { me: Me; refresh: () => Promise<void
       <Failure text={error} />
       <Failure text={talk.error} />
       {talk.start ? (
-        <Conversation start={talk.start} place={PLACE} username={me.username} onChange={refresh} onClose={talk.close} />
+        <Conversation start={talk.start} place={WHEEL_PLACE} username={me.username} onChange={refresh} onClose={talk.close} />
       ) : (
         <div className="wheel-scene">
           <div className="wheel-stage">

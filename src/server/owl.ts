@@ -8,7 +8,7 @@ import { change } from "./wallet.ts";
 
 const ALTUS_PLACE = "grenie";
 /** Le sifflet marque la fin des débuts : son porteur sait se débrouiller. */
-const WHISTLE = "siflex";
+export const WHISTLE = "siflex";
 /** Data.NOOB_RECALL : parties sans avancer avant un rappel. */
 const RECALL_PLAYS = 4;
 /** Souvenirs que les visites attendent, d'après effects.xml. */

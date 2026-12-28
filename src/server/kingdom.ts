@@ -1,3 +1,4 @@
+import { CAULDRON_PLACE } from "../landmarks.ts";
 import type { Kingdom, Way, WithNotices, ItemUse } from "../contract.ts";
 import { KNOWN_CHAIN } from "../engine/grid.ts";
 import { ofSchool } from "../schoolNames.ts";
@@ -14,7 +15,7 @@ import { readFacts } from "./facts.ts";
 import { itemInfo, itemName, readData } from "./items.ts";
 import { listShops } from "./merchants.ts";
 import { forumAt } from "./forum.ts";
-import { noticeTired } from "./owl.ts";
+import { noticeTired, WHISTLE } from "./owl.ts";
 import { closedReason, findPlace, guideAt, openPlaces, type Place } from "./places.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import { count } from "./counters.ts";
@@ -31,7 +32,7 @@ import { openSurprise } from "./surprises.ts";
 const regions = readData<{ id: number; school: School; name: string }[]>("regions");
 const teleporters = readData<{ id: string; name: string; description: string }[]>("teleporters");
 /** Arrivée de chaque téléporteur, d'après Data.TELEPORTS. */
-const TELEPORT_TARGETS: Record<string, string> = { tpgu: "gucaul", tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
+const TELEPORT_TARGETS: Record<string, string> = { tpgu: CAULDRON_PLACE, tpap: "aphall", tpjz: "jzhome", tpgm: "gmsch", tpsk: "skshar" };
 const TELEPORT_HOURS = 4;
 /** Dernier élément de l'eau, du feu, de la terre et du vent : ce que contient un Chronium. */
 const LAST_ELEMENTS = [15, 19, 23, 27];
@@ -88,7 +89,7 @@ async function describe(tx: Tx, before: Player): Promise<WithNotices<Kingdom>> {
     cupPlace: cupPlace(),
     /** De quoi repartir quand on est fatigué : potions de vigueur, et sifflet pour appeler Chouettex. */
     potions: facts.items.Pa ?? 0,
-    canCallChouettex: facts.belongings.has("siflex"),
+    canCallChouettex: facts.belongings.has(WHISTLE),
     shops: listShops(player, facts),
     enrolments: enrolments(player, facts),
     leaving: leavingOffer(player),
