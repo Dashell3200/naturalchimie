@@ -278,6 +278,22 @@ describe("lutte des classes", () => {
     expect((await race(first.boss)).state).toMatchObject({ level: 0, wheels: 0, earned: 0 });
   });
 
+  it("attend un don de dernière seconde avant de classer", async () => {
+    const { id, boss } = await team();
+    await race(boss);
+    const giving = await db.connect();
+    await giving.query("BEGIN");
+    await giving.query("SELECT 1 FROM classes WHERE id = $1 FOR UPDATE", [id]);
+    vi.setSystemTime(TRUCE);
+    const settled = boss("GET", "/api/race");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await giving.query("UPDATE class_races SET level = 1, last_completed_at = $2 WHERE class_id = $1", [id, RACE]);
+    await giving.query("COMMIT");
+    giving.release();
+    await settled;
+    expect((await race(boss)).state.rank).toBe(1);
+  });
+
   it("échange les rouages contre des récompenses, puis les distribue", async () => {
     const { boss, calls, id } = await team();
     await race(boss);

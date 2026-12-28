@@ -264,10 +264,13 @@ export function questPlay(active: ActiveQuest | null, place: string): QuestPlay 
 
 
 /** Counts a finished play for the step that asked for it. */
-export async function recordPlay(tx: Tx, userId: number, questId: string, index: number, state: GameState): Promise<PlayReport | null> {
+export async function recordPlay(tx: Tx, userId: number, playId: number, questId: string, index: number, state: GameState): Promise<PlayReport | null> {
   const active = (await readQuests(tx, userId)).find((q) => q.quest.id === questId);
   const { goal } = state.config;
   if (!active || !goal || active.progress.done.includes(index)) return null; // quest abandoned in the meantime
+  // Abandoned, then accepted again: its steps may no longer be the ones this play was made for.
+  const { rowCount } = await tx.query("SELECT 1 FROM player_quests q JOIN plays p USING (user_id) WHERE p.id = $1 AND q.quest = $2 AND q.accepted_at <= p.started_at", [playId, questId]);
+  if (!rowCount) return null;
   const wanted = active.story.goals[index];
   let items: Quantities = {};
   if (wanted.type === "create" || wanted.type === "collect") {

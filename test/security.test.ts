@@ -55,6 +55,12 @@ describe("abus des joueurs", () => {
     expect((await Promise.all(flood)).every(({ status }) => status === 200)).toBe(true);
   });
 
+  it("limite l'export des données, le plus lourd de tous les envois", async () => {
+    const call = await player();
+    for (let i = 0; i < 10; i++) expect((await call("GET", "/api/me/export")).status).toBe(200);
+    expect((await call("GET", "/api/me/export")).status).toBe(429);
+  });
+
   it("recommence une action que PostgreSQL annule pour interblocage", async () => {
     await newPlayer("Altus");
     await newPlayer("Brena");

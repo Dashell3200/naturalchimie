@@ -95,6 +95,16 @@ async function brewRecipe(call: Call, id: string, progress: Progress) {
 const learn = (recipe: string) =>
   db.query("INSERT INTO player_recipes (user_id, recipe, known) VALUES (1, $1, true) ON CONFLICT (user_id, recipe) DO UPDATE SET known = true", [recipe]);
 
+it("ne compte pas une partie commencée avant de reprendre la quête", async () => {
+  const call = await newPlayer();
+  const play = await ok(call, "/api/plays");
+  const record = () => transaction(db, (tx) => recordPlay(tx, 1, play.id, "first", 0, winningState(play.config, play.seed, play.config.goal)));
+  await db.query("UPDATE player_quests SET accepted_at = now()");
+  expect(await record()).toBeNull();
+  await db.query("UPDATE player_quests SET accepted_at = (SELECT started_at FROM plays)");
+  expect(await record()).toMatchObject({ done: true });
+});
+
 async function doGoal(call: Call, quest: string, index: number, goal: QuestGoal, progress: Progress, tried: Tried) {
   if (isPlayGoal(goal)) {
     const place = goal.place ?? (quest === "first" ? "grenie" : goal.type === "create" ? creatingPlace(goal, progress.counts[index]) : "agoraa");
@@ -103,7 +113,7 @@ async function doGoal(call: Call, quest: string, index: number, goal: QuestGoal,
     await give({ tokens: 1 });
     const play = await ok(call, "/api/plays");
     expect(play.config.goal?.type).toBe(goal.type);
-    await transaction(db, (tx) => recordPlay(tx, 1, quest, index, winningState(play.config, play.seed, play.config.goal)));
+    await transaction(db, (tx) => recordPlay(tx, 1, play.id, quest, index, winningState(play.config, play.seed, play.config.goal)));
     await ok(call, `/api/plays/${play.id}/abandon`);
     return;
   }

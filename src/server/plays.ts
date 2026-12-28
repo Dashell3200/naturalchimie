@@ -161,7 +161,7 @@ export function registerPlays(app: App, asPlayer: AsPlayer) {
       "SELECT count(*) AS bonus FROM player_effects WHERE user_id = $1 AND effect = ANY($2) AND expires_at > now()",
       [userId, SPIRIT_EFFECTS],
     );
-    const report = play.quest ? await recordPlay(tx, userId, play.quest, play.quest_goal!, game.state) : null;
+    const report = play.quest ? await recordPlay(tx, userId, play.id, play.quest, play.quest_goal!, game.state) : null;
     const gains = drawGains(game.state, report?.items ?? {}, player, play.place_id, Math.min(1, spirit.bonus) + (await extraElement(tx, player)), {
       counts: play.cup_week !== null,
       bonus: (await cupPerks(tx, player)).has("best") ? REPUTATION_BONUS : 1,
