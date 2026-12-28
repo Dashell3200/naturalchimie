@@ -79,5 +79,7 @@
   "noScore": "अभी कोई स्कोर नहीं।",
   "emptyPocket": "खाली जेब",
   "resume": "जारी रखें",
-  "pageBroken": "यह पेज नहीं दिखाया जा सका।"
+  "pageBroken": "यह पेज नहीं दिखाया जा सका।",
+  "notifications": "सूचनाएँ",
+  "unreadNotifications": "सूचनाएँ ({count})"
 }

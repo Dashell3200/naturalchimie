@@ -79,5 +79,7 @@
   "noScore": "暂无分数。",
   "emptyPocket": "空口袋",
   "resume": "继续",
-  "pageBroken": "此页面无法显示。"
+  "pageBroken": "此页面无法显示。",
+  "notifications": "通知",
+  "unreadNotifications": "通知（{count}）"
 }

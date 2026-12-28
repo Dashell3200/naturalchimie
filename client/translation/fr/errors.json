@@ -131,12 +131,9 @@
   "notBought": "Ce marchand ne reprend pas cet objet.",
   "writeSelf": "Vous ne pouvez pas vous écrire à vous-même.",
   "wontRead": "Ce joueur ne souhaite pas recevoir vos messages.",
-  "tooManyMessages": "Vous avez envoyé beaucoup de messages. Réessayez dans une heure.",
-  "repeatedMessage": "Votre message n'a pas été envoyé. L'envoi de plusieurs messages similaires dans un court laps de temps n'est pas autorisé.",
-  "archiveReceived": "Seul un message reçu s'archive.",
+  "tooManyMessages": "Vous avez envoyé beaucoup de messages. Réessayez dans quelques minutes.",
   "contactSelf": "Vous êtes déjà votre meilleur contact.",
   "contactsFull": "Votre liste de contacts est pleine.",
-  "reportReceived": "Seul un message reçu d'un joueur se signale.",
   "blockSelf": "Vous ne pouvez pas vous bloquer vous-même.",
   "moderatorsOnly": "Cette page est réservée aux modérateurs.",
   "muted": "Un modérateur vous a retiré la parole jusqu'au {when}.",
@@ -190,8 +187,8 @@
   "fewItems": "Vous n'avez pas assez de « {item} ».",
   "goneTopic": "Cette discussion n'existe plus.",
   "wrongName": "Ce n'est pas votre pseudo.",
-  "forumSignIn": "Reconnectez-vous avec Eternaltwin pour écrire sur son forum.",
-  "forumRefused": "Eternaltwin ne vous laisse pas écrire ici.",
-  "forumInvalid": "Eternaltwin n'a pas accepté ce texte.",
-  "forumDown": "Le forum d'Eternaltwin ne répond pas. Réessayez plus tard."
+  "providerSignIn": "Reconnectez-vous avec Eternaltwin et donnez au jeu l'autorisation qui lui manque.",
+  "providerRefused": "Eternaltwin ne vous laisse pas écrire ici.",
+  "providerInvalid": "Eternaltwin n'a pas accepté ce texte.",
+  "providerDown": "Eternaltwin ne répond pas. Réessayez plus tard."
 }

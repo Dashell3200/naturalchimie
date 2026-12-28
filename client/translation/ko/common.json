@@ -79,5 +79,7 @@
   "noScore": "아직 점수가 없습니다.",
   "emptyPocket": "빈 주머니",
   "resume": "이어서 하기",
-  "pageBroken": "이 페이지를 표시할 수 없습니다."
+  "pageBroken": "이 페이지를 표시할 수 없습니다.",
+  "notifications": "알림",
+  "unreadNotifications": "알림({count})"
 }

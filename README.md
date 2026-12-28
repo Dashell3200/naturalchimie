@@ -21,7 +21,7 @@ Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordin
 
 ## Installer sur un serveur
 
-Les joueurs se connectent avec [Eternaltwin](https://eternaltwin.org) : le jeu doit y être déclaré, avec l'adresse de retour `https://exemple.org/api/auth/callback` et l'adresse des événements `https://exemple.org/api/auth/events`. Il doit aussi y avoir le droit de demander `forum:write`, sans quoi Eternaltwin refuse la connexion.
+Les joueurs se connectent avec [Eternaltwin](https://eternaltwin.org) : le jeu doit y être déclaré, avec l'adresse de retour `https://exemple.org/api/auth/callback` et l'adresse des événements `https://exemple.org/api/auth/events`. Il doit aussi y avoir le droit de demander `forum:write`, `messages:write` et `notifications:read`, sans quoi Eternaltwin refuse la connexion.
 
 1. Copiez `.env.example` en `.env`, qui ne va jamais dans git.
 2. Remplissez-y `PUBLIC_ORIGIN`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` et `POSTGRES_PASSWORD`.
@@ -50,7 +50,7 @@ Tous les réglages sont dans `.env` ; `.env.example` décrit les plus utiles, le
 | `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3001` |
 | `ETERNALTWIN_URI`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` | Le serveur Eternaltwin, et ce qui y identifie le jeu | obligatoires en production |
 | `ETERNALTWIN_API` | Adresse d'Eternaltwin pour le serveur, si elle diffère | `ETERNALTWIN_URI` |
-| `ETERNALTWIN_FORUM` | Section du jeu dans le forum d'Eternaltwin | `na_main` |
+| `ETERNALTWIN_FORUM` | Catégorie du jeu dans le forum d'Eternaltwin : ses sous-forums s'affichent dans le jeu | `naturalchimie` |
 | `PASSWORD_LOGIN` | `1` ouvre les comptes par mot de passe. Mis par `npm run dev:server` et `Jouer`, refusé en production | désactivé |
 | `DAILY_TOKENS` | Pyrams disponibles chaque jour | `5` |
 | `ADMIN_MODE` | `1` ouvre le mode admin à tous les joueurs. Réservé aux essais chez soi, jamais sur un site public | désactivé |
@@ -110,7 +110,7 @@ Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose s
 
 ## Modération
 
-Les modérateurs relisent les articles et les annonces, traitent les signalements, effacent des messages et retirent la parole. Ils lisent tous les forums, sauf ceux des classes, et ne voient d'un message privé que ce qu'un joueur signale. Pour en nommer un :
+Les modérateurs relisent les articles et les annonces, traitent les signalements, effacent des messages et retirent la parole. Ils lisent tous les forums, sauf ceux des classes, mais pas les messages privés, que modère Eternaltwin. Pour en nommer un :
 
 ```
 npm run moderator -- <pseudo>
@@ -149,7 +149,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Classements** : par lieu, sur la semaine ou depuis toujours, pour tout le monde, son école ou ses contacts. « Partout » ne compte que les parties normales, car les scores des modes spéciaux ne se comparent pas (`server/src/rankings.ts`).
 - **Visites de Chouettex** : ses textes viennent de l'archive, mais pas leur fréquence. Un débutant est relancé après quatre parties sans avancer dans une quête, et la potion offerte à un joueur épuisé ne l'est qu'une fois (`server/src/owl.ts`).
 - **Courges d'Halloween** : l'archive dit qui peut les échanger contre une Chouette d'or, mais pas le prix, fixé ici à 20 courges de chaque sorte (`server/src/troc.ts`).
-- **Messages et forums** : 15 smileys par texte au plus, et dix minutes avant de renvoyer un texte identique, même à un autre joueur (`common/src/community.ts`, `server/src/messages.ts`).
+- **Forums** : 15 smileys par texte au plus (`common/src/community.ts`).
 - **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles

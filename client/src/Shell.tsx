@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import type { Me } from "./answers.ts";
+import type { Me, Unread } from "./answers.ts";
 import { Avatar } from "./Avatar.tsx";
 import { profileOf } from "./community.tsx";
 import { Digits } from "./Digits.tsx";
 import { t, T } from "./i18n.tsx";
 import { changeLanguage, language, LANGUAGES, type LanguageCode } from "./language.ts";
 import { Link } from "./router.tsx";
+import { hasEternaltwin } from "./signIn.ts";
 
 /** Pages of the original menu. */
 const WORLD = [
@@ -17,7 +18,7 @@ const WORLD = [
 ];
 
 /** Frame shared by all pages, taken from the original site. */
-export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () => void; children: ReactNode }) {
+export function Shell({ me, unread, onLogout, children }: { me: Me | null; unread: Unread; onLogout: () => void; children: ReactNode }) {
   return (
     <div className="site">
       <header>
@@ -29,7 +30,7 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
         )}
       </header>
       <div className={me ? "frame" : "frame visitor"}>
-        {me && <Player me={me} onLogout={onLogout} />}
+        {me && <Player me={me} unread={unread} onLogout={onLogout} />}
         <main className={me?.haunted ? "haunted" : undefined}>{children}</main>
       </div>
       <footer>
@@ -51,7 +52,8 @@ export function Shell({ me, onLogout, children }: { me: Me | null; onLogout: () 
   );
 }
 
-function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
+function Player({ me, unread, onLogout }: { me: Me; unread: Unread; onLogout: () => void }) {
+  const messages = me.unread + unread.threads;
   const profile = profileOf(me.username);
   return (
     <aside>
@@ -79,7 +81,8 @@ function Player({ me, onLogout }: { me: Me; onLogout: () => void }) {
         <Link href="/classe" className="class-link" title={t("common.class")}><span>{t("common.class")}</span></Link>
       </nav>
       <p className="account">
-        <Link href="/messages" className={me.unread ? "unread" : undefined}>{me.unread > 0 ? t("common.unreadMessages", { count: me.unread }) : t("common.messages")}</Link>{" "}
+        <Link href={me.unread && !unread.threads ? "/messages/courrier" : "/messages"} className={messages ? "unread" : undefined}>{messages > 0 ? t("common.unreadMessages", { count: messages }) : t("common.messages")}</Link>{" "}
+        {hasEternaltwin && <><Link href="/notifications" className={unread.notifications ? "unread" : undefined}>{unread.notifications > 0 ? t("common.unreadNotifications", { count: unread.notifications }) : t("common.notifications")}</Link>{" "}</>}
         {me.moderator && <Link href="/moderation">{t("common.moderation")}</Link>}{" "}
         {me.admin !== null && <Link href="/admin">{me.admin ? t("common.adminModeOn") : t("common.adminMode")}</Link>}{" "}
         <Link href="/compte">{t("common.account")}</Link> <button className="link" onClick={onLogout}>{t("common.logout")}</button>

@@ -1,34 +1,40 @@
-/** The game's section in the forum of Eternaltwin. */
+/** The game's sub-forums in the forum of Eternaltwin. */
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
 import { api, useApi } from "../api.ts";
-import type { Community, CommunityTopic, CreatedElsewhere } from "../answers.ts";
+import type { Community, CommunityForum, CommunityTopic, CreatedElsewhere } from "../answers.ts";
+import { AllowAgain } from "../AllowAgain.tsx";
 import { Pager } from "../community.tsx";
 import { CommunityText } from "../CommunityText.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
 import { Failure, useAct, useAction } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
-import { goSignIn } from "../signIn.ts";
-import { Waiting } from "./ForumPage.tsx";
+import { Waiting } from "./Waiting.tsx";
 
 const Body = () => <textarea name="body" aria-label={t("community.yourMessage")} rows={7} required maxLength={MAX_POST} />;
 
 /** Why there is no form, and how to get one. */
-function NoWriting({ writing }: { writing: Community["writing"] }) {
-  const { run, busy, error } = useAction();
-  if (writing !== "signIn") return <p className="hint">{t("community.forumClosed")}</p>;
+const NoWriting = ({ writing }: { writing: Community["writing"] }) =>
+  writing === "signIn" ? <AllowAgain>{t("community.allowForum")}</AllowAgain> : <p className="hint">{t("community.forumClosed")}</p>;
+
+/** Their list, among the other forums. */
+export function CommunityForums() {
+  const { data, error } = useApi<CommunityForum[]>("/api/community");
   return (
     <>
-      <p className="hint">{t("community.forumAllow")} <button className="link" disabled={busy} onClick={() => run(goSignIn)}>{t("community.forumReconnect")}</button></p>
+      <h2>{t("community.sharedForums")}</h2>
       <Failure text={error} />
+      <ul className="topics">
+        {data?.map((forum) => <li key={forum.id}><Link href={`/forum/eternaltwin/${forum.id}`}>{forum.name}</Link><p className="hint">{t("community.topicCount", { count: forum.topics })}</p></li>)}
+      </ul>
     </>
   );
 }
 
-export function CommunityPage() {
+export function CommunityPage({ id }: { id: string }) {
   const [page, setPage] = useState(1);
-  const { data, error: loadError } = useApi<Community>(`/api/community?page=${page}`);
+  const { data, error: loadError } = useApi<Community>(`/api/community/forums/${id}?page=${page}`);
   const [writing, setWriting] = useState(false);
   const { run, busy, error } = useAction();
   if (!data) return <Waiting error={loadError} />;
@@ -37,14 +43,14 @@ export function CommunityPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     await run(async () => {
-      const topic = await api<CreatedElsewhere>("POST", "/api/community", { title: form.get("title"), body: form.get("body") });
-      navigate(`/forum/eternaltwin/${topic.id}`);
+      const topic = await api<CreatedElsewhere>("POST", `/api/community/forums/${id}`, { title: form.get("title"), body: form.get("body") });
+      navigate(`/forum/eternaltwin/sujet/${topic.id}`);
     });
   };
   return (
     <section className="page">
-      <h1>{t("community.eternaltwinForum")}</h1>
-      <p>{t("community.eternaltwinForumHint")} <Link href="/forum">{t("community.allForums")}</Link> <a href={data.url} target="_blank" rel="noopener">{t("community.openOnEternaltwin")}</a></p>
+      <h1>{data.name}</h1>
+      <p><Link href="/forum">{t("community.allForums")}</Link> <a href={data.url} target="_blank" rel="noopener">{t("community.openOnEternaltwin")}</a></p>
       {data.writing !== "yes" ? <NoWriting writing={data.writing} /> : !writing && <p><button className="primary" onClick={() => setWriting(true)}>{t("community.openTopic")}</button></p>}
       {writing && (
         <form className="page writer" onSubmit={open}>
@@ -59,7 +65,7 @@ export function CommunityPage() {
         {data.topics.map((topic) => (
           <li key={topic.id}>
             <div>
-              <Link href={`/forum/eternaltwin/${topic.id}`}>{topic.title}</Link>
+              <Link href={`/forum/eternaltwin/sujet/${topic.id}`}>{topic.title}</Link>
               {topic.pinned && <small> {t("community.pinnedMark")}</small>}{topic.locked && <small> {t("community.lockedMark")}</small>}
             </div>
             <p className="hint">{t("community.answers", { count: topic.answers })}{topic.lastAt && <><br /><T id="community.lastPost" values={{ date: longTime(topic.lastAt), author: topic.lastAuthor ?? "" }} /></>}</p>
@@ -73,21 +79,21 @@ export function CommunityPage() {
 
 export function CommunityTopicPage({ id }: { id: string }) {
   const [page, setPage] = useState<number>();
-  const { data, error: loadError, reload } = useApi<CommunityTopic>(`/api/community/${id}${page ? `?page=${page}` : ""}`);
+  const { data, error: loadError, reload } = useApi<CommunityTopic>(`/api/community/topics/${id}${page ? `?page=${page}` : ""}`);
   const { act, busy, error } = useAct(reload);
   if (!data) return <Waiting error={loadError} />;
 
   const answer = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!(await act("POST", `/api/community/${id}`, { body: new FormData(form).get("body") }))) return;
+    if (!(await act("POST", `/api/community/topics/${id}`, { body: new FormData(form).get("body") }))) return;
     form.reset();
     setPage(undefined); // the reply is on the last page
   };
   return (
     <section className="page">
       <h1>{data.title}</h1>
-      <p><Link href="/forum/eternaltwin">{t("community.backToForum", { forum: t("community.eternaltwinForum") })}</Link> <a href={data.url} target="_blank" rel="noopener">{t("community.openOnEternaltwin")}</a></p>
+      <p><Link href={`/forum/eternaltwin/${data.forum.id}`}>{t("community.backToForum", { forum: data.forum.name })}</Link> <a href={data.url} target="_blank" rel="noopener">{t("community.openOnEternaltwin")}</a></p>
       <Pager page={data.page} pages={data.pages} onPage={setPage} />
       <ol className="posts">
         {data.posts.map((post) => (

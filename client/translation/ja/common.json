@@ -79,5 +79,7 @@
   "noScore": "まだスコアがありません。",
   "emptyPocket": "空のポケット",
   "resume": "再開",
-  "pageBroken": "このページを表示できませんでした。"
+  "pageBroken": "このページを表示できませんでした。",
+  "notifications": "通知",
+  "unreadNotifications": "通知（{count}）"
 }

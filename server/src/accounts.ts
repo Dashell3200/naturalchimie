@@ -3,7 +3,7 @@ import { MAX_USERNAME, MIN_USERNAME } from "@naturalchimie/common/limits.ts";
 import type { Player } from "./player.ts";
 import { parisDay } from "./calendar.ts";
 import { forgetMember } from "./classes.ts";
-import type { Tx } from "./db.ts";
+import type { Db, Tx } from "./db.ts";
 import { randomFace } from "./face.ts";
 import { leaveMailbox } from "./mailbox.ts";
 import { welcome } from "./progress.ts";
@@ -25,6 +25,10 @@ export const findByMember = async (tx: Tx, member: string) =>
   (await tx.query<{ user_id: number }>("SELECT user_id FROM identities WHERE provider = 'eternaltwin' AND subject = $1", [member])).rows[0]?.user_id ?? null;
 export const memberOf = async (tx: Tx, userId: number) =>
   (await tx.query<{ subject: string }>("SELECT subject FROM identities WHERE provider = 'eternaltwin' AND user_id = $1", [userId])).rows[0]?.subject ?? null;
+
+/** The name in the game of those of these members who play it. */
+export const playersAmong = async (db: Db, members: string[]): Promise<Map<string, string>> =>
+  new Map(members.length ? (await db.query<{ subject: string; username: string }>("SELECT subject, username FROM identities JOIN users ON users.id = user_id WHERE provider = 'eternaltwin' AND subject = ANY($1)", [members])).rows.map((r) => [r.subject, r.username]) : []);
 
 export async function deleteAccount(tx: Tx, player: Player): Promise<void> {
   await forgetMember(tx, player);

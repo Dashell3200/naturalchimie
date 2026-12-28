@@ -6,11 +6,11 @@ import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
 import { t, T } from "../i18n.tsx";
-import { useAct, useAction, Failure, LoadingPage } from "../requests.tsx";
+import { useAct, useAction, Failure } from "../requests.tsx";
 import { Link, navigate } from "../router.tsx";
 import { hasEternaltwin } from "../signIn.ts";
-
-export const Waiting = ({ error }: { error: string }) => <LoadingPage error={error}>{error && <p><Link href="/forum">{t("community.allForums")}</Link></p>}</LoadingPage>;
+import { CommunityForums } from "./CommunityPage.tsx";
+import { Waiting } from "./Waiting.tsx";
 
 export function ForumsPage() {
   const { data, error } = useApi<ForumList>("/api/forums");
@@ -18,20 +18,16 @@ export function ForumsPage() {
   return (
     <section className="page">
       <h1>{t("community.forums")}</h1>
+      {hasEternaltwin && <CommunityForums />}
+      <h2>{t("community.gameForums")}</h2>
       <ul className="forums">
         {data.map((f) => (
           <li key={f.id}>
-            <h2>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}{f.unread > 0 && !f.blocked && <small className="fresh">{t("community.forumNews", { count: f.unread })}</small>}</h2>
+            <h3>{f.blocked ? f.name : <Link href={`/forum/${f.id}`}>{f.name}</Link>}{f.unread > 0 && !f.blocked && <small className="fresh">{t("community.forumNews", { count: f.unread })}</small>}</h3>
             <p>{f.description}</p>
             <p className="hint">{f.blocked ?? (f.lastAt ? t("community.forumSummary", { topics: f.topics, date: longTime(f.lastAt) }) : t("community.noTopic"))}</p>
           </li>
         ))}
-        {hasEternaltwin && (
-          <li>
-            <h2><Link href="/forum/eternaltwin">{t("community.eternaltwinForum")}</Link></h2>
-            <p>{t("community.eternaltwinForumHint")}</p>
-          </li>
-        )}
       </ul>
     </section>
   );

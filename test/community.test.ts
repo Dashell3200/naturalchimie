@@ -116,42 +116,32 @@ describe("Forums", () => {
   });
 });
 
-describe("Messages privés", () => {
-  const send = (call: Call, to: string, body = "Bonjour") => post(call, "/api/messages", { to, subject: "Coucou", body });
+/** A message from player 1 to player 2, from the time the game carried them itself. */
+const oldMessage = (subject: string, body: string) => db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) VALUES (1, 2, $1, $2)", [subject, body]);
 
-  it("arrive non lu, puis se lit et se supprime de chaque côté", async () => {
-    expect(await send(altus, "brena")).toBe(204);
+describe("Courrier du jeu", () => {
+  it("arrive non lu, puis se lit et se supprime, par son destinataire seulement", async () => {
+    await oldMessage("Coucou", "Bonjour");
     expect((await get(brena, "/api/me")).unread).toBe(1);
-    const { messages: [mail] } = await get(brena, "/api/messages");
-    expect(mail).toMatchObject({ other: "Altus", subject: "Coucou", read: false, sent: false });
-    expect((await get(brena, `/api/messages/${mail.id}`)).body).toBe("Bonjour");
+    const { letters: [letter] } = await get(brena, "/api/letters");
+    expect(letter).toMatchObject({ sender: "Altus", fromGame: false, subject: "Coucou", read: false });
+    for (const call of [altus, modo]) expect((await call("GET", `/api/letters/${letter.id}`)).status).toBe(404);
+    expect((await get(brena, "/api/me")).unread).toBe(1);
+    expect((await get(brena, `/api/letters/${letter.id}`)).body).toBe("Bonjour");
     expect((await get(brena, "/api/me")).unread).toBe(0);
-    expect((await modo("GET", `/api/messages/${mail.id}`)).status).toBe(404);
-    expect((await brena("DELETE", `/api/messages/${mail.id}`)).status).toBe(204);
-    expect((await get(altus, "/api/messages?box=sent")).messages).toMatchObject([{ other: "Brena", sent: true }]);
-    await altus("DELETE", `/api/messages/${mail.id}`);
-    expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
+    expect((await altus("DELETE", `/api/letters/${letter.id}`)).status).toBe(404);
+    expect((await brena("DELETE", `/api/letters/${letter.id}`)).status).toBe(204);
+    expect((await get(brena, "/api/letters")).letters).toEqual([]);
   });
 
-  it("lire son propre envoi ne le marque pas comme lu", async () => {
-    await send(altus, "Brena");
-    await altus("GET", "/api/messages/1");
-    expect((await get(brena, "/api/me")).unread).toBe(1);
-  });
-
-  it("refuse un inconnu, soi-même, et l'abus", async () => {
-    expect(await send(altus, "Personne")).toBe(404);
-    expect(await send(altus, "Altus")).toBe(409);
-    await db.query("INSERT INTO messages (sender_id, recipient_id, subject, body) SELECT 1, 2, 'x', 'x' FROM generate_series(1, 30)");
-    expect(await send(altus, "Brena")).toBe(429);
-  });
-
-  it("respecte un blocage jusqu'à sa levée", async () => {
+  it("tient les contacts et la liste noire", async () => {
+    await post(brena, "/api/contacts", { username: "Altus", contact: true });
+    expect(await get(brena, "/api/contacts")).toMatchObject([{ username: "Altus" }]);
     await post(brena, "/api/blocks", { username: "Altus", blocked: true });
-    expect(await send(altus, "Brena")).toBe(403);
-    expect(await get(brena, "/api/blocks")).toEqual(["Altus"]);
+    expect([await get(brena, "/api/contacts"), await get(brena, "/api/blocks")]).toEqual([[], ["Altus"]]);
     await post(brena, "/api/blocks", { username: "Altus", blocked: false });
-    expect(await send(altus, "Brena")).toBe(204);
+    expect(await get(brena, "/api/blocks")).toEqual([]);
+    expect(await post(brena, "/api/contacts", { username: "Brena", contact: true })).toBe(409);
   });
 });
 
@@ -167,7 +157,6 @@ describe("Modération", () => {
     expect(await post(modo, "/api/moderation/mute", { username: "altus", days: 2 })).toBe(204);
     const topic = { title: "Moi", body: "Je parle" };
     expect(await post(altus, "/api/forums/general", topic)).toBe(403);
-    expect(await post(altus, "/api/messages", { to: "Brena", subject: "Moi", body: "Je parle" })).toBe(403);
     expect((await get(modo, "/api/moderation")).muted).toMatchObject([{ username: "Altus" }]);
     await post(modo, "/api/moderation/mute", { username: "Altus", days: 0 });
     expect(await post(altus, "/api/forums/general", topic)).toBe(201);
@@ -176,11 +165,10 @@ describe("Modération", () => {
 
   it("reçoit les signalements, et les classe ensemble", async () => {
     await post(altus, "/api/forums/general", { title: "Vilain", body: "Gros mot" });
-    await post(altus, "/api/messages", { to: "Brena", subject: "Vilain", body: "Autre gros mot" });
+    await oldMessage("Vilain", "Autre gros mot");
     expect(await post(altus, "/api/posts/1/report", { reason: "Moi" })).toBe(409);
-    expect(await post(altus, "/api/messages/1/report", { reason: "Moi" })).toBe(409);
     for (const call of [brena, brena, modo]) expect(await post(call, "/api/posts/1/report", { reason: "Grossier" })).toBe(204);
-    expect(await post(brena, "/api/messages/1/report", { reason: "Grossier" })).toBe(204);
+    await db.query("INSERT INTO reports (reporter_id, message_id, reason) VALUES (2, 1, 'Grossier')");
     const { reports } = await get(modo, "/api/moderation");
     expect(reports.map((r: any) => [r.reporter, r.author, r.body])).toEqual([["Brena", "Altus", "Gros mot"], ["Modo", "Altus", "Gros mot"], ["Brena", "Altus", "Autre gros mot"]]);
     await post(modo, `/api/moderation/reports/${reports[0].id}/close`);
@@ -210,9 +198,9 @@ describe("Articles et petites annonces", () => {
     await compose("2027-03-01");
     for (const day of ["2027-03-01", "2027-03-05"]) expect((await read(day)).article).toMatchObject({ title: "Bien jouer", author: "Altus", publishedOn: "2027-03-01" });
     expect((await read("2027-02-28")).article).toBeNull();
-    const { messages } = await get(altus, "/api/messages");
-    expect(messages.map((m: any) => m.subject)).toEqual(["Guildian Express : article publié", "Guildian Express : article accepté"]);
-    expect(messages[0].fromGame).toBe(true);
+    const { letters } = await get(altus, "/api/letters");
+    expect(letters.map((m: any) => m.subject)).toEqual(["Guildian Express : article publié", "Guildian Express : article accepté"]);
+    expect(letters[0].fromGame).toBe(true);
   });
 
   it("publie un seul article par jour, dans l'ordre des accords", async () => {
@@ -244,7 +232,7 @@ describe("Articles et petites annonces", () => {
     expect(await post(altus, `/api/press/${id}`, ad)).toBe(409);
     await post(modo, `/api/moderation/press/${id}`, { accept: false, refusal: 1, note: "Relisez-vous." });
     expect(await gold()).toBe(1400);
-    expect((await get(altus, "/api/messages/1")).body).toContain("Orthographe / Grammaire Relisez-vous.");
+    expect((await get(altus, "/api/letters/1")).body).toContain("Orthographe / Grammaire Relisez-vous.");
     expect(await post(altus, `/api/press/${id}/submit`)).toBe(409);
     expect(await post(altus, `/api/press/${id}`, { ...ad, days: 1 })).toBe(204);
     expect(await post(altus, `/api/press/${id}/submit`)).toBe(204);
@@ -291,7 +279,7 @@ describe("Articles et petites annonces", () => {
 
 it("l'export des données contient les textes du joueur", async () => {
   await post(altus, "/api/forums/general", { title: "Moi", body: "Mon message" });
-  await post(altus, "/api/messages", { to: "Brena", subject: "Coucou", body: "Bonjour" });
+  await oldMessage("Coucou", "Bonjour");
   await post(altus, "/api/press", { kind: "article", rubric: 0, title: "Titre", body: "Texte" });
   expect(await get(altus, "/api/me/export")).toMatchObject({ topicsAndPosts: [{ body: "Mon message" }], messages: [{ recipient: "Brena" }], press: [{ title: "Titre" }] });
 });

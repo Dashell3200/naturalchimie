@@ -131,12 +131,9 @@
   "notBought": "这位商人不回收这件物品。",
   "writeSelf": "不能给自己写信。",
   "wontRead": "这位玩家不愿接收你的消息。",
-  "tooManyMessages": "你发送的消息太多了。一小时后再试。",
-  "repeatedMessage": "消息未发送。不允许在短时间内发送多条相似消息。",
-  "archiveReceived": "只有收到的消息才能存档。",
+  "tooManyMessages": "您发送了很多消息。请几分钟后再试。",
   "contactSelf": "你已经是自己最好的联系人了。",
   "contactsFull": "你的联系人列表已满。",
-  "reportReceived": "只能举报从玩家那里收到的消息。",
   "blockSelf": "不能屏蔽自己。",
   "moderatorsOnly": "本页面仅限版主。",
   "muted": "版主已将你禁言至{when}。",
@@ -190,8 +187,8 @@
   "fewItems": "“{item}”不够。",
   "goneTopic": "这个话题已不存在。",
   "wrongName": "这不是您的昵称。",
-  "forumSignIn": "请使用 Eternaltwin 重新登录，以便在其论坛发言。",
-  "forumRefused": "Eternaltwin 不允许您在此发言。",
-  "forumInvalid": "Eternaltwin 未接受这段文字。",
-  "forumDown": "Eternaltwin 论坛没有响应，请稍后再试。"
+  "providerSignIn": "请使用 Eternaltwin 重新登录，并授予游戏所缺的权限。",
+  "providerRefused": "Eternaltwin 不允许您在此发言。",
+  "providerInvalid": "Eternaltwin 未接受这段文字。",
+  "providerDown": "Eternaltwin 没有响应，请稍后再试。"
 }

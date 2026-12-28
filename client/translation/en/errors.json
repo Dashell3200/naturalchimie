@@ -131,12 +131,9 @@
   "notBought": "This merchant doesn't buy this item back.",
   "writeSelf": "You can't write to yourself.",
   "wontRead": "This player doesn't want to receive your messages.",
-  "tooManyMessages": "You've sent a lot of messages. Try again in an hour.",
-  "repeatedMessage": "Your message wasn't sent. Sending several similar messages in a short time isn't allowed.",
-  "archiveReceived": "Only a received message can be archived.",
+  "tooManyMessages": "You have sent a lot of messages. Try again in a few minutes.",
   "contactSelf": "You're already your own best contact.",
   "contactsFull": "Your contact list is full.",
-  "reportReceived": "Only a message received from a player can be reported.",
   "blockSelf": "You can't block yourself.",
   "moderatorsOnly": "This page is reserved for moderators.",
   "muted": "A moderator has silenced you until {when}.",
@@ -190,8 +187,8 @@
   "fewItems": "You don't have enough “{item}”.",
   "goneTopic": "This topic no longer exists.",
   "wrongName": "This is not your username.",
-  "forumSignIn": "Sign in again with Eternaltwin to write on its forum.",
-  "forumRefused": "Eternaltwin does not let you write here.",
-  "forumInvalid": "Eternaltwin did not accept this text.",
-  "forumDown": "The Eternaltwin forum is not answering. Try again later."
+  "providerSignIn": "Sign in again with Eternaltwin and give the game the permission it lacks.",
+  "providerRefused": "Eternaltwin does not let you write here.",
+  "providerInvalid": "Eternaltwin did not accept this text.",
+  "providerDown": "Eternaltwin is not answering. Try again later."
 }

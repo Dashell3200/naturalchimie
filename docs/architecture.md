@@ -44,7 +44,10 @@ Chaque module range ses données dans son dossier `data` ; celles que les deux c
 | Session | `sessions` (empreinte du jeton), cookie `HttpOnly` | `auth.ts` |
 | Identité du joueur | Eternaltwin ; le jeu ne fait que la lire | `signIn.ts` (`dev/passwords.ts` en développement) |
 | Début, nom et fin d'un compte, lien avec Eternaltwin | `users`, `identities` | `accounts.ts` ; à part, le rôle de modérateur (`moderator.ts`), la date d'envoi des statistiques (`statistics.ts`) et le mot de passe (`dev/passwords.ts`) |
-| Jeton du joueur chez Eternaltwin | `identities.access_token`, chiffré | `playerTokens.ts` |
+| Jeton du joueur chez Eternaltwin, et ce qu'il permet | `identities.access_token`, chiffré | `playerTokens.ts` |
+| Messages privés, notifications, sous-forums communs | Eternaltwin ; le jeu n'en garde aucune copie | `threads.ts`, `notifications.ts`, `community.ts` |
+| Courrier du jeu | `messages` | `letters.ts` |
+| Contacts et liste noire | `contacts`, `player_blocks` | `contacts.ts` |
 | État des pages | Relu du serveur par `useApi` ; `Me` est tenu par `App` | `refresh`, passé aux pages |
 
 Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et ne touche jamais à celui d'un autre. Ce qui revient à un autre passe par `sendGift`, et lui est remis à sa prochaine visite.
@@ -68,7 +71,7 @@ Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et n
 | Le nom d'un lieu à machine (chaudron, puits, roue) | `landmarks.ts` |
 | Une couleur de la palette | sa variable dans `style.css` |
 | Une variable d'environnement | `config.ts` et le tableau du README ; `.env.example` et `compose.prod.yaml` si la production s'en sert |
-| Un appel à Eternaltwin | `eternaltwin.ts`, seul à lui parler |
+| Un appel à Eternaltwin | `eternaltwin.ts`, seul à lui parler ; au nom d'un joueur, par `asMember.ts` |
 | Ce qui ne sert qu'au développement | `server/src/dev` et `client/src/dev`, absents de la production |
 
 `test/architecture.test.ts` refuse les cycles, les imports vers une couche interdite, une seconde écriture d'une table partagée, un appel vers l'extérieur hors de `eternaltwin.ts`, les copies de ces règles et les exports inutiles.

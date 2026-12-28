@@ -168,7 +168,6 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
     });
   });
 
-  app.get("/api/perks", (request) => asPlayer(request, readPerks));
 
   /** Without a requested page, one lands on the most recent messages. */
   app.get("/api/topics/:id", { schema: { params: byId, querystring: page } }, (request) =>
@@ -240,7 +239,7 @@ export function registerForum(app: App, asPlayer: AsPlayer) {
       await asPlayer(request, async (tx, player) => {
         const { post } = await findPost(tx, player, request.params.id);
         if (post.user_id === player.user_id) throw new HttpError(409, say("errors.yourMessage"));
-        await report(tx, player, { post: post.id }, request.body.reason);
+        await report(tx, player, post.id, request.body.reason);
       });
     },
   );

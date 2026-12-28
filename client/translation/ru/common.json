@@ -79,5 +79,7 @@
   "noScore": "Результатов пока нет.",
   "emptyPocket": "Пустой карман",
   "resume": "Продолжить",
-  "pageBroken": "Не удалось показать эту страницу."
+  "pageBroken": "Не удалось показать эту страницу.",
+  "notifications": "Уведомления",
+  "unreadNotifications": "Уведомления ({count})"
 }

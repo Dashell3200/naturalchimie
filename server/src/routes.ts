@@ -48,8 +48,10 @@ export const either = <A, B>(a: Schema<A>, b: Schema<B>) => define<A | B>({ oneO
 /** The id of an item, a recipe or a place. */
 export const ITEM = text(40);
 export const USERNAME = text(MAX_USERNAME);
-/** For routes on a single row, like `/api/messages/:id`. */
+/** For routes on a single row, like `/api/letters/:id`. */
 export const byId = object({ id: integer(1, Number.MAX_SAFE_INTEGER) });
+/** For what Eternaltwin numbers. */
+export const byUuid = object({ id: pattern(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/) });
 export const pageNumber = integer(1, 100_000);
 
 interface SchemaTypes extends FastifyTypeProvider {

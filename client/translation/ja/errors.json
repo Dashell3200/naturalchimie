@@ -131,12 +131,9 @@
   "notBought": "この商人はそのアイテムを引き取りません。",
   "writeSelf": "自分には手紙を送れません。",
   "wontRead": "このプレイヤーはあなたのメッセージを受け取りたくないようです。",
-  "tooManyMessages": "たくさんメッセージを送りました。1時間後にもう一度お試しください。",
-  "repeatedMessage": "メッセージは送信されませんでした。似たメッセージを短時間に何通も送ることはできません。",
-  "archiveReceived": "保管できるのは受け取ったメッセージだけです。",
+  "tooManyMessages": "たくさんのメッセージを送信しました。数分後にもう一度お試しください。",
   "contactSelf": "あなたはもう自分のいちばんの親友です。",
   "contactsFull": "連絡先リストがいっぱいです。",
-  "reportReceived": "通報できるのはプレイヤーから受け取ったメッセージだけです。",
   "blockSelf": "自分はブロックできません。",
   "moderatorsOnly": "このページはモデレーター専用です。",
   "muted": "モデレーターにより、{when}まで発言が禁止されています。",
@@ -190,8 +187,8 @@
   "fewItems": "「{item}」が足りません。",
   "goneTopic": "この話題はもうありません。",
   "wrongName": "あなたのニックネームではありません。",
-  "forumSignIn": "フォーラムに書き込むには、Eternaltwin でもう一度ログインしてください。",
-  "forumRefused": "Eternaltwin により、ここへの書き込みは許可されていません。",
-  "forumInvalid": "Eternaltwin がこの文章を受け付けませんでした。",
-  "forumDown": "Eternaltwin のフォーラムが応答しません。後でもう一度お試しください。"
+  "providerSignIn": "Eternaltwin でもう一度ログインし、不足している権限をゲームに与えてください。",
+  "providerRefused": "Eternaltwin により、ここへの書き込みは許可されていません。",
+  "providerInvalid": "Eternaltwin がこの文章を受け付けませんでした。",
+  "providerDown": "Eternaltwin が応答しません。後でもう一度お試しください。"
 }

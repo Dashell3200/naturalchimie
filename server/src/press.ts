@@ -7,7 +7,7 @@ import { drawPhoto } from "./christmas.ts";
 import { log, ownClass, changeChest } from "./classes.ts";
 import type { Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
-import { sendFromGame } from "./messages.ts";
+import { sendFromGame } from "./letters.ts";
 import { isModerator, requireModerator, requireVoice } from "./moderation.ts";
 import type { AsPlayer } from "./asPlayer.ts";
 import type { Player } from "./player.ts";

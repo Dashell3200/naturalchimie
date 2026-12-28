@@ -19,6 +19,7 @@ import { JournalPage } from "./pages/JournalPage.tsx";
 import { KingdomPage } from "./pages/KingdomPage.tsx";
 import { MessagesPage } from "./pages/MessagesPage.tsx";
 import { ModerationPage } from "./pages/ModerationPage.tsx";
+import { NotificationsPage } from "./pages/NotificationsPage.tsx";
 import { PhotosPage } from "./pages/PhotosPage.tsx";
 import { PlayPage } from "./pages/Play.tsx";
 import { PressPage } from "./pages/PressPage.tsx";
@@ -33,6 +34,7 @@ import { WheelPage } from "./pages/WheelPage.tsx";
 import { useAction } from "./requests.tsx";
 import { navigate, usePath } from "./router.tsx";
 import { Shell } from "./Shell.tsx";
+import { useUnread } from "./unread.ts";
 
 export function App() {
   const path = usePath();
@@ -51,6 +53,8 @@ export function App() {
   }, [setError]);
   useEffect(() => void refresh(), [refresh, path]);
 
+  const { unread, recount } = useUnread(Boolean(me), path);
+
   const logout = () =>
     run(async () => {
       await api("POST", "/api/auth/logout");
@@ -65,9 +69,9 @@ export function App() {
   const ownClass = /^\/classe(?:\/(\w+))?$/.exec(path);
   const journal = /^\/journal(?:\/(\w+)(?:\/([\w-]+))?)?$/.exec(path);
   const forum = /^\/forum\/(\w+)$/.exec(path);
-  const shared = /^\/forum\/eternaltwin\/([0-9a-f-]+)$/.exec(path);
+  const shared = /^\/forum\/eternaltwin\/(sujet\/)?([0-9a-f-]+)$/.exec(path);
   const topic = /^\/discussion\/(\d+)$/.exec(path);
-  const messages = /^\/messages(?:\/(\w+)(?:\/([^/]+))?)?$/.exec(path);
+  const messages = /^\/messages(?:\/([\w-]+)(?:\/([^/]+))?)?$/.exec(path);
   const page = () => {
     if (profile) return <ProfilePage username={decodeURIComponent(profile[1])} me={me ?? null} refresh={refresh} />;
     if (help) return <HelpPage id={help[1] ?? "game"} />;
@@ -81,11 +85,11 @@ export function App() {
     if (journal) return <JournalPage key={journal[1] === "classement" ? path : ""} me={me} tab={journal[1] ?? "une"} detail={journal[2] ?? ""} />;
     if (path === "/redaction") return <PressPage me={me} refresh={refresh} />;
     if (path === "/forum") return <ForumsPage />;
-    if (path === "/forum/eternaltwin") return <CommunityPage />;
-    if (shared) return <CommunityTopicPage key={shared[1]} id={shared[1]} />;
+    if (shared) return shared[1] ? <CommunityTopicPage key={shared[2]} id={shared[2]} /> : <CommunityPage key={shared[2]} id={shared[2]} />;
     if (forum) return <ForumPage key={forum[1]} id={forum[1]} />;
     if (topic) return <TopicPage key={topic[1]} id={topic[1]} />;
-    if (messages) return <MessagesPage tab={messages[1] ?? ""} to={decodeURIComponent(messages[2] ?? "")} refresh={refresh} />;
+    if (messages) return <MessagesPage tab={messages[1] ?? ""} to={decodeURIComponent(messages[2] ?? "")} me={me} refresh={refresh} recount={recount} />;
+    if (path === "/notifications") return <NotificationsPage recount={recount} />;
     if (path === "/moderation") return <ModerationPage />;
     if (path === "/quete") return <QuestPage refresh={refresh} />;
     if (shop) return <ShopPage key={shop[1]} id={shop[1]} refresh={refresh} />;
@@ -102,7 +106,7 @@ export function App() {
   };
 
   return (
-    <Shell me={me ?? null} onLogout={logout}>
+    <Shell me={me ?? null} unread={unread} onLogout={logout}>
       {error && <p role="alert" className="error banner">{error} <button className="link" onClick={refresh}>{t("common.retry")}</button></p>}
       <Notices><PageBoundary path={path} page={page} /></Notices>
     </Shell>

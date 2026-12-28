@@ -18,10 +18,14 @@ import { registerFaces } from "./face.ts";
 import { registerForum } from "./forum.ts";
 import { registerKingdom } from "./kingdom.ts";
 import { registerMerchants } from "./merchants.ts";
-import { registerMessages } from "./messages.ts";
+import { registerLetters } from "./letters.ts";
 import { registerModeration } from "./moderation.ts";
 import { registerNews } from "./news.ts";
 import { registerRankings } from "./rankings.ts";
+import { actingAsMember } from "./asMember.ts";
+import { registerContacts } from "./contacts.ts";
+import { registerNotifications } from "./notifications.ts";
+import { registerThreads } from "./threads.ts";
 import { playerTokens } from "./playerTokens.ts";
 import { registerPlays } from "./plays.ts";
 import { registerProfiles } from "./profile.ts";
@@ -95,9 +99,15 @@ export async function buildApp(db: Db, config: ServerConfig) {
   registerClassRace(app, asPlayer);
   registerNews(app, asPlayer);
   registerRankings(app, asPlayer);
-  registerMessages(app, asPlayer);
+  registerLetters(app, asPlayer);
+  registerContacts(app, asPlayer);
   registerForum(app, asPlayer);
-  if (eternaltwin && tokens) registerCommunity(app, asPlayer, eternaltwin, tokens);
+  if (eternaltwin && tokens) {
+    const asMember = actingAsMember(asPlayer, tokens);
+    registerCommunity(app, asMember, eternaltwin);
+    registerThreads(app, db, asPlayer, asMember, eternaltwin);
+    registerNotifications(app, db, asMember, eternaltwin);
+  }
   registerPress(app, asPlayer);
   registerModeration(app, asPlayer);
   registerTitles(app, asPlayer);

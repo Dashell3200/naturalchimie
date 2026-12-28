@@ -46,20 +46,20 @@ export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltw
     reply.clearCookie(attempt.name, attempt.options);
     if (error) return back("refus");
     if (!code) return back("echec");
-    const { id, name, token } = await eternaltwin.identify(code);
+    const { id, name, grant } = await eternaltwin.identify(code);
     const userId = await transaction(db, async (tx) => {
       // Two tabs may come back at once.
       await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
       const known = await findByMember(tx, id);
       if (known !== null) {
         await followName(tx, known, name);
-        await tokens.keep(tx, known, token);
+        await tokens.keep(tx, known, grant);
         return known;
       }
       const godparent = sponsor ? await findSponsor(tx, sponsor).catch(() => null) : null;
       const created = await firstFreeName(gameName(name), (candidate) => createAccount(tx, candidate, godparent, config.dailyTokens));
       await linkMember(tx, created, id);
-      await tokens.keep(tx, created, token);
+      await tokens.keep(tx, created, grant);
       return created;
     });
     await openSession(request, reply, userId);

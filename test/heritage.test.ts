@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cupPlace, cupWeek } from "../server/src/cup.ts";
 import { recipes } from "../server/src/recipes.ts";
 import { transaction } from "../server/src/db.ts";
-import { sendFromGame } from "../server/src/messages.ts";
+import { sendFromGame } from "../server/src/letters.ts";
 import { questMoved, remindBeginner } from "../server/src/owl.ts";
 import { trocPlace } from "../server/src/troc.ts";
 import type { Player } from "../server/src/player.ts";
@@ -58,7 +58,7 @@ describe("visites", () => {
     expect(await answer(call, "ok")).toBeNull();
     expect(await visitors(call)).not.toContain("newMsg");
     await transaction(db, (tx) => sendFromGame(tx, 1, say("events.adPublished.subject"), say("events.adPublished.body")));
-    await get(call, "/api/messages");
+    await get(call, "/api/letters");
     expect(await visitors(call)).not.toContain("newMsg");
   });
 
@@ -231,27 +231,7 @@ describe("journal", () => {
   });
 });
 
-describe("messagerie et forums", () => {
-  it("archive, marque tout comme lu et tient la liste de contacts", async () => {
-    const altus = await player("Altus");
-    const bella = await player("Bella");
-    const send = (body: string) => bella("POST", "/api/messages", { to: "Altus", subject: "Coucou", body });
-    expect((await send("Un :)")).status).toBe(204);
-    expect((await send("Un :)")).status).toBe(409); // the same text, too fast
-    await send("Deux");
-    await altus("POST", "/api/messages/1/archive", { archived: true });
-    const ids = async (box: string) => (await get(altus, `/api/messages?box=${box}`)).messages.map((m: any) => m.id);
-    expect([await ids("inbox"), await ids("archive")]).toEqual([[2], [1]]);
-    await altus("POST", "/api/messages/all", { do: "archive" });
-    expect([await ids("inbox"), await ids("archive")]).toEqual([[], [2, 1]]);
-    expect((await get(altus, "/api/me")).unread).toBe(1); // the first was never read
-    await altus("POST", "/api/contacts", { username: "Bella", contact: true });
-    expect(await get(altus, "/api/contacts")).toMatchObject([{ username: "Bella" }]);
-    await altus("POST", "/api/blocks", { username: "Bella", blocked: true });
-    expect(await get(altus, "/api/contacts")).toEqual([]);
-    expect((await altus("POST", "/api/contacts", { username: "Altus", contact: true })).status).toBe(409);
-  });
-
+describe("forums", () => {
   it("colle un timbre, et réserve les smileys du pin's à qui le porte", async () => {
     const call = await player();
     const write = async (body: string) => (await call("POST", "/api/forums/general", { title: "Essai", body })).status;
@@ -262,7 +242,7 @@ describe("messagerie et forums", () => {
     expect(await write(":cstamp:")).toBe(409);
     await give({ Stamp: 2 });
     expect(await write(":cstamp:")).toBe(201);
-    expect(await get(call, "/api/perks")).toMatchObject({ pin: true, stamps: 1 });
+    expect(await get(call, "/api/forums/general")).toMatchObject({ perks: { pin: true, stamps: 1 } });
     expect(await write(":) ".repeat(16))).toBe(422);
     await expectBalancedLedger();
   });

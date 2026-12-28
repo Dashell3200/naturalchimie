@@ -131,12 +131,9 @@
   "notBought": "هذا التاجر لا يشتري هذا الغرض.",
   "writeSelf": "لا يمكنك مراسلة نفسك.",
   "wontRead": "هذا اللاعب لا يرغب في تلقي رسائلك.",
-  "tooManyMessages": "أرسلت رسائل كثيرة. أعد المحاولة بعد ساعة.",
-  "repeatedMessage": "لم تُرسل رسالتك. لا يُسمح بإرسال عدة رسائل متشابهة في وقت قصير.",
-  "archiveReceived": "لا تُؤرشف إلا الرسالة المستلمة.",
+  "tooManyMessages": "لقد أرسلت الكثير من الرسائل. حاول مرة أخرى بعد بضع دقائق.",
   "contactSelf": "أنت أفضل جهة اتصال لنفسك أصلًا.",
   "contactsFull": "قائمة جهات اتصالك ممتلئة.",
-  "reportReceived": "لا يُبلَّغ إلا عن رسالة استلمتها من لاعب.",
   "blockSelf": "لا يمكنك حظر نفسك.",
   "moderatorsOnly": "هذه الصفحة مخصصة للمشرفين.",
   "muted": "منعك أحد المشرفين من الكلام حتى {when}.",
@@ -190,8 +187,8 @@
   "fewItems": "ليس لديك ما يكفي من «{item}».",
   "goneTopic": "لم يعد هذا النقاش موجودًا.",
   "wrongName": "هذا ليس اسم المستخدم الخاص بك.",
-  "forumSignIn": "سجّل الدخول من جديد عبر Eternaltwin للكتابة في منتداه.",
-  "forumRefused": "لا يسمح لك Eternaltwin بالكتابة هنا.",
-  "forumInvalid": "لم يقبل Eternaltwin هذا النص.",
-  "forumDown": "منتدى Eternaltwin لا يستجيب. حاول مرة أخرى لاحقًا."
+  "providerSignIn": "سجّل الدخول من جديد عبر Eternaltwin وامنح اللعبة الإذن الذي ينقصها.",
+  "providerRefused": "لا يسمح لك Eternaltwin بالكتابة هنا.",
+  "providerInvalid": "لم يقبل Eternaltwin هذا النص.",
+  "providerDown": "لا يستجيب Eternaltwin. حاول مرة أخرى لاحقًا."
 }

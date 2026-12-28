@@ -131,12 +131,9 @@
   "notBought": "Dieser Händler nimmt den Gegenstand nicht zurück.",
   "writeSelf": "Du kannst dir nicht selbst schreiben.",
   "wontRead": "Dieser Spieler möchte keine Nachrichten von dir erhalten.",
-  "tooManyMessages": "Du hast viele Nachrichten verschickt. Versuch es in einer Stunde noch einmal.",
-  "repeatedMessage": "Deine Nachricht wurde nicht gesendet. Mehrere ähnliche Nachrichten in kurzer Zeit zu verschicken, ist nicht erlaubt.",
-  "archiveReceived": "Nur empfangene Nachrichten lassen sich archivieren.",
+  "tooManyMessages": "Du hast viele Nachrichten gesendet. Versuche es in ein paar Minuten noch einmal.",
   "contactSelf": "Du bist schon dein bester Kontakt.",
   "contactsFull": "Deine Kontaktliste ist voll.",
-  "reportReceived": "Nur eine von einem Spieler empfangene Nachricht lässt sich melden.",
   "blockSelf": "Du kannst dich nicht selbst blockieren.",
   "moderatorsOnly": "Diese Seite ist den Moderatoren vorbehalten.",
   "muted": "Ein Moderator hat dir bis zum {when} das Wort entzogen.",
@@ -190,8 +187,8 @@
   "fewItems": "Du hast nicht genug „{item}“.",
   "goneTopic": "Dieses Thema gibt es nicht mehr.",
   "wrongName": "Das ist nicht dein Spielername.",
-  "forumSignIn": "Melde dich erneut mit Eternaltwin an, um in seinem Forum zu schreiben.",
-  "forumRefused": "Eternaltwin lässt dich hier nicht schreiben.",
-  "forumInvalid": "Eternaltwin hat diesen Text nicht angenommen.",
-  "forumDown": "Das Forum von Eternaltwin antwortet nicht. Versuche es später noch einmal."
+  "providerSignIn": "Melde dich erneut mit Eternaltwin an und gib dem Spiel die fehlende Erlaubnis.",
+  "providerRefused": "Eternaltwin lässt dich hier nicht schreiben.",
+  "providerInvalid": "Eternaltwin hat diesen Text nicht angenommen.",
+  "providerDown": "Eternaltwin antwortet nicht. Versuche es später noch einmal."
 }

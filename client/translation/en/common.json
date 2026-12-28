@@ -79,5 +79,7 @@
   "noScore": "No scores yet.",
   "emptyPocket": "Empty pocket",
   "resume": "Resume",
-  "pageBroken": "This page could not be displayed."
+  "pageBroken": "This page could not be displayed.",
+  "notifications": "Notifications",
+  "unreadNotifications": "Notifications ({count})"
 }

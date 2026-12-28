@@ -79,5 +79,7 @@
   "noScore": "Todavía no hay puntuaciones.",
   "emptyPocket": "Bolsillo vacío",
   "resume": "Reanudar",
-  "pageBroken": "No se ha podido mostrar esta página."
+  "pageBroken": "No se ha podido mostrar esta página.",
+  "notifications": "Notificaciones",
+  "unreadNotifications": "Notificaciones ({count})"
 }

@@ -6,7 +6,7 @@ export type EternaltwinConfig = {
   clientId: string;
   clientSecret: string;
   /** The section of its forum about this game. */
-  forumSection: string;
+  forumCategory: string;
 };
 
 export type ServerConfig = {
@@ -30,7 +30,7 @@ export type ServerConfig = {
 function loadEternaltwin(env: NodeJS.ProcessEnv): EternaltwinConfig | null {
   const { ETERNALTWIN_URI: uri, OAUTH_CLIENT_ID: clientId, OAUTH_CLIENT_SECRET: clientSecret } = env;
   if (!uri || !clientId || !clientSecret) return null;
-  return { uri, api: env.ETERNALTWIN_API || uri, clientId, clientSecret, forumSection: env.ETERNALTWIN_FORUM || "na_main" };
+  return { uri, api: env.ETERNALTWIN_API || uri, clientId, clientSecret, forumCategory: env.ETERNALTWIN_FORUM || "naturalchimie" };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {

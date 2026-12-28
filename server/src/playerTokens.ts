@@ -1,6 +1,7 @@
-/** The players' access tokens, to write in their name on the forum of Eternaltwin. A copy of the database alone does not give them. */
+/** The players' access tokens, to act in their name on Eternaltwin. A copy of the database alone does not give them. */
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import type { Tx } from "./db.ts";
+import type { Grant, Scope } from "./eternaltwin.ts";
 
 const CIPHER = "aes-256-gcm";
 const IV = 12;
@@ -21,15 +22,16 @@ export function playerTokens(clientSecret: string) {
     return Buffer.concat([decipher.update(bytes.subarray(IV, -TAG)), decipher.final()]).toString("utf8");
   };
   return {
-    /** null: the player has not allowed the game to write. */
-    async keep(tx: Tx, userId: number, token: string | null): Promise<void> {
-      await tx.query("UPDATE identities SET access_token = $2 WHERE provider = 'eternaltwin' AND user_id = $1", [userId, token && seal(userId, token)]);
+    async keep(tx: Tx, userId: number, grant: Grant | null): Promise<void> {
+      await tx.query("UPDATE identities SET access_token = $2 WHERE provider = 'eternaltwin' AND user_id = $1", [userId, grant && seal(userId, JSON.stringify(grant))]);
     },
-    async read(tx: Tx, userId: number): Promise<string | null> {
+    /** null if the player has not allowed this. */
+    async read(tx: Tx, userId: number, scope: Scope): Promise<string | null> {
       const { rows: [row] } = await tx.query<{ access_token: string | null }>("SELECT access_token FROM identities WHERE provider = 'eternaltwin' AND user_id = $1", [userId]);
       if (!row?.access_token) return null;
       try {
-        return open(userId, row.access_token);
+        const { token, scopes } = JSON.parse(open(userId, row.access_token)) as Grant;
+        return scopes.includes(scope) ? token : null;
       } catch {
         return null; // sealed with a former client secret: the next sign-in replaces it
       }

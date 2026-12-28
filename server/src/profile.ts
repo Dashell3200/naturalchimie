@@ -18,7 +18,7 @@ import { claimGifts } from "./giftDelivery.ts";
 import { reread } from "./player.ts";
 import { isDone, nextSteps, settleQuest } from "./quests.ts";
 import { object, text, type App } from "./routes.ts";
-import { countUnread } from "./messages.ts";
+import { countUnread } from "./letters.ts";
 import { isModerator } from "./moderation.ts";
 import { closedReason, findPlace } from "./places.ts";
 import { elementsWon, schoolGift, xpNeeded } from "./progress.ts";

@@ -405,14 +405,15 @@ export type Perks = { pin: boolean; stamps: number; colors: string[]; smileys: {
 export type SignIn = { url: string };
 /** "signIn": the game may write there in the player's name once they sign in again and allow it. */
 type Writing = "yes" | "no" | "signIn";
-/** The game's section in the forum of Eternaltwin. */
+/** A sub-forum of the game in the forum of Eternaltwin. */
+export type CommunityForum = { id: string; name: string; topics: number };
 export type Community = {
-  url: string; writing: Writing; page: number; pages: number;
+  name: string; url: string; writing: Writing; page: number; pages: number;
   topics: { id: string; title: string; pinned: boolean; locked: boolean; answers: number; lastAuthor: string | null; lastAt: string | null }[];
 };
 /** `html`: as Eternaltwin wrote it, null for an erased post. To be shown by CommunityText only. */
 export type CommunityTopic = {
-  id: string; title: string; url: string; writing: Writing; page: number; pages: number;
+  id: string; title: string; forum: { id: string; name: string }; url: string; writing: Writing; page: number; pages: number;
   posts: { id: string; url: string; author: string | null; at: string; html: string | null }[];
 };
 export type CreatedElsewhere = { id: string };
@@ -444,11 +445,26 @@ export type TopicView = {
     author: { username: string; avatar: string; title: Text; school: School | null; moderator: boolean } | null;
   }[];
 };
-export type Mail = { id: number; sent: boolean; fromGame: boolean; other: string | null; subject: Text | string; at: string; read: boolean; archived: boolean };
-export type MailWithBody = Mail & { body: Text | string };
-/** Names of the players whose messages are refused. */
+/** `plays`: known here, by their name in the game. */
+export type Person = { name: string; plays: boolean };
+/** A private thread of Eternaltwin. `allowed`: the player lets the game read and write them. */
+type ThreadSummary = { id: string; title: string; people: Person[]; unread: number; archived: boolean; lastAt: string };
+export type ThreadList = { allowed: boolean; threads: ThreadSummary[]; page: number; pages: number };
+/** The last messages, or those before one of them. `html`: see CommunityTopic, null for a hidden message. */
+export type Thread = ThreadSummary & { url: string; canWrite: boolean; messages: { number: number; author: Person | null; at: string; html: string | null }[] };
+/** `refused`: names of those who do not want this thread. */
+export type NewThread = { id: string; refused: string[] };
+export type NotificationKind = "FriendRequest" | "FriendAccepted" | "Message" | "MessageHidden" | "ForumReply" | "ForumQuote" | "ActivityLike" | "ActivityComment";
+/** `thread`: a private thread, to be read in the game. `url`: the page of Eternaltwin. */
+type Notification = { id: string; kind: NotificationKind; actor: Person | null; title: string | null; count: number; at: string; read: boolean; thread: string | null; url: string };
+export type NotificationList = { allowed: boolean; items: Notification[]; page: number; pages: number };
+export type Unread = { notifications: number; threads: number };
+/** A letter from the game, or an old message from a player. */
+export type Letter = { id: number; fromGame: boolean; sender: string | null; subject: Text | string; at: string; read: boolean };
+export type LetterWithBody = Letter & { body: Text | string };
+/** Names of the players this one no longer wants to hear from. */
 export type Blacklist = string[];
-export type Mailbox = { messages: Mail[]; page: number; pages: number };
+export type LetterList = { letters: Letter[]; page: number; pages: number };
 export type PressItem = {
   id: number;
   kind: "article" | "ad";

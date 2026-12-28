@@ -19,7 +19,7 @@ export async function requireModerator(tx: Tx, player: Player): Promise<void> {
   if (!(await isModerator(tx, player.user_id))) throw new HttpError(403, say("errors.moderatorsOnly"));
 }
 
-/** A silenced player cannot write on the forums, to other players, in the newspaper, or for their class. */
+/** A silenced player cannot write on the game's forums, in the newspaper, or for their class. */
 export function requireVoice(player: Player): void {
   if (player.muted_until && player.muted_until > new Date()) {
     throw new HttpError(403, say("errors.muted", { when: { sayMoment: player.muted_until.toISOString() } }));
@@ -28,12 +28,12 @@ export function requireVoice(player: Player): void {
 
 /** Beyond this, one player could hide the others' reports from the moderators. */
 const MAX_OPEN_REPORTS = 20;
-/** Records a report. The same player reports a text only once. */
-export async function report(tx: Tx, player: Player, target: { post: number } | { message: number }, reason: string): Promise<void> {
+/** Records a report. The same player reports a text only once. Private messages are reported to Eternaltwin; the reports made here before are still handled. */
+export async function report(tx: Tx, player: Player, post: number, reason: string): Promise<void> {
   const { rows: [{ n }] } = await tx.query<{ n: number }>("SELECT count(*)::int AS n FROM reports WHERE reporter_id = $1 AND closed_at IS NULL", [player.user_id]);
   if (n >= MAX_OPEN_REPORTS) throw new HttpError(409, say("errors.tooManyReports", { n: MAX_OPEN_REPORTS }));
-  await tx.query("INSERT INTO reports (reporter_id, post_id, message_id, reason) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", [
-    player.user_id, "post" in target ? target.post : null, "message" in target ? target.message : null, reason,
+  await tx.query("INSERT INTO reports (reporter_id, post_id, reason) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", [
+    player.user_id, post, reason,
   ]);
 }
 export const REASON = writing(MAX_REASON);

@@ -79,5 +79,7 @@
   "noScore": "لا توجد نتائج بعد.",
   "emptyPocket": "جيب فارغ",
   "resume": "استئناف",
-  "pageBroken": "تعذّر عرض هذه الصفحة."
+  "pageBroken": "تعذّر عرض هذه الصفحة.",
+  "notifications": "الإشعارات",
+  "unreadNotifications": "الإشعارات ({count})"
 }

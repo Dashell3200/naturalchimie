@@ -79,5 +79,7 @@
   "noScore": "Aucun score pour l'instant.",
   "emptyPocket": "Poche vide",
   "resume": "Reprendre",
-  "pageBroken": "Cette page n'a pas pu s'afficher."
+  "pageBroken": "Cette page n'a pas pu s'afficher.",
+  "notifications": "Notifications",
+  "unreadNotifications": "Notifications ({count})"
 }

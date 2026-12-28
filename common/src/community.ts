@@ -13,8 +13,11 @@ export const adPrice = (days: number) => AD_PRICES.find((p) => p.days === days)?
 
 export const MAX_POST = 4000;
 export const MAX_TOPIC_TITLE = 80;
+/** The limits of Eternaltwin for private messages; it takes longer ones, but nobody writes them here. */
 export const MAX_MESSAGE = 4000;
-export const MAX_SUBJECT = 80;
+export const MIN_SUBJECT = 3;
+export const MAX_SUBJECT = 64;
+export const MAX_RECIPIENTS = 20;
 export const MAX_REASON = 300;
 export const MAX_DEDICATION = 140;
 
