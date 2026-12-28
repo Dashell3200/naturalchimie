@@ -464,7 +464,7 @@ type Notification = { id: string; kind: NotificationKind; actor: Person | null; 
 export type NotificationList = { allowed: boolean; items: Notification[]; page: number; pages: number };
 export type Unread = { notifications: number; threads: number };
 /** A letter from the game. */
-export type Letter = { subject: Text; body: Text; at: string };
+export type Letter = { subject: Text; body: Text; at: string; archived: boolean };
 /** Names of the players this one no longer wants to hear from. */
 export type Blacklist = string[];
 export type PressItem = {

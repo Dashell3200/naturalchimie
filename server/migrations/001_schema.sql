@@ -389,7 +389,8 @@ CREATE TABLE letters (
   -- Keys that the browser translates: see letters.ts.
   told jsonb NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
-  read_at timestamptz
+  read_at timestamptz,
+  archived boolean NOT NULL DEFAULT false
 );
 CREATE INDEX letters_inbox ON letters (user_id, id DESC);
 

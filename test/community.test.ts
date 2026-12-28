@@ -127,6 +127,10 @@ describe("Lettres du jeu", () => {
     expect((await get(brena, "/api/me")).unread).toBe(1);
     const { items: [{ id, title, unread }] } = await get(brena, "/api/mail");
     expect([title, unread]).toEqual(["Guildian Express : annonce publiée", true]);
+    for (const [archived, inbox, archive] of [[true, 0, 1], [false, 1, 0]] as const) {
+      expect(await post(brena, `/api/letters/${id}/archive`, { archived })).toBe(204);
+      expect([(await get(brena, "/api/mail")).items.length, (await get(brena, "/api/mail?folder=archive")).items.length]).toEqual([inbox, archive]);
+    }
     expect((await altus("GET", `/api/letters/${id}`)).status).toBe(404);
     expect((await get(brena, "/api/me")).unread).toBe(1);
     expect((await get(brena, `/api/letters/${id}`)).body).toContain("annonce");

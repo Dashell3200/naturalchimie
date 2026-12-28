@@ -20,7 +20,7 @@ export function MessagesPage({ tab, to, me, refresh, recount }: Props) {
   // Without Eternaltwin, only the game writes.
   const tabs = [
     ["", t("community.inbox")],
-    ...(hasEternaltwin ? [["archives", t("community.archives")]] : []),
+    ["archives", t("community.archives")],
     ["contacts", t("community.contacts")],
     ...(hasEternaltwin ? [["ecrire", t("community.write")]] : []),
   ];
@@ -152,7 +152,10 @@ function LetterView({ id, refresh }: { id: string; refresh: Refresh }) {
         </li>
       </ol>
       <Failure text={error} />
-      <p className="actions"><button disabled={busy} onClick={() => confirm(t("community.deleteMessageConfirm")) && act("DELETE", `/api/letters/${id}`)}>{t("common.delete")}</button></p>
+      <p className="actions">
+        <button disabled={busy} onClick={() => act("POST", `/api/letters/${id}/archive`, { archived: !letter.archived })}>{letter.archived ? t("community.unarchive") : t("community.archive")}</button>
+        <button disabled={busy} onClick={() => confirm(t("community.deleteMessageConfirm")) && act("DELETE", `/api/letters/${id}`)}>{t("common.delete")}</button>
+      </p>
     </>
   );
 }

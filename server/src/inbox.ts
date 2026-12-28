@@ -16,7 +16,7 @@ export function registerInbox(app: App, db: Db, asPlayer: AsPlayer, threads: { a
     const { folder, page } = request.query;
     const found = threads ? await threads.asMember(request, "messages_write", async (token) => token && threads.eternaltwin.readThreads(token, folder, page)) : NO_THREAD;
     const { threads: written, since, until, ...paging } = found || NO_THREAD;
-    const letters = await asPlayer(request, async (tx, player) => (folder === "inbox" ? readLetters(tx, player.user_id, since, until) : []));
+    const letters = await asPlayer(request, async (tx, player) => readLetters(tx, player.user_id, folder === "archive", since, until));
     const person = await introduce(db, written.flatMap((thread) => thread.people));
     const items = [
       ...written.map(({ id, title, people, unread, pinned, lastAt }) => ({ id, title, people: people.map(person), unread: unread > 0, pinned, at: lastAt })),
