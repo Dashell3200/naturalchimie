@@ -3,10 +3,10 @@ import { say } from "@naturalchimie/common/text.ts";
 import type { SignIn } from "@naturalchimie/common/contract.ts";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { createAccount, firstFreeName, followName, gameName } from "./accounts.ts";
-import { cookieOf, strictLimit, type OpenSession } from "./auth.ts";
+import { createAccount, findByMember, firstFreeName, followName, gameName, linkMember } from "./accounts.ts";
+import { closeSessions, cookieOf, strictLimit, type OpenSession } from "./auth.ts";
 import type { ServerConfig } from "./config.ts";
-import { transaction, type Db, type Tx } from "./db.ts";
+import { transaction, type Db } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import type { Eternaltwin } from "./eternaltwin.ts";
 import { object, optional, text, USERNAME, type App } from "./routes.ts";
@@ -14,13 +14,9 @@ import { findSponsor } from "./sponsors.ts";
 
 /** Time to sign in there and to accept the game. */
 const ATTEMPT_SECONDS = 15 * 60;
-const PROVIDER = "eternaltwin";
 
 /** In constant time, whatever the lengths. */
 const same = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
-
-const findMember = async (tx: Tx, id: string) =>
-  (await tx.query<{ user_id: number }>("SELECT user_id FROM identities WHERE provider = $1 AND subject = $2", [PROVIDER, id])).rows[0]?.user_id ?? null;
 
 export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltwin: Eternaltwin, openSession: OpenSession) {
   const attempt = cookieOf(config, "attempt");
@@ -53,14 +49,14 @@ export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltw
     const userId = await transaction(db, async (tx) => {
       // Two tabs may come back at once.
       await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
-      const known = await findMember(tx, id);
+      const known = await findByMember(tx, id);
       if (known !== null) {
         await followName(tx, known, name);
         return known;
       }
       const godparent = sponsor ? await findSponsor(tx, sponsor).catch(() => null) : null;
       const created = await firstFreeName(gameName(name), (candidate) => createAccount(tx, candidate, godparent, config.dailyTokens));
-      await tx.query("INSERT INTO identities (user_id, provider, subject) VALUES ($1, $2, $3)", [created, PROVIDER, id]);
+      await linkMember(tx, created, id);
       return created;
     });
     await openSession(request, reply, userId);
@@ -75,11 +71,14 @@ export function registerSignIn(app: App, db: Db, config: ServerConfig, eternaltw
     const { event, user: { id } } = request.body;
     if (event === "UserDeleted" || event === "UserDisabled" || event === "UserAccessRevoked") {
       // They cannot sign in again until Eternaltwin lets them.
-      await db.query("DELETE FROM sessions WHERE user_id = (SELECT user_id FROM identities WHERE provider = $1 AND subject = $2)", [PROVIDER, id]);
-    } else if (event === "UserUpdated" && (await transaction(db, (tx) => findMember(tx, id))) !== null) {
+      await transaction(db, async (tx) => {
+        const userId = await findByMember(tx, id);
+        if (userId !== null) await closeSessions(tx, userId);
+      });
+    } else if (event === "UserUpdated" && (await transaction(db, (tx) => findByMember(tx, id))) !== null) {
       const { name } = await eternaltwin.readMember(id);
       await transaction(db, async (tx) => {
-        const userId = await findMember(tx, id);
+        const userId = await findByMember(tx, id);
         if (userId !== null) await followName(tx, userId, name);
       });
     }

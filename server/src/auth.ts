@@ -2,11 +2,11 @@
 import { say } from "@naturalchimie/common/text.ts";
 import { createHash, randomBytes } from "node:crypto";
 import type { FastifyReply } from "fastify";
-import { deleteAccount } from "./accounts.ts";
+import { deleteAccount, memberOf } from "./accounts.ts";
 import { lockPlayer, type WithSession } from "./asPlayer.ts";
 import { DAY_MS } from "./calendar.ts";
 import type { ServerConfig } from "./config.ts";
-import { transaction, type Db } from "./db.ts";
+import { transaction, type Db, type Tx } from "./db.ts";
 import { HttpError } from "./errors.ts";
 import type { Eternaltwin } from "./eternaltwin.ts";
 import { object, USERNAME, type App } from "./routes.ts";
@@ -16,6 +16,9 @@ const SESSION_DAYS = 30;
 export const strictLimit = { rateLimit: { max: 10, timeWindow: "10 minutes" } };
 
 const sha256 = (token: string) => createHash("sha256").update(token).digest();
+
+/** Signs a player out everywhere. */
+export const closeSessions = (tx: Tx, userId: number) => tx.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
 
 export type OpenSession = (request: WithSession, reply: FastifyReply, userId: number) => Promise<void>;
 /** A cookie the page cannot read. Over https, its name ties it to this very host: no other game of the same domain can set it. */
@@ -63,13 +66,11 @@ export function registerAuth(app: App, db: Db, config: ServerConfig, eternaltwin
     const userId = await requireUser(request);
     const member = await transaction(db, async (tx) => {
       const player = await lockPlayer(tx, userId, config.dailyTokens);
-      const { rows: [user] } = await tx.query<{ username: string; member: string | null }>(
-        "SELECT username, (SELECT subject FROM identities WHERE user_id = id AND provider = 'eternaltwin') AS member FROM users WHERE id = $1",
-        [userId],
-      );
+      const { rows: [user] } = await tx.query<{ username: string }>("SELECT username FROM users WHERE id = $1", [userId]);
+      const linked = await memberOf(tx, userId);
       if (user.username.toLowerCase() !== request.body.username.trim().toLowerCase()) throw new HttpError(403, say("errors.wrongName"));
       await deleteAccount(tx, player);
-      return user.member;
+      return linked;
     });
     reply.clearCookie(cookie.name, cookie.options);
     // The account is gone whatever happens there, where the player can also hide the game.

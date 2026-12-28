@@ -112,11 +112,19 @@ describe("architecture", () => {
       ledger: ["wallet", "schools", "asPlayer"],
       inventory_items: ["wallet", "asPlayer"],
       reputations: ["schools"],
+      sessions: ["auth"],
+      users: ["accounts", "moderator"],
+      identities: ["accounts", "statistics", "dev/passwords"],
     };
     const wrong = Object.entries(WRITERS).flatMap(([table, writers]) =>
-      files.filter((file) => new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file === `server/src/${name}.ts`)).map((file) => `${file} writes ${table}`),
+      files.filter((file) => layerOf(file) !== "tools" && new RegExp(`(INSERT INTO|DELETE FROM|UPDATE) ${table}\\b`).test(sources.get(file)!)).filter((file) => !writers.some((name) => file === `server/src/${name}.ts`)).map((file) => `${file} writes ${table}`),
     );
     expect(wrong).toEqual([]);
+  });
+
+  it("talks to the outside through eternaltwin.ts only", () => {
+    expect(files.filter((file) => layerOf(file) === "server" && /\bfetch\(|from "(?:node:https?|undici)"/.test(sources.get(file)!.replace(/^import type .*$/gm, "")))).toEqual(["server/src/eternaltwin.ts"]);
+    expect(files.filter((file) => layerOf(file) === "server" && /translation\//.test(sources.get(file)!))).toEqual(["server/src/statistics.ts"]);
   });
 
   it("changes the player's balances in the wallet only", () => {

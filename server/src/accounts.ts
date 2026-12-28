@@ -19,6 +19,13 @@ export async function createAccount(tx: Tx, username: string, sponsor: number | 
   return user.id;
 }
 
+/** The link with the member of Eternaltwin a player is: their number there never changes, unlike their name. */
+export const linkMember = (tx: Tx, userId: number, member: string) => tx.query("INSERT INTO identities (user_id, provider, subject) VALUES ($1, 'eternaltwin', $2)", [userId, member]);
+export const findByMember = async (tx: Tx, member: string) =>
+  (await tx.query<{ user_id: number }>("SELECT user_id FROM identities WHERE provider = 'eternaltwin' AND subject = $1", [member])).rows[0]?.user_id ?? null;
+export const memberOf = async (tx: Tx, userId: number) =>
+  (await tx.query<{ subject: string }>("SELECT subject FROM identities WHERE provider = 'eternaltwin' AND user_id = $1", [userId])).rows[0]?.subject ?? null;
+
 export async function deleteAccount(tx: Tx, player: Player): Promise<void> {
   await forgetMember(tx, player);
   await leaveMailbox(tx, player.user_id);
