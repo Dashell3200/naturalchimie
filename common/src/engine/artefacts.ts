@@ -7,6 +7,8 @@ import type { Rng } from "./rng.ts";
 
 type EffectKind = "same" | "triple" | "quad" | "reverse" | "double";
 export type Effect = { kind: EffectKind; left: number; by: string };
+/** Moves an effect still has. Color blindness stops one earlier: the next piece is drawn in advance. */
+export const movesLeft = ({ kind, left }: Effect): number => (kind === "same" ? left : left + 1);
 export type Choice = { by: string; kind: "row" | "column" | "cell" | "roll" | "shift"; options: number[]; row?: number; column?: number };
 
 /** What an item changes in the grid; the engine then applies it. */

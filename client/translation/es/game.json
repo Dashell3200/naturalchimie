@@ -74,7 +74,6 @@
   "quest": "Misión",
   "scoreToReach": "Puntuación objetivo: <b>{score, number}</b>",
   "elementToDiscover": "Elemento {index} de la cadena por descubrir",
-  "discoverElement": "Descubre el elemento {index} de la cadena alquímica.",
   "missionDone": "¡Misión cumplida!",
   "stopQuestion": "Puedes terminar la partida para continuar tu misión.{fragile, select, yes { Si sigues, cuidado con destruir los elementos de tu misión.} other {}} ¿Quieres parar ahora?",
   "yes": "Sí",

@@ -60,10 +60,10 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   const [payments, setPayments] = useState(0);
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && (id in offers || itemInfo(id).cauldron)));
 
-  /** Says what the donation changed. The odd goal gives a knowledge point, the even one a cogwheel. */
-  const thank = ({ given, completed }: Donation) => {
+  /** Says what the donation changed. */
+  const thank = ({ given, prize }: Donation) => {
     const total = Object.values(given).reduce((sum, n) => sum + n, 0);
-    if (completed) return t("world.goalCompleted", { reward: level % 2 === 0 ? "knowledge" : "cogwheel" });
+    if (prize) return t("world.goalCompleted", { reward: prize === "wheel" ? "cogwheel" : "knowledge" });
     return t(total ? "world.ingredientsCounted" : "world.ingredientsUseless");
   };
   const donate = (body: { items: Quantities; payments?: number }) => api<Donation>("POST", "/api/class/race/give", { level, ...body });

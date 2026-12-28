@@ -1,5 +1,6 @@
 import "pixi.js/unsafe-eval"; // despite its name: PixiJS without eval, which the content policy forbids
 import { Application, ColorMatrixFilter, Container, Graphics, Sprite, Text, type Renderer } from "pixi.js";
+import { movesLeft } from "@naturalchimie/common/engine/artefacts.ts";
 import { maxCol, pieceCells, type Drop, type Game, type Piece, type Step } from "@naturalchimie/common/engine/game.ts";
 import { cellPoints, HEIGHT, LIMIT, occupied, WIDTH, type Cell, type Pos } from "@naturalchimie/common/engine/grid.ts";
 import { numberedCell, type Choice } from "@naturalchimie/common/engine/artefacts.ts";
@@ -340,7 +341,7 @@ export class Board {
     if (this.#goldLight) this.#goldLight.frame = score >= this.#options.goldScore! ? 2 : 1;
   }
 
-  // ---- Horloge ----
+  // ---- Clock ----
 
   #tick(t: number) {
     this.#spirit?.update(this.#still ? 0 : t);
@@ -392,7 +393,7 @@ export class Board {
     });
   }
 
-  // ---- Groupes ----
+  // ---- Groups ----
 
   #newGroup(piece: Piece): Group {
     const view = new Container({ sortableChildren: true });
@@ -549,7 +550,7 @@ export class Board {
     const [cell] = piece;
     const help = typeof cell === "string" ? itemInfo(cell).help : null;
     if (help) this.#help.show(cell, help, null, config.chain);
-    else if (effect) this.#help.show(effect.by, itemInfo(effect.by).help ?? "", effect.left + (effect.kind === "same" ? 0 : 1), config.chain);
+    else if (effect) this.#help.show(effect.by, itemInfo(effect.by).help ?? "", movesLeft(effect), config.chain);
     else this.#help.hide();
   }
 
@@ -857,7 +858,7 @@ export class Board {
     });
   }
 
-  // ---- Effets ----
+  // ---- Effects ----
 
   #addParticle(p: Particle) {
     p.view.position.set(p.x, p.y);
@@ -919,7 +920,7 @@ export class Board {
     }
   }
 
-  // ---- Objets magiques ----
+  // ---- Magic items ----
 
   async #playArtefact(step: Artefact) {
     if (!this.#still && !step.by.length && this.#mode?.play) await this.#mode.play(step);

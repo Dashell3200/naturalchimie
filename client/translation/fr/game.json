@@ -74,7 +74,6 @@
   "quest": "Quête",
   "scoreToReach": "Score à atteindre : <b>{score, number}</b>",
   "elementToDiscover": "Élément {index} de la chaîne à découvrir",
-  "discoverElement": "Découvrez l'élément {index} de la chaîne alchimique.",
   "missionDone": "Mission accomplie !",
   "stopQuestion": "Vous pouvez arrêter la partie pour continuer votre quête.{fragile, select, yes { Si vous continuez, attention à ne pas détruire les éléments de votre mission.} other {}} Voulez-vous arrêter maintenant ?",
   "yes": "Oui",

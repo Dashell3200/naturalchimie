@@ -244,7 +244,7 @@ export async function startPrologue(tx: Tx, userId: number): Promise<void> {
   await startQuest(tx, await readPlayer(tx, userId), quest, quest);
 }
 
-// --- Parties ---
+// --- Plays ---
 
 type QuestPlay = { quest: string; index: number; title: Text; changes: PlayChanges; goal: Goal };
 
@@ -282,7 +282,7 @@ export async function recordPlay(tx: Tx, userId: number, playId: number, questId
   return { quest: active.story.name, items, done: active.progress.done.includes(index) };
 }
 
-// --- Chaudron ---
+// --- Cauldron ---
 
 /** Recipes lent for the duration of a step. */
 export const lentRecipes = (active: ActiveQuest | null) =>

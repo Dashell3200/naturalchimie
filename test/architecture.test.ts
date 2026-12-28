@@ -112,6 +112,10 @@ describe("architecture", () => {
       ledger: ["wallet", "schools", "asPlayer"],
       inventory_items: ["wallet", "asPlayer"],
       reputations: ["schools"],
+      // The race doubles the points of a play already finished.
+      plays: ["plays", "classRace"],
+      player_quests: ["quests"],
+      quests_done: ["quests"],
       sessions: ["auth"],
       users: ["accounts", "moderator"],
       identities: ["accounts", "statistics", "dev/passwords"],

@@ -74,7 +74,6 @@
   "quest": "मिशन",
   "scoreToReach": "लक्ष्य स्कोर: <b>{score, number}</b>",
   "elementToDiscover": "शृंखला का तत्व {index} खोजें",
-  "discoverElement": "कीमिया शृंखला का तत्व {index} खोजें।",
   "missionDone": "अभियान पूरा!",
   "stopQuestion": "अपना मिशन आगे बढ़ाने के लिए आप बाज़ी रोक सकते हैं।{fragile, select, yes { खेलते रहें तो ध्यान रखें कि अभियान के तत्व नष्ट न हों।} other {}} क्या अभी रुकना चाहते हैं?",
   "yes": "हाँ",

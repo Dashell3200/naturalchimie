@@ -74,7 +74,6 @@
   "quest": "المهمة",
   "scoreToReach": "النتيجة المطلوبة: <b>{score, number}</b>",
   "elementToDiscover": "اكتشف العنصر {index} من السلسلة",
-  "discoverElement": "اكتشف العنصر {index} من السلسلة الخيميائية.",
   "missionDone": "أُنجزت المأمورية!",
   "stopQuestion": "يمكنك إنهاء الجولة لمواصلة مهمتك.{fragile, select, yes { إن واصلت اللعب، فاحذر من تدمير عناصر مأموريتك.} other {}} هل تريد التوقف الآن؟",
   "yes": "نعم",

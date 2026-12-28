@@ -30,7 +30,7 @@ export const NotYet = ({ info }: { info: RaceInfo }) => (
   </>
 );
 
-// --- Objectif ---
+// --- Objective ---
 
 export function Objective(props: Props) {
   const { props: race, loading } = useRace(props);
@@ -334,7 +334,7 @@ export function ReputationGift(props: Props) {
   );
 }
 
-// --- Classement ---
+// --- Ranking ---
 
 export function Ranking() {
   const { data, error } = useApi<RaceScores>("/api/race");

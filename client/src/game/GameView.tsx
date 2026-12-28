@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { movesLeft } from "@naturalchimie/common/engine/artefacts.ts";
 import { CHAIN_LENGTH, KNOWN_CHAIN } from "@naturalchimie/common/engine/grid.ts";
 import { replay } from "@naturalchimie/common/engine/replay.ts";
 import { gathered } from "@naturalchimie/common/engine/goals.ts";
@@ -215,7 +216,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
           <div role="status" className="game-status">
             {artefact && <p><strong>{artefact.name.trim()}</strong> : {artefact.description}</p>}
             {view.choice && <p className="question">{t(QUESTIONS[view.choice.kind])} {t(view.choice.kind === "roll" ? "game.spaceOrTouch" : view.choice.kind === "shift" ? "game.arrowsEnter" : "game.arrowsEnterOrTouch")}</p>}
-            {view.effect && <p>{t("game.effectLeft", { name: itemInfo(view.effect.by).name, count: view.effect.left + (view.effect.kind === "same" ? 0 : 1) })}</p>}
+            {view.effect && <p>{t("game.effectLeft", { name: itemInfo(view.effect.by).name, count: movesLeft(view.effect) })}</p>}
           </div>
           {sync.status === "retrying" && <p role="status">{t("game.connectionLost")}</p>}
           {sync.status === "failed" && <Failure text={sync.message} />}
@@ -238,7 +239,7 @@ export function GameView({ play, onFinished, onAbandoned }: Props) {
       <aside className="game-side">
         {goal && (
           <div className="panel">
-            <GoalText title={t(GOAL_TITLES[goal.type])} goal={goal} chain={chain} have={view.gathered} />
+            <GoalText title={t(GOAL_TITLES[goal.type])} goal={goal} have={view.gathered} />
             {view.canStop && !asking && <button className="primary" onClick={() => board.current?.stop()}>{t("game.stopHere")}</button>}
           </div>
         )}

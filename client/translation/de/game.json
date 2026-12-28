@@ -74,7 +74,6 @@
   "quest": "Quest",
   "scoreToReach": "Zu erreichen: <b>{score, plural, one {# Punkt} other {# Punkte}}</b>",
   "elementToDiscover": "Element {index} der Kette zu entdecken",
-  "discoverElement": "Entdecke Element {index} der Alchemiekette.",
   "missionDone": "Mission erfüllt!",
   "stopQuestion": "Du kannst die Partie beenden und deine Quest fortsetzen.{fragile, select, yes { Falls du weiterspielst, pass auf, dass du die Elemente deiner Mission nicht zerstörst.} other {}} Jetzt aufhören?",
   "yes": "Ja",

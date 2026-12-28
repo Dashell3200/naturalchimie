@@ -74,7 +74,6 @@
   "quest": "クエスト",
   "scoreToReach": "目標スコア：<b>{score, number}</b>",
   "elementToDiscover": "連鎖の{index}番目のエレメント（未発見）",
-  "discoverElement": "錬金の連鎖の{index}番目のエレメントを発見しましょう。",
   "missionDone": "ミッション達成！",
   "stopQuestion": "ここでプレイを終えてクエストを進められます。{fragile, select, yes {続ける場合は、ミッションのエレメントを壊さないようご注意ください。} other {}}今すぐ終了しますか？",
   "yes": "はい",

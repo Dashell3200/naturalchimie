@@ -2,7 +2,6 @@
 import type { Text } from "./text.ts";
 import type { Right } from "./classRules.ts";
 import type { GameConfig } from "./engine/game.ts";
-import type { Goal } from "./engine/goals.ts";
 import type { Quantities } from "./quantities.ts";
 import type { School } from "./schools.ts";
 
@@ -117,8 +116,10 @@ export type RaceInfo = {
     rewards: { id: string; name: Text; summary: Text; line: number; step: number }[];
   } | null;
 };
-/** What the class accepted from a donation to the well. */
-export type Donation = { given: Quantities; used: Quantities; completed: boolean };
+/** What the class wins with an objective. */
+export type ObjectivePrize = "knowledge" | "wheel";
+/** What the class accepted from a donation to the well. `prize`: the donation completed the objective. */
+export type Donation = { given: Quantities; used: Quantities; prize: ObjectivePrize | null };
 export type RaceScores = {
   race: RaceTime;
   schools: { school: School; name: Text; points: number; rank: number }[];
@@ -242,10 +243,8 @@ export type Me = {
   playBlocked: Text | null;
   /** The next play counts for the Schools' Cup. */
   isCup: boolean;
-  /** Step of the followed quest that is played here, or null. */
-  questGoal: { title: Text; goal: Goal } | null;
   quest: { name: Text; ready: boolean; steps: Text[] } | null;
-  /** Messages non lus. */
+  /** Unread messages. */
   unread: number;
   moderator: boolean;
   /** null if this server has no admin mode. */
@@ -279,10 +278,9 @@ export type KnownRecipe = {
   forbidden: boolean;
   /** Lent for the duration of a quest step. */
   lent: boolean;
-  rankChance: number;
 };
 /** Recipes come in no order: the reader's language sorts them. */
-export type Grimoire = { total: number; cauldronHere: boolean; keeper: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
+export type Grimoire = { total: number; keeper: string | null; ranks: Rank[]; recipes: KnownRecipe[] };
 export type CauldronOutcome = Brew & { remark: KeeperRemark | null; view?: DialogView | null };
 export type Reputation = { id: string; name: Text; points: number; rank: number; rankName: Text; next: number | null; percent: number };
 export type Way = {

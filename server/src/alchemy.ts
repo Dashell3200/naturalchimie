@@ -215,14 +215,13 @@ export function registerAlchemy(app: App, asPlayer: AsPlayer) {
       const lent = lentRecipes(active).map((recipe) => ({ recipe, uses: 0 }));
       return {
         total: recipes.length,
-        cauldronHere: findPlace(player.place_id).cauldron,
         keeper: keeperFace(keeperOnDuty(player, active?.quest.id ?? null)),
         ranks: rankList(await readRanks(tx, player.user_id)),
         recipes: [...lent, ...mine.rows.filter((r) => !lent.some((l) => l.recipe === r.recipe))]
           .map(({ recipe: id, uses }, i) => {
             const recipe = recipeById.get(id)!;
             const { name, school, category, description, flavor, needs, result } = recipe;
-            return { id, name, school, category: categoryName(category), description, flavor, needs, result: result.type === "add" ? { item: result.item, quantity: result.quantity } : null, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school), rankChance: rankChance(uses) };
+            return { id, name, school, category: categoryName(category), description, flavor, needs, result: result.type === "add" ? { item: result.item, quantity: result.quantity } : null, uses, lent: i < lent.length, forbidden: i >= lent.length && isForbidden(recipe, player.school) };
           }),
       };
     }),

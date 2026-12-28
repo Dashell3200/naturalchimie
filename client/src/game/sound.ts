@@ -65,10 +65,6 @@ export class Sound {
     this.#start();
   }
 
-  get settings() {
-    return this.#settings;
-  }
-
   /** Starts the music, once past the start screen. */
   begin() {
     this.#begun = true;

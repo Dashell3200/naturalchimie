@@ -50,7 +50,7 @@ const pointsOf = (item: string, school: School) => data.needs[item]?.[school] ??
 const remaining = (n: Need) => Math.max(0, n.quantity - n.given);
 export const isComplete = (needs: Need[]) => needs.every((n) => remaining(n) === 0);
 
-// --- Savoirs ---
+// --- Knowledge ---
 
 /** Points placed in each knowledge, and knowledge obtained by spying. */
 export type Learned = { points: Record<string, number>; spied: string | null };
@@ -88,7 +88,7 @@ export function spyOn(school: School, random: Random): string {
   return others[random(others.length)].id;
 }
 
-// --- Objectifs ---
+// --- Objectives ---
 
 // The original code is missing. These numbers follow the history of a real class of five members:
 // ten ingredients of 8 points at objective 1, thirteen of about 14 points at 36.

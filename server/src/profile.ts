@@ -71,8 +71,6 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
         place: placeName(player.place_id),
         playBlocked: closedReason(findPlace(player.place_id), facts),
         isCup: isCupPlay(player, next.quest !== null),
-        /** Step of the followed quest that is played here. */
-        questGoal: next.quest && { title: next.quest.title, goal: next.quest.goal },
         quest: active && { name: active.story.name, ready: isDone(active), steps: nextSteps(active) },
         notices: [...gifts, ...notices],
         energy: player.energy,
@@ -88,7 +86,7 @@ export function registerProfiles(app: App, db: Db, config: ServerConfig, asPlaye
       const one = async (sql: string) => (await tx.query(sql, [player.user_id])).rows;
       return {
         account: (await one("SELECT username, email, role, created_at FROM users WHERE id = $1"))[0],
-        player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face, title FROM players WHERE user_id = $1"))[0],
+        player: (await one("SELECT place_id, school, schools_left, energy, grade, xp, gold, tokens, belt_size, face, title, dedication FROM players WHERE user_id = $1"))[0],
         inventory: await one("SELECT item, quantity FROM inventory_items WHERE user_id = $1 AND quantity > 0 ORDER BY item"),
         belt: await one("SELECT position, item FROM belt_slots WHERE user_id = $1 ORDER BY position"),
         recipes: await one("SELECT recipe, known, uses FROM player_recipes WHERE user_id = $1 ORDER BY recipe"),

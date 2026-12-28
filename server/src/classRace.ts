@@ -5,7 +5,7 @@ import { randomInt } from "node:crypto";
 import type { School } from "@naturalchimie/common/schools.ts";
 import { MAX_PAYMENTS } from "@naturalchimie/common/limits.ts";
 import { WELL_PLACE } from "@naturalchimie/common/landmarks.ts";
-import type { Donation, RaceInfo, RaceScores } from "@naturalchimie/common/contract.ts";
+import type { Donation, ObjectivePrize, RaceInfo, RaceScores } from "@naturalchimie/common/contract.ts";
 import { MIN_MEMBERS, hasRight, type Right } from "@naturalchimie/common/classRules.ts";
 import { DAY_MS, parisDay } from "./calendar.ts";
 import { findMember, findOwnClass, log, ownClass, readMembers, type Member, type SchoolClass, changeChest } from "./classes.ts";
@@ -235,14 +235,14 @@ function addKnowledgePoint(row: RaceRow) {
 }
 
 /** If everything is gathered, validates the objective and draws the next one. */
-async function finishObjective(tx: Tx, player: Player, { schoolClass, members, row }: State): Promise<boolean> {
-  if (!isComplete(row.needs)) return false;
+async function finishObjective(tx: Tx, player: Player, { schoolClass, members, row }: State): Promise<ObjectivePrize | null> {
+  if (!isComplete(row.needs)) return null;
   const now = new Date();
   const learned = learnedIn(row);
   row.level++;
   await tx.query("INSERT INTO class_objectives (class_id, season, level, started_at, completed_at) VALUES ($1, $2, $3, $4, $5)", [row.class_id, row.season, row.level, row.objective_since, now]);
   // A knowledge point, then a cogwheel, and so on.
-  const prize = row.level % 2 === 1 ? "knowledge" : "wheel";
+  const prize: ObjectivePrize = row.level % 2 === 1 ? "knowledge" : "wheel";
   if (prize === "knowledge") addKnowledgePoint(row);
   else row.wheels++;
   row.school_points += SCHOOL_POINTS_PER_MEMBER * members.length;
@@ -257,7 +257,7 @@ async function finishObjective(tx: Tx, player: Player, { schoolClass, members, r
   row.needs = needs;
   await count(tx, player.user_id, { rnbobj: 1 });
   await log(tx, schoolClass.id, player, "completed", { details: { level: row.level, prize, powers: [...(vigour ? ["pa"] : []), ...(pride ? ["pride"] : []), ...procs] } });
-  return true;
+  return prize;
 }
 
 const jokerPrice = (row: RaceRow, members: number) => members * JOKER_COST_PER_MEMBER - powerOf(learnedIn(row), "negoc", members);
@@ -494,15 +494,15 @@ export function registerClassRace(app: App, asPlayer: AsPlayer) {
         if (level !== row.level) throw new HttpError(409, say("errors.objectiveDone"));
         const learned = learnedIn(row);
         const { needs, used, payments: paid, given, powers } = contribute(row.needs, items, payments, schoolClass.school, learned, randomInt);
-        if (Object.keys(given).length === 0) return { given, used: {}, completed: false };
+        if (Object.keys(given).length === 0) return { given, used: {}, prize: null };
         const gold = paid * powerOf(learned, "bakch");
         await change(tx, player.user_id, negate({ ...used, gold }), `class:give:${schoolClass.id}`);
         row.needs = needs;
         await log(tx, schoolClass.id, player, "given", { gold: gold || null, details: { given, powers } });
         await count(tx, player.user_id, { rnbing: Object.values(given).reduce((sum, n) => sum + n, 0) });
-        const completed = await finishObjective(tx, player, state);
+        const prize = await finishObjective(tx, player, state);
         await save(tx, row);
-        return { given, used, completed };
+        return { given, used, prize };
       }),
   );
 

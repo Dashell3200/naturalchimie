@@ -536,7 +536,7 @@ export class CauldronScene {
     });
   }
 
-  // --- Temps ---
+  // --- Time ---
 
   readonly #loop = (now: number) => {
     this.#frame = requestAnimationFrame(this.#loop);
@@ -626,7 +626,7 @@ export class CauldronScene {
     }
   }
 
-  // --- Dessin ---
+  // --- Drawing ---
 
   async #prepare(id: string) {
     if (this.#art.has(id)) return;

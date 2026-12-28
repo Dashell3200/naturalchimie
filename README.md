@@ -41,7 +41,7 @@ Il faut Node.js 24 et PostgreSQL 16 ou plus récent. Après `npm ci`, copiez `.e
 
 Pour essayer la connexion, mettez dans `.env` l'adresse et les identifiants d'un serveur Eternaltwin de développement. Si le serveur du jeu le joint par une autre adresse que le navigateur, donnez-la dans `ETERNALTWIN_API`.
 
-Tous les réglages sont dans `.env` ; `.env.example` décrit ceux qui servent aux conteneurs. Le serveur lit :
+Tous les réglages sont dans `.env` ; `.env.example` décrit les plus utiles, les seuls que `compose.prod.yaml` transmet. Le serveur lit :
 
 | Variable | Rôle | Défaut |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Ajoutez `non` après le pseudo pour lui retirer ce rôle.
 Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des choix, faciles à changer :
 
 - **Gains d'une partie** : l'expérience et les kubors suivent la racine carrée du score, plafonnés. Voir `scoreGains` dans `server/src/progress.ts`.
-- **Départ** : trois sortes d'éléments en double et la recette Chlorophyzzz.
+- **Départ** : trois sortes d'éléments en double. La recette Chlorophyzzz vient d'une des premières quêtes.
 - **Niveaux** : une recette à choisir par catégorie à chaque passage, niveau 19 au maximum. Le jeu d'origine s'arrêtait au 15. Les titres et les éléments gagnés des niveaux 16 à 19 viennent de l'archive, qui les prévoyait. Leurs paliers d'expérience sont de ce remake : 1 750 points de plus à chaque fois. L'école offre une de ses recettes aux niveaux 17 et 19.
 - **Recettes jamais sorties** : Extra Vexillum, Cochonou, Wees-tee et Mouemolle étaient écrites mais désactivées dans l'archive. Elles se trouvent ici au hasard, comme les autres recettes de la Guilde, et Extra Vexillum est très rare.
 - **Réputation** : une partie rapporte de la réputation à l'école qui tient le lieu, selon le score. Jouer chez l'école adverse en retire à la vôtre. Les paliers viennent de l'archive, les montants par partie sont dans `server/src/schools.ts`.
@@ -149,7 +149,7 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 - **Classements** : par lieu, sur la semaine ou depuis toujours, pour tout le monde, son école ou ses contacts. « Partout » ne compte que les parties normales, car les scores des modes spéciaux ne se comparent pas (`server/src/rankings.ts`).
 - **Visites de Chouettex** : ses textes viennent de l'archive, mais pas leur fréquence. Un débutant est relancé après quatre parties sans avancer dans une quête, et la potion offerte à un joueur épuisé ne l'est qu'une fois (`server/src/owl.ts`).
 - **Courges d'Halloween** : l'archive dit qui peut les échanger contre une Chouette d'or, mais pas le prix, fixé ici à 20 courges de chaque sorte (`server/src/troc.ts`).
-- **Messages et forums** : 15 smileys par texte au plus, et dix minutes avant de renvoyer un texte identique au même joueur (`common/src/community.ts`, `server/src/messages.ts`).
+- **Messages et forums** : 15 smileys par texte au plus, et dix minutes avant de renvoyer un texte identique, même à un autre joueur (`common/src/community.ts`, `server/src/messages.ts`).
 - **Pendulor, Turbulor et Peluchard** : leur code manque dans l'archive. Ils suivent leur description, avec une animation simple.
 
 ## Limites actuelles

@@ -3,7 +3,7 @@
  * This module depends neither on the display, nor on the clock, nor on Math.random:
  * the browser and the server get the same result from the same moves.
  */
-import { dropOutcome, earlyEffect, landOutcome, nextChoice, pressedOutcome, type Choice, type Context, type Effect, type Outcome } from "./artefacts.ts";
+import { dropOutcome, earlyEffect, landOutcome, movesLeft, nextChoice, pressedOutcome, type Choice, type Context, type Effect, type Outcome } from "./artefacts.ts";
 import {
   applyGravity, cellPoints, CHAIN_LENGTH, copyGrid, EMPTY, emptyGrid, HEIGHT, isElement, LIMIT, occupied, parseObject, WIDTH,
   type Cell, type Fall, type Grid, type Placed, type Pos,
@@ -335,9 +335,8 @@ export class Game {
     const s = this.state;
     s.current = s.queue.shift()!;
     if (s.effect) {
-      const left = s.effect.left - 1;
-      // Color blindness stops one move earlier: the next piece is drawn in advance.
-      s.effect = left < (s.effect.kind === "same" ? 1 : 0) ? null : { ...s.effect, left };
+      const effect = { ...s.effect, left: s.effect.left - 1 };
+      s.effect = movesLeft(effect) > 0 ? effect : null;
     }
     s.queue.push(this.#drawPiece(true));
     const early = earlyEffect(s.current[0]);
