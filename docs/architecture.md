@@ -35,13 +35,28 @@ Le serveur rejoue chaque partie avec le même moteur que le navigateur : le scor
 | Réputation | `reputations` | `changeReputation` (`schools.ts`), qui écrit aussi `ledger` |
 | Objets possédés ou non, drapeaux des dialogues | `belongings` | `belongings.ts` |
 | Compteurs et titres | `counters` | `count` et `reach` (`counters.ts`) |
-| Cadeaux en attente | `gifts` | `sendGift` puis `claimGifts` (`gifts.ts`) |
+| Cadeaux en attente | `gifts` | `sendGift` (`gifts.ts`) puis `claimGifts` (`giftDelivery.ts`) |
+| Smileys et encres du forum | `forum_perks` | `forumPerks.ts` |
 | Partie en cours | `plays` : configuration, graine et actions | `plays.ts` ; l'état du plateau se recalcule |
 | Quêtes | `player_quests`, `quests_done` | `quests.ts` |
 | Session | `sessions` (empreinte du jeton), cookie `HttpOnly` | `auth.ts` |
 | État des pages | Relu du serveur par `useApi` ; `Me` est tenu par `App` | `refresh`, passé aux pages |
 
 Règle de concurrence : une requête verrouille **son** joueur (`asPlayer`) et ne touche jamais à celui d'un autre. Ce qui revient à un autre passe par `sendGift`, et lui est remis à sa prochaine visite.
+
+## Où ajouter quoi
+
+| Besoin | Endroit unique |
+| --- | --- |
+| Une route | `app.post(url, { schema }, (request) => asPlayer<Réponse>(request, …))`, schéma écrit avec `routes.ts` |
+| Une réponse de l'API | son type dans `contract.ts`, importé des deux côtés |
+| Une erreur montrée au joueur | `throw new HttpError(code, message)` |
+| Un jour, une heure, une durée | `calendar.ts` (serveur), `dates.ts` (affichage) |
+| Un tirage au hasard | `random.ts` ; avec `seeded` quand il vaut pour tout le royaume |
+| Une action d'une page, son attente, son erreur | `useAct` ou `useAction`, `Loading`, `Failure` (`requests.tsx`) |
+| Une variable d'environnement | `config.ts` |
+
+`test/architecture.test.ts` refuse les cycles, les imports vers une couche interdite, une seconde écriture d'une table partagée, les copies de ces règles et les exports inutiles.
 
 ## Contraintes à respecter
 
