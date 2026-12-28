@@ -205,7 +205,7 @@ describe("classements", () => {
     await player("Bella");
     await player("Carlo");
     await scored(1, 10);
-    await db.query("INSERT INTO users (username, email) SELECT 'Joueur' || n, 'j' || n || '@example.org' FROM generate_series(1, 25) n");
+    await db.query("INSERT INTO users (username) SELECT 'Joueur' || n FROM generate_series(1, 25) n");
     await db.query("INSERT INTO players (user_id, tokens, tokens_refilled_on) SELECT id, 0, current_date FROM users WHERE username LIKE 'Joueur%'");
     await db.query("INSERT INTO plays (user_id, place_id, rules_version, config, seed, status, score, level, ended_at) SELECT id, 'agoraa', 1, '{}', 'x', 'finished', 1000 + id, 3, $1 FROM users WHERE username LIKE 'Joueur%'", [THURSDAY]);
     const found = await get(altus, "/api/rankings?search=altus");

@@ -1,20 +1,33 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { pick } from "../random.ts";
-import { MAX_EMAIL, MAX_PASSWORD, MAX_USERNAME, MIN_PASSWORD, MIN_USERNAME, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
+import { MAX_USERNAME, USERNAME_PATTERN } from "@naturalchimie/common/limits.ts";
 import { api } from "../api.ts";
+import type { SignIn } from "../answers.ts";
 import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
 
-type Mode = "register" | "login";
+/** Kept out of the production build, form and code alike: the condition is false there, and the import disappears with it. */
+const PasswordForm = import.meta.env.MODE === "development" ? lazy(() => import("../dev/PasswordForm.tsx")) : null;
+
+/** A trial without an Eternaltwin server only has passwords. */
+const hasEternaltwin = import.meta.env.VITE_PASSWORD_ONLY !== "1";
+
+/** How the last attempt ended, as the server wrote it in the address. The address is then cleaned. */
+function readOutcome(): string {
+  const outcome = new URLSearchParams(location.search).get("connexion");
+  if (outcome) history.replaceState(null, "", location.pathname);
+  return outcome === "refus" ? t("account.signInRefused") : outcome ? t("account.signInFailed") : "";
+}
 
 /** Original home page: the presentation of the game, and a play that plays by itself. */
 export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [outcome] = useState(readOutcome);
+  const [signingIn, setSigningIn] = useState(outcome !== "");
   return (
     <div className="intro">
       <h1 className="sr-only">Naturalchimie</h1>
-      {mode ? (
-        <SignIn key={mode} mode={mode} onMode={setMode} onSignedIn={onSignedIn} />
+      {signingIn ? (
+        <SignInPanel outcome={outcome} onBack={() => setSigningIn(false)} onSignedIn={onSignedIn} />
       ) : (
         <>
           <div className="intro-body">
@@ -31,8 +44,8 @@ export function Welcome({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
             </div>
             <Demo />
           </div>
-          <button className="play-button" onClick={() => setMode("register")}>{t("account.playNow")}</button>
-          <button className="login-link link" onClick={() => setMode("login")}>{t("account.haveAccount")}</button>
+          <button className="play-button" onClick={() => setSigningIn(true)}>{t("account.playNow")}</button>
+          <button className="login-link link" onClick={() => setSigningIn(true)}>{t("account.haveAccount")}</button>
         </>
       )}
     </div>
@@ -88,59 +101,32 @@ function Demo() {
   );
 }
 
-function SignIn({ mode, onMode, onSignedIn }: { mode: Mode; onMode: (mode: Mode | null) => void; onSignedIn: () => Promise<void> }) {
+function SignInPanel({ outcome, onBack, onSignedIn }: { outcome: string; onBack: () => void; onSignedIn: () => Promise<void> }) {
   const { run, busy, error } = useAction();
-  const isNew = mode === "register";
+  const [sponsor, setSponsor] = useState("");
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const leave = async (event: FormEvent) => {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
     await run(async () => {
-      await api("POST", `/api/auth/${mode}`, values);
-      await onSignedIn();
+      const { url } = await api<SignIn>("POST", "/api/auth/start", sponsor ? { sponsor } : {});
+      location.assign(url);
     });
   };
 
   return (
-    <form className="panel form" onSubmit={submit}>
-      <h2>{isNew ? t("account.createAccount") : t("account.signIn")}</h2>
-      {isNew ? (
-        <>
-          <label>
-            {t("account.username")}
-            <input name="username" required autoFocus pattern={USERNAME_PATTERN.source} autoComplete="username" />
-            <small>{t("account.usernameHint", { min: MIN_USERNAME, max: MAX_USERNAME })}</small>
-          </label>
-          <label>
-            {t("account.email")}
-            <input name="email" type="email" required maxLength={MAX_EMAIL} autoComplete="email" />
-            <small>{t("account.emailHint")}</small>
-          </label>
-        </>
-      ) : (
-        <label>
-          {t("account.login")}
-          <input name="login" required autoFocus maxLength={MAX_EMAIL} autoComplete="username" />
-        </label>
-      )}
-      <label>
-        {t("account.password")}
-        <input name="password" type="password" required minLength={isNew ? MIN_PASSWORD : undefined} maxLength={MAX_PASSWORD} autoComplete={isNew ? "new-password" : "current-password"} />
-        {isNew && <small>{t("account.passwordHint", { min: MIN_PASSWORD })}</small>}
-      </label>
-      {isNew && (
+    <div className="panel">
+      <form className="form" onSubmit={leave}>
+        {hasEternaltwin && <p>{t("account.signInHint")}</p>}
         <label>
           {t("account.sponsor")}
-          <input name="sponsor" maxLength={MAX_USERNAME} autoComplete="off" />
+          <input value={sponsor} onChange={(event) => setSponsor(event.target.value)} maxLength={MAX_USERNAME} pattern={USERNAME_PATTERN.source} autoComplete="off" />
           <small>{t("account.sponsorHint")}</small>
         </label>
-      )}
-      <Failure text={error} />
-      <button className="primary" disabled={busy}>{isNew ? t("account.createMine") : t("account.signMeIn")}</button>
-      <p className="form-links">
-        <button type="button" className="link" onClick={() => onMode(isNew ? "login" : "register")}>{isNew ? t("account.haveAccount") : t("account.noAccount")}</button>{" "}
-        <button type="button" className="link" onClick={() => onMode(null)}>{t("common.back")}</button>
-      </p>
-    </form>
+        <Failure text={error || outcome} />
+        {hasEternaltwin && <button className="primary" disabled={busy} autoFocus>{t("account.signInWith")}</button>}
+        <p className="form-links"><button type="button" className="link" onClick={onBack}>{t("common.back")}</button></p>
+      </form>
+      {PasswordForm && <Suspense><PasswordForm sponsor={sponsor} onSignedIn={onSignedIn} /></Suspense>}
+    </div>
   );
 }

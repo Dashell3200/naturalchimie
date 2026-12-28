@@ -10,7 +10,7 @@ Tout le jeu est là : le puzzle et ses modes, le chaudron, le royaume, les écol
 2. Téléchargez le projet : bouton « Code », puis « Download ZIP ». Extrayez tout le dossier.
 3. Double-cliquez sur `Jouer.bat` (Windows) ou `Jouer.command` (Mac, Linux). La première fois, l'installation prend quelques minutes, puis le navigateur s'ouvre.
 
-Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordinateur, tant que la fenêtre reste ouverte. Inventez une adresse e-mail, elle ne sert qu'à se connecter.
+Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordinateur, tant que la fenêtre reste ouverte. Un pseudo et un mot de passe suffisent.
 
 - L'essai donne 50 pyrams par jour au lieu de 5.
 - Le lien « Mode admin », sous votre personnage, donne déplacements, pyrams, kubors et objets sans limite. Il permet aussi de choisir son niveau, son lieu et ses réputations.
@@ -21,23 +21,37 @@ Rien n'est mis en ligne : le jeu et sa base de données tournent sur votre ordin
 
 ## Installer sur un serveur
 
-Avec [Docker](https://www.docker.com/) :
+Les joueurs se connectent avec [Eternaltwin](https://eternaltwin.org) : le jeu doit y être déclaré, avec l'adresse de retour `https://exemple.org/api/auth/callback` et l'adresse des événements `https://exemple.org/api/auth/events`.
+
+1. Copiez `.env.example` en `.env`, qui ne va jamais dans git.
+2. Remplissez-y `PUBLIC_ORIGIN`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` et `POSTGRES_PASSWORD`.
+3. Avec [Docker](https://www.docker.com/) :
 
 ```sh
-POSTGRES_PASSWORD=… PUBLIC_ORIGIN=https://exemple.org docker compose -f compose.prod.yaml up -d --build
+docker compose -f compose.prod.yaml up -d --build
 ```
 
-Trois conteneurs démarrent : nginx, qui sert les pages et transmet `/api` ; le serveur ; la base, que seul le serveur peut joindre. Le site répond sur le port 8080 (`PORT` pour en changer). Les migrations s'appliquent au démarrage.
+Trois conteneurs démarrent : nginx, qui sert les pages et transmet `/api` ; le serveur ; la base, que seul le serveur peut joindre. Le site répond sur le port 3000 (`SITE_PORT` pour en changer). Les migrations s'appliquent au démarrage.
 
 Placez un proxy HTTPS devant, et donnez son adresse ou son réseau dans `TRUSTED_PROXY`. Sans cela, le serveur prend tous les joueurs pour un seul visiteur et limite leurs requêtes ensemble.
 
-Pour développer, il faut Node.js 24 et PostgreSQL 16 ou plus récent. Après `npm ci`, lancez `npm run dev:server` et `npm run dev:client` dans deux terminaux, avec `PUBLIC_ORIGIN=http://localhost:5173` pour le serveur.
+### Développer
+
+Il faut Node.js 24 et PostgreSQL 16 ou plus récent. Après `npm ci`, copiez `.env.example` en `.env`, écrivez-y l'adresse de votre base (`DATABASE_URL`), puis lancez `npm run dev:server` et `npm run dev:client` dans deux terminaux. Le site est sur http://localhost:3000. On y entre avec un mot de passe, formulaire qui n'existe pas en production, ou avec Eternaltwin.
+
+Pour essayer la connexion, mettez dans `.env` l'adresse et les identifiants d'un serveur Eternaltwin de développement. Si le serveur du jeu le joint par une autre adresse que le navigateur, donnez-la dans `ETERNALTWIN_API`.
+
+Tous les réglages sont dans `.env` ; `.env.example` décrit ceux qui servent aux conteneurs. Le serveur lit :
 
 | Variable | Rôle | Défaut |
 | --- | --- | --- |
 | `DATABASE_URL` | Base PostgreSQL | obligatoire |
 | `PUBLIC_ORIGIN` | Adresse publique du site. En `https`, le cookie de session devient `Secure` | `http://localhost:3000` |
-| `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3000` |
+| `HOST`, `PORT` | Adresse d'écoute | `127.0.0.1`, `3001` |
+| `ETERNALTWIN_URI`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` | Le serveur Eternaltwin, et ce qui y identifie le jeu | obligatoires en production |
+| `ETERNALTWIN_API` | Adresse d'Eternaltwin pour le serveur, si elle diffère | `ETERNALTWIN_URI` |
+| `ETERNALTWIN_FORUM` | Section du jeu dans le forum d'Eternaltwin | `na_main` |
+| `PASSWORD_LOGIN` | `1` ouvre les comptes par mot de passe. Mis par `npm run dev:server` et `Jouer`, refusé en production | désactivé |
 | `DAILY_TOKENS` | Pyrams disponibles chaque jour | `5` |
 | `ADMIN_MODE` | `1` ouvre le mode admin à tous les joueurs. Réservé aux essais chez soi, jamais sur un site public | désactivé |
 | `SEASON` | Force une saison, par exemple `halow` pour Halloween | selon la date |
@@ -70,7 +84,7 @@ Les modules, leurs dépendances permises et l'endroit où ajouter chaque chose s
 - `server/src` : API, comptes, sessions et parties.
 - `client/nginx` : configuration du serveur des pages, dont ce qu'une page a le droit de charger.
 - `client/src` : interface React et affichage PixiJS.
-- `client/translation` : tous les textes du jeu, par langue puis par domaine. Le français sert de référence et `npm test` signale tout oubli. Le serveur n'envoie que des clés. Les longs récits d'origine n'existent encore qu'en français. Les images qui contiennent du texte sont listées dans [docs/images-a-traduire.md](docs/images-a-traduire.md).
+- `client/translation` : tous les textes du jeu, par langue puis par domaine. Le français sert de référence et `npm test` signale tout oubli. Le serveur n'envoie que des clés, sauf à Eternaltwin. Les longs récits d'origine n'existent encore qu'en français. Les images qui contiennent du texte sont listées dans [docs/images-a-traduire.md](docs/images-a-traduire.md).
 - `common/data`, `server/data`, `client/data` : éléments, objets, lieux, recettes et marchands tirés de l'archive de Motion Twin. Leurs convertisseurs ont fini leur travail et restent dans l'historique de git.
 - `client/public/objects`, `client/public/people` : images d'origine, tirées des fichiers SWF réunis par [Eternaltwin](https://gitlab.com/eternaltwin/naturalchimie/naturalchimie3-extra).
 - `server/data/avatar.json` : les personnages des joueurs, leurs vêtements et leurs couleurs, tirés de `persos_lib.swf` (même dépôt) par `npm run convert:avatars -- <persos_lib.swf> <formes SVG exportées par JPEXS>`. Le serveur en fait une image SVG (`server/src/avatarDrawing.ts`).
@@ -140,5 +154,4 @@ Le code du serveur d'origine manque dans l'archive. Ces règles sont donc des ch
 
 ## Limites actuelles
 
-- Pas de vérification d'adresse e-mail ni de mot de passe oublié : il faut d'abord choisir un service d'envoi.
 - Onze lieux n'ont jamais eu de décor, ni jamais ouvert, dans le jeu d'origine.

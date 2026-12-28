@@ -17,9 +17,6 @@
   "badOrigin": "来源被拒绝。",
   "notFound": "找不到。",
   "signIn": "请登录后继续。",
-  "nameTaken": "该昵称或邮箱已被使用。",
-  "wrongLogin": "账号或密码错误。",
-  "wrongPassword": "密码错误。",
   "throwElsewhere": "还是瞄准别人吧。",
   "wontPlay": "这位玩家不想跟你玩。",
   "alreadySnowman": "{name} 已经是雪人了。",
@@ -191,5 +188,6 @@
   "fewPyrams": "pyram 不够。",
   "fewXp": "经验值不够。",
   "fewItems": "“{item}”不够。",
-  "goneTopic": "这个话题已不存在。"
+  "goneTopic": "这个话题已不存在。",
+  "wrongName": "这不是您的昵称。"
 }

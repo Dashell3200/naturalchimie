@@ -9,6 +9,8 @@ COPY client/package.json client/
 RUN npm ci --omit=dev --no-audit --no-fund -w server -w common
 COPY common common
 COPY server server
+# The names of the statistics, for the four languages Eternaltwin knows.
+COPY client/translation client/translation
 USER node
-EXPOSE 3000
+EXPOSE 3001
 CMD ["node", "server/src/main.ts"]

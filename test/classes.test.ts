@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_MEMBERS } from "@naturalchimie/common/classRules.ts";
 import { raceAt } from "../server/src/race.ts";
-import { db, expectBalancedLedger, password, player, type Call } from "./server.ts";
+import { db, expectBalancedLedger, player, type Call } from "./server.ts";
 
 const TRUCE = new Date("2026-12-22T12:00:00Z");
 const RACE = new Date("2026-12-28T12:00:00Z");
@@ -156,7 +156,7 @@ describe("classes", () => {
     const { boss, id } = await founded();
     const late = await schooled("Bella");
     await late("POST", `/api/classes/${id}/apply`);
-    await db.query("INSERT INTO users (username, email) SELECT 'xxx' || n, 'x' || n || '@example.org' FROM generate_series(2, $1::int) n", [MAX_MEMBERS]);
+    await db.query("INSERT INTO users (username) SELECT 'xxx' || n FROM generate_series(2, $1::int) n", [MAX_MEMBERS]);
     await db.query("INSERT INTO players (user_id, tokens, tokens_refilled_on, school) SELECT id, 0, current_date, 'ap' FROM users WHERE username LIKE 'x%'");
     await db.query("INSERT INTO class_members (user_id, class_id, joined_at) SELECT id, $1, now() FROM users WHERE username LIKE 'x%'", [id]);
     expect((await boss("POST", "/api/class/applicants/Bella", { accept: true })).body.error).toContain("complète");
@@ -231,7 +231,7 @@ describe("classes", () => {
     const { boss, id } = await founded();
     const bella = await joined(boss, id, "Bella");
     await joined(boss, id, "Carlo");
-    expect((await boss("DELETE", "/api/me", { password })).status).toBe(204);
+    expect((await boss("DELETE", "/api/me", { username: "Altus" })).status).toBe(204);
     const after = await own(bella);
     expect(after.rights).toEqual(["delegate"]);
     expect(after.members.map((m: { username: string }) => m.username)).toEqual(["Bella", "Carlo"]);

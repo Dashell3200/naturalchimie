@@ -196,5 +196,7 @@
   "nothingNewText": "ستظهر هنا نتائج كأس المدارس وصراع الصفوف.",
   "weekBest": "أفضل نتائج الأسبوع",
   "weekBestText": "الأفضل في كل طريقة لعب. يبدأ كل شيء من الصفر عند منتصف ليل كل اثنين.",
-  "boardAtPlace": "{name}، {place}"
+  "boardAtPlace": "{name}، {place}",
+  "eternaltwinForum": "منتدى Eternaltwin",
+  "eternaltwinForumHint": "مشترك بين جميع ألعاب Eternaltwin. يُفتح في علامة تبويب جديدة."
 }

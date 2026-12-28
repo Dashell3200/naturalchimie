@@ -17,9 +17,6 @@
   "badOrigin": "Origine refusée.",
   "notFound": "Introuvable.",
   "signIn": "Connectez-vous pour continuer.",
-  "nameTaken": "Ce pseudo ou cette adresse e-mail est déjà utilisé.",
-  "wrongLogin": "Identifiant ou mot de passe incorrect.",
-  "wrongPassword": "Mot de passe incorrect.",
   "throwElsewhere": "Visez plutôt quelqu'un d'autre.",
   "wontPlay": "Ce joueur ne souhaite pas jouer avec vous.",
   "alreadySnowman": "{name} est déjà un bonhomme de neige.",
@@ -191,5 +188,6 @@
   "fewPyrams": "Vous n'avez pas assez de pyrams.",
   "fewXp": "Vous n'avez pas assez de points d'expérience.",
   "fewItems": "Vous n'avez pas assez de « {item} ».",
-  "goneTopic": "Cette discussion n'existe plus."
+  "goneTopic": "Cette discussion n'existe plus.",
+  "wrongName": "Ce n'est pas votre pseudo."
 }

@@ -1,4 +1,4 @@
-import { MAX_EMAIL, MAX_USERNAME } from "@naturalchimie/common/limits.ts";
+import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 /**
  * How a route is declared. A schema validates what the browser sends and gives it its type:
  * `app.post(url, { schema: { body: object({ name: text(40) }) } }, (request) => request.body.name)`.
@@ -22,7 +22,6 @@ export const text = (maxLength?: number) => define<string>({ type: "string", ...
 export const writing = (maxLength: number) => define<string>({ type: "string", minLength: 1, maxLength, pattern: "\\S" });
 export const pattern = ({ source }: RegExp) => define<string>({ type: "string", pattern: source });
 export const secret = (minLength: number, maxLength: number) => define<string>({ type: "string", minLength, maxLength });
-export const email = define<string>({ type: "string", format: "email", maxLength: MAX_EMAIL });
 /** Like "2026-12-22". */
 export const day = define<string>({ type: "string", format: "date" });
 export const integer = (minimum?: number, maximum?: number) => define<number>({ type: "integer", ...(minimum !== undefined && { minimum }), ...(maximum !== undefined && { maximum }) });

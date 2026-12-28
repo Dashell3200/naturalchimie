@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { MAX_POST, MAX_TOPIC_TITLE } from "@naturalchimie/common/community.ts";
 import { api, useApi } from "../api.ts";
-import type { Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
+import type { Community, Created, ForumList, ForumTopics, TopicView } from "../answers.ts";
 import { Avatar } from "../Avatar.tsx";
 import { askReason, inkOf, Pager, PlayerLink, PostFields, RichText } from "../community.tsx";
 import { longTime } from "../dates.ts";
@@ -26,7 +26,28 @@ export function ForumsPage() {
           </li>
         ))}
       </ul>
+      <EternaltwinForum />
     </section>
+  );
+}
+
+/** The forum shared with the other games opens over there. Without an answer from it, the page does without. */
+function EternaltwinForum() {
+  const { data } = useApi<Community>("/api/community");
+  if (!data) return null;
+  return (
+    <>
+      <h2><a href={data.url} target="_blank" rel="noopener">{t("community.eternaltwinForum")}</a></h2>
+      <p>{t("community.eternaltwinForumHint")}</p>
+      <ul className="topics">
+        {data.threads.map((thread) => (
+          <li key={thread.url}>
+            <a href={thread.url} target="_blank" rel="noopener">{thread.title}</a>
+            <p className="hint">{t("community.answers", { count: thread.answers })}{thread.lastAt && <><br /><T id="community.lastPost" values={{ date: longTime(thread.lastAt), author: thread.lastAuthor ?? "" }} /></>}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

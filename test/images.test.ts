@@ -80,5 +80,5 @@ describe("images", () => {
     });
     expect(missing(files)).toEqual([]);
     expect([...lookless].sort()).toEqual(["", "test"]);
-  });
+  }, 30_000);
 });

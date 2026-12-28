@@ -87,7 +87,12 @@ const port = await freePort(3000, host);
 
 console.log("Préparation du site…");
 const site = { root: join(import.meta.dirname, "../client"), logLevel: "error" } as const;
-await build(site);
+// The settings of .env, if there is one: with an Eternaltwin server, both ways to sign in can be tried.
+const settings = join(import.meta.dirname, "../.env");
+if (existsSync(settings)) process.loadEnvFile(settings);
+if (!process.env.OAUTH_CLIENT_SECRET) process.env.VITE_PASSWORD_ONLY = "1";
+// Accounts with a password exist in this mode only.
+await build({ ...site, mode: "development" });
 const database = await startDatabase();
 if (!(await run(database.port, "postgres", "SELECT 1 FROM pg_database WHERE datname = 'naturalchimie'")).rowCount) {
   await run(database.port, "postgres", "CREATE DATABASE naturalchimie");
@@ -99,6 +104,8 @@ const url = `http://${onNetwork ? host : "localhost"}:${port}`;
 process.env.DAILY_TOKENS ??= "50";
 process.env.ADMIN_MODE ??= "1";
 Object.assign(process.env, { DATABASE_URL: urlOf(database.port, "naturalchimie"), HOST: "127.0.0.1", PORT: String(apiPort), PUBLIC_ORIGIN: url, TRUST_PROXY: "1", LOG: "0" });
+// The build has just set the first one to « production ».
+Object.assign(process.env, { NODE_ENV: "development", PASSWORD_LOGIN: "1" });
 const { stop } = await import("../server/src/main.ts");
 const pages = await preview({ ...site, preview: { host, port, strictPort: true, proxy: { "/api": { target: `http://127.0.0.1:${apiPort}`, xfwd: true } } } });
 // The first account created moderates, so that articles and reports can be tried too.

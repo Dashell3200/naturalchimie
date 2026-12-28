@@ -8,10 +8,12 @@ import { registerAuth } from "./auth.ts";
 import { registerClassRace } from "./classRace.ts";
 import { registerChristmas } from "./christmas.ts";
 import { registerClasses } from "./classes.ts";
+import { registerCommunity } from "./community.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Db } from "./db.ts";
 import { registerDialogs } from "./dialogs.ts";
 import { HttpError } from "./errors.ts";
+import { connectEternaltwin } from "./eternaltwin.ts";
 import { registerFaces } from "./face.ts";
 import { registerForum } from "./forum.ts";
 import { registerKingdom } from "./kingdom.ts";
@@ -27,6 +29,7 @@ import { actingAsPlayer } from "./asPlayer.ts";
 import { registerQuests } from "./quests.ts";
 import { registerTitles } from "./titles.ts";
 import type { App } from "./routes.ts";
+import { registerSignIn } from "./signIn.ts";
 import { registerSponsors } from "./sponsors.ts";
 import { registerWheel } from "./wheel.ts";
 
@@ -72,7 +75,11 @@ export async function buildApp(db: Db, config: ServerConfig) {
   await app.register(cookie);
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
 
-  const { requireUser } = registerAuth(app, db, config);
+  const eternaltwin = config.eternaltwin && connectEternaltwin(config.eternaltwin, config.origin);
+  const { requireUser, openSession } = registerAuth(app, db, config, eternaltwin);
+  if (eternaltwin) registerSignIn(app, db, config, eternaltwin, openSession);
+  // Loaded only when asked for: the production image does not have this file.
+  if (config.passwords) (await import("./dev/passwords.ts")).registerPasswords(app, db, config.dailyTokens, openSession);
   const asPlayer = actingAsPlayer(db, config, requireUser);
   registerProfiles(app, db, config, asPlayer);
   registerPlays(app, asPlayer);
@@ -88,6 +95,7 @@ export async function buildApp(db: Db, config: ServerConfig) {
   registerRankings(app, asPlayer);
   registerMessages(app, asPlayer);
   registerForum(app, asPlayer);
+  registerCommunity(app, asPlayer, eternaltwin);
   registerPress(app, asPlayer);
   registerModeration(app, asPlayer);
   registerTitles(app, asPlayer);

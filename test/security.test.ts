@@ -7,7 +7,7 @@ describe("sécurité du serveur", () => {
   it("compte les tentatives de connexion par visiteur, même s'il invente une adresse", async () => {
     const app = await buildApp(db, { ...config, trustProxy: true });
     const login = async (forwarded: string) =>
-      (await app.inject({ method: "POST", url: "/api/auth/login", headers: { origin, "x-forwarded-for": forwarded }, payload: { login: "x", password: "x" } })).statusCode;
+      (await app.inject({ method: "POST", url: "/api/auth/login", headers: { origin, "x-forwarded-for": forwarded }, payload: { username: "x", password: "x" } })).statusCode;
     for (let i = 0; i < 10; i++) expect(await login(`10.0.0.${i}, 203.0.113.9`)).toBe(401);
     expect(await login("10.0.0.99, 203.0.113.9")).toBe(429);
     expect(await login("203.0.113.10")).toBe(401);
@@ -40,7 +40,7 @@ describe("abus des joueurs", () => {
   it("ne garde rien du mode admin sur un serveur public", async () => {
     const call = await player();
     expect((await call("POST", "/api/admin", { on: true })).status).toBe(204);
-    const { cookie } = await client()("POST", "/api/auth/login", { login: "Altus", password });
+    const { cookie } = await client()("POST", "/api/auth/login", { username: "Altus", password });
     await db.query("UPDATE players SET energy = 1");
     const app = await buildApp(db, { ...config, adminMode: false });
     const { energy } = (await app.inject({ url: "/api/me", cookies: { [cookie!.name]: cookie!.value } })).json();
@@ -81,7 +81,7 @@ describe("abus des joueurs", () => {
 
   it("refuse les textes et les noms que le serveur ne sait pas lire", async () => {
     const call = await player();
-    expect((await client()("POST", "/api/auth/login", { login: "a\u0000", password: "x" })).status).toBe(400);
+    expect((await client()("POST", "/api/auth/login", { username: "a\u0000", password: "x" })).status).toBe(400);
     expect((await call("GET", "/api/players/a%00")).status).toBe(400);
     expect((await call("POST", "/api/teleport", { teleporter: "constructor" })).status).toBe(422);
   });
@@ -90,9 +90,9 @@ describe("abus des joueurs", () => {
     const [altus, brena] = [await player("Altus"), await player("Brena")];
     for (const subject of ["Un", "Deux"]) await altus("POST", "/api/messages", { to: "Brena", subject, body: subject });
     await brena("DELETE", "/api/messages/1");
-    await altus("DELETE", "/api/me", { password });
+    await altus("DELETE", "/api/me", { username: "Altus" });
     expect((await db.query("SELECT subject FROM messages")).rows).toEqual([{ subject: "Deux" }]);
-    await brena("DELETE", "/api/me", { password });
+    await brena("DELETE", "/api/me", { username: "Brena" });
     expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
   });
 
@@ -106,7 +106,7 @@ describe("abus des joueurs", () => {
     await modo("POST", "/api/moderation/reports/1/close");
     expect((await db.query("SELECT subject FROM messages")).rows).toEqual([{ subject: "Deux" }]);
     await altus("DELETE", "/api/messages/2");
-    await brena("DELETE", "/api/me", { password });
+    await brena("DELETE", "/api/me", { username: "Brena" });
     expect((await db.query("SELECT 1 FROM messages")).rowCount).toBe(0);
   });
 

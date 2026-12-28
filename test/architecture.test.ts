@@ -93,13 +93,13 @@ describe("architecture", () => {
       .flatMap((file) => sources.get(file)!.split(/(?=\bapp\.(?:get|post|put|patch|delete)\()/).slice(1));
     expect(routes.length).toBeGreaterThan(100);
     const open = routes.filter((route) => !/\b(?:as(?:Player|Admin)(?:<[^(]*>)?|requireUser)\(/.test(route)).map((route) => /"([^"]+)"/.exec(route)![1]);
-    expect(open.sort()).toEqual(["/api/auth/login", "/api/auth/logout", "/api/auth/register", "/api/avatars/:frame/:face", "/api/players/:username"]);
+    expect(open.sort()).toEqual(["/api/auth/callback", "/api/auth/events", "/api/auth/login", "/api/auth/logout", "/api/auth/register", "/api/auth/start", "/api/avatars/:frame/:face", "/api/players/:username"]);
   });
 
   it("logs through the server's log, or for a developer in the browser's console", () => {
     const logging = files.filter((file) => layerOf(file) !== "tools" && /\bconsole\.|\.log\.(?:info|warn|error|debug)\(/.test(sources.get(file)!));
     // moderator.ts is a command, which answers in the terminal.
-    expect(logging.sort()).toEqual(["client/src/game/board.ts", "client/src/main.tsx", "server/src/app.ts", "server/src/moderator.ts"]);
+    expect(logging.sort()).toEqual(["client/src/game/board.ts", "client/src/main.tsx", "server/src/app.ts", "server/src/main.ts", "server/src/moderator.ts", "server/src/signIn.ts"]);
   });
 
   it("gives each shared table a single writer", () => {
@@ -139,12 +139,22 @@ describe("architecture", () => {
 
   it("installs in each module what it imports, and nothing else", () => {
     for (const module of ["common", "server", "client"]) {
-      const packages = files.filter((file) => file.startsWith(`${module}/`)).flatMap((file) => imports.get(file)!)
+      // What is only for development must not be installed in production.
+      const packages = files.filter((file) => file.startsWith(`${module}/`) && !file.startsWith(`${module}/src/dev/`)).flatMap((file) => imports.get(file)!)
         .filter((path) => !/^node:|\.(?:ts|tsx|json|css)$/.test(path))
         .map((path) => path.split("/").slice(0, path.startsWith("@") ? 2 : 1).join("/"));
       const { dependencies = {} } = JSON.parse(readFileSync(`${module}/package.json`, "utf8"));
       expect(Object.keys(dependencies).filter((name) => name !== "@naturalchimie/common").sort(), module).toEqual([...new Set(packages)].sort());
     }
+  });
+
+  it("reaches what is for development only through an import a production build drops", () => {
+    const isDev = (file: string) => /^(?:client|server)\/src\/dev\//.test(file);
+    const reaching = files.filter((file) => !isDev(file) && imports.get(file)!.some(isDev));
+    expect(reaching.sort()).toEqual(["client/src/pages/Welcome.tsx", "server/src/app.ts"]);
+    expect(sources.get("client/src/pages/Welcome.tsx")).toContain(`import.meta.env.MODE === "development" ? lazy(() => import("../dev/`);
+    expect(sources.get("server/src/app.ts")).toContain(`if (config.passwords) (await import("./dev/`);
+    expect(readFileSync("server/Dockerfile.dockerignore", "utf8").split(/\r?\n/)).toEqual(expect.arrayContaining(["server/src/dev", "client/src/dev"]));
   });
 
   it("names the type of every answer the browser reads", () => {
@@ -185,7 +195,7 @@ describe("architecture", () => {
 
   it("exports only what another module uses", () => {
     /** Reached by a dynamic import, or through `export *`. */
-    const ELSEWHERE = ["server/src/main.ts", "client/src/game/demo.ts", "client/src/game/curves.ts", "client/src/App.tsx"];
+    const ELSEWHERE = ["server/src/main.ts", "server/src/dev/passwords.ts", "client/src/game/demo.ts", "client/src/game/curves.ts", "client/src/App.tsx"];
     const readers = [...sources, ...listFiles("test").map((file) => [file, readFileSync(file, "utf8")] as const)];
     const taken = readers.flatMap(([file, source]) =>
       [...source.matchAll(/import [^;"]*?\{([^}]*)\}[^;"]*?from "((?:\.|@naturalchimie\/)[^"]*)"/g)].flatMap(([, names, path]) => names.split(",").map((name) => `${path.startsWith(".") ? posix.join(dirname(file), path) : path.replace("@naturalchimie/common/", "common/src/")} ${name.trim().replace(/^type /, "").split(" as ")[0]}`)),

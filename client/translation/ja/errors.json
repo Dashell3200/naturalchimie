@@ -17,9 +17,6 @@
   "badOrigin": "送信元が拒否されました。",
   "notFound": "見つかりません。",
   "signIn": "続けるにはログインしてください。",
-  "nameTaken": "このニックネームかメールアドレスはすでに使われています。",
-  "wrongLogin": "IDかパスワードが違います。",
-  "wrongPassword": "パスワードが違います。",
   "throwElsewhere": "ほかの誰かを狙いましょう。",
   "wontPlay": "このプレイヤーはあなたと遊びたくないようです。",
   "alreadySnowman": "{name}はもう雪だるまです。",
@@ -191,5 +188,6 @@
   "fewPyrams": "pyramが足りません。",
   "fewXp": "経験値が足りません。",
   "fewItems": "「{item}」が足りません。",
-  "goneTopic": "この話題はもうありません。"
+  "goneTopic": "この話題はもうありません。",
+  "wrongName": "あなたのニックネームではありません。"
 }

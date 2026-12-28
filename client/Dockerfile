@@ -12,6 +12,6 @@ RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
 # Asks the image for the address of Docker's name server.
-ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 API_URL=http://server:3000 PUBLIC_ORIGIN=http://localhost:8080 TRUSTED_PROXY=127.0.0.1
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 API_URL=http://server:3001 PUBLIC_ORIGIN=http://localhost:3000 TRUSTED_PROXY=127.0.0.1
 COPY client/nginx/default.conf.template /etc/nginx/templates/
 COPY --from=build /app/client/dist /usr/share/nginx/html

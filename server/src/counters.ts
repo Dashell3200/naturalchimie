@@ -6,7 +6,7 @@ import { sendGift } from "./gifts.ts";
 import { readData } from "./items.ts";
 
 type Goal = { id: string; titles: number[] };
-const goals = readData<Goal[]>("titles");
+export const goals = readData<Goal[]>("titles");
 const goalById = new Map(goals.map((g) => [g.id, g]));
 /** Participations in the races with each school. A first common title rewards the most loyal one. */
 const SAME_SCHOOL = "rssch";
@@ -25,7 +25,7 @@ export async function reach(tx: Tx, userId: number, counter: string, value: numb
   const { rows: [row] } = await tx.query<{ value: number }>("SELECT value FROM counters WHERE user_id = $1 AND counter = $2", [userId, counter]);
   const before = row?.value ?? 0;
   if (value <= before) return;
-  await tx.query("INSERT INTO counters (user_id, counter, value) VALUES ($1, $2, $3) ON CONFLICT (user_id, counter) DO UPDATE SET value = excluded.value", [userId, counter, value]);
+  await tx.query("INSERT INTO counters (user_id, counter, value) VALUES ($1, $2, $3) ON CONFLICT (user_id, counter) DO UPDATE SET value = excluded.value, changed_at = now()", [userId, counter, value]);
   await announce(tx, userId, counter, before, value);
 }
 
@@ -36,7 +36,7 @@ export async function count(tx: Tx, userId: number, amounts: Record<string, numb
     if (n <= 0) continue;
     const { rows: [{ value }] } = await tx.query<{ value: number }>(
       `INSERT INTO counters (user_id, counter, value) VALUES ($1, $2, $3)
-       ON CONFLICT (user_id, counter) DO UPDATE SET value = counters.value + excluded.value RETURNING value`,
+       ON CONFLICT (user_id, counter) DO UPDATE SET value = counters.value + excluded.value, changed_at = now() RETURNING value`,
       [userId, counter, n],
     );
     await announce(tx, userId, counter, value - n, value);

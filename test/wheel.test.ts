@@ -94,7 +94,7 @@ describe("le parrainage", () => {
   it("offre une chouette d'or au parrain quand son filleul finit sa première partie", async () => {
     const sponsor = await player("Altus");
     const friend = client();
-    const account = { username: "Filleul", email: "filleul@example.org", password };
+    const account = { username: "Filleul", password };
     expect((await friend("POST", "/api/auth/register", { ...account, sponsor: "Personne" })).status).toBe(404);
     expect((await friend("POST", "/api/auth/register", { ...account, sponsor: "altus" })).status).toBe(201);
     await db.query("DELETE FROM player_quests WHERE user_id = 2");

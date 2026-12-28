@@ -17,9 +17,6 @@
   "badOrigin": "Herkunft abgelehnt.",
   "notFound": "Nicht gefunden.",
   "signIn": "Melde dich an, um weiterzumachen.",
-  "nameTaken": "Dieser Spielername oder diese E-Mail-Adresse wird bereits verwendet.",
-  "wrongLogin": "Falscher Benutzername oder falsches Passwort.",
-  "wrongPassword": "Falsches Passwort.",
   "throwElsewhere": "Ziel lieber auf jemand anderen.",
   "wontPlay": "Dieser Spieler möchte nicht mit dir spielen.",
   "alreadySnowman": "{name} ist schon ein Schneemann.",
@@ -191,5 +188,6 @@
   "fewPyrams": "Du hast nicht genug Pyrams.",
   "fewXp": "Du hast nicht genug Erfahrungspunkte.",
   "fewItems": "Du hast nicht genug „{item}“.",
-  "goneTopic": "Dieses Thema gibt es nicht mehr."
+  "goneTopic": "Dieses Thema gibt es nicht mehr.",
+  "wrongName": "Das ist nicht dein Spielername."
 }

@@ -17,9 +17,6 @@
   "badOrigin": "Origin refused.",
   "notFound": "Not found.",
   "signIn": "Log in to continue.",
-  "nameTaken": "This username or e-mail address is already in use.",
-  "wrongLogin": "Wrong username or password.",
-  "wrongPassword": "Wrong password.",
   "throwElsewhere": "Aim at someone else instead.",
   "wontPlay": "This player doesn't want to play with you.",
   "alreadySnowman": "{name} is already a snowman.",
@@ -191,5 +188,6 @@
   "fewPyrams": "You don't have enough pyrams.",
   "fewXp": "You don't have enough experience points.",
   "fewItems": "You don't have enough “{item}”.",
-  "goneTopic": "This topic no longer exists."
+  "goneTopic": "This topic no longer exists.",
+  "wrongName": "This is not your username."
 }

@@ -20,13 +20,13 @@ describe("comptes", () => {
     expect((await call("GET", "/api/me")).body).toMatchObject({ username: "Altus", tokens: 2, activePlay: null });
     expect((await call("POST", "/api/auth/logout")).status).toBe(204);
     expect((await call("GET", "/api/me")).status).toBe(401);
-    expect((await call("POST", "/api/auth/login", { login: "ALTUS@example.org", password })).status).toBe(200);
+    expect((await call("POST", "/api/auth/login", { username: "ALTUS", password })).status).toBe(200);
     expect((await call("GET", "/api/me")).status).toBe(200);
   });
 
   it("invalide la session côté serveur à la déconnexion", async () => {
     const call = await player();
-    const login = await call("POST", "/api/auth/login", { login: "altus", password });
+    const login = await call("POST", "/api/auth/login", { username: "altus", password });
     const stolen = `${login.cookie.name}=${login.cookie.value}`;
     await call("POST", "/api/auth/logout");
     expect((await client()("GET", "/api/me", undefined, { cookie: stolen })).status).toBe(401);
@@ -34,7 +34,7 @@ describe("comptes", () => {
 
   it("protège le cookie et ne stocke ni mot de passe ni jeton en clair", async () => {
     const call = await player();
-    const { cookie } = await call("POST", "/api/auth/login", { login: "altus", password });
+    const { cookie } = await call("POST", "/api/auth/login", { username: "altus", password });
     expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax" });
     const { rows } = await db.query("SELECT password_hash, encode(token_hash, 'hex') AS token FROM identities JOIN sessions USING (user_id)");
     expect(rows[0].password_hash).toMatch(/^\$argon2id\$/);
@@ -43,21 +43,21 @@ describe("comptes", () => {
 
   it("refuse un doublon sans tenir compte des majuscules", async () => {
     await player();
-    const again = await client()("POST", "/api/auth/register", { username: "altus", email: "autre@example.org", password });
+    const again = await client()("POST", "/api/auth/register", { username: "altus", password });
     expect(again.status).toBe(409);
   });
 
   it("donne la même réponse pour un compte inconnu et un mauvais mot de passe", async () => {
     await player();
-    const wrong = await client()("POST", "/api/auth/login", { login: "altus", password: "mauvais mot de passe" });
-    const unknown = await client()("POST", "/api/auth/login", { login: "personne", password });
+    const wrong = await client()("POST", "/api/auth/login", { username: "altus", password: "mauvais mot de passe" });
+    const unknown = await client()("POST", "/api/auth/login", { username: "personne", password });
     expect(wrong.status).toBe(401);
     expect(unknown).toMatchObject({ status: 401, body: wrong.body });
   });
 
   it("limite les tentatives de connexion", async () => {
     const statuses = [];
-    for (let i = 0; i < 11; i++) statuses.push((await client()("POST", "/api/auth/login", { login: "x", password: "y" })).status);
+    for (let i = 0; i < 11; i++) statuses.push((await client()("POST", "/api/auth/login", { username: "x", password: "y" })).status);
     expect(statuses.slice(0, 10)).toEqual(Array(10).fill(401));
     expect(statuses[10]).toBe(429);
   });
@@ -83,11 +83,10 @@ describe("comptes", () => {
       "SELECT DISTINCT conrelid::regclass::text AS table_name FROM pg_constraint WHERE contype = 'f' AND confrelid IN ('users'::regclass, 'players'::regclass)",
     );
     expect(tables.map((t) => t.table_name).filter((name) => !new RegExp(`(?:FROM|JOIN) ${name}\\b`).test(exported)).sort()).toEqual(LEFT_OUT.sort());
-    expect(body.account.email).toBe("Altus@example.org");
     expect(body.plays).toHaveLength(1);
     expect(JSON.stringify(body)).not.toContain("argon2");
-    expect((await call("DELETE", "/api/me", { password: "mauvais mot de passe" })).status).toBe(403);
-    expect((await call("DELETE", "/api/me", { password })).status).toBe(204);
+    expect((await call("DELETE", "/api/me", { username: "Brena" })).status).toBe(403);
+    expect((await call("DELETE", "/api/me", { username: "altus" })).status).toBe(204);
     for (const table of ["users", "identities", "sessions", "players", "plays"]) {
       expect((await db.query(`SELECT 1 FROM ${table}`)).rowCount).toBe(0);
     }
@@ -409,7 +408,7 @@ describe("chaudron", () => {
   });
 
   it.each(recipes.map((r) => [r.id, r] as const))("recette %s : réussite, résultat donné, puis explosion s'il manque un ingrédient", async (id, recipe) => {
-    await db.query("DELETE FROM ledger; DELETE FROM users; INSERT INTO users (username, email) VALUES ('Test', 't@example.org')");
+    await db.query("DELETE FROM ledger; DELETE FROM users; INSERT INTO users (username) VALUES ('Test')");
     const userId = (await db.query("INSERT INTO players (user_id, tokens, tokens_refilled_on) SELECT id, 0, now() FROM users RETURNING user_id")).rows[0].user_id;
     const ingredients = ingredientsOf(recipe);
     await transaction(db, async (tx) => {

@@ -17,9 +17,6 @@
   "badOrigin": "Origen rechazado.",
   "notFound": "No se ha encontrado.",
   "signIn": "Inicia sesión para continuar.",
-  "nameTaken": "Este apodo o este correo electrónico ya está en uso.",
-  "wrongLogin": "Usuario o contraseña incorrectos.",
-  "wrongPassword": "Contraseña incorrecta.",
   "throwElsewhere": "Mejor apunta a otra persona.",
   "wontPlay": "Este jugador no quiere jugar contigo.",
   "alreadySnowman": "{name} ya es un muñeco de nieve.",
@@ -191,5 +188,6 @@
   "fewPyrams": "No tienes suficientes pyrams.",
   "fewXp": "No tienes suficientes puntos de experiencia.",
   "fewItems": "No tienes suficientes «{item}».",
-  "goneTopic": "Ese tema ya no existe."
+  "goneTopic": "Ese tema ya no existe.",
+  "wrongName": "Ese no es tu apodo."
 }

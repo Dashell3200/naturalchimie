@@ -403,6 +403,10 @@ export type Rankings = {
 export type Contact = { username: string; avatar: string; school: School; gradeName: Text };
 export type Photo = { id: number; avatar: string; year: number; at: string; won: boolean };
 export type Perks = { pin: boolean; stamps: number; colors: string[]; smileys: { name: string; quantity: number }[] };
+/** Where the browser goes to sign in. */
+export type SignIn = { url: string };
+/** The game's section in the forum of Eternaltwin. null when it cannot be read. */
+export type Community = { url: string; threads: { title: string; url: string; answers: number; lastAuthor: string | null; lastAt: string | null }[] } | null;
 export type ForumList = { id: string; name: Text; description: Text; blocked: Text | null; topics: number; unread: number; lastAt: string | null }[];
 export type ForumTopics = {
   id: string;

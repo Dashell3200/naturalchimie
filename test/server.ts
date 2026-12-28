@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, expect } from "vitest";
 import { Game, maxCol } from "@naturalchimie/common/engine/game.ts";
 import { encodeChoice, encodeDrop, encodeUse } from "@naturalchimie/common/engine/replay.ts";
 import { buildApp } from "../server/src/app.ts";
+import type { EternaltwinConfig } from "../server/src/config.ts";
 import { connect, migrate, transaction, type Db } from "../server/src/db.ts";
 import type { Quantities } from "@naturalchimie/common/quantities.ts";
 import { change } from "../server/src/wallet.ts";
@@ -47,7 +48,7 @@ beforeEach(async () => {
 export const restart = async () => {
   app = await build();
 };
-export const config = { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, trustProxy: false, adminMode: true, log: false };
+export const config = { databaseUrl: testUrl, host: "", port: 0, origin, dailyTokens: 2, eternaltwin: null as EternaltwinConfig | null, passwords: true, trustProxy: false, adminMode: true, log: false };
 const build = () => buildApp(db, config);
 
 type Method = "GET" | "POST" | "DELETE";
@@ -64,7 +65,7 @@ export const password = "un mot de passe long";
 /** Registers a player, who ends up at the start of the prologue. */
 export async function newPlayer(username = "Altus") {
   const call = client();
-  const { status } = await call("POST", "/api/auth/register", { username, email: `${username}@example.org`, password });
+  const { status } = await call("POST", "/api/auth/register", { username, password });
   expect(status).toBe(201);
   return call;
 }

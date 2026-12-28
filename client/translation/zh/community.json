@@ -196,5 +196,7 @@
   "nothingNewText": "学院杯和班级斗争的结果将在这里公布。",
   "weekBest": "本周最高分",
   "weekBestText": "各种玩法的佼佼者。每周一凌晨零点全部清零。",
-  "boardAtPlace": "{name}，{place}"
+  "boardAtPlace": "{name}，{place}",
+  "eternaltwinForum": "Eternaltwin 论坛",
+  "eternaltwinForumHint": "Eternaltwin 所有游戏共用，将在新标签页中打开。"
 }

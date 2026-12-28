@@ -196,5 +196,7 @@
   "nothingNewText": "Hier erscheinen die Ergebnisse des Schulpokals und des Klassenkampfs.",
   "weekBest": "Bestwerte der Woche",
   "weekBestText": "Die Besten jeder Spielart. Jeden Montagmorgen um Mitternacht geht alles wieder bei null los.",
-  "boardAtPlace": "{name}, {place}"
+  "boardAtPlace": "{name}, {place}",
+  "eternaltwinForum": "Das Forum von Eternaltwin",
+  "eternaltwinForumHint": "Gemeinsam für alle Spiele von Eternaltwin. Es öffnet sich in einem neuen Tab."
 }

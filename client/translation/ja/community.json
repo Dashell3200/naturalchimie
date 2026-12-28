@@ -196,5 +196,7 @@
   "nothingNewText": "学院杯とクラス闘争の結果はここに掲載されます。",
   "weekBest": "今週のハイスコア",
   "weekBestText": "遊び方ごとの上位者です。毎週月曜の午前0時にすべてリセットされます。",
-  "boardAtPlace": "{name}（{place}）"
+  "boardAtPlace": "{name}（{place}）",
+  "eternaltwinForum": "Eternaltwin のフォーラム",
+  "eternaltwinForumHint": "Eternaltwin の全ゲーム共通です。新しいタブで開きます。"
 }

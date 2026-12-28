@@ -17,9 +17,6 @@
   "badOrigin": "허용되지 않은 출처입니다.",
   "notFound": "찾을 수 없습니다.",
   "signIn": "계속하려면 로그인하세요.",
-  "nameTaken": "이미 사용 중인 닉네임 또는 이메일 주소입니다.",
-  "wrongLogin": "아이디 또는 비밀번호가 틀렸습니다.",
-  "wrongPassword": "비밀번호가 틀렸습니다.",
   "throwElsewhere": "다른 사람을 노려 보세요.",
   "wontPlay": "이 플레이어는 당신과 놀고 싶어 하지 않습니다.",
   "alreadySnowman": "{name}님은 이미 눈사람입니다.",
@@ -191,5 +188,6 @@
   "fewPyrams": "pyram이 부족합니다.",
   "fewXp": "경험치가 부족합니다.",
   "fewItems": "「{item}」이(가) 부족합니다.",
-  "goneTopic": "이제 없는 글입니다."
+  "goneTopic": "이제 없는 글입니다.",
+  "wrongName": "회원님의 닉네임이 아닙니다."
 }

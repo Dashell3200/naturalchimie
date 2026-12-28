@@ -196,5 +196,7 @@
   "nothingNewText": "Здесь появятся итоги Кубка школ и классовой борьбы.",
   "weekBest": "Лучшие результаты недели",
   "weekBestText": "Лучшие в каждом виде игры. Каждый понедельник в полночь всё начинается с нуля.",
-  "boardAtPlace": "{name}, {place}"
+  "boardAtPlace": "{name}, {place}",
+  "eternaltwinForum": "Форум Eternaltwin",
+  "eternaltwinForumHint": "Общий для всех игр Eternaltwin. Открывается в новой вкладке."
 }

@@ -196,5 +196,7 @@
   "nothingNewText": "स्कूल कप और क्लास-संघर्ष के नतीजे यहाँ छपेंगे।",
   "weekBest": "हफ़्ते के सबसे बढ़िया स्कोर",
   "weekBestText": "खेलने के हर तरीके के सबसे अच्छे खिलाड़ी। हर सोमवार आधी रात को सब कुछ शून्य से शुरू होता है।",
-  "boardAtPlace": "{name}, {place}"
+  "boardAtPlace": "{name}, {place}",
+  "eternaltwinForum": "Eternaltwin का फ़ोरम",
+  "eternaltwinForumHint": "Eternaltwin के सभी खेलों का साझा फ़ोरम। यह नए टैब में खुलता है।"
 }

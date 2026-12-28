@@ -196,5 +196,7 @@
   "nothingNewText": "Les résultats de la Coupe des écoles et de la lutte des classes paraîtront ici.",
   "weekBest": "Meilleurs scores de la semaine",
   "weekBestText": "Les meilleurs de chaque façon de jouer. Tout repart de zéro chaque lundi matin à minuit.",
-  "boardAtPlace": "{name}, {place}"
+  "boardAtPlace": "{name}, {place}",
+  "eternaltwinForum": "Le forum d'Eternaltwin",
+  "eternaltwinForumHint": "Commun à tous les jeux d'Eternaltwin. Il s'ouvre dans un nouvel onglet."
 }

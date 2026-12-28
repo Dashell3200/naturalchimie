@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { MAX_PASSWORD } from "@naturalchimie/common/limits.ts";
+import { MAX_USERNAME } from "@naturalchimie/common/limits.ts";
 import { api } from "../api.ts";
 import { t, T } from "../i18n.tsx";
 import { useAction, Failure } from "../requests.tsx";
@@ -9,10 +9,10 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
 
   const remove = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const password = new FormData(event.currentTarget).get("password");
+    const username = new FormData(event.currentTarget).get("username");
     if (!confirm(t("account.deleteConfirm"))) return;
     await run(async () => {
-      await api("DELETE", "/api/me", { password });
+      await api("DELETE", "/api/me", { username });
       onDeleted();
     });
   };
@@ -23,11 +23,11 @@ export function Account({ onDeleted }: { onDeleted: () => void }) {
       <h2>{t("account.myData")}</h2>
       <p><T id="account.download" values={{ link: (inside) => <a href="/api/me/export" download>{inside}</a> }} /></p>
       <h2>{t("account.deleteAccount")}</h2>
-      <p>{t("account.deleteWarning")}</p>
+      <p>{t("account.deleteWarning")} {t("account.deleteKeeps")}</p>
       <form className="form" onSubmit={remove}>
         <label>
-          {t("account.password")}
-          <input name="password" type="password" required maxLength={MAX_PASSWORD} autoComplete="current-password" />
+          {t("account.deleteName")}
+          <input name="username" required maxLength={MAX_USERNAME} autoComplete="off" />
         </label>
         <Failure text={error} />
         <button className="danger">{t("account.deleteAccount")}</button>

@@ -1,3 +1,14 @@
+export type EternaltwinConfig = {
+  /** Its address for the players' browsers. */
+  uri: string;
+  /** Its address for this server. */
+  api: string;
+  clientId: string;
+  clientSecret: string;
+  /** The section of its forum about this game. */
+  forumSection: string;
+};
+
 export type ServerConfig = {
   databaseUrl: string;
   host: string;
@@ -5,6 +16,10 @@ export type ServerConfig = {
   /** Public address of the site. It is used to refuse requests coming from other sites. */
   origin: string;
   dailyTokens: number;
+  /** The provider players sign in with. Required in production. */
+  eternaltwin: EternaltwinConfig | null;
+  /** Accounts with a password, for development only. */
+  passwords: boolean;
   trustProxy: boolean;
   /** Opens admin mode to all players. For testing only. */
   adminMode: boolean;
@@ -12,18 +27,30 @@ export type ServerConfig = {
   log: boolean;
 };
 
+function loadEternaltwin(env: NodeJS.ProcessEnv): EternaltwinConfig | null {
+  const { ETERNALTWIN_URI: uri, OAUTH_CLIENT_ID: clientId, OAUTH_CLIENT_SECRET: clientSecret } = env;
+  if (!uri || !clientId || !clientSecret) return null;
+  return { uri, api: env.ETERNALTWIN_API || uri, clientId, clientSecret, forumSection: env.ETERNALTWIN_FORUM || "na_main" };
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
-  const port = Number(env.PORT ?? 3000);
+  const port = Number(env.PORT ?? 3001);
   const dailyTokens = Number(env.DAILY_TOKENS ?? 5);
   if (!Number.isInteger(dailyTokens) || dailyTokens < 1) throw new Error("DAILY_TOKENS must be a positive integer.");
-  const origin = new URL(env.PUBLIC_ORIGIN ?? `http://localhost:${port}`).origin;
+  const eternaltwin = loadEternaltwin(env);
+  const passwords = env.PASSWORD_LOGIN === "1";
+  if (passwords && env.NODE_ENV === "production") throw new Error("PASSWORD_LOGIN is for development only.");
+  if (!passwords && !eternaltwin) throw new Error("ETERNALTWIN_URI, OAUTH_CLIENT_ID and OAUTH_CLIENT_SECRET are required: nobody could sign in.");
+  const origin = new URL(env.PUBLIC_ORIGIN ?? "http://localhost:3000").origin;
   return {
     databaseUrl: env.DATABASE_URL,
     host: env.HOST ?? "127.0.0.1",
     port,
     origin,
     dailyTokens,
+    eternaltwin,
+    passwords,
     trustProxy: env.TRUST_PROXY === "1",
     adminMode: env.ADMIN_MODE === "1",
     log: env.LOG !== "0",

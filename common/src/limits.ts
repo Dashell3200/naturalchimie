@@ -3,7 +3,6 @@ export const MIN_USERNAME = 3;
 export const MAX_USERNAME = 20;
 /** The hyphen is escaped for the `pattern` attribute of browsers. */
 export const USERNAME_PATTERN = new RegExp(`^[A-Za-z0-9_\\-]{${MIN_USERNAME},${MAX_USERNAME}}$`);
-export const MAX_EMAIL = 254;
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;
 /** Lots bought or sold at once in a shop. */
