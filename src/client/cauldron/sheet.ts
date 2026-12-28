@@ -1,8 +1,6 @@
 /** Dessins du chaudron et des objets, tirés de cauldron.swf et de la planche des parties. */
 import { itemImage } from "../items.tsx";
-
-type Cut = [page: number, x: number, y: number, width: number, height: number, left: number, top: number];
-type Sheet = { pages: number; sprites: Record<string, { k: number; f: (Cut | null)[] }> };
+import { readSheet, type Cut, type Sheet } from "../sheets.ts";
 
 export const loadImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -11,12 +9,6 @@ export const loadImage = (url: string) =>
     image.onerror = () => reject(new Error(`image absente : ${url}`));
     image.src = url;
   });
-
-async function readSheet(url: string): Promise<Sheet> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`planche absente : ${url}`);
-  return (await response.json()) as Sheet;
-}
 
 /** Pages utiles dès l'ouverture : l'explosion et le trou noir se chargent quand ils servent. */
 const FIRST_PAGES = 2;

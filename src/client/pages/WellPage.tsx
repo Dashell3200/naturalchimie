@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { api, messageOf, useApi } from "../api.ts";
 import type { Bag, Donation, RaceInfo } from "../../contract.ts";
 import type { Quantities } from "../../quantities.ts";
-import { WELL } from "../cauldron/pot.ts";
-import { CauldronScene, type SceneState } from "../cauldron/scene.ts";
+import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { formatNumber, ItemIcon, itemInfo } from "../items.tsx";
 import { useAction, Failure } from "../requests.tsx";
 import { Link } from "../router.tsx";
@@ -56,15 +55,9 @@ export function WellPage({ refresh }: { refresh: () => Promise<void> }) {
 
 function Well({ level, objective, owned, onDone }: { level: number; objective: Objective; owned: Quantities; onDone: () => Promise<void> }) {
   const { needs, offers, payment } = objective;
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<CauldronScene>(null);
-  const [state, setState] = useState<SceneState>({ phase: "idle", waiting: false, ready: false, left: {} });
-  const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
   const { run, busy: paying, error, setError } = useAction();
   const [payments, setPayments] = useState(0);
-  /** Vrai si la corde a été tirée au clavier : la suite se fait alors au clavier aussi. */
-  const fromKeys = useRef(false);
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && (id in offers || itemInfo(id).cauldron)));
 
   /** Dit ce que le don a changé. L'objectif impair donne un point de savoir, le pair un rouage. */
@@ -75,7 +68,7 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
   };
   const donate = (body: { items: Quantities; payments?: number }) => api<Donation>("POST", "/api/class/race/give", { level, ...body });
 
-  const pull = async () => {
+  const pull = async (): Promise<void> => {
     const stage = scene.current!;
     setError("");
     setMessage("");
@@ -104,43 +97,15 @@ function Well({ level, objective, owned, onDone }: { level: number; objective: O
         await onDone();
       }
     });
-  const onPull = useRef(pull);
-  onPull.current = pull;
-
-  useEffect(() => {
-    const stage = new CauldronScene({
-      canvas: canvas.current!,
-      vessel: WELL,
-      backdrop: "/scenes/guwell.webp",
-      still: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      onChange: setState,
-      onPull: () => void onPull.current(),
-    });
-    scene.current = stage;
-    stage.start(usable, null).then(() => setLoaded(true), () => setError("Le puits n'a pas pu s'afficher. Rechargez la page."));
-    return () => stage.close();
-  }, []);
-  const stock = JSON.stringify(usable);
-  useEffect(() => void (loaded && scene.current!.setStock(usable)), [stock, loaded]);
+  const cauldron = useCauldron("well", { usable, onPull: pull, onBroken: setError });
+  const { scene, state, loaded } = cauldron;
 
   const idle = loaded && state.phase === "idle" && !paying;
   const asked = needs.map((n) => ({ item: n.item, quantity: Math.min(offers[n.item] ?? 0, Math.max(0, n.quantity - n.given)) })).filter((n) => n.quantity > 0);
   const swaps = Object.keys(offers).filter((id) => !needs.some((n) => n.item === id && n.given < n.quantity));
   return (
     <>
-      <div className="cauldron-room">
-        <canvas ref={canvas} aria-hidden="true" />
-        <div className="cauldron-keys" role="group" aria-label="Puits hermétique">
-          {Object.entries(state.left).map(([id, left]) => (
-            <button key={id} disabled={!idle || left < 1} onFocus={() => scene.current!.highlight(id)} onBlur={() => scene.current!.highlight(null)} onClick={() => scene.current!.drop(id)}>
-              Jeter dans le puits : {itemInfo(id).name} ({left})
-            </button>
-          ))}
-          <button disabled={!idle || !state.ready} onClick={(e) => { fromKeys.current = e.detail === 0; scene.current!.pull(); }}>Tirer sur la corde pour donner</button>
-          <button disabled={!idle || !state.ready} onClick={() => scene.current!.takeBack()}>Reprendre les ingrédients</button>
-          {state.waiting && <button autoFocus={fromKeys.current} onClick={() => scene.current!.dismiss()}>Continuer</button>}
-        </div>
-      </div>
+      <CauldronStage cauldron={cauldron} idle={idle} />
       <div role="status">{message && <p className="notice">{message}</p>}</div>
       <Failure text={error} />
       {asked.length > 0

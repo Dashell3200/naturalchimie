@@ -1,11 +1,9 @@
 import { Assets, BlurFilter, Container, Rectangle, Sprite, Texture } from "pixi.js";
+import { readSheet, type Cut } from "../sheets.ts";
 
 /** Le jeu d'origine compte le temps en trente-deuxièmes de seconde : ses durées et ses vitesses sont reprises telles quelles. */
 export const TICKS_PER_SECOND = 32;
 
-/** Page, place et taille dans la planche, puis décalage par rapport à l'origine du dessin. */
-type Cut = [page: number, x: number, y: number, width: number, height: number, left: number, top: number];
-type Sheet = { pages: number; sprites: Record<string, { k: number; f: (Cut | null)[] }> };
 type Frame = { page: Texture; cut: Cut; scale: number };
 
 const frames = new Map<string, (Frame | null)[]>();
@@ -16,9 +14,7 @@ export function loadSheet(name: string): Promise<void> {
   let load = loading.get(name);
   if (!load) {
     load = (async () => {
-      const response = await fetch(`/game/${name}.json`);
-      if (!response.ok) throw new Error(`planche absente : ${name}`);
-      const { pages, sprites } = (await response.json()) as Sheet;
+      const { pages, sprites } = await readSheet(`/game/${name}.json`);
       const images = await Promise.all(Array.from({ length: pages }, (_, i) => Assets.load<Texture>(`/game/${name}${i}.webp`)));
       for (const [id, { k, f }] of Object.entries(sprites)) frames.set(id, f.map((cut) => cut && { page: images[cut[0]], cut, scale: 1 / k }));
     })();

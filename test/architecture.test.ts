@@ -132,6 +132,14 @@ describe("architecture", () => {
     expect(using(/`\/joueur\//, "src/client/community.tsx")).toEqual([]);
   });
 
+  it("names the palette's colors by their variable", () => {
+    const css = readFileSync("src/client/style.css", "utf8");
+    const [palette] = /:root \{[^}]*\}/.exec(css)!;
+    const colors = [...palette.matchAll(/--[\w-]+: (#\w+);/g)].map(([, color]) => color);
+    expect(colors.length).toBeGreaterThan(5);
+    expect(colors.filter((color) => new RegExp(`${color}\\b`, "i").test(css.replace(palette, "")))).toEqual([]);
+  });
+
   it("writes each small rule once", () => {
     const homes: [RegExp, string][] = [
       [/\^Elt\\\(/, "src/server/items.ts"],

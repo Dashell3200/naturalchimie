@@ -4,8 +4,7 @@ import { avatarUrl } from "../../avatarParts.ts";
 import { api, messageOf, useApi } from "../api.ts";
 import type { Bag, CauldronOutcome, DialogView, Grimoire, KnownRecipe, Me } from "../../contract.ts";
 import { Book, hasAll } from "../Book.tsx";
-import { CAULDRON } from "../cauldron/pot.ts";
-import { CauldronScene, type SceneState } from "../cauldron/scene.ts";
+import { CauldronStage, useCauldron } from "../cauldron/Cauldron.tsx";
 import { loadImage } from "../cauldron/sheet.ts";
 import { itemInfo, ownedIngredients } from "../items.tsx";
 import { Failure } from "../requests.tsx";
@@ -89,19 +88,13 @@ async function pictureOf(outcome: CauldronOutcome): Promise<HTMLImageElement | n
 const REMARK_DELAY = 1250;
 
 function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewProps) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<CauldronScene>(null);
-  const [state, setState] = useState<SceneState>({ phase: "idle", waiting: false, ready: false, left: {} });
   const [remark, setRemark] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<CauldronOutcome | null>(null);
   const [error, setError] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  /** Vrai si la corde a été tirée au clavier : la suite se fait alors au clavier aussi. */
-  const fromKeys = useRef(false);
 
   const usable = Object.fromEntries(Object.entries(owned).filter(([id, n]) => n > 0 && itemInfo(id).cauldron));
 
-  const pull = async () => {
+  const pull = async (): Promise<void> => {
     const stage = scene.current!;
     setError("");
     setOutcome(null);
@@ -138,28 +131,9 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
     }
     onBusy(false);
   };
-  const onPull = useRef(pull);
-  onPull.current = pull;
-
-  useEffect(() => {
-    const stage = new CauldronScene({
-      canvas: canvas.current!,
-      vessel: CAULDRON,
-      backdrop: "/scenes/gucaul.webp",
-      still: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      onChange: setState,
-      onPull: () => void onPull.current(),
-    });
-    scene.current = stage;
-    stage.start(usable, keeper).then(() => setLoaded(true), () => setError("Le chaudron n'a pas pu s'afficher. Rechargez la page."));
-    return () => {
-      stage.close();
-      onBusy(false);
-    };
-  }, []);
-  // La réserve change après une recette, ou quand la quête prête un ingrédient.
-  const stock = JSON.stringify(usable);
-  useEffect(() => void (loaded && scene.current!.setStock(usable)), [stock, loaded]);
+  const cauldron = useCauldron("cauldron", { usable, keeper, onPull: pull, onBroken: setError });
+  const { scene, state, loaded } = cauldron;
+  useEffect(() => () => onBusy(false), []);
   useEffect(() => void (loaded && scene.current!.setKeeper(keeper)), [keeper, loaded]);
   useEffect(() => {
     if (loaded && recipe) scene.current!.dropAll(recipe.needs);
@@ -171,23 +145,9 @@ function CauldronView({ owned, keeper, recipe, onBusy, onDone, onTalk }: ViewPro
     void scene.current!.setKeeper(keeper);
   }, [state.ready]);
 
-  const idle = state.phase === "idle";
   return (
     <>
-      <div className="cauldron-room">
-        <canvas ref={canvas} aria-hidden="true" />
-        {remark && <p className="keeper-says">{remark}</p>}
-        <div className="cauldron-keys" role="group" aria-label="Chaudron">
-          {Object.entries(state.left).map(([id, left]) => (
-            <button key={id} disabled={!idle || left < 1} onFocus={() => scene.current!.highlight(id)} onBlur={() => scene.current!.highlight(null)} onClick={() => scene.current!.drop(id)}>
-              Jeter dans le chaudron : {itemInfo(id).name} ({left})
-            </button>
-          ))}
-          <button disabled={!idle || !state.ready} onClick={(e) => { fromKeys.current = e.detail === 0; scene.current!.pull(); }}>Tirer sur la corde pour transmuter</button>
-          <button disabled={!idle || !state.ready} onClick={() => scene.current!.takeBack()}>Reprendre les ingrédients</button>
-          {state.waiting && <button autoFocus={fromKeys.current} onClick={() => scene.current!.dismiss()}>Continuer</button>}
-        </div>
-      </div>
+      <CauldronStage cauldron={cauldron} idle={state.phase === "idle"}>{remark && <p className="keeper-says">{remark}</p>}</CauldronStage>
       <div role="status">{outcome && <OutcomeText outcome={outcome} />}</div>
       <Failure text={error} />
     </>
